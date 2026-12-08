@@ -2,6 +2,18 @@
   "version": 2,
   "dependencies": {
     "net10.0": {
+      "coverlet.MTP": {
+        "type": "Direct",
+        "requested": "[10.1.1, )",
+        "resolved": "10.1.1",
+        "contentHash": "dxxUyMyMa8AHnaglNC6aWkvYYV9PE4Z5mcyRXSWWinQ0OeSJ+kdcD7wNg8Dau/Lj9VK79VIC+QbYXdv1M+TVXA==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.14",
+          "Microsoft.Extensions.Configuration.Json": "10.0.14",
+          "Microsoft.Extensions.DependencyInjection": "10.0.14",
+          "Microsoft.Testing.Platform": "2.5.2"
+        }
+      },
       "FsCheck.Xunit.v3": {
         "type": "Direct",
         "requested": "[3.6.0, )",
@@ -12,6 +24,12 @@
           "FsCheck": "[3.6.0]",
           "xunit.v3.extensibility.core": "[4.0.0, 5.0.0)"
         }
+      },
+      "JetBrains.Annotations": {
+        "type": "Direct",
+        "requested": "[2026.2.0, )",
+        "resolved": "2026.2.0",
+        "contentHash": "drvAEaI7Xf4wU6dx4UTB9MoZWXZlraaQ0qoeThPQ411FxNhId7QdUTukIC9I8aUHP0ycAaGwZNKqSvfOZQvUlg=="
       },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
@@ -29,15 +47,13 @@
         "resolved": "4.0.1",
         "contentHash": "8CoAaZkniVekR1ycJyxn+hOz+6ZQCDPcoIsIs6ujd4WyFcBMlxGNU15Qb8Uxd4iO4UmOuETb0M6vzBbwX/mfLA=="
       },
-      "xunit.v3.mtp-off": {
+      "xunit.v3": {
         "type": "Direct",
-        "requested": "[4.0.3, )",
-        "resolved": "4.0.3",
-        "contentHash": "/2DllJSdr4mnMdnY5gN5ndxGdTGwTX6brIpmZv2PEV7D2N1PwwdSW4t+3ARD/5JwYXFBl1XV+8ozwSTyq2wbEg==",
+        "requested": "[4.0.4, )",
+        "resolved": "4.0.4",
+        "contentHash": "LpqCoeKHRNf1Jj3Ig5GQVci9G+xkRAegBQcrIo+MjP3Zuq0ycDu9V82BeIrCMoEje3nvWfuZKciG/PqWg/QVNQ==",
         "dependencies": {
-          "xunit.analyzers": "2.3.0",
-          "xunit.v3.assert": "[4.0.3]",
-          "xunit.v3.core.mtp-off": "[4.0.3]"
+          "xunit.v3.mtp-v2": "[4.0.4]"
         }
       },
       "Azure.Core": {
@@ -126,6 +142,14 @@
           "Docker.DotNet.Enhanced.Handler.Abstractions": "4.3.3"
         }
       },
+      "Doka.EntityFrameworkCore.SafeMigrations": {
+        "type": "Transitive",
+        "resolved": "10.7.4",
+        "contentHash": "fiI8wsQxktkMGcNCklSFGDSGTTWbeeknf6jo33OGQtKEBMKTQrUufmjVncLMMKMMDeFE/FwnhW0jSOUadP7s6A==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, 10.1.0)"
+        }
+      },
       "FsCheck": {
         "type": "Transitive",
         "resolved": "3.6.0",
@@ -139,6 +163,11 @@
         "resolved": "5.0.2",
         "contentHash": "DpcajqENgb3VXaHw1FKfVS+TWwEzck1PCajqLwBAVrtd1lfxd7T8JISVZBdV1mX9+2g48+tIgpNaVJWObdMrBw=="
       },
+      "Microsoft.ApplicationInsights": {
+        "type": "Transitive",
+        "resolved": "2.23.0",
+        "contentHash": "nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw=="
+      },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
         "resolved": "8.0.0",
@@ -151,21 +180,21 @@
       },
       "Microsoft.Data.SqlClient": {
         "type": "Transitive",
-        "resolved": "6.1.7",
-        "contentHash": "NipUfw4MfNxdiVPekCxuLyTZ0GK68tXW0pmCzp8zK+foDHNMdd9fttxP0SIook03U5oy83vAsHCBNhTz+uqXNA==",
+        "resolved": "6.1.8",
+        "contentHash": "LHe+YQAr0jTpbHXL/hQAZjZeHAtNeVIzSgmEX8W/dF6Y6VlEenR+ZKPFiFxOCwo2WjGCbDk9XnKbt0zwXk7cHw==",
         "dependencies": {
           "Azure.Core": "1.50.0",
           "Azure.Identity": "1.17.1",
           "Microsoft.Data.SqlClient.SNI.runtime": "6.0.3",
-          "Microsoft.Extensions.Caching.Memory": "9.0.11",
+          "Microsoft.Extensions.Caching.Memory": "9.0.21",
           "Microsoft.Identity.Client": "4.84.2",
           "Microsoft.Identity.Client.Broker": "4.84.2",
           "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
           "Microsoft.SqlServer.Server": "1.0.0",
-          "System.Configuration.ConfigurationManager": "9.0.11",
+          "System.Configuration.ConfigurationManager": "9.0.21",
           "System.IdentityModel.Tokens.Jwt": "7.7.1",
-          "System.Security.Cryptography.Pkcs": "9.0.11"
+          "System.Security.Cryptography.Pkcs": "9.0.21"
         }
       },
       "Microsoft.Data.SqlClient.SNI.runtime": {
@@ -225,12 +254,44 @@
           "Microsoft.Extensions.Primitives": "10.0.15"
         }
       },
+      "Microsoft.Extensions.Configuration": {
+        "type": "Transitive",
+        "resolved": "10.0.14",
+        "contentHash": "UcnvaEaMvRckDDhyqY1OZkFwBqpZArkHFKB6dWaQWT9XTuNttNNX8Cqsb/Sic2LfJxsMLJUXnYrxY3iX5LN9pQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
+          "Microsoft.Extensions.Primitives": "10.0.14"
+        }
+      },
       "Microsoft.Extensions.Configuration.Abstractions": {
         "type": "Transitive",
         "resolved": "10.0.15",
         "contentHash": "0vztB/x4zuR/KT82cgTiiw9DqigfT1FjBgq9FjEFvJUgeacjTG4e7hWD2PCRXzL2kWWl/vBAwtXddIRV3AIU6Q==",
         "dependencies": {
           "Microsoft.Extensions.Primitives": "10.0.15"
+        }
+      },
+      "Microsoft.Extensions.Configuration.FileExtensions": {
+        "type": "Transitive",
+        "resolved": "10.0.14",
+        "contentHash": "NBIfm8vWNi3UJ9OI9thvREJeV6KzEdPjQ4ONdH+yPWutGBpVnwLbXiEqdEFaGAFYpAluGCfyCwKFgH9pd2scfw==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.14",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.14",
+          "Microsoft.Extensions.FileProviders.Physical": "10.0.14",
+          "Microsoft.Extensions.Primitives": "10.0.14"
+        }
+      },
+      "Microsoft.Extensions.Configuration.Json": {
+        "type": "Transitive",
+        "resolved": "10.0.14",
+        "contentHash": "4Tn8eNg85x+ICDN4OLC7Dl/xvZNREZIf7VSOAdT4Q4KYf5Ip1zAk+0BAx8BsRTomgEpCYV4kKsNNnP/ZXUbQkw==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.14",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.14",
+          "Microsoft.Extensions.Configuration.FileExtensions": "10.0.14",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.14"
         }
       },
       "Microsoft.Extensions.DependencyInjection": {
@@ -250,6 +311,29 @@
         "type": "Transitive",
         "resolved": "10.0.15",
         "contentHash": "087ome/PndkacsUGmB6OoTyhQ3UwoSRqv9odKbvdD4h3o6TqSIVIK/v1WaNKZ/oiMUVuMcV0l2yXdt55RHRxGw=="
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.14",
+        "contentHash": "rAqf2Em2ZjLqNbcLJlboQnXNyJP604F960TsCKNiP00Ur6ExIc1mcwmNb8L2eTRT8RC8UKx/GjecoWcW2Sj7bw==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.14"
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Physical": {
+        "type": "Transitive",
+        "resolved": "10.0.14",
+        "contentHash": "dcp6eCIk6ZpE3CTNmIna0ifgxsPel/MtOc23/Y/AJlD9SZZr7bhlKK2DAXYlrz81yMkMi6el/LHHUFKCZ3ufuQ==",
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.14",
+          "Microsoft.Extensions.FileSystemGlobbing": "10.0.14",
+          "Microsoft.Extensions.Primitives": "10.0.14"
+        }
+      },
+      "Microsoft.Extensions.FileSystemGlobbing": {
+        "type": "Transitive",
+        "resolved": "10.0.14",
+        "contentHash": "xt6c/PWLL6+CiBiZA3PWRSfkwcPh+HCwiOLrgSUkhzBT7lrT/+QpIKPeuCQyDPspwOuG1q0cbJhuiGpRjr4UNQ=="
       },
       "Microsoft.Extensions.Logging": {
         "type": "Transitive",
@@ -365,6 +449,36 @@
         "resolved": "1.0.0",
         "contentHash": "N4KeF3cpcm1PUHym1RmakkzfkEv3GRMyofVv40uXsQhCQeglr2OHNcUk2WOG51AKpGO8ynGpo9M/kFXSzghwug=="
       },
+      "Microsoft.Testing.Extensions.Telemetry": {
+        "type": "Transitive",
+        "resolved": "2.5.3",
+        "contentHash": "5BGGnfS4MRiftGjOhq7WAJqwf6NIpR8WbHidSFzxoJLMzLwERLDPsWO56VNeuKdhmwPrSSNrlNIXiRj40AeXTQ==",
+        "dependencies": {
+          "Microsoft.ApplicationInsights": "2.23.0",
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
+        }
+      },
+      "Microsoft.Testing.Extensions.TrxReport.Abstractions": {
+        "type": "Transitive",
+        "resolved": "2.5.3",
+        "contentHash": "Z/7g5CX3v4lk60s+QT52PS8SRiu9zNJ7KkICSAOea6UqIzDeGg6blXZO35LF1HKLwa8nITNKKRwHjEFBDBUD4g==",
+        "dependencies": {
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
+        }
+      },
+      "Microsoft.Testing.Platform": {
+        "type": "Transitive",
+        "resolved": "2.5.3",
+        "contentHash": "JG78yapjF3r3GUj5UWv3m6r4L5hhdusumlhSoO+bkUakMW4kAInn4q3ulnNy1tqNLiwfumFoukdd+NVGbC3A7g=="
+      },
+      "Microsoft.Testing.Platform.MSBuild": {
+        "type": "Transitive",
+        "resolved": "2.5.3",
+        "contentHash": "HmA8NReM+qPtk+CaYVT1WF24r0r0Xs1AXYItMZnjHysmv/5wtWvDamrIE8DCr/gCr4ZjptsmuV0ELoWHwY4l9w==",
+        "dependencies": {
+          "Microsoft.Testing.Platform": "[2.5.3, 3.0.0)"
+        }
+      },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
         "resolved": "18.12.0",
@@ -443,17 +557,17 @@
       },
       "System.Configuration.ConfigurationManager": {
         "type": "Transitive",
-        "resolved": "9.0.11",
-        "contentHash": "vPinosRgEk1CGjohbv0pDuz6gPprkWo5xvBTjOJjks5JOgOEWvPndq5NngGxiTcBcy1+k9GwzZ1c3Bp2fU5ezw==",
+        "resolved": "9.0.21",
+        "contentHash": "q9yXPb2WrT/TtIXdIjM2OBCQIQO2lc1NmgWKdRlZZGHYNED5GKkk3UlGbcYFaqLRGw8Y2glC0A3//hvvnAE1ag==",
         "dependencies": {
-          "System.Diagnostics.EventLog": "9.0.11",
-          "System.Security.Cryptography.ProtectedData": "9.0.11"
+          "System.Diagnostics.EventLog": "9.0.21",
+          "System.Security.Cryptography.ProtectedData": "9.0.21"
         }
       },
       "System.Diagnostics.EventLog": {
         "type": "Transitive",
-        "resolved": "9.0.11",
-        "contentHash": "2Us/NchH6SM69NYWzf8NRyeftdv3ILso8LMiMdAjT7ECTiZKzddiXWhAyQj6ZzbddoAOHS9GdlPbAAkwCPID3Q=="
+        "resolved": "9.0.21",
+        "contentHash": "Z7gAKa1nD2O92t8mI+/74HDAxRIFHh9qgsNqGfPhblGy1Xp9qeU7ToMwZL2BQg0FA3Q92djSW5gU1Mi7hTJVlw=="
       },
       "System.IdentityModel.Tokens.Jwt": {
         "type": "Transitive",
@@ -481,8 +595,8 @@
       },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
-        "resolved": "9.0.11",
-        "contentHash": "s8yUYuYYu+PAwvBdhLG1KyrGrk9gkYeuPxfAsXsTqqWyepwSyEw8hAaflW4nO98NG52YpYI1am2+9o+79h2RtQ=="
+        "resolved": "9.0.21",
+        "contentHash": "zyXIA630BG8DQnWzzS6WATjnnzXdelvJaW9U/qajt+09JV7Xvu8YuvQdwLldmPF4W5jYS76811eGcDdXxGYmfw=="
       },
       "Testcontainers": {
         "type": "Transitive",
@@ -498,113 +612,118 @@
       },
       "xunit.analyzers": {
         "type": "Transitive",
-        "resolved": "2.3.0",
-        "contentHash": "FcuLqoNBgQA4MmQXOdNWsDnlw+LBysWUcWOql6MCTXXFJZPn+qjbxHA9F9KBRiPH0Y97MLr1VE6LxdH8MgKUoQ=="
-      },
-      "xunit.v3.assert": {
-        "type": "Transitive",
-        "resolved": "4.0.3",
-        "contentHash": "RrlWQ3yXla+ud9JBWDIY9GnUS/DS44r3ObqqV7wdWt1GhS+SveCe0MBDL238VXYoV2mWnX/DhO2LdTq5FTlT7g=="
+        "resolved": "2.4.0",
+        "contentHash": "fJIX+GT2UvWVSQZao3edfm39+zRfOHbXVJoU/c0OON2C3fuyO2UWXqvwd/GfDeKbsmNAkHyS34VWtQv0wnydJw=="
       },
       "xunit.v3.common": {
         "type": "Transitive",
-        "resolved": "4.0.3",
-        "contentHash": "+2qGz3rcveIxzbXeZVHU8dhMyaawt01mgm/zv1FJH2FPcvJpfTUqc1vQ3hK2V5zVt8QEDddA+B6fkf9/LWf/Pg==",
+        "resolved": "4.0.4",
+        "contentHash": "Uj5Tbb1KY7qIeGarnFx8layGNKq5iqPI6optDxtrQyzEfaZCbDPmdsb9OQbh6bfUDyjgfSrAtvWz1I90DAXocQ==",
         "dependencies": {
           "Microsoft.Bcl.AsyncInterfaces": "6.0.0"
         }
       },
-      "xunit.v3.core.mtp-off": {
+      "xunit.v3.core.mtp-v2": {
         "type": "Transitive",
-        "resolved": "4.0.3",
-        "contentHash": "zzd3noMJ7I6DnoXMfNv/skWlJx873Cj7PrraA+JTVFtBnoy9yJwGd5f9ovP2jBQxVYfyHUdiWAlE3plvJghy8Q==",
+        "resolved": "4.0.4",
+        "contentHash": "SNAdq3dofjYgCQHQ9RyLaOz8y49Tdzqf2BuA7LHJ8LcPTtZYOh8qdknWv6+d/FbkjYQAvQJhm5noZcn/RxLfZw==",
         "dependencies": {
-          "xunit.v3.extensibility.core": "[4.0.3]",
-          "xunit.v3.runner.inproc.console": "[4.0.3]"
+          "Microsoft.Testing.Extensions.Telemetry": "2.5.3",
+          "Microsoft.Testing.Extensions.TrxReport.Abstractions": "2.5.3",
+          "Microsoft.Testing.Platform": "2.5.3",
+          "Microsoft.Testing.Platform.MSBuild": "2.5.3",
+          "xunit.v3.extensibility.core": "[4.0.4]",
+          "xunit.v3.runner.inproc.console": "[4.0.4]"
         }
       },
-      "xunit.v3.extensibility.core": {
+      "xunit.v3.mtp-v2": {
         "type": "Transitive",
-        "resolved": "4.0.3",
-        "contentHash": "TBYqQKyT+XBDLSHjG6PnmQpooqatflBcWvNiESVS5ptQxWXVf/FGlkUfkNyHKRCUDSCxxHIJNgwO+SRosUmZEw==",
+        "resolved": "4.0.4",
+        "contentHash": "4AdMkA8m/oao6BbRj+v/28miJVC4dc4ri+RLgPUyuqDjfzjx0EKPAGf0b40vsBeoILhXZhtVVlVotYpTz8KPwA==",
         "dependencies": {
-          "xunit.v3.common": "[4.0.3]"
+          "xunit.analyzers": "2.4.0",
+          "xunit.v3.assert": "[4.0.4]",
+          "xunit.v3.core.mtp-v2": "[4.0.4]"
         }
       },
       "xunit.v3.runner.common": {
         "type": "Transitive",
-        "resolved": "4.0.3",
-        "contentHash": "J/kkhBgJg3wu1xI8gY2Esm3oRE47gNrGmKpT/XZDPOzZ3/F33yTK/ZH1CM6qDpAHoTT3GY/JgrVbS4T1JEKYiQ==",
+        "resolved": "4.0.4",
+        "contentHash": "LgPQuxFYlpxHBGedTSmaenCUB7SiOUSWwxMu3chlQF25iKS3v0NQM3v9WiF+GN+5uYyK1FaTxbFc99LGBGVXMQ==",
         "dependencies": {
           "Microsoft.Win32.Registry": "[5.0.0]",
           "System.Security.AccessControl": "[6.0.1]",
-          "xunit.v3.common": "[4.0.3]"
+          "xunit.v3.common": "[4.0.4]"
         }
       },
       "xunit.v3.runner.inproc.console": {
         "type": "Transitive",
-        "resolved": "4.0.3",
-        "contentHash": "lDvNs5exa8rBdWXX/wdapPTp81SNCvUarXC5iXzr1qvO168+Sx/Ytrk9VSLbSD3Y9KNK8PcOjMl1q7JfCoo3LQ==",
+        "resolved": "4.0.4",
+        "contentHash": "BIP1NpHwCJ9uM3m2Mddk1FBiiw5Pg24Aqjjk31b5Cvk9PXpl+JVCtLXmfAkQDvuxswNagwis1vG4uA1YX0qo6Q==",
         "dependencies": {
-          "xunit.v3.extensibility.core": "[4.0.3]",
-          "xunit.v3.runner.common": "[4.0.3]"
+          "xunit.v3.extensibility.core": "[4.0.4]",
+          "xunit.v3.runner.common": "[4.0.4]"
         }
       },
       "doka.entityframeworkcore.nestedset": {
         "type": "Project",
         "dependencies": {
-          "Doka.NestedSet": "[10.4.0, )",
-          "Microsoft.EntityFrameworkCore": "[10.0.12, 11.0.0)",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.12, 11.0.0)"
+          "Doka.NestedSet": "[10.4.1-dev, )",
+          "Microsoft.EntityFrameworkCore": "[10.0.15, 11.0.0)",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, 11.0.0)"
         }
       },
       "doka.entityframeworkcore.nestedset.mysql": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, 10.8.0)",
-          "Doka.EntityFrameworkCore.NestedSet": "[10.4.0, )"
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
+          "Doka.EntityFrameworkCore.NestedSet": "[10.4.1-dev, )"
         }
       },
       "doka.entityframeworkcore.nestedset.postgres": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.NestedSet": "[10.4.0, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.3, 11.0.0)"
+          "Doka.EntityFrameworkCore.NestedSet": "[10.4.1-dev, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, 11.0.0)"
         }
       },
-      "doka.entityframeworkcore.nestedset.specification.tests": {
+      "doka.entityframeworkcore.nestedset.specification": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.MySql": "[10.4.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.Postgres": "[10.4.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.SqlServer": "[10.4.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.Sqlite": "[10.4.0, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, )",
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
+          "Doka.EntityFrameworkCore.NestedSet.MySql": "[10.4.1-dev, )",
+          "Doka.EntityFrameworkCore.NestedSet.Postgres": "[10.4.1-dev, )",
+          "Doka.EntityFrameworkCore.NestedSet.SqlServer": "[10.4.1-dev, )",
+          "Doka.EntityFrameworkCore.NestedSet.Sqlite": "[10.4.1-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations.MySql": "[10.7.4, )",
+          "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql": "[10.7.4, )",
+          "Doka.EntityFrameworkCore.SafeMigrations.SqlServer": "[10.7.4, )",
+          "Doka.EntityFrameworkCore.SafeMigrations.Sqlite": "[10.7.4, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, 11.0.0)",
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, 11.0.0)",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, 11.0.0)",
           "SignalLab": "[1.0.0, )",
           "Testcontainers.MsSql": "[4.17.0, )",
           "Testcontainers.MySql": "[4.17.0, )",
           "Testcontainers.PostgreSql": "[4.17.0, )",
           "UserGroups": "[1.0.0, )",
-          "xunit.v3.assert": "[4.0.3, )",
-          "xunit.v3.extensibility.core": "[4.0.3, )"
+          "xunit.v3.assert": "[4.0.4, )",
+          "xunit.v3.extensibility.core": "[4.0.4, )"
         }
       },
       "doka.entityframeworkcore.nestedset.sqlite": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.NestedSet": "[10.4.0, )",
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.13, 11.0.0)"
+          "Doka.EntityFrameworkCore.NestedSet": "[10.4.1-dev, )",
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, 11.0.0)"
         }
       },
       "doka.entityframeworkcore.nestedset.sqlserver": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.NestedSet": "[10.4.0, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.13, 11.0.0)",
-          "System.Security.Cryptography.Pkcs": "[9.0.21, )"
+          "Doka.EntityFrameworkCore.NestedSet": "[10.4.1-dev, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, 11.0.0)",
+          "System.Security.Cryptography.Pkcs": "[10.0.15, )"
         }
       },
       "doka.nestedset": {
@@ -613,35 +732,84 @@
       "signallab": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.MySql": "[10.4.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.Sqlite": "[10.4.0, )",
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, )"
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
+          "Doka.EntityFrameworkCore.NestedSet.MySql": "[10.4.1-dev, )",
+          "Doka.EntityFrameworkCore.NestedSet.Sqlite": "[10.4.1-dev, )",
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, 11.0.0)",
+          "Testcontainers.MySql": "[4.17.0, )"
         }
       },
       "usergroups": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.MySql": "[10.4.0, )",
-          "Doka.EntityFrameworkCore.NestedSet.Sqlite": "[10.4.0, )",
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, )"
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
+          "Doka.EntityFrameworkCore.NestedSet.MySql": "[10.4.1-dev, )",
+          "Doka.EntityFrameworkCore.NestedSet.Sqlite": "[10.4.1-dev, )",
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.15, 11.0.0)",
+          "Testcontainers.MySql": "[4.17.0, )"
         }
       },
       "Doka.EntityFrameworkCore.MySql": {
         "type": "CentralTransitive",
-        "requested": "[10.7.0, )",
-        "resolved": "10.7.0",
-        "contentHash": "g3tBEhmwc+w28+8Gv4loQoRWBf5AHWja26ss7a+WAOlj/PgiPwC8U64ARCr0+Q2ljhflh8LmgxjAH/GNW0GB7A==",
+        "requested": "[10.7.1, 10.8.0)",
+        "resolved": "10.7.1",
+        "contentHash": "6bPLIawipBAeryQjiNQfnUcgxBxfPrPSU7nZMIFHEezVcpTi704BjGJFOZM7N2lMpyPOQPTZSu4+xCWs5Jb7UA==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.8, 10.1.0)",
           "MySqlConnector": "[2.6.1, 4.0.0)",
           "System.IO.Hashing": "10.0.15"
         }
       },
+      "Doka.EntityFrameworkCore.SafeMigrations.MySql": {
+        "type": "CentralTransitive",
+        "requested": "[10.7.4, )",
+        "resolved": "10.7.4",
+        "contentHash": "fS7MPh7deBxv7cpCsIEpK1moys+43T+k8raI5pc3h37T3Zzmti2K+FQmnji6exYSfdu5XgrEE0hggQBLvmvHRg==",
+        "dependencies": {
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4]",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
+          "MySqlConnector": "2.6.2"
+        }
+      },
+      "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql": {
+        "type": "CentralTransitive",
+        "requested": "[10.7.4, )",
+        "resolved": "10.7.4",
+        "contentHash": "DjGx/STopr8ubBYLORTZRI3t+4Fu6+MW+j91hz8hMjfvlWUUQBZGKeWsBEEAlsjiOCB2wkWiyCzA85ee5LXlaw==",
+        "dependencies": {
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4]",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, 11.0.0)"
+        }
+      },
+      "Doka.EntityFrameworkCore.SafeMigrations.Sqlite": {
+        "type": "CentralTransitive",
+        "requested": "[10.7.4, )",
+        "resolved": "10.7.4",
+        "contentHash": "aJuuA0d06LrVYo769QukYifsRefXxM0Vudb9vEzuQN+ySug1nuIk5wg6h16Ue3vi73m97kWiqHQ0VRCKFH09iA==",
+        "dependencies": {
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4]",
+          "Microsoft.EntityFrameworkCore.Sqlite.Core": "[10.0.15, 10.1.0)",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)"
+        }
+      },
+      "Doka.EntityFrameworkCore.SafeMigrations.SqlServer": {
+        "type": "CentralTransitive",
+        "requested": "[10.7.4, )",
+        "resolved": "10.7.4",
+        "contentHash": "69xbCfwxx91MOb8xfGLNlZzQfPSo06dxl+B+yMkSrS+dNSlPCJKHAYzn+HdLKef+xYuhr4TNKUlWb9zvLuAT2w==",
+        "dependencies": {
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4]",
+          "Microsoft.Data.SqlClient": "6.1.8",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, 10.1.0)",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
+          "System.Security.Cryptography.Pkcs": "10.0.15"
+        }
+      },
       "Microsoft.EntityFrameworkCore": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
+        "requested": "[10.0.15, 11.0.0)",
         "resolved": "10.0.15",
         "contentHash": "cp0ocqFrk6SXPy5xAI4gf2RlTk7jO4LcybDGWKp5F5zjPKyn2fEulElXIrCWreQFe8/4u01xoVhscrabhOOnhw==",
         "dependencies": {
@@ -653,7 +821,7 @@
       },
       "Microsoft.EntityFrameworkCore.Relational": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
+        "requested": "[10.0.15, 11.0.0)",
         "resolved": "10.0.15",
         "contentHash": "8rEj7IN4+cW1fXkENqCsHeqDrty3izIvWIw6YlXA3sYLPpie1S1MMAWrF3/QjPSI9AWL3sXT6tQqBeNeX6QWEw==",
         "dependencies": {
@@ -665,7 +833,7 @@
       },
       "Microsoft.EntityFrameworkCore.Sqlite": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
+        "requested": "[10.0.15, 11.0.0)",
         "resolved": "10.0.15",
         "contentHash": "t6kIAikliaVrVjChJS11d+riwBK1du8GY2r9zMHjVlQIl0wIocd8a4vWAPd+MakWKLiJa+ZXIgMzxn8f3z5DYg==",
         "dependencies": {
@@ -680,7 +848,7 @@
       },
       "Microsoft.EntityFrameworkCore.SqlServer": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
+        "requested": "[10.0.15, 11.0.0)",
         "resolved": "10.0.15",
         "contentHash": "qmeCoE17q6fetbYTXCYIUoyJku/omxxPhffGpJoeUsKCV2eljhb6v3nP/e64QjOe8aqKJwTudIV2VL0asUxhbw==",
         "dependencies": {
@@ -704,7 +872,7 @@
       },
       "Npgsql.EntityFrameworkCore.PostgreSQL": {
         "type": "CentralTransitive",
-        "requested": "[10.0.4, )",
+        "requested": "[10.0.4, 11.0.0)",
         "resolved": "10.0.4",
         "contentHash": "KRFbmHOn260bgSSQTKZsKtvEFW1k1AaZUtb/IPmW31M47qMkzAOglP7FHQgMeqpZeMJ2rjRwczfEUP5lyWUAdA==",
         "dependencies": {
@@ -744,6 +912,21 @@
         "contentHash": "fRb6dVf6QCOkNYmPp0x1MHJFkjBtomV4dpU1YinO87Yw8t5qSzKbSmJ9EsP0CUUZTi5zNjYSkhQ5wBxkvDHrgA==",
         "dependencies": {
           "Testcontainers": "4.17.0"
+        }
+      },
+      "xunit.v3.assert": {
+        "type": "CentralTransitive",
+        "requested": "[4.0.4, )",
+        "resolved": "4.0.4",
+        "contentHash": "DDFUAIz/vzEEcEmsjBJ3+CrGWQu/GTmOzVSr11+onWucsA6JKY/k25yQG9dGCOzF27DV/g+yhWeI1k7YWmYhAg=="
+      },
+      "xunit.v3.extensibility.core": {
+        "type": "CentralTransitive",
+        "requested": "[4.0.4, )",
+        "resolved": "4.0.4",
+        "contentHash": "HridVtNMjkbvFrsC6N5FVWs6q2PyxD6RtlCSFGTpgwnc8diFCRTnPCBgeeEzf1fOGhyPZMAXX68UPCuWWa+0yA==",
+        "dependencies": {
+          "xunit.v3.common": "[4.0.4]"
         }
       }
     }

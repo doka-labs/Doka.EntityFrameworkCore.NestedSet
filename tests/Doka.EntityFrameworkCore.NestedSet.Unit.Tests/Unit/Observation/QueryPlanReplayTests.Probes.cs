@@ -51,8 +51,8 @@ public sealed partial class QueryPlanReplayTests
     /// <summary>Keeps a real local connection while substituting only its diagnostic command and result sets.</summary>
     private sealed class PlanReplayConnection : SqliteConnection
     {
-        private readonly Func<DbDataReader> _reader;
         private readonly Func<int>? _nonQuery;
+        private readonly Func<DbDataReader> _reader;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public PlanReplayConnection(
@@ -85,8 +85,10 @@ public sealed partial class QueryPlanReplayTests
     /// </summary>
     private sealed class PlanReplayCommand : DbCommand
     {
-        private readonly Func<DbDataReader> _reader;
         private readonly Func<int>? _nonQuery;
+
+        private readonly SqliteCommand _parameters = new();
+        private readonly Func<DbDataReader> _reader;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public PlanReplayCommand(
@@ -97,8 +99,6 @@ public sealed partial class QueryPlanReplayTests
             _reader = reader;
             _nonQuery = nonQuery;
         }
-
-        private readonly SqliteCommand _parameters = new();
 
         /// <summary>Gets the values bound at execution before EF clears its reusable parameter collection.</summary>
         internal object?[] ParameterValues { get; private set; } = [];
@@ -151,10 +151,7 @@ public sealed partial class QueryPlanReplayTests
                 .Select(parameter => parameter.Value)
                 .ToArray();
 
-            return Task.FromResult(
-                _nonQuery is null
-                    ? throw new NotSupportedException()
-                    : _nonQuery());
+            return Task.FromResult(_nonQuery?.Invoke() ?? throw new NotSupportedException());
         }
 
         /// <inheritdoc />

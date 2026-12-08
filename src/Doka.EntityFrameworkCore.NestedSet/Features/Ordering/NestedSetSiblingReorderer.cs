@@ -284,9 +284,7 @@ internal sealed class NestedSetSiblingReorderer<TEntity, TKey, TTreeId, TScope>
         for (var index = 0; index < count; index++)
         {
             var contains = $"{right} BETWEEN {_batch.Parameter($"a{index}")} AND {_batch.Parameter($"b{index}")}";
-            delta.Append(
-                CultureInfo.InvariantCulture,
-                $" WHEN {contains} THEN {_batch.Parameter($"d{index}")}");
+            delta.Append(CultureInfo.InvariantCulture, $" WHEN {contains} THEN {_batch.Parameter($"d{index}")}");
 
             positions.Append(
                 CultureInfo.InvariantCulture,

@@ -95,11 +95,9 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
-        for (
-            int candidateIndex = 0, candidateCount = insertionEntries.Count;
+        for (int candidateIndex = 0, candidateCount = insertionEntries.Count;
             candidateIndex < candidateCount;
-            candidateIndex++
-        )
+            candidateIndex++)
         {
             var candidate = insertionEntries[candidateIndex];
 
@@ -170,11 +168,9 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
-        for (
-            int snapshotIndex = 0, snapshotCount = insertionValues.Count;
+        for (int snapshotIndex = 0, snapshotCount = insertionValues.Count;
             snapshotIndex < snapshotCount;
-            snapshotIndex++
-        )
+            snapshotIndex++)
         {
             var snapshot = insertionValues[snapshotIndex];
 

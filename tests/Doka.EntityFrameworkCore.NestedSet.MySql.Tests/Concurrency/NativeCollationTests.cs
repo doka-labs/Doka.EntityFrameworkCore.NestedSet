@@ -56,8 +56,8 @@ public sealed class NativeCollationTests : NativeCollationTestBase
             .SingleAsync(node => node.Scope == trackedScope && node.Id == root + 1, CancellationToken.None);
 
         context.Attach(tracked);
-        var before = (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId,
-            tracked.Left, tracked.Right, tracked.Depth, tracked.Position, tracked.Name);
+        var before = (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId, tracked.Left, tracked.Right,
+            tracked.Depth, tracked.Position, tracked.Name);
 
         var entityType = context.Model.FindEntityType(typeof(BroadScopeNode))!;
         var request = new NestedSetTreeLockRequest<Guid, BroadScope>(
@@ -90,8 +90,8 @@ public sealed class NativeCollationTests : NativeCollationTestBase
         Assert.Equal(1, operationCalls);
         Assert.Equal(
             before,
-            (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId,
-                tracked.Left, tracked.Right, tracked.Depth, tracked.Position, tracked.Name));
+            (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId, tracked.Left, tracked.Right,
+                tracked.Depth, tracked.Position, tracked.Name));
 
         Assert.Single(context.ChangeTracker.Entries<BroadScopeNode>());
         Assert.Equal(

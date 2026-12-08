@@ -34,6 +34,7 @@ global using Doka.EntityFrameworkCore.NestedSet.Testing;
 global using Doka.NestedSet;
 global using DotNet.Testcontainers.Builders;
 global using DotNet.Testcontainers.Containers;
+global using JetBrains.Annotations;
 global using Microsoft.Data.SqlClient;
 global using Microsoft.Data.Sqlite;
 global using Microsoft.EntityFrameworkCore;

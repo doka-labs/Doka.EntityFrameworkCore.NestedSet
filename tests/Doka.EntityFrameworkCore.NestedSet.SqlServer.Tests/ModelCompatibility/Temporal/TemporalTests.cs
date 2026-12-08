@@ -14,16 +14,17 @@ public sealed class TemporalTests : ProviderTest, IClassFixture<ProviderFixture<
     public async Task InsertRootAsync_CurrentTableMutation_PreservesTemporalQuerySupport()
     {
         // Arrange
-        var connection = await (await TestDatabaseServers.GetCurrentAsync(
-            cancellationToken: TestContext.Current.CancellationToken)).NewConnectionStringAsync(
-            Engine,
-            cancellationToken: TestContext.Current.CancellationToken);
+        var connection =
+            await (await TestDatabaseServers.GetCurrentAsync(cancellationToken: TestContext.Current.CancellationToken))
+                .NewConnectionStringAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
 
         var options = new DbContextOptionsBuilder<TemporalContext>()
             .ConfigureTestWarnings()
-            .UseSqlServer(connection, provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlServer(
+                connection,
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new TemporalContext(options);

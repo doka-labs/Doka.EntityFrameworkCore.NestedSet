@@ -45,11 +45,9 @@ public sealed partial class IndexConventionTests
 
                     ((IConventionIndex)entity.Metadata.FindIndex(
                     [
-                        entity
-                            .Property(node => node.Scope)
+                        entity.Property(node => node.Scope)
                             .Metadata,
-                        entity
-                            .Property(node => node.Parent)
+                        entity.Property(node => node.Parent)
                             .Metadata,
                     ])!).SetFilter(null, true);
 

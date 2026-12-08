@@ -92,8 +92,9 @@ public sealed class BulkOriginalStructureTests
     /// <summary>Creates finalized metadata with deliberately nondefault coordinate sentinels.</summary>
     private static SnapshotContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<SnapshotContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<SnapshotContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         return new SnapshotContext(options);

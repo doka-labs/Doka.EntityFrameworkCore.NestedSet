@@ -227,8 +227,8 @@ public sealed partial class DokaStraightJoinTests
     )
     {
         Expression<Func<CompositionGuardNode, int>> key = node => node.Id;
-        Expression<Func<CompositionGuardNode, CompositionGuardNode, StraightEndpointRow>> projection =
-            (left, right) => new StraightEndpointRow
+        Expression<Func<CompositionGuardNode, CompositionGuardNode, StraightEndpointRow>> projection = (left, right)
+            => new StraightEndpointRow
             {
                 Source = left,
                 Related = right,

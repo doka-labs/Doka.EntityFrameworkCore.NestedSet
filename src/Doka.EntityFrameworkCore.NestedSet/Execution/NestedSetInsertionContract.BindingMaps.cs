@@ -21,17 +21,15 @@ internal sealed partial class NestedSetInsertionContract
     }
 
     /// <summary>Closes the exact native DependentMaps contract before insertion registration completes.</summary>
-    private (
-        Func<object, IReadOnlyList<object?>, IEnumerable<IUpdateEntry>> Dependents,
+    private ( Func<object, IReadOnlyList<object?>, IEnumerable<IUpdateEntry>> Dependents,
         Func<object, IReadOnlyList<object?>, IForeignKey, IEnumerable<IUpdateEntry>> GetOrCreateDependents,
-        Action<object, IUpdateEntry, IForeignKey> UpdateDependentMap
-    ) BindDependentMaps(
-        Type managerType,
-        ParameterExpression update,
-        ParameterExpression manager,
-        UnaryExpression nativeEntry,
-        UnaryExpression nativeManager
-    )
+        Action<object, IUpdateEntry, IForeignKey> UpdateDependentMap ) BindDependentMaps(
+            Type managerType,
+            ParameterExpression update,
+            ParameterExpression manager,
+            UnaryExpression nativeEntry,
+            UnaryExpression nativeManager
+        )
     {
         var map = Expression.Parameter(typeof(object), "map");
         var values = Expression.Parameter(typeof(IReadOnlyList<object>), "values");
@@ -58,8 +56,7 @@ internal sealed partial class NestedSetInsertionContract
 
         // WHY: A missing lazy map is not proof of absent membership. EF initializes it from its own entries;
         // capturing that actual membership avoids guessing from raw keys or conceptual-null flags.
-        var boundGetOrCreateDependents =
-            Expression
+        var boundGetOrCreateDependents = Expression
             .Lambda<Func<object, IReadOnlyList<object?>, IForeignKey, IEnumerable<IUpdateEntry>>>(
                 Expression.Call(nativeManager, getOrCreateDependents, values, foreignKey),
                 manager,
@@ -83,10 +80,7 @@ internal sealed partial class NestedSetInsertionContract
     }
 
     /// <summary>Closes the exact native ChangedCount contract before insertion registration completes.</summary>
-    private (
-        Func<object, int> GetChangedCount,
-        Action<object, int> SetChangedCount
-    ) BindChangedCount(
+    private ( Func<object, int> GetChangedCount, Action<object, int> SetChangedCount ) BindChangedCount(
         Type managerType,
         ParameterExpression manager,
         UnaryExpression nativeManager

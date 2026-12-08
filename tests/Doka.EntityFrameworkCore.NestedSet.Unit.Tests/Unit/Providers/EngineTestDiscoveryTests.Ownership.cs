@@ -78,7 +78,7 @@ public sealed partial class EngineTestDiscoveryTests
     public void ResolveEngine_ForeignConstructorFixture_IsRejected()
     {
         // Arrange
-        Type[] types = [ typeof(ProviderFixture<HarmlessResource, MySqlEngine>) ];
+        Type[] types = [typeof(ProviderFixture<HarmlessResource, MySqlEngine>)];
         var method = CreateTestMethod("Sqlite", nameof(DiscoveryProbe.Ordinary), types);
 
         // Act
@@ -94,7 +94,7 @@ public sealed partial class EngineTestDiscoveryTests
     public void ResolveEngine_UnknownFixtureMarker_IsRejected()
     {
         // Arrange
-        Type[] types = [ typeof(ProviderFixture<HarmlessResource, UnknownEngine>) ];
+        Type[] types = [typeof(ProviderFixture<HarmlessResource, UnknownEngine>)];
         var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Ordinary), types);
 
         // Act

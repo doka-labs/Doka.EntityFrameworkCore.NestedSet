@@ -1,8 +1,8 @@
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Microsoft.EntityFrameworkCore.Update;
-using ProbeNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeNode;
-using ProbeOwner = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeOwner;
-using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.SnapshotContext;
+using ProbeNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeNode;
+using ProbeOwner = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeOwner;
+using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.SnapshotContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -137,7 +137,7 @@ public sealed class HierarchyImportCollectionScaleTests
         using var managed = NestedSetSaveChanges.EnterManagedSave(context, [], static () => { });
         using var import = NestedSetSaveChanges.EnterImportInputs(context, prepared.Inputs);
         var initial = NestedSetSaveChanges.HasHierarchyChanges(context);
-        var foreign = HierarchyChangeDetectionTests.CreateNode(1_000);
+        var foreign = HierarchyChangeDetectionModel.CreateNode(1_000);
         var members = Assert.IsAssignableFrom<List<ProbeNode>>(prepared.Owner.ScopeNodes);
 
         if (replace)
@@ -237,7 +237,7 @@ public sealed class HierarchyImportCollectionScaleTests
         ownerEntry.State = EntityState.Unchanged;
         var nodes = Enumerable
             .Range(1, count)
-            .Select(HierarchyChangeDetectionTests.CreateNode)
+            .Select(HierarchyChangeDetectionModel.CreateNode)
             .ToArray();
 
         var metadata = context.Model.FindEntityType(typeof(ProbeNode))!;

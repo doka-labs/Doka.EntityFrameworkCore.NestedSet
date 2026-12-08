@@ -1,64 +1,53 @@
 # Doka MADR Enterprise Profile 1.0
 
-## Purpose and upstream basis
+This corpus records the relevant decisions of Doka.EntityFrameworkCore.NestedSet as Architecture
+Decision Records. It uses MADR 4.0.0 together with the complete format and
+content contract of Doka MADR Enterprise Profile 1.0 described below. The
+profile name and `doka-profile-version` identify the shared document format;
+they do not establish product affiliation. The additional metadata, status
+rules, and required sections are extensions of the Doka profile; they are not
+requirements of the unmodified MADR standard.
 
-NestedSet uses the full MADR 4.0.0 structure and the Doka profile's explicit
-metadata, trade-offs, confirmation, history, provenance, and reciprocal decision
-relationships. The profile makes optional upstream sections mandatory. Its
-identifiers, additional metadata, and status rules are Doka
-extensions, not requirements attributed to MADR itself.
+Relevant decisions include architecture and responsibilities, public API and
+behavioral contracts, mapping and storage layout, provider differences,
+transactions and consistency, and algorithms, optimizations, and their
+prerequisites. Deliberately accepted limitations and trade-offs involving
+maintainability, performance, and memory consumption are relevant as well.
+Each record addresses one clearly bounded decision question. Related
+provisions may form one record if each statement remains traceable.
 
-MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY express normative requirements here.
-The [template](adr-template.md) provides the complete starting structure. The
-[decision index](README.md) is maintained by hand with a record link and one
-decision sentence. Status, dates, and relationships remain in each record's
-front matter rather than a second metadata inventory.
+Records name the accountable people, the actual approval history, and the
+evidence without attributing authorship to an implementation assistant or a
+model. Invalid approvals and their retractions remain visible as history.
+Authorization to implement is not acceptance of a decision.
 
-Records preserve their actual recording dates and initial proposal history.
-The maintainer accepted the decisions then present on 2026-09-28; later records
-preserve their own acceptance dates. Implemented records are confirmed against
-linked repository evidence. The release decision is implemented, with the
-immutable first RC and both public NuGet package identities confirmed; each
-subsequent release follows the same qualification and authorized publication
-process.
-Implementation existence and passing checks MUST NOT be treated as historical
-approval. Acceptance requires a recorded owner decision under
-[project governance](../../GOVERNANCE.md).
+The [template](adr-template.md) is the starting point for a new record. The
+[README](README.md) introduces this folder and lists no records, so no index is
+maintained by hand.
 
-`decision-makers` identifies the accountable decision authority; its presence
-does not establish approval. `consulted` names actual consultation participants.
-`informed` names the maintainer-designated audience kept up to date through
-one-way communication. NestedSet requires exactly
-`informed: ["@doka-labs/core-maintainers"]`. An entry does not prove notification
-delivery, consultation, or approval. `consulted` remains empty when no actual
-consultation participant has been designated.
+## Files and identifiers
 
-## Identity and source bytes
+- Files use `D-NNN-lowercase-version-safe-slug.md`. The slug contains only
+  ASCII lowercase letters, digits, hyphens, and version dots. The file name,
+  the metadata `id`, and the H1 `# D-NNN -- Short decision title` agree.
+- IDs start at `D-001`, are unique and contiguous, and are never reassigned or
+  renumbered once they are part of the repository history.
+- Records use ASCII, LF line endings, and a final newline. Every heading is
+  preceded by a blank line.
 
-- Files MUST use `D-NNN-lowercase-version-safe-slug.md` directly in this directory.
-  Slugs permit lowercase letters, digits, single dashes, and version dots.
-- IDs MUST be unique and contiguous from D-001. Filename, metadata, and H1 MUST
-  agree. Never renumber a merged record.
-- Source MUST use ASCII, LF, and a final newline. Control characters other than
-  tabs and line breaks are forbidden.
-- The H1 MUST be `# D-NNN -- Short decision title`. Titles MUST NOT contain
-  inline Markdown markup that would make the navigation table ambiguous.
-- Fixed headings MUST occur exactly once, at the levels below, in order, with
-  a blank line before each heading. Fenced examples are not section headings.
+## Metadata
 
-## Flat metadata
-
-Every ADR MUST begin with these thirteen keys in this exact order:
+Each record starts with these thirteen flat YAML keys, in this order:
 
 ```yaml
 ---
 id: D-NNN
 status: proposed
 date: YYYY-MM-DD
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Full name"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
-scope: "Bounded decision scope"
+scope: "Clearly bounded decision question"
 supersedes: []
 superseded-by: []
 amends: []
@@ -68,44 +57,33 @@ doka-profile-version: "1.0"
 ---
 ```
 
-The intentionally restricted grammar supports one scalar or one inline list per
-key, without nested YAML, comments, aliases, tags, or undeclared keys. Scalars
-are nonempty double-quoted JSON-compatible strings or plain text consisting of
-letters, digits, spaces, periods, underscores, and dashes. Lists contain unique
-scalar elements separated by commas. Quoted strings may contain punctuation.
-`scope` and `decision-makers` MUST be nonempty. Relationship lists contain only
-D-NNN IDs. Dates MUST be real calendar dates in the exact displayed format.
-`date` is the last update date and MUST equal the final dated Decision History
-entry. The first history entry retains the original recording date.
+- Every key occurs exactly once. Further keys may follow the thirteen keys.
+  They add information and never repeat or change the meaning of a key or
+  section of this profile or of MADR 4.0.0. Each of the thirteen keys is
+  written on one line. The title appears in the H1, not in the metadata.
+- `id`, `status`, `date`, `scope`, `madr-version`, and `doka-profile-version`
+  are non-empty scalar values. `madr-version` is `"4.0.0"` and
+  `doka-profile-version` is `"1.0"`.
+- `date` is a valid calendar date in the form `YYYY-MM-DD`: the date the
+  decision was last updated, as in MADR 4.0.0. It equals the date of the last
+  `Decision History` entry; the recording date stays in the first entry.
+- The participant and relationship keys are single-line lists of unique
+  entries. `decision-makers` names the actually accountable people and is
+  never empty. `consulted` names actually consulted people and stays empty
+  otherwise. `informed` names the intended audience and proves neither
+  agreement nor a completed notification. Repositories of doka-labs name
+  `"@doka-labs/core-maintainers"`; another project names its own audience or
+  leaves the list empty.
+- Relationship lists contain only record IDs and may be empty.
+- The metadata block is the only source of current metadata. Status, date, and
+  scope are not repeated as a labeled block in the body.
 
-Front matter is the only current metadata store. The body MUST NOT repeat
-labeled status, date, or scope, or preserve an original-record-metadata block.
-Historical changes belong under Decision History.
+## Sections
 
-## Status and history
-
-| Status | Meaning |
-| --- | --- |
-| proposed | Open for review; not authoritative |
-| accepted | Approved by the accountable owner; confirmation may still be pending |
-| implemented | Accepted and confirmed against implementation evidence |
-| rejected | Reviewed and declined before becoming authoritative |
-| deprecated | Historically relevant but no longer recommended |
-| superseded | Replaced by a named successor decision |
-
-Legal transitions are `proposed -> accepted`, `proposed -> rejected`,
-`accepted -> implemented`, and `accepted` or `implemented` to `deprecated` or
-`superseded`. Metadata contains the final state of the recorded history.
-
-Every history entry MUST be a dated bullet. The first MUST use the original
-recording date and `Decision recorded with status proposed.`. Later status changes
-MUST use exactly `Status changed from <old> to <new>.`; explanations belong in
-separate dated entries. Dates MUST be nondecreasing. Ordinary dated entries may
-record implementation, confirmation evidence, amendments, or reasons without
-inventing a state transition. Later edits add a dated event and update metadata
-`date`; they do not replace the original recording or acceptance events.
-
-## Full section contract
+Every record contains each of these sections exactly once, at the shown level
+and in this order. Further sections may be added; they never replace a section
+of this profile or change its meaning. Headings inside example code blocks do
+not count.
 
 ```text
 ## Context and Problem Statement
@@ -124,82 +102,133 @@ inventing a state transition. Later edits add a dated event and update metadata
 ### Sources
 ```
 
-Every fixed section MUST have meaningful content. Pros and Cons of the Options
-contains the option subsections; its introductory paragraph is optional. At
-least two distinct, credible options MUST be listed as `- Exact option title`.
-Each option MUST have exactly one same-named H3 in the same order. Additional,
-duplicate, or incorrectly nested option headings are rejected.
+- Every required section has meaningful content.
+- At least two credible options are evaluated with real advantages and
+  disadvantages. Each option has exactly one H3 section with the same title, in
+  the order of `Considered Options`.
+- `Decision Outcome` states `Chosen option: "Exact option title", because ...`
+  with a title that matches an entry of `Considered Options`.
+- Each option and `Consequences` contain at least one `Good, because ...` and
+  one `Bad, because ...` entry. `Neutral, because ...` entries are allowed.
+  The entries may stand under headings of the record's own below the section,
+  such as one per kind of consequence. Reasons name concrete effects on the
+  decision drivers.
+- `Confirmation` describes reproducible checks with expected results and the
+  relevant negative and boundary cases. Planned checks and checks already
+  performed stay distinguishable. For trigger-dependent implementation it is
+  recorded whether the observable trigger has occurred; if it has, the
+  required confirmation procedure is applied and its result is recorded,
+  otherwise the pending state and the later procedure stay visible. Review
+  approval alone does not confirm an implementation.
+- `Re-evaluation Triggers` names concrete conditions for a new evaluation.
+- `Implementation References` links the repository artifacts that actually
+  exist. Pending implementation and evidence are stated as pending; paths that
+  do not exist are never presented as evidence.
+- Implementation details belong in `More Information` or
+  `Implementation References`, history belongs in `Decision History`.
 
-Decision Outcome MUST state `Chosen option: "Exact option title", because ...`.
-For a proposal, this is the author's proposed choice, not evidence of approval.
-Consequences and every option MUST each include both `- Good, because ...` and
-`- Bad, because ...`. Rejected alternatives deserve real benefits and costs.
+## Status
 
-Confirmation MUST name reproducible commands, tests, gates, or linked inspection
-paths with expected outcomes. Relevant negative cases MUST be included. A
-command written in an ADR is a procedure, not a claim it ran. Trigger-dependent
-confirmation MUST identify the observable trigger and the gate required when
-it fires. Re-evaluation triggers MUST identify an observable contract change.
+| Status | Meaning |
+| --- | --- |
+| `proposed` | Proposal under review; not yet binding. |
+| `accepted` | Accepted by the accountable people; required implementation confirmation may still be pending. |
+| `implemented` | Accepted and confirmed by suitable implementation evidence. |
+| `rejected` | Reviewed and declined before acceptance; was never binding. |
+| `deprecated` | Still historically relevant but no longer recommended. |
+| `superseded` | Replaced by at least one named successor. |
 
-## Links, relationships, and provenance
+Only these transitions are allowed:
 
-Implementation References MUST include concrete inline links to local evidence.
-Local links MUST resolve inside this repository, including after symlink and
-percent-escape resolution. Use relative paths without query strings. Inline
-Markdown links are supported; reference-style links are intentionally rejected
-so hidden link definitions cannot evade provenance checks. Link fragments are
-navigation hints; this validator checks the path, not Markdown anchor spelling.
+- `proposed -> accepted`
+- `proposed -> rejected`
+- `accepted -> implemented`
+- `accepted -> deprecated`
+- `accepted -> superseded`
+- `implemented -> deprecated`
+- `implemented -> superseded`
 
-Relations MUST name existing IDs, never themselves. `supersedes` /
-`superseded-by` and `amends` / `amended-by` MUST be reciprocal. A superseded
-record requires a successor; a successor requires the old record to have
-`superseded` status. Topical connections are ordinary local links, not invented
-amendments. Record relationship changes and their reason in decision history.
+Existing code, a compiler result, or a passing test does not grant approval. A
+rationale written afterwards for an existing implementation also requires an
+evidenced acceptance.
 
-External URLs MUST appear only under Sources. Every external entry MUST use:
+## Decision History
+
+The metadata holds the current state. `Decision History` records the
+recording, the evidenced acceptance, status changes, and significant later
+changes as dated list entries:
 
 ```text
-- [Primary source title](https://authoritative.example/path) (primary source; retrieved YYYY-MM-DD)
+- YYYY-MM-DD: Decision recorded with status proposed.
+- YYYY-MM-DD: Status changed from <old> to <new>.
+- YYYY-MM-DD: Rationale, review, or another evidenced event.
 ```
 
-Use actual retrieval dates and publishers authoritative for the specific claim:
-official specifications, vendor documentation, first-party source, or release
-records. Prefer version-pinned sources for versioned contracts. External links
-require HTTPS and MUST NOT contain credentials. Repository-only decisions MUST
-use exactly `- No external sources; repository evidence only.` and MUST NOT mix
-that marker with external entries.
+- The first entry reads `Decision recorded with status <status>.` with the
+  status the decision had when it was recorded; its date is the recording
+  date. The date of the last entry equals `date`.
+- All dates are valid and never decrease. Status changes use the shown phrase
+  exactly; further reasons may get their own dated entries. The chain of
+  status changes is complete and ends at the current metadata status.
+- Later changes never overwrite the recording date; they are added as events
+  with their own date, and `date` moves to the date of the new last entry.
+  Historical dates, approvals, and implementation states are never invented.
 
-The mechanical check verifies provenance syntax, dates, and placement. Human
-review MUST still check source authority, claim support, credible alternatives,
-and whether consultation or acceptance actually happened.
+## Relationships
 
-## Tooling and document validation
+- Actual replacements and amendments use the reciprocal relationships
+  `supersedes` / `superseded-by` and `amends` / `amended-by`. Every ID resolves
+  to an existing record; self-references are not allowed.
+- A replacement sets the old record to `superseded` and names its successor in
+  `superseded-by`. Every `superseded` record names at least one successor.
+- `amends` extends a record that remains valid and does not change its status
+  by itself. Both sides of a relationship and their histories are maintained
+  together. Content changes get a history entry.
+- Ordinary topical references stay plain relative links and never create an
+  invented amendment or replacement.
 
-Run `eng/validate-adrs.sh` for read-only validation. The manually maintained
-README links every admitted record once and states its decision in one sentence.
-It MUST NOT duplicate mutable status, date, or relationship metadata. There is
-no generated JSON index or document-writing mode. An empty corpus, a missing or
-duplicate record link, malformed record, or unresolved local link fails validation.
+## Sources and references
 
-The implementation is [one standard-library Python module](../../eng/quality/adr.py)
-behind a [stable shell entry point](../../eng/validate-adrs.sh). Maintainers run
-this document check separately; CI and release qualification do not invoke it.
-This does not add a Python invocation to consumer MSBuild or a shipping dependency.
-Run fixture regressions with `python3 -m unittest discover -s eng/quality/tests -p test_adrs.py`.
-Unknown command options and missing option values fail with usage exit code 2;
-corpus failures return 1 with diagnostics. Checks do not execute ADR commands,
-fetch external links, or establish semantic approval.
+- External claims are checked against suitable primary sources. External URLs
+  appear only under `Sources`, each with title, address, primary-source
+  marker, and the actual retrieval date. A link is written inline or by
+  reference; both forms may be used in one record:
 
-## Attribution
+  ```text
+  - [MADR 4.0.0 full template](https://github.com/adr/madr/blob/4.0.0/template/adr-template.md) (primary source; retrieved 2026-11-17)
+  - [MADR 4.0.0 full template][madr-template] (primary source; retrieved 2026-11-17)
 
-The template structure is adapted from MADR 4.0.0 using its CC0-1.0 alternative;
-project-specific prose follows the [repository license](../../LICENSE).
-This attribution does not imply upstream endorsement. Doka's stricter profile
-does not require a validator or an additional CI gate. The existing optional
-checker is documented independently of the decision format.
+  [madr-template]: https://github.com/adr/madr/blob/4.0.0/template/adr-template.md
+  ```
 
-Primary upstream sources, retrieved 2026-09-19:
+- A label is defined exactly once and every definition is used. A definition
+  that carries an external URL stands under `Sources` and belongs to an entry
+  there. Text outside `Sources` may cite a source by its label; the URL itself
+  still appears only under `Sources`.
+- After the retrieval date an entry may say in words what the source shows
+  and what it does not. It names no further URL; a second source gets an
+  entry of its own.
 
-- [MADR 4.0.0 full template](https://github.com/adr/madr/blob/4.0.0/template/adr-template.md)
-- [MADR 4.0.0 license](https://github.com/adr/madr/blob/4.0.0/LICENSE)
-- [MADR 4.0.0 changelog](https://github.com/adr/madr/blob/4.0.0/CHANGELOG.md)
+- Versioned contracts use correspondingly versioned sources. The retrieval date
+  is the date the claim was checked and is distinct from the recording date. A
+  source must be authoritative for the specific claim; following the format
+  alone does not confirm the claim.
+- Records based only on repository evidence use exactly this entry and nothing
+  else under `Sources`:
+
+  ```text
+  - No external sources; repository evidence only.
+  ```
+
+- Local implementation and test evidence appears under
+  `Implementation References` as resolvable relative repository links.
+- Every record is understandable and verifiable from this repository alone.
+  Repository references use relative paths that resolve inside the repository.
+  The only external references are publicly reachable primary sources. An
+  external URL uses HTTPS, names a host, and carries no credentials.
+
+## Upstream basis
+
+The section structure follows MADR 4.0.0, used under its CC0-1.0 alternative.
+The additional rules above are project requirements and are not attributed to
+the unmodified upstream template.

@@ -18,30 +18,51 @@ public class UserGroupChainBenchmarks : IDatabaseBenchmark, IAsyncDisposable
 
     /// <summary>Gets or sets the actual persisted group population, including nine management levels.</summary>
     [ParamsSource(nameof(NodeCounts))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Nodes { get; set; }
 
     /// <summary>Gets or sets the measured auxiliary branch's deterministic persisted shape.</summary>
     [ParamsSource(nameof(Shapes))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkShape Shape { get; set; }
 
     /// <summary>Gets or sets the single actual group tree; user hierarchies are separate application payload.</summary>
     [Params(1)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Trees { get; set; }
 
     /// <summary>Gets or sets the empty tracker required for scalar chain execution.</summary>
     [Params(0)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Tracked { get; set; }
 
     /// <summary>Gets or sets the exact requested hop count, fan-out, or explicit termination profile.</summary>
     [ParamsSource(nameof(Profiles))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkChainProfile Profile { get; set; }
 
     /// <summary>Gets or sets explicit membership re-expansion instead of original-cursor continuation.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool ReExpandMemberships { get; set; }
 
     /// <summary>Gets or sets current-subject routing instead of retaining the initial routing owner.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool CurrentSubjectRouting { get; set; }
 
     /// <summary>Gets the unchanged launcher's explicit physical group populations.</summary>
@@ -57,21 +78,20 @@ public class UserGroupChainBenchmarks : IDatabaseBenchmark, IAsyncDisposable
     internal SupervisorChainResult Result => _result ?? throw new InvalidOperationException("The chain did not run.");
 
     /// <summary>Gets seeded identities only for deterministic functional verification outside measurement.</summary>
-    internal ChainBenchmarkFixture Data =>
-        _data ?? throw new InvalidOperationException("Prepare the chain dataset first.");
+    internal ChainBenchmarkFixture Data
+        => _data ?? throw new InvalidOperationException("Prepare the chain dataset first.");
 
     /// <summary>Gets the actual sample context for adversarial untimed benchmark contract tests.</summary>
-    internal UserGroupContext Context =>
-        _context ?? throw new InvalidOperationException("Initialize the chain benchmark first.");
+    internal UserGroupContext Context
+        => _context ?? throw new InvalidOperationException("Initialize the chain benchmark first.");
 
     /// <summary>Creates the exact routing request without mutating an earlier result or frontier.</summary>
-    internal SupervisorChainRequest Request =>
-        Data.Request with
-        {
-            RoutingOrigin = CurrentSubjectRouting
-                ? RoutingOrigin.CurrentSubject
-                : RoutingOrigin.InitialSubject,
-        };
+    internal SupervisorChainRequest Request => Data.Request with
+    {
+        RoutingOrigin = CurrentSubjectRouting
+            ? RoutingOrigin.CurrentSubject
+            : RoutingOrigin.InitialSubject,
+    };
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -188,11 +208,14 @@ public class UserGroupChainBenchmarks : IDatabaseBenchmark, IAsyncDisposable
                 .Select(branch => $"{branch.Status}:{branch.InitialGroupId}|"
                     + string.Join(
                         "/",
-                        branch.Hops.Select(hop =>
-                            $"{hop.Number}:{hop.InitialUserId}:{hop.InitialGroupId}:{hop.InitialTreeId}:"
+                        branch.Hops.Select(hop
+                            => $"{hop.Number}:{hop.InitialUserId}:{hop.InitialGroupId}:{hop.InitialTreeId}:"
                             + $"{hop.Evidence.TenantId}:{hop.Evidence.SourceUserId}:{hop.Evidence.StartGroupId}:"
                             + $"{hop.Evidence.StartTreeId}:{hop.Evidence.FoundGroupId}:{hop.Evidence.CandidateUserId}:"
                             + $"{hop.Evidence.Distance}:{hop.Evidence.LeadershipPriority}")))
                 .Order(StringComparer.Ordinal))
+
+        // WHY: The fluent projection stays an explicit materialization instead of a spread.
+        // ReSharper disable once UseCollectionExpression
         .ToArray();
 }

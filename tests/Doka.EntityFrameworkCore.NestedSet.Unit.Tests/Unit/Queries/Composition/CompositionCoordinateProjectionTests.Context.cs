@@ -8,14 +8,14 @@ public sealed partial class CompositionCoordinateProjectionTests
 {
     /// <summary>Creates metadata-only SQLite options with the actual nested-set model conventions.</summary>
     private static DbContextOptionsBuilder<CoordinateContext> CoordinateOptions()
-        => new DbContextOptionsBuilder<CoordinateContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        => new DbContextOptionsBuilder<CoordinateContext>().UseSqlite(
+            "Data Source=:memory:",
+            provider => provider.UseNestedSets());
 
     /// <summary>Owns the model cache so the weak-lifetime test does not exercise EF's global provider cache.</summary>
     private static ServiceProvider CoordinateServices(
         DbContextOptionsBuilder<CoordinateContext> options
-    )
-        => CoordinateServices(options.Options);
+    ) => CoordinateServices(options.Options);
 
     /// <summary>Isolates provider services for both structural selector and direct projection test contexts.</summary>
     private static ServiceProvider CoordinateServices(
@@ -60,9 +60,7 @@ public sealed partial class CompositionCoordinateProjectionTests
     {
         var method = root
             .GetType()
-            .GetMethod(
-                "AncestorIndexCoordinates",
-                BindingFlags.NonPublic | BindingFlags.Instance)!;
+            .GetMethod("AncestorIndexCoordinates", BindingFlags.NonPublic | BindingFlags.Instance)!;
 
         var query = Assert.IsAssignableFrom<IQueryable>(method.Invoke(root, [nodes, includeNonLeaf]));
         var select = Assert.IsAssignableFrom<MethodCallExpression>(query.Expression);
@@ -78,8 +76,7 @@ public sealed partial class CompositionCoordinateProjectionTests
         var options = CoordinateOptions();
         using var provider = CoordinateServices(options);
         using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         _ = Coordinates(context, CoordinateContext.Scoped, includeNonLeaf: true);
@@ -102,8 +99,7 @@ public sealed partial class CompositionCoordinateProjectionTests
         var options = CoordinateOptions();
         using var provider = CoordinateServices(options);
         using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         _ = Coordinates(context, CoordinateContext.Scoped, includeNonLeaf: true);
@@ -135,16 +131,16 @@ public sealed partial class CompositionCoordinateProjectionTests
     /// <summary>Maps the same CLR property bag with independent role names and one shadow-role entity.</summary>
     private sealed class CoordinateContext : DbContext
     {
-        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
-        public CoordinateContext(
-            DbContextOptions<CoordinateContext> options
-        ) : base(options) { }
-
         /// <summary>Names a scope-partitioned mapping with renamed interval properties.</summary>
         internal const string Scoped = "ScopedCoordinates";
 
         /// <summary>Names an unscoped mapping with a different role layout.</summary>
         internal const string Unscoped = "UnscopedCoordinates";
+
+        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
+        public CoordinateContext(
+            DbContextOptions<CoordinateContext> options
+        ) : base(options) { }
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -266,14 +262,15 @@ public sealed partial class CompositionCoordinateProjectionTests
     /// <summary>Leaves structural roles in shadow storage while retaining an ordinary collection.</summary>
     private sealed class CoordinateNode
     {
-        /// <summary>Gets or sets the visible application identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the visible application identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets the application-owned collection used by deferred composition.</summary>
         public List<CoordinateItem> Items { get; } = [];
     }
 
     /// <summary>Provides an application payload that cannot be moved into structural coordinate projection.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CoordinateItem
     {
         /// <summary>Gets or sets the payload identity.</summary>

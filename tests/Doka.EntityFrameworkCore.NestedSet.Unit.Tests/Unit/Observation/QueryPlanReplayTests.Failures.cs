@@ -29,21 +29,14 @@ public sealed partial class QueryPlanReplayTests
                 .NewGuid()
                 .ToString("N");
 
-        var directory = Environment.GetEnvironmentVariable("DOKA_NESTEDSET_QUERY_PLAN_DIR")
-            ?? Path.Combine(Path.GetTempPath(), "doka-nestedset-query-plans");
+        var directory = QueryPlanTestSupport.EvidenceDirectory;
 
         var path = Path.Combine(directory, "PostgreSql-composition-capacity-failed-" + profile + ".txt");
 
         try
         {
             // Act
-            await CompositionCapacityProfiles.RetainFailureAsync(
-                context,
-                "PostgreSql",
-                profile,
-                probe,
-                original,
-                1);
+            await CompositionCapacityProfiles.RetainFailureAsync(context, "PostgreSql", profile, probe, original, 1);
 
             var evidence = await File.ReadAllTextAsync(path, CancellationToken.None);
 

@@ -269,6 +269,7 @@ public sealed class SignalMaterializationBenchmarkTests
 
         CapturePort[] sources = [CapturePort.Sweep, CapturePort.Pulse, CapturePort.Burst];
         var expected = new SignalReportCell[cells];
+
         // WHY: Each flat slot independently determines its expected anchor, channel and capture port.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery

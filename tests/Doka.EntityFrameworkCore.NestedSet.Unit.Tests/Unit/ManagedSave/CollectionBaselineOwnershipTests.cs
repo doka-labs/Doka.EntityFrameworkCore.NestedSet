@@ -176,8 +176,9 @@ public sealed partial class CollectionBaselineOwnershipTests
         Assert.Same(collection, owner.Dependents);
         Assert.Collection(owner.Dependents, value => Assert.Same(first, value), value => Assert.Same(second, value));
 
-        var members =
-            Assert.IsType<ISet<object>>(ownerBefore.GetRelationshipSnapshotValue(navigation), exactMatch: false);
+        var members = Assert.IsType<ISet<object>>(
+            ownerBefore.GetRelationshipSnapshotValue(navigation),
+            exactMatch: false);
 
         Assert.Equal(2, members.Count);
         Assert.Contains(first, members);
@@ -288,16 +289,18 @@ public sealed partial class CollectionBaselineOwnershipTests
             value => Assert.Same(first, value),
             value => Assert.Same(second, value));
 
-        var restoredSelected =
-            Assert.IsType<ISet<object>>(selectedUpdate.GetRelationshipSnapshotValue(navigation), exactMatch: false);
+        var restoredSelected = Assert.IsType<ISet<object>>(
+            selectedUpdate.GetRelationshipSnapshotValue(navigation),
+            exactMatch: false);
 
         Assert.Equal(2, restoredSelected.Count);
         Assert.Contains(first, restoredSelected);
         Assert.Contains(second, restoredSelected);
         Assert.DoesNotContain(input, restoredSelected);
 
-        var restoredInitial =
-            Assert.IsType<ISet<object>>(initialUpdate.GetRelationshipSnapshotValue(navigation), exactMatch: false);
+        var restoredInitial = Assert.IsType<ISet<object>>(
+            initialUpdate.GetRelationshipSnapshotValue(navigation),
+            exactMatch: false);
 
         Assert.Same(initialMember, Assert.Single(restoredInitial));
         Assert.Equal(EntityState.Detached, entry.State);

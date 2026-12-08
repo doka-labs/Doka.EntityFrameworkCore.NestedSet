@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Update;
-using ProbeOwner = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeOwner;
-using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.SnapshotContext;
+using ProbeOwner = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeOwner;
+using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.SnapshotContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -29,7 +29,7 @@ public sealed class PersistedRelationshipClosureTests
         {
             var entities = Enumerable
                 .Range(1, nodes)
-                .Select(id => HierarchyChangeDetectionTests.CreateNode(id))
+                .Select(HierarchyChangeDetectionModel.CreateNode)
                 .ToArray();
 
             await context.AddRangeAsync(entities, CancellationToken.None);
@@ -41,7 +41,7 @@ public sealed class PersistedRelationshipClosureTests
                 .Select(id => new ProbeOwner { Id = id })
                 .ToArray();
 
-            context.AttachRange(owners);
+            context.AttachRange(owners.AsEnumerable());
 
             foreach (var owner in owners)
             {
@@ -85,7 +85,7 @@ public sealed class PersistedRelationshipClosureTests
     {
         // Arrange
         await using var context = new SnapshotContext();
-        var node = HierarchyChangeDetectionTests.CreateNode(2);
+        var node = HierarchyChangeDetectionModel.CreateNode(2);
         var owner = new ProbeOwner { Id = node.Scope };
         context.Attach(owner);
         var entry = context.Attach(node);
@@ -96,10 +96,9 @@ public sealed class PersistedRelationshipClosureTests
         var navigation = update.EntityType.FindNavigation(nameof(ProbeOwner.ScopeNodes))!;
 
         // WHY: Bind the existing journal operation once; the test exercises the same already-captured native owner.
-        var capture = typeof(NestedSetCollectionBaseline).GetMethod(
-                "Capture",
-                BindingFlags.Instance | BindingFlags.NonPublic)!
-            .CreateDelegate<Action<IUpdateEntry, INavigation, HashSet<object>?>>(baseline);
+        var capture =
+            typeof(NestedSetCollectionBaseline).GetMethod("Capture", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .CreateDelegate<Action<IUpdateEntry, INavigation, HashSet<object>?>>(baseline);
 
         var members = owner.ScopeNodes.ToArray();
 

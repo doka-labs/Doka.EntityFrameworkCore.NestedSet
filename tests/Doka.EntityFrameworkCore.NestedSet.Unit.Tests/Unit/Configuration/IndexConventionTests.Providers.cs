@@ -60,7 +60,7 @@ public sealed partial class IndexConventionTests
             entity
                 .GetIndexes()
                 .Where(index => index.Properties.Count > 2),
-            index => Assert.Equal(nameof(VariableNode<string>.TreeId), index.Properties[1].Name));
+            index => Assert.Equal(nameof(VariableNode<>.TreeId), index.Properties[1].Name));
 
         Assert.Contains(
             binary
@@ -186,12 +186,12 @@ public sealed partial class IndexConventionTests
             .FindEntityType(typeof(VariableNode<string>))!;
 
         // Assert
-        Assert.Equal(96, entity.FindProperty(nameof(VariableNode<string>.Key))!.GetMaxLength());
-        Assert.Equal(96, entity.FindProperty(nameof(VariableNode<string>.Parent))!.GetMaxLength());
-        Assert.Equal(48, entity.FindProperty(nameof(VariableNode<string>.Scope))!.GetMaxLength());
-        Assert.Equal(collation, entity.FindProperty(nameof(VariableNode<string>.Key))!.GetCollation());
-        Assert.Equal(collation, entity.FindProperty(nameof(VariableNode<string>.Parent))!.GetCollation());
-        Assert.Equal(collation, entity.FindProperty(nameof(VariableNode<string>.Scope))!.GetCollation());
+        Assert.Equal(96, entity.FindProperty(nameof(VariableNode<>.Key))!.GetMaxLength());
+        Assert.Equal(96, entity.FindProperty(nameof(VariableNode<>.Parent))!.GetMaxLength());
+        Assert.Equal(48, entity.FindProperty(nameof(VariableNode<>.Scope))!.GetMaxLength());
+        Assert.Equal(collation, entity.FindProperty(nameof(VariableNode<>.Key))!.GetCollation());
+        Assert.Equal(collation, entity.FindProperty(nameof(VariableNode<>.Parent))!.GetCollation());
+        Assert.Equal(collation, entity.FindProperty(nameof(VariableNode<>.Scope))!.GetCollation());
     }
 
     /// <summary>Configures all structural roles before the variable-length primary key becomes known.</summary>
@@ -217,28 +217,28 @@ public sealed partial class IndexConventionTests
     private sealed class VariableNode<TKey>
         where TKey : class
     {
-        /// <summary>Gets or sets the explicitly selected primary key.</summary>
-        public TKey Key { get; set; } = null!;
+        /// <summary>Gets or initializes the explicitly selected primary key.</summary>
+        public TKey Key { get; init; } = null!;
 
-        /// <summary>Gets or sets the forest scope.</summary>
-        public TKey Scope { get; set; } = null!;
+        /// <summary>Gets or initializes the forest scope.</summary>
+        public TKey Scope { get; init; } = null!;
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional parent key.</summary>
-        public TKey? Parent { get; set; }
+        /// <summary>Gets or initializes the optional parent key.</summary>
+        public TKey? Parent { get; init; }
 
-        /// <summary>Gets or sets the left coordinate.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left coordinate.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right coordinate.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right coordinate.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the persisted depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the persisted depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 }

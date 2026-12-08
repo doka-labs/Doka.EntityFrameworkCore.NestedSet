@@ -1,6 +1,5 @@
-using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyContext;
-using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyItem;
-using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyPayload;
+using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyContext;
+using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyPayload;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -167,7 +166,7 @@ public sealed partial class ComplexRecoveryCompositionTests
         var parent = entry
             .ComplexCollection(nameof(TopologyPayload.Rows))[0];
 
-        var leaves = parent.ComplexCollection(nameof(TopologyItem.Leaves));
+        var leaves = parent.ComplexCollection(nameof(ComplexTopologyRollbackModel.TopologyItem.Leaves));
         ComplexElementEntry[] retained = [parent, leaves[0], leaves[1]];
 
         // WHY: Removing after detection leaves real native callback identities behind an absent CLR path.
@@ -195,10 +194,9 @@ public sealed partial class ComplexRecoveryCompositionTests
     /// <summary>Retains callback identity before rollback invalidates callback-created entry handles.</summary>
     private static object[] CallbackIdentities(
         IEnumerable<ComplexElementEntry> entries
-    )
-        => entries
-            .Select(element => s_memberOwner.GetValue(element.Property("Text"))!)
-            .ToArray();
+    ) => entries
+        .Select(element => s_memberOwner.GetValue(element.Property("Text"))!)
+        .ToArray();
 
     /// <summary>Checks both cache lanes without querying invalidated callback entry handles.</summary>
     private static void AssertUnregisteredCallbacks(

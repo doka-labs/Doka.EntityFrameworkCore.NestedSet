@@ -11,7 +11,9 @@ public static class PostgresNestedSetOptionsBuilderExtensions
     /// Enables the hierarchy engine through the selected native provider builder.
     /// </summary>
     /// <param name="optionsBuilder">The native provider options builder being configured.</param>
-    extension(NpgsqlDbContextOptionsBuilder optionsBuilder)
+    extension(
+        NpgsqlDbContextOptionsBuilder optionsBuilder
+    )
     {
         /// <summary>Registers the common hierarchy engine and its matching Postgres adapter.</summary>
         /// <returns>The same native provider builder for further configuration.</returns>

@@ -80,7 +80,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        Type[] types = [ typeof(ProviderFixture<DiscoveryOnlyResource, SqlServerEngine>) ];
+        Type[] types = [typeof(ProviderFixture<DiscoveryOnlyResource, SqlServerEngine>)];
         var method = CreateTestMethod("SqlServer", nameof(DiscoveryProbe.ConditionalInline), types);
         var options = CreateDiscoveryOptions(preEnumerate);
         var attribute = Assert.Single(method.FactAttributes);

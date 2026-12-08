@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The SQL Server adapter package, as an application references it. -->
+  <ItemGroup Label="Shared public-contract probe">
+    <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Source" Condition="'$(NestedSetPackageConsumerMode)' == 'Source'">
+    <ProjectReference Include="../../../src/Doka.EntityFrameworkCore.NestedSet.SqlServer/Doka.EntityFrameworkCore.NestedSet.SqlServer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package qualification" Condition="'$(NestedSetPackageConsumerMode)' == 'Package'">
+    <PackageReference Include="Doka.EntityFrameworkCore.NestedSet.SqlServer" Version="[$(NestedSetPackageVersion)]" />
+  </ItemGroup>
+
+</Project>

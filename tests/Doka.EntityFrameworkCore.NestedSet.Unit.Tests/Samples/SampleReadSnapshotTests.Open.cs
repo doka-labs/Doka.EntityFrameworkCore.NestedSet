@@ -95,11 +95,10 @@ public sealed partial class SampleReadSnapshotTests
     }
 
     /// <summary>Fails only after the real physical open, before EF finishes recording that open.</summary>
-    private sealed class FailingSnapshotOpenNotification
-        : DbConnectionInterceptor
+    private sealed class FailingSnapshotOpenNotification : DbConnectionInterceptor
     {
-        private readonly CancellationTokenSource _stop;
         private readonly bool _cancel;
+        private readonly CancellationTokenSource _stop;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public FailingSnapshotOpenNotification(

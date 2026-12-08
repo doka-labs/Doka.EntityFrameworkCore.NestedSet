@@ -114,11 +114,17 @@ public abstract class GuidBinaryStorageTestBase : ProviderTest
         Assert.All(
             new[] { nameof(root.Id), nameof(root.Scope), nameof(root.TreeId), nameof(root.ParentId) },
             name => Assert.Equal(
-                converted ? "varbinary(16)" : "binary(16)",
+                converted
+                    ? "varbinary(16)"
+                    : "binary(16)",
                 entity.FindProperty(name)!.GetColumnType()));
 
         var mapping = entity.FindProperty(nameof(root.Id))!.GetRelationalTypeMapping();
-        Assert.Equal(converted ? typeof(byte[]) : typeof(Guid), mapping.Converter?.ProviderClrType ?? typeof(Guid));
+        Assert.Equal(
+            converted
+                ? typeof(byte[])
+                : typeof(Guid),
+            mapping.Converter?.ProviderClrType ?? typeof(Guid));
     }
 
     /// <summary>Scalar and JSON rowsets preserve exact identities and roll back their reservations.</summary>
@@ -146,12 +152,18 @@ public abstract class GuidBinaryStorageTestBase : ProviderTest
             .Range(0, count)
             .Select(index => (INestedSetTreeLockRequest)new NestedSetTreeLockRequest<Guid, Guid>(
                 entity,
-                index == 1 ? otherScope : scope,
-                index < 2 ? firstTree : Guid.NewGuid(),
+                index == 1
+                    ? otherScope
+                    : scope,
+                index < 2
+                    ? firstTree
+                    : Guid.NewGuid(),
                 NestedSetTreeLockMode.New))
             .ToArray();
 
-        var registry = NestedSetTreeRegistryMapping.For(entity).Registry;
+        var registry = NestedSetTreeRegistryMapping.For(entity)
+            .Registry;
+
         var query = context
             .Set<NestedSetTreeRegistry>(registry.Name)
             .AsNoTracking()
@@ -176,10 +188,18 @@ public abstract class GuidBinaryStorageTestBase : ProviderTest
         await transaction.RollbackAsync(cancellationToken);
 
         // Assert
-        var expected = requests.Select(request => ((Guid)request.ScopeValue!, (Guid)request.TreeIdValue)).ToHashSet();
+        var expected = requests
+            .Select(request => ((Guid)request.ScopeValue!, (Guid)request.TreeIdValue))
+            .ToHashSet();
+
         Assert.Equal(count, actual.Length);
         Assert.True(expected.SetEquals(actual.Select(row => (row.Scope, row.TreeId))));
-        Assert.Equal(count == 256 ? 2 : 0, jsonCommands);
+        Assert.Equal(
+            count == 256
+                ? 2
+                : 0,
+            jsonCommands);
+
         Assert.Equal(0, await query.CountAsync(cancellationToken));
         _output.WriteLine(
             $"Engine={Engine}; converted={converted}; identities={count}; JSON_TABLE commands={jsonCommands}; "
@@ -211,11 +231,15 @@ public abstract class GuidBinaryStorageTestBase : ProviderTest
             .Select(index => (INestedSetTreeLockRequest)new NestedSetTreeLockRequest<Guid, Guid>(
                 entity,
                 scope,
-                index < 2 ? duplicate : Guid.NewGuid(),
+                index < 2
+                    ? duplicate
+                    : Guid.NewGuid(),
                 NestedSetTreeLockMode.New))
             .ToArray();
 
-        var registry = NestedSetTreeRegistryMapping.For(entity).Registry;
+        var registry = NestedSetTreeRegistryMapping.For(entity)
+            .Registry;
+
         probe.Reset();
 
         // Act
@@ -225,9 +249,18 @@ public abstract class GuidBinaryStorageTestBase : ProviderTest
             cancellationToken));
 
         // Assert
-        Assert.Equal(NestedSetErrorCode.InvalidImport, Assert.IsType<NestedSetException>(failure).Code);
+        Assert.Equal(
+            NestedSetErrorCode.InvalidImport,
+            Assert.IsType<NestedSetException>(failure)
+                .Code);
+
         Assert.Equal(1, probe.CommandCount);
-        Assert.Equal(count == 256 ? 1 : 0, probe.JsonRowsetCommands);
+        Assert.Equal(
+            count == 256
+                ? 1
+                : 0,
+            probe.JsonRowsetCommands);
+
         Assert.Equal(
             0,
             await context

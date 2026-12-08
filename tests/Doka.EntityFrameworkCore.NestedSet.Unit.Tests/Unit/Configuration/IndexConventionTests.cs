@@ -34,8 +34,7 @@ public sealed partial class IndexConventionTests
         var model = new ModelBuilder();
         var entity = model.Entity<IndexNode>();
         entity.HasKey(node => node.Key);
-        var existing = entity
-            .HasIndex(
+        var existing = entity.HasIndex(
                 node => new
                 {
                     node.Scope,
@@ -185,8 +184,7 @@ public sealed partial class IndexConventionTests
         var model = new ModelBuilder();
         var entity = model.Entity<IndexNode>();
         entity.HasKey(node => node.Key);
-        var existing = entity
-            .HasIndex(node => new
+        var existing = entity.HasIndex(node => new
             {
                 node.Scope,
                 node.TreeId,
@@ -259,34 +257,34 @@ public sealed partial class IndexConventionTests
     /// <summary>Provides alternate key and scope properties for model-ordering regressions.</summary>
     private sealed class IndexNode
     {
-        /// <summary>Gets or sets the explicitly selected primary key.</summary>
-        public int Key { get; set; }
+        /// <summary>Gets or initializes the explicitly selected primary key.</summary>
+        public int Key { get; init; }
 
-        /// <summary>Gets or sets an alternative primary key.</summary>
-        public int OtherKey { get; set; }
+        /// <summary>Gets or initializes an alternative primary key.</summary>
+        public int OtherKey { get; init; }
 
-        /// <summary>Gets or sets the first forest scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the first forest scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the alternative forest scope.</summary>
-        public int OtherScope { get; set; }
+        /// <summary>Gets or initializes the alternative forest scope.</summary>
+        public int OtherScope { get; init; }
 
-        /// <summary>Gets or sets the tree identity within either configured scope.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the tree identity within either configured scope.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional parent key.</summary>
-        public int? Parent { get; set; }
+        /// <summary>Gets or initializes the optional parent key.</summary>
+        public int? Parent { get; init; }
 
-        /// <summary>Gets or sets the left coordinate.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left coordinate.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right coordinate.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right coordinate.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the persisted depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the persisted depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 }

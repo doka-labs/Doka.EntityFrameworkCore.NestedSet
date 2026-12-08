@@ -23,7 +23,31 @@ internal static class Program
     )
     {
         using var cancellation = new SampleCancellation();
-        var cancellationToken = cancellation.Token;
+
+        return await RunAsync(args, Console.Out, Console.Error, null, cancellation.Token);
+    }
+
+    /// <summary>Runs one invocation using caller-owned output and an explicit optional SQLite directory.</summary>
+    /// <param name="args">The sample options shown by --help.</param>
+    /// <param name="output">The writer receiving the endpoint and completion lines.</param>
+    /// <param name="error">The writer receiving failures without changing the process console.</param>
+    /// <param name="sqliteDirectory">The owned SQLite directory, or null for the documented console default.</param>
+    /// <param name="cancellationToken">Cancels forward work while preserving required resource cleanup.</param>
+    /// <returns>Zero on success, one on failure, or 130 when the invocation is canceled.</returns>
+
+    // WHY: The sample tests call this entry point; the FileSystem package consumer links this file without them.
+    // ReSharper disable once MemberCanBePrivate.Global
+    internal static async Task<int> RunAsync(
+        string[] args,
+        TextWriter output,
+        TextWriter error,
+        string? sqliteDirectory,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(error);
 
         try
         {
@@ -36,8 +60,14 @@ internal static class Program
                 return 0;
             }
 
-            var configuration = SampleDatabaseConfiguration.Create("filesystem", command.Provider);
-            await SampleConsole.WriteLineAsync(configuration.Description, cancellationToken);
+            await using var server = await SampleServer.StartAsync(command.Provider, cancellationToken);
+            var configuration = SampleDatabaseConfiguration.Create(
+                "filesystem",
+                command.Provider,
+                server.ConnectionString,
+                sqliteDirectory);
+
+            await SampleConsole.WriteLineAsync(output, configuration.Description, cancellationToken);
 
             if (command.Inspect)
             {
@@ -70,6 +100,7 @@ internal static class Program
             }
 
             await SampleConsole.WriteLineAsync(
+                output,
                 "Selected FileSystem scenarios passed. Results remain stored; use --inspect to view them.",
                 cancellationToken);
 
@@ -77,7 +108,7 @@ internal static class Program
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            await Console.Error.WriteLineAsync(
+            await error.WriteLineAsync(
                 "FileSystem canceled; persisted results remain available.".AsMemory(),
                 CancellationToken.None);
 
@@ -88,9 +119,7 @@ internal static class Program
             or DbException
             or IOException)
         {
-            await Console.Error.WriteLineAsync(
-                $"FileSystem failed: {exception.Message}".AsMemory(),
-                CancellationToken.None);
+            await error.WriteLineAsync($"FileSystem failed: {exception.Message}".AsMemory(), CancellationToken.None);
 
             return 1;
         }

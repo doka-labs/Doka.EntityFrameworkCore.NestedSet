@@ -1,7 +1,7 @@
 ---
 id: D-022
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Shared pull-request and release-candidate qualification jobs, test cells
 supersedes: []
 superseded-by: []
 amends: [D-016, D-021]
-amended-by: [D-023]
+amended-by: [D-023, D-024]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -53,7 +53,7 @@ Chosen option: "Shared quality workflow called by CI and the release candidate",
 because one called workflow removes the second matrix and gives the release
 candidate exactly the pull-request jobs and their duration.
 
-[The quality workflow](../../.github/workflows/quality-gates.yml) is a
+[The quality workflow](../../.github/workflows/ci.yml) is a
 `workflow_call` workflow. [CI](../../.github/workflows/ci.yml) calls it without
 inputs and keeps the stable `Repository qualification` gate. The
 [release candidate](../../.github/workflows/release-candidate.yml) calls it with
@@ -162,17 +162,18 @@ timeouts and the per-process budget.
 - 2026-11-19: D-023 amended current maintenance rules; existing decision and approval history are preserved.
 
 - 2026-11-21: Applied the owner's complete numerical-measurement separation to the shared caller contract. Functional provider capacity/scale cells and required lifetime/coverage completeness remain blocking; explicitly selected BenchmarkDotNet observations do not gate PRs or RCs. This records the current contract, not a new hosted qualification.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
 
 ### Implementation References
 
-- [Shared quality workflow](../../.github/workflows/quality-gates.yml)
+- [Shared quality workflow](../../.github/workflows/ci.yml)
 - [Pull-request caller](../../.github/workflows/ci.yml)
 - [Release-candidate caller and seal](../../.github/workflows/release-candidate.yml)
-- [Shared build and seal runner](../../eng/release/qualification.py)
-- [Maintenance producer inventory](../../eng/release/maintenance.py)
-- [Seal regressions](../../eng/tests/test_release_seal.py)
-- [Workflow contracts](../../eng/tests/test_release_contracts.py)
-- [Release contract](../../docs/release-process.md)
+- Shared build and seal runner (`eng/release/qualification.py`, removed under D-024)
+- Maintenance producer inventory (`eng/release/maintenance.py`, removed under D-024)
+- Seal regressions (`eng/tests/test_release_seal.py`, removed under D-024)
+- Workflow contracts (`eng/tests/test_release_contracts.py`, removed under D-024)
+- [Release contract](../release-process.md)
 
 ### Sources
 

@@ -31,8 +31,7 @@ public sealed partial class CompositionAncestorIndexTests
         var options = ModelCompatibilityDatabase.Options<IndexCompositionContext>(engine, connection);
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var facts = context.Set<SelectionFact>();
@@ -49,9 +48,7 @@ public sealed partial class CompositionAncestorIndexTests
             "hierarchy" => hierarchy.SelectAncestorsOrSelf(
                 node => nodes.Any(other => other.Id == node.Id + 1),
                 (node, owner, distance) => owner.Id),
-            _ => hierarchy.SelectAncestorsOrSelf(
-                node => node.Id > 0,
-                (node, owner, distance) => owner.Id),
+            _ => hierarchy.SelectAncestorsOrSelf(node => node.Id > 0, (node, owner, distance) => owner.Id),
         };
 
         // Act

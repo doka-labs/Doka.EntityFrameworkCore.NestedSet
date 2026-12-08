@@ -42,8 +42,7 @@ public sealed partial class BenchmarkEnvironment : IAsyncDisposable
     public DateTimeOffset CreatedAtUtc { get; } = DateTimeOffset.UtcNow;
 
     /// <summary>Gets the inherited provider connection string without publishing it in results.</summary>
-    public static string ConnectionString =>
-        Environment.GetEnvironmentVariable(ConnectionVariable)
+    public static string ConnectionString => Environment.GetEnvironmentVariable(ConnectionVariable)
         ?? (BenchmarkRunOptions.Current.Engine == BenchmarkEngine.SqliteMemory
             ? "Data Source=:memory:;Pooling=False"
             : throw new InvalidOperationException("The launcher has not provisioned the benchmark database."));
@@ -99,12 +98,16 @@ public sealed partial class BenchmarkEnvironment : IAsyncDisposable
             environment,
             async operationCancellationToken =>
             {
-                var connection = ConfigureConnectionTimeoutDefaults(options.Engine,
-                    await environment.StartAsync(options.ArtifactsPath, operationCancellationToken)).ConnectionString;
+                var connection = ConfigureConnectionTimeoutDefaults(
+                        options.Engine,
+                        await environment.StartAsync(options.ArtifactsPath, operationCancellationToken))
+                    .ConnectionString;
+
                 environment.ServerVersion = await ReadServerVersionAsync(
                     options.Engine,
                     connection,
                     operationCancellationToken);
+
                 Environment.SetEnvironmentVariable(ConnectionVariable, connection);
             },
             cancellationToken: cancellationToken);

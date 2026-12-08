@@ -20,6 +20,18 @@ internal sealed class BuildConfigurationProbe : IDisposable
     /// <summary>Gets the case-owned project directory used for actual SDK evaluation.</summary>
     internal string ProjectDirectory { get; }
 
+    /// <summary>Removes only the exclusively owned probe tree after its child has fully completed.</summary>
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        Directory.Delete(_directory, recursive: true);
+        _disposed = true;
+    }
+
     /// <summary>Copies the actual pinned toolchain and configuration without restoring or compiling.</summary>
     internal static async Task<BuildConfigurationProbe> CreateAsync(
         CancellationToken cancellationToken
@@ -107,7 +119,9 @@ internal sealed class BuildConfigurationProbe : IDisposable
         string[] arguments =
         [
             "msbuild", "Boundary.csproj", "-nologo", "-getProperty:ArtifactsPath,MSBuildProjectDirectory",
-            .. globalPath is null ? Array.Empty<string>() : ["-p:ArtifactsPath=" + globalPath],
+            .. globalPath is null
+                ? Array.Empty<string>()
+                : ["-p:ArtifactsPath=" + globalPath],
         ];
 
         var output = await RunAsync(arguments, environmentPath, cancellationToken);
@@ -119,18 +133,6 @@ internal sealed class BuildConfigurationProbe : IDisposable
     internal Task<string> ListSourcesAsync(
         CancellationToken cancellationToken
     ) => RunAsync(["nuget", "list", "source", "--format", "short"], null, cancellationToken);
-
-    /// <summary>Removes only the exclusively owned probe tree after its child has fully completed.</summary>
-    public void Dispose()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        Directory.Delete(_directory, recursive: true);
-        _disposed = true;
-    }
 
     /// <summary>Runs only the requested diagnostic SDK command and observes all owned process work.</summary>
     private async Task<string> RunAsync(

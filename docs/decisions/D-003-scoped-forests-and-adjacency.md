@@ -1,7 +1,7 @@
 ---
 id: D-003
 status: implemented
-date: 2026-11-19
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -116,6 +116,7 @@ remain application responsibilities.
 - 2026-09-28: Confirmed stable typed TreeId, optional Scope, persisted adjacency, registry lifecycle, and facade regression specifications against the linked repository evidence.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -123,10 +124,10 @@ remain application responsibilities.
 - [Scoped facade](../../src/Doka.EntityFrameworkCore.NestedSet/ScopedNestedSet.cs)
 - [Typed tree registry](../../src/Doka.EntityFrameworkCore.NestedSet/Infrastructure/NestedSetInfrastructureConvention.cs)
 - [Tree identity purge](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Maintenance/NestedSetTreeRegistryPurger.cs)
-- [Facade query tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Facade)
-- [Facade mutation tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Mutations/Facade)
-- [Tree identity purge tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Mutations/Facade/NestedSetMutationFacadeTests.Purge.cs)
-- [Hierarchy contract](../../docs/hierarchy-model.md)
+- [Facade query tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Facade)
+- [Facade mutation tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Mutations/Facade)
+- [Tree identity purge tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Mutations/Facade/NestedSetMutationFacadeTests.Purge.cs)
+- [Hierarchy contract](../hierarchy-model.md)
 
 ### Sources
 

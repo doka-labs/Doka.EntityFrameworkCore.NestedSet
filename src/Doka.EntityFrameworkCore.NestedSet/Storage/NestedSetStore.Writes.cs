@@ -165,8 +165,8 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
         private static Func<NestedSetParent<TKey>, TParent> Create()
         {
             var parent = Expression.Parameter(typeof(NestedSetParent<TKey>), "parent");
-            var present = Expression.Property(parent, nameof(NestedSetParent<TKey>.HasValue));
-            var value = Expression.Property(parent, nameof(NestedSetParent<TKey>.Value));
+            var present = Expression.Property(parent, nameof(NestedSetParent<>.HasValue));
+            var value = Expression.Property(parent, nameof(NestedSetParent<>.Value));
             var nullable = Expression.Condition(
                 present,
                 Expression.Convert(value, typeof(TParent)),

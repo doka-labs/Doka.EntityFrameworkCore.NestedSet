@@ -26,8 +26,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var ordinary = shape switch
@@ -57,9 +56,7 @@ public sealed partial class CompositionAncestorIndexTests
             .NestedSet<CompositionNode>()
             .ForScope(Guid.Empty)
             .InTree(Guid.Empty)
-            .SelectAncestorsOrSelf(
-                selected,
-                (node, owner, distance) => owner.Id);
+            .SelectAncestorsOrSelf(selected, (node, owner, distance) => owner.Id);
 
         // Act
         var sql = query.ToQueryString();
@@ -89,8 +86,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options, probe);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var minimum = 711;
@@ -100,15 +96,17 @@ public sealed partial class CompositionAncestorIndexTests
             .ForScope(Guid.Empty)
             .InTree(Guid.Empty);
 
-        var pairs = hierarchy
-            .SelectAncestorsOrSelf(
-                node => facts.Any(fact => fact.NodeId == node.Id && fact.Id > minimum),
-                (node, owner, distance) => new
-                {
-                    Node = node,
-                    Owner = owner,
-                    Distance = distance,
-                });
+        var pairs = hierarchy.SelectAncestorsOrSelf(
+
+            // WHY: The test reassigns the captured minimum so the translated query must read the live closure value.
+            // ReSharper disable once AccessToModifiedClosure
+            node => facts.Any(fact => fact.NodeId == node.Id && fact.Id > minimum),
+            (node, owner, distance) => new
+            {
+                Node = node,
+                Owner = owner,
+                Distance = distance,
+            });
 
         var filtered = operation switch
         {
@@ -117,15 +115,22 @@ public sealed partial class CompositionAncestorIndexTests
                 pairs,
                 row => row.Owner,
                 row => row.Node,
+
+                // WHY: The test reassigns the captured minimum so the translated query must read the live closure
+                // value.
+                // ReSharper disable once AccessToModifiedClosure
                 (row, parent, child) => child.Id < minimum),
-            "any" => hierarchy.WhereAnyAncestorOrSelf(
-                pairs,
-                row => row.Node,
-                (row, owner) => owner.Id < minimum),
+
+            // ReSharper disable once AccessToModifiedClosure
+            "any" => hierarchy.WhereAnyAncestorOrSelf(pairs, row => row.Node, (row, owner) => owner.Id < minimum),
             "nearest" => hierarchy.WhereNearestAncestorOrSelf(
                 pairs,
                 row => row.Node,
                 (row, owner) => owner.Id > 0,
+
+                // WHY: The test reassigns the captured minimum so the translated query must read the live closure
+                // value.
+                // ReSharper disable once AccessToModifiedClosure
                 (row, owner) => owner.Id < minimum),
             _ => throw new ArgumentOutOfRangeException(nameof(operation)),
         };

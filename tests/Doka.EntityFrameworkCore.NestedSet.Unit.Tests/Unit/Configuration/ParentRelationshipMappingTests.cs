@@ -1,4 +1,4 @@
-using MappingNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeNode;
+using MappingNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeNode;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -19,6 +19,9 @@ public sealed class ParentRelationshipMappingTests
         var metadata = context.Model.FindEntityType(typeof(MappingNode))!;
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => NestedSetMapping<MappingNode, int, int>.For(context, metadata));
 
         // Assert

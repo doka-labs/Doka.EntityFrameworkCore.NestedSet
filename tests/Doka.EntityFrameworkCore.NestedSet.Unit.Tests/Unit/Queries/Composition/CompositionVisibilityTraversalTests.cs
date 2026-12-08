@@ -4,11 +4,10 @@ using Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Checks exact-bound reuse and conservative traversal of external query expressions.</summary>
-
 public sealed partial class CompositionVisibilityTraversalTests
 {
-    private static readonly MethodInfo s_where = ((MethodCallExpression)
-        ((Expression<Func<IQueryable<CompositionGuardNode>, IQueryable<CompositionGuardNode>>>)
+    private static readonly MethodInfo s_where =
+        ((MethodCallExpression)((Expression<Func<IQueryable<CompositionGuardNode>, IQueryable<CompositionGuardNode>>>)
             (query => query.Where(node => true))).Body).Method;
 
     /// <summary>Repeated references to a proven subtree retain visibility across independent operations.</summary>
@@ -225,7 +224,10 @@ public sealed partial class CompositionVisibilityTraversalTests
         using var context = CompositionGuardContext.Create(boundary, boundary.Commands);
         var nodes = Nodes(context);
         var probe = new QueryMethodProbe(rejectSecondVisit);
-        var shared = Where(probe.Where(nodes.Expression, Expression.Constant(true)), Expression.Constant(true));
+        var shared = Where(
+            probe.CreateObservedWhere(nodes.Expression, Expression.Constant(true)),
+            Expression.Constant(true));
+
         var source = Source(nodes, [shared, shared]);
         var entityType = context.Model.FindEntityType(CompositionGuardContext.ScopedMapping)!;
         var bound = ((MethodCallExpression)nodes.Expression).Arguments[0];

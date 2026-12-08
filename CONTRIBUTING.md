@@ -1,258 +1,182 @@
 # Contributing
 
-Contributions are welcome. Read the [Code of Conduct](CODE_OF_CONDUCT.md) before
-participating. Route usage and defect reports through [Support](SUPPORT.md) and
-suspected vulnerabilities through [Security](SECURITY.md).
+General contribution rules are in the [Doka Labs contributing guide](https://github.com/doka-labs/.github/blob/main/CONTRIBUTING.md).
+This file adds what applies to Doka.EntityFrameworkCore.NestedSet only.
 
 ## Prerequisites
 
-- the exact .NET 10 SDK pinned in `global.json`;
-- a Docker-compatible daemon for MySQL, MariaDB, PostgreSQL, and SQL Server
-  Testcontainers; and
-- Bash and Python 3 for repository qualification tools.
+- The exact [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+  pinned in [`global.json`](global.json)
+- [Docker](https://docs.docker.com/get-docker/), required for the MySQL,
+  MariaDB, PostgreSQL and SQL Server tests; the SQLite tests run in the
+  process
+- Bash, which the test scripts use
+- Access to nuget.org; the package consumer tests restore from it into an
+  empty packages folder
 
-The SQLite suites run in process. Tests own their server containers and do not
-require a developer-managed database.
+`Doka.EntityFrameworkCore.MySql` and the SafeMigrations packages are consumed
+as packages from nuget.org. Do not add a project reference to their
+repositories: the adapters are verified against the real package boundary.
 
-SQL Server database cases remain visible but skip at runtime on a local ARM
-machine before starting a SQL Server container. Metadata and unit tests still
-run. Native Linux x64 CI must execute every applicable SQL Server provider,
-ordinary migration, and SafeMigrations case with zero skips; an unsupported CI
-platform fails. A local ARM run supplies development feedback and cannot
-complete repository qualification. See the
-[platform and qualification contract](docs/support-and-qualification.md#provider-and-engine-matrix).
+Do not include production data, credentials, connection strings or real
+tenant, user or node identifiers in issues, pull requests or test fixtures.
 
-For manual debugging and Rider database access, use the optional
-[developer Compose environment](docker/README.md). Its profiles build from the
-same pinned images as Testcontainers. It owns separate persistent volumes and
-is not a prerequisite for tests or benchmarks. Docker resources appear under
-the solution's `Config/docker` folder.
+## Build
 
-## Build and test
-
-```sh
-dotnet restore Doka.EntityFrameworkCore.NestedSet.slnx --locked-mode
-dotnet build Doka.EntityFrameworkCore.NestedSet.slnx -c Release --no-restore
-dotnet test Doka.EntityFrameworkCore.NestedSet.slnx \
-  -c Release --no-build --no-restore
+```bash
+dotnet build Doka.EntityFrameworkCore.NestedSet.slnx
 ```
 
-| Test project | Responsibility |
+Compiler, analyzer and formatting diagnostics must remain warning-free.
+
+Shared compiler, audit, output and version settings live in
+`Directory.Build.props`. Package metadata, XML documentation, symbols and the
+public API analyzers live in `src/Directory.Build.props`, which imports the
+root settings. `tests`, `benchmarks`, `samples` and `eng` import the root and
+add only the defaults of their role. Every project has a committed
+`packages.lock.json`; review every changed lock file of a dependency change.
+CI builds restore the lock files in locked mode.
+
+## Tests
+
+The tests that need no database server run with:
+
+```bash
+./eng/testing/test.sh
+```
+
+Without an argument the script runs the core, EF Core unit, benchmark,
+sample, SQLite and package consumer tests in Release; the arguments `core`,
+`unit`, `benchmarks`, `samples`, `sqlite` and `package-consumer` select single
+projects. The sample tests also run each sample on the MariaDB container it
+starts through Docker. It writes TRX results and coverage
+reports to `artifacts/coverage`, or to the directory in
+`NESTEDSET_TEST_RESULTS_DIR`. The `Category=CollectorSensitive` unit tests
+observe garbage-collector lifetimes and run without coverage instrumentation.
+
+The tests of a database adapter, with its migration and SafeMigrations cases,
+run against one pinned server of `docker/compose.yml`:
+
+```bash
+./eng/testing/test-provider.sh mariadb123 artifacts/providers/mariadb123
+```
+
+The targets are `mysql84`, `mariadb118`, `mariadb123`, `postgres17` and
+`sqlserver2022`. The optional third argument `functional` leaves out the
+capacity and scale cases (trait `Lane=Scale`), and `scale` runs only those;
+the default `all` runs both. The test assembly starts the server in a
+container on a dynamic port, gives every test class its own database and
+removes the container at the end. No database needs to run before the
+command starts. A plain `dotnet test` of the MySQL test project uses MariaDB
+12.3.
+
+SQL Server runs only on an x64 host. On another architecture its live tests
+are skipped; a skipped test is not evidence, and the SQL Server job of the CI
+must pass without a skipped test.
+
+The capacity cases read ten million nodes and import and repair one million;
+they need Docker memory and time. In Rider, set **Skip tests from categories**
+to `Capacity` in the personal settings layer for everyday runs, and run the
+**Capacity** category node on its own when they are needed.
+
+### Test form
+
+Every test has one `// Arrange`, one `// Act` and one `// Assert` section, in
+that order, and shows one observable contract. Name tests
+`Method_Scenario_ExpectedBehavior`. A rollback, retry or concurrency scenario
+may contain several operations in Act when their order is the contract; do
+not split it into tests that depend on each other. Coordinate concurrent
+writers with barriers, never with sleeps.
+
+Shared database cases are abstract classes in
+`tests/Doka.EntityFrameworkCore.NestedSet.Specification`; each provider test
+project runs them through its own concrete class. A case that applies to one
+provider only stays in that provider's project.
+
+Elapsed times are information only. No test may assert a duration or an
+allocation count; measure those with the benchmarks, see
+[Benchmarks](benchmarks/README.md).
+
+### Database images
+
+`docker/compose.yml` is the one place that pins a database image, by tag and
+index digest. When changing a pin, verify `repository@sha256:digest` with
+`docker manifest inspect`, without the tag: with a tag the command follows the
+tag first, and a republished tag would reject a pin that is still valid.
+
+## Required engineering gates
+
+The required check `required / Required` judges these jobs of
+`.github/workflows/ci.yml`; `dependency-review / Review` is required as well.
+The commands reproduce them locally from the repository root.
+
+A pull request that changes only documents listed in
+`.github/change-scope.json` skips the test, coverage and package jobs. Tests
+check the packages, not the documents: no test may read a file under `docs/`
+or one of the listed root documents.
+
+| Gate | Local command |
 | --- | --- |
-| `Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests` | Benchmark launcher, scenarios, diagnostics, and provenance |
-| `Doka.NestedSet.Tests` | EF-independent value and relationship contracts |
-| `Doka.EntityFrameworkCore.NestedSet.Unit.Tests` | EF model, planning, and guard behavior without a database |
-| `Doka.EntityFrameworkCore.NestedSet.Specification.Tests` | Non-runnable shared integration contracts and reusable test infrastructure |
-| `Doka.EntityFrameworkCore.NestedSet.MySql.Tests` | Doka MySQL and MariaDB behavior |
-| `Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests` | PostgreSQL behavior |
-| `Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests` | SQL Server behavior |
-| `Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests` | SQLite behavior |
-| `Doka.EntityFrameworkCore.NestedSet.Migrations.Tests` | Ordinary EF migrations and physical catalogs |
-| `Doka.EntityFrameworkCore.NestedSet.SafeMigrations.Tests` | Optional SafeMigrations adapter contracts |
+| Code style | `dotnet format Doka.EntityFrameworkCore.NestedSet.slnx style --severity warn --verify-no-changes --no-restore` and `dotnet format Doka.EntityFrameworkCore.NestedSet.slnx style --diagnostics IDE0005 --severity hidden --verify-no-changes --no-restore` |
+| Repository tests | `./eng/testing/test.sh` |
+| Provider tests | `./eng/testing/test-provider.sh <target> artifacts/providers/<target>` for each of the five targets |
+| Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.NestedSet/artifacts --policy /path/to/Doka.EntityFrameworkCore.NestedSet/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.NestedSet/.github/release-policy.json` |
+| Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
+| Architecture document | after a restore of the solution: `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${HOME}/.nuget/packages:${HOME}/.nuget/packages:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |
+| Release policy | from a checkout of `doka-labs/workflows` next to this one: `python3 -E -s -m tools.release_lines check --root ../Doka.EntityFrameworkCore.NestedSet --line refs/heads/main` |
+| Workflow lint | `actionlint`, `zizmor --offline --persona=regular .github/workflows` and `shellcheck --severity=warning --external-sources $(git ls-files '*.sh')` |
+| Pack and package check | `dotnet pack src/<package>/<package>.csproj --configuration Release` for each of the six projects under `src/`; the package check itself runs only in CI |
 
-The ordinary migration project must have no SafeMigrations reference.
-SafeMigrations tests extend the contract; they do not define runtime support.
-The optional suite uses the declared adapter graph from the
-[support matrix](docs/support-and-qualification.md) and central package file.
-Do not add legacy expectations, compatibility skips or weaker assertions to
-make it green. The
-[provider qualification](docs/qualification/provider-migrations.md) separates
-fresh published-package verification from the earlier same-source local
-Core/adapter measurements. A package update alone does not rerun those tests.
+Follow `.editorconfig` without running `dotnet format whitespace`; the two
+style commands above only verify.
 
-All test projects appear directly under the solution's `tests` folder. The
-specification project is a non-packable library, not a test runner. Unit and
-provider projects reference it through `ProjectReference`; they do not compile
-linked copies of its sources. Run the provider project to execute its inherited
-contracts. Running the specification project does not run integration tests.
+## Product rules
 
-### Rider feedback and capacity qualification
+- Keep the package boundaries: `Doka.NestedSet` references no EF Core, the
+  common EF package references no database provider, and no adapter
+  references another. `docs/architecture.md` states these boundaries, and the
+  architecture document check holds them against the code.
+- An adapter uses internal members of the common EF package and depends on
+  exactly its version; update all six packages together.
+- Ordinary EF Core migrations are the baseline for every provider.
+  SafeMigrations cases extend the provider tests; no shipped package depends
+  on SafeMigrations. Do not add legacy expectations, compatibility skips or
+  weaker assertions to make an optional case pass.
+- Pomelo is not a supported provider; MySQL and MariaDB cases run with
+  `Doka.EntityFrameworkCore.MySql` only. Do not treat a run against MariaDB as
+  evidence for MySQL.
+- Fix a defect through the existing public contracts. An unavoidable addition
+  to the public API needs shown necessity, reviewed alternatives and
+  agreement before it is implemented. Update `PublicAPI.Unshipped.txt`, the
+  XML documentation and the changelog with every change of the public API.
+- Add no configuration value, flag or public member without a consumer in the
+  code.
+- Keep every query and mutation inside its complete Scope and TreeId, keep
+  runtime values as parameters and take identifiers from the finalized EF
+  model.
+- Never put keys, Scope or TreeId values, names, SQL or payload into
+  telemetry tags.
+- Every owned asynchronous method, interface member, local function and
+  callback takes a required `CancellationToken cancellationToken` as its last
+  parameter and forwards the token it received; `CancellationToken.None` is
+  chosen only at a root that has no cancellation source. Overrides of EF Core
+  and .NET keep the signatures of their framework. Rollback, disposal and
+  cleanup that must finish after a cancellation do not take the canceled
+  token.
+- Keep samples and fixtures synthetic; their business rules, such as reports,
+  supervisor selection and roles, stay application code and do not become
+  library APIs.
 
-The provider projects contain both ordinary regression tests and the large
-`Category=Capacity` cases. Rider's **Run All Tests from Solution** includes the
-million-node imports, repairs, and ten-million-node reads unless explicitly
-configured otherwise.
+A change of a mutation, query or ordering path needs positive, rejection and
+boundary cases on every database, the rollback and cancellation cases its
+contract requires, and the command and row assertions of the affected
+operation. A migration change needs real empty and upgrade databases with
+schema, data and history checks.
 
-For ordinary feedback, open **Settings > Build, Execution, Deployment > Unit
-Testing** and set **Skip tests from categories** to `Capacity`. Save this in
-the **Solution personal** settings layer. A mixed Run All then displays these
-cases as ignored by Rider, before their bodies execute. To deliberately run
-them, group the Unit Tests Explorer by **Categories** and run only the
-**Capacity** node; Rider permits a selection consisting exclusively of an
-ignored category. This selects capacity tests across provider projects.
+A change of the behavior of a database engine or of a dependency names its
+primary source and has a regression test for the accepted and for the
+rejected case.
 
-Set **Maximum number of test runners to run in parallel** to the number of
-logical processors available on your development machine. This enables
-independent test assemblies to run concurrently. Rider requires an explicit
-integer; it has no automatic CPU-count setting. The existing xUnit allocation
-collection isolation still applies within each assembly.
-
-These are local IDE preferences, not repository defaults. Git ignores
-`*.DotSettings.user`, and CLI, CI, and RC execution retain every capacity case. A normal
-Rider run with ignored capacity cases is not complete qualification. Full-size
-capacity runs also need adequate Docker memory and I/O; on a shared local host,
-follow the [capacity execution guidance](docs/performance.md#capacity-targets).
-See JetBrains' [category selection](https://www.jetbrains.com/help/rider/Test_Categories.html)
-and [runner settings](https://www.jetbrains.com/help/rider/Reference__Options__Tools__Unit_Testing.html).
-
-## Runnable samples
-
-The independent console samples keep their results for inspection. These local
-smoke commands explicitly reset each sample-owned SQLite database and discard
-its previous sample results without requiring a developer server:
-
-```sh
-dotnet run --project samples/FileSystem -c Release -- --provider sqlite --reset
-dotnet run --project samples/SignalLab -c Release -- --provider sqlite --reset
-dotnet run --project samples/UserGroups -c Release -- --provider sqlite --reset
-```
-
-See the [sample catalog](samples/README.md) for Doka MySQL/MariaDB setup,
-scenario selection, and the meaning of `--reset`.
-
-## Focused checks
-
-Complete qualification runs on hosted runners through the shared
-[quality workflow](.github/workflows/quality-gates.yml) that pull-request CI
-and release candidates call. There is no local complete qualification.
-
-Useful focused checks include:
-
-```sh
-dotnet format Doka.EntityFrameworkCore.NestedSet.slnx style \
-  --severity warn --verify-no-changes --no-restore
-dotnet format Doka.EntityFrameworkCore.NestedSet.slnx style \
-  --diagnostics IDE0005 --severity hidden --verify-no-changes --no-restore
-python3 -m unittest discover -s eng/tests -p 'test_*.py' -v
-bash eng/validate-adrs.sh
-bash eng/verify-package-consumer.sh
-```
-
-A filtered or focused run is development feedback, not complete qualification.
-The local ARM platform skips are an explicit environment policy, applied before
-database work; never convert a container startup or live provider failure to a
-skip. Unsupported SQL Server CI hosts fail; the shared result verification rejects
-skipped cases in pull-request CI and the release candidate.
-
-## Secure development
-
-Follow [Secure development](docs/security/secure-development.md) when reviewing
-trust boundaries, SQL construction, Scope/TreeId isolation, callback ownership,
-resource bounds, dependency changes, or publication identity. Security fixes
-need a reproducer, a negative regression, and a legitimate positive control.
-Record the analyzed revision and test evidence in the pull request. Keep
-private reports and credentials out of public issues, fixtures, and logs.
-
-## Code and tests
-
-Follow `.editorconfig` and the existing Rider layout. Use the style/import checks
-above without running `dotnet format whitespace`. Keep changes focused and
-consistent with the surrounding feature and provider boundaries.
-
-- Use ASCII and US English. Keep nullable analysis and warnings-as-errors clean;
-  fix correctness findings rather than hiding them.
-- Document public APIs and useful internal contracts with XML comments. Explain
-  non-obvious implementation choices with a short nearby WHY comment.
-- Keep shared imports in the existing `Imports.cs` files and file-specific
-  imports local. Use a named alias for a real type-name collision.
-- Use native asynchronous I/O. Owned async operations, including test and
-  benchmark helpers, require an explicit `CancellationToken` and forward it
-  through cancellable work and callbacks. Actual framework and runner entry
-  signatures remain unchanged; their owned helpers still require tokens. Use
-  `CancellationToken.None` explicitly when the entry point supplies no token.
-  Deliberately uninterruptible rollback, disposal and terminal finalization
-  helpers take no token. Never abandon a started command before resource or
-  transaction cleanup; document that safety reason locally.
-- Keep samples and test/benchmark fixtures independently synthetic; do not copy
-  confidential application schemas, identities or calculation recipes.
-- Do not track build output, caches, test results or personal IDE/OS metadata.
-
-### Tests
-
-Add relevant regression tests for new or changed behavior, including positive,
-rejection and boundary cases. Cover cancellation, rollback and concurrency where
-the affected contract requires them. Each test has one coherent Arrange, Act,
-Assert sequence, separated by blank lines; use discovered theory rows for
-independent input variants. Coordinate concurrency with barriers rather than sleeps.
-
-Place runtime tests in the existing C# projects. Share fixtures while isolating
-test data, and preserve provider coverage and the separation between ordinary EF
-migrations and optional SafeMigrations tests. Migration changes need real empty
-and upgrade database checks, including relevant data/history/replay assertions.
-Use `Method_Scenario_ExpectedBehavior` for test names. Preserve discovery,
-reflection lookup, theory variants, and qualification filters when renaming.
-See the [test guide](docs/testing.md) for fixture ownership, generated-property
-maintenance, and choosing the relevant checks.
-Allocation and GC-lifetime controls retain the existing
-[uninstrumented partition](docs/performance.md#coverage-collector-18110-and-unloadability).
-
-Keep benchmark timings diagnostic. Use deterministic contract and resource
-assertions in tests; do not add hardware-dependent timing gates. Record the
-commands actually run, their results and relevant limitations.
-
-### APIs and documentation
-
-Keep API baselines, XML documentation, guides, samples and changelog aligned with
-changed contracts. Compatibility changes require an explicit decision; follow
-[release governance](docs/release-governance.md) for public API baselines. Material
-architecture decisions use the existing [MADR profile](docs/decisions/MADR-PROFILE.md).
-
-Use the [documentation index](docs/README.md) to find the existing contract owner
-and update it rather than creating a competing copy. Check changed examples,
-relative links and anchors. Public documentation must be understandable without
-private review notes or local workspace files.
-
-## Dependency updates
-
-A dependency change requires project-owner approval. Every solution project
-commits its `packages.lock.json`, including tests, samples, benchmarks, and
-engineering tools. Review all affected graphs, including transitive changes;
-nonshipping pins must not leak into shipping dependency declarations. After approval,
-update the dependency declarations and restore:
-
-```sh
-dotnet restore Doka.EntityFrameworkCore.NestedSet.slnx \
-  --force-evaluate -p:RestoreLockedMode=false
-dotnet restore Doka.EntityFrameworkCore.NestedSet.slnx --locked-mode
-```
-
-Requalify the affected provider and migration contracts.
-
-Dependency Review retains the SPDX allowlist and vulnerability gate. The
-allowlist includes the PostgreSQL SPDX license declared by the existing Npgsql
-provider, verified against its package metadata and
-[versioned license](https://github.com/npgsql/efcore.pg/blob/v10.0.3/LICENSE).
-This is a recognized permissive license, not an unknown-license exception. The only
-package-specific license exceptions are `Microsoft.Data.SqlClient.SNI.runtime`
-6.0.3 and `Microsoft.Identity.Client.NativeInterop` 0.20.6, which ship Microsoft
-license files. The workflow checks the action's complete dependency delta to
-enforce those exact versions; a new version requires review of its license file
-and an explicit exception update. Do not allow `LicenseRef-scancode-unknown`
-globally or disable license checking. SafeMigrations' missing GitHub license
-metadata is reported separately and is not resolved by its Scorecard result.
-
-Keep the shipping package graphs locked in CI and RC qualification. SDK and
-image pins require the affected full provider and migration matrix, not only
-a successful restore.
-
-## Pull requests
-
-Use the pull request template. Describe the concrete consumer problem, final
-behavior, compatibility/security impact, and exact verification. Keep one
-cohesive concern per pull request.
-
-Target the protected release branch that owns the affected framework major.
-Registered inactive lines receive full preparation PR checks and exact
-base/head Dependency Review before they can qualify or publish a release.
-Keep each branch's SDK, EF graph and line policy intact; applicable fixes need
-reviewed ports and that destination's checks. Ordinary feature/manual CI remains
-nonpublishing. See [release lines](docs/operations/release-lines.md).
-
-A reviewer checks implementation, meaningful tests, public API, provider and
-migration impact, transactions/concurrency, security/privacy, documentation,
-dependencies, packages, and evidence as applicable. Approval applies to the
-reviewed head; material changes require review again.
-
-External publication, Git mutations, dependency introduction, and hosted
-configuration changes remain separate authorized actions under
-[Governance](GOVERNANCE.md) and [Release governance](docs/release-governance.md).
+Material architectural choices are recorded as a decision record; start from
+the [template](docs/decisions/adr-template.md) and follow the
+[profile](docs/decisions/MADR-PROFILE.md).

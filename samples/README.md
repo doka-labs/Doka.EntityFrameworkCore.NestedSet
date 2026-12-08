@@ -1,9 +1,9 @@
-# Runnable samples
+# Samples
 
 These three independent .NET 10 console applications show complete domain flows
 through the public NestedSet API. Each owns its normal DbSets, entities,
 `IEntityTypeConfiguration<T>` mappings, context and migrations. Doka with
-MariaDB 11.8 is the default; MySQL 8.4 and persistent SQLite files are optional.
+MariaDB is the default; MySQL and persistent SQLite files are optional.
 All projects appear directly under `samples` in Rider.
 
 The scenarios use independently designed synthetic models, generated identities
@@ -14,42 +14,43 @@ contracts. Shared tests and benchmarks execute those same sample components.
 The sample projects reference the NestedSet `.MySql` and `.Sqlite` adapters.
 Their shared endpoint setup selects the corresponding adapter inside the
 native provider callback. Entity mappings and domain flows use the same common
-hierarchy API; [the upgrade guide](../docs/upgrading-provider-packages.md)
+hierarchy API; [the upgrade guide](../docs/guides/upgrading.md)
 explains the package and registration boundary.
 
-| Project | Start here to learn | Scope |
-| --- | --- | --- |
-| [FileSystem](FileSystem/README.md) | Independent trees, alphabetical siblings, queries, moves, delete semantics, bulk and maintenance | Omitted entirely |
-| [SignalLab](SignalLab/README.md) | Instrument trees, connection availability, typed tags, Any/Nearest owners, and event aggregation over pulse/sweep/burst acquisition formats | Application-selected scope |
-| [UserGroups](UserGroups/README.md) | Tenant isolation, privileges, shadow-coordinate user lines, role/metadata-based group supervision, and bounded chains | TenantId |
+## Prerequisites
+
+- The .NET 10 SDK pinned in [`global.json`](../global.json).
+- Docker for the MariaDB and MySQL routes. Without further configuration, a
+  sample starts its own server container from the image that
+  [`docker/compose.yml`](../docker/compose.yml) pins and removes it when the
+  run ends; the SQLite route needs no server.
+
+Run all commands from the repository root. To keep server results for
+inspection, start a server of `docker/compose.yml` and point the sample at it
+through `NESTEDSET_SAMPLE_CONNECTION_STRING`:
+
+```sh
+docker compose -f docker/compose.yml up -d --wait mariadb123
+export NESTEDSET_SAMPLE_CONNECTION_STRING='Server=127.0.0.1;Port=37123;User ID=root;Password=nestedset-local-root;'
+dotnet run --project samples/FileSystem -c Release -- --scenario queries
+dotnet run --project samples/FileSystem -c Release -- --inspect --details
+```
+
+The sample creates its own database on that server. For MySQL, start
+`mysql84`, use port `37084` and pass `--provider mysql`.
+
+## Example catalog
+
+| Sample | Shows | Needs | Run |
+| --- | --- | --- | --- |
+| [FileSystem](FileSystem/README.md) | Independent trees without a Scope, alphabetical siblings, queries, moves, delete semantics, bulk import and maintenance | Docker for MariaDB or MySQL, nothing for SQLite | `dotnet run --project samples/FileSystem -c Release` |
+| [SignalLab](SignalLab/README.md) | Instrument trees with an application-selected Scope, connection availability, typed tags, Any/Nearest owners and event aggregation over pulse/sweep/burst acquisition formats | Docker for MariaDB or MySQL, nothing for SQLite | `dotnet run --project samples/SignalLab -c Release` |
+| [UserGroups](UserGroups/README.md) | Tenant isolation through `TenantId`, privileges, shadow-coordinate user lines, role/metadata-based group supervision and bounded chains | Docker for MariaDB or MySQL, nothing for SQLite | `dotnet run --project samples/UserGroups -c Release` |
 
 FileSystem and SignalLab use the optional `NestedSetDbContext` convenience base.
 UserGroups keeps an ordinary `DbContext` and integrates NestedSet into its
 existing asynchronous save customization. All expose normal DbSets and use
 `context.NestedSet<TEntity>()`; no additional hierarchy property is required.
-
-## Start Doka with MariaDB
-
-Run all commands from the repository root. Docker creates only the selected
-developer service, using the existing [shared image pins](../docker/database-images.Dockerfile).
-
-```sh
-docker compose -f docker/compose.yml --profile mariadb up --build --wait --wait-timeout 180
-docker compose -f docker/compose.yml exec -T mariadb bash -s < docker/provision-samples.sh
-dotnet run --project samples/FileSystem -c Release -- --scenario queries
-dotnet run --project samples/FileSystem -c Release -- --inspect --details
-```
-
-The provisioning command is idempotent. New volumes run it automatically;
-explicit execution also supports an already initialized volume. It creates
-missing databases and grants without removing existing rows. For MySQL, select
-the `mysql` profile/service and pass `--provider mysql` to the sample.
-
-The normal local application account is used by the samples, not root.
-Provisioning runs inside the configured developer service using its existing
-administrative credentials. The connection defaults match [Docker setup](../docker/README.md).
-
-## Select a flow
 
 ```sh
 dotnet run --project samples/FileSystem -c Release -- --help
@@ -77,8 +78,6 @@ with a nonzero code and a specific message.
 Inspection cannot be combined with a scenario selection or reset. Duplicate
 options, unknown names and missing values are rejected before database access.
 
-## Retain, inspect and repeat
-
 Each project has a fixed database:
 
 | Project | Server database | SQLite filename |
@@ -87,9 +86,10 @@ Each project has a fixed database:
 | SignalLab | nestedset_sample_signal_lab | nestedset_sample_signal_lab.sqlite |
 | UserGroups | nestedset_sample_usergroups | nestedset_sample_usergroups.sqlite |
 
-Results remain stored after successful runs and unexpected failures. Add these
-databases to Rider using the connections in the Docker guide. Stopping the
-developer services preserves their named volumes.
+On an existing server and in SQLite, results remain stored after successful
+runs and unexpected failures. Add the server databases to Rider using the
+connections in the [Docker guide](../docker/README.md); stopping the Compose
+services preserves their named volumes.
 
 A previously initialized sample refuses a normal rerun, including a run whose
 scenario removed every node: the tree registry can still contain retired
@@ -100,13 +100,15 @@ dotnet run --project samples/FileSystem -c Release -- --inspect
 dotnet run --project samples/FileSystem -c Release -- --scenario rename --reset
 ```
 
-Reset neither targets the general developer database `nestedset` nor the other
+Reset neither targets the general database `nestedset` of the Compose services nor the other
 two sample databases. Configuration and the actual EF connection are checked
 before deletion. A server connection override may omit `Database` or name the
 exact database for this project; a different name is rejected.
 
 ```mermaid
 flowchart TD
+    accTitle: Sample invocation
+    accDescr: An invocation validates its options, prints usage for help, reads existing results for inspect, recreates only its own database for an explicit reset, explains inspect and reset when the database is already initialized, and otherwise applies the migrations, builds deterministic data, runs the selected flow and keeps the results.
     Invocation["Validate options"] --> Help{"Help?"}
     Help -->|Yes| Usage["Print usage; no database access"]
     Help -->|No| Inspect{"Inspect?"}
@@ -122,8 +124,6 @@ flowchart TD
     Run --> Keep["Keep results for Rider"]
 ```
 
-## Optional SQLite route
-
 SQLite needs no server and uses the same public hierarchy operations:
 
 ```sh
@@ -136,19 +136,17 @@ When started from the repository root, files live under `artifacts/samples/`.
 sample still owns its fixed filename. Inspection opens SQLite in read-only mode
 and rejects missing files rather than creating an empty database.
 
-## Endpoint configuration
-
-`NESTEDSET_SAMPLE_CONNECTION_STRING` overrides the server endpoint and credentials.
-For example, omit `Database` when using the same endpoint for all three projects.
+`NESTEDSET_SAMPLE_CONNECTION_STRING` selects an existing server instead of a
+sample-owned container. For example, omit `Database` when using the same endpoint for all three projects.
 Select the engine explicitly with `--provider`; the matching Doka server version
-is configured without a design-time connection. Endpoint descriptions do not
-print credentials. See Docker's separate `NESTEDSET_DEV_*` overrides if changing
-its port or initial account configuration.
+is configured without a design-time connection. Design-time tooling such as
+`dotnet ef` uses the `mariadb123` or `mysql84` service of `docker/compose.yml`
+with its root account. Endpoint descriptions do not
+print credentials. See the `NESTEDSET_DEV_*` overrides of the
+[Docker guide](../docker/README.md) for other ports or accounts.
 
 No sample executes `docker compose down --volumes`. That command deletes all
-databases in the developer volume and is a separate explicit developer action.
-
-## Mapping and migration source
+databases in the Compose volumes and is a separate explicit action.
 
 Each project keeps its own entities, EF configuration, context and scenarios;
 `Scenarios/` contains the actual domain operations. `Program.cs` only handles
@@ -169,8 +167,8 @@ Normal rerun/reset ownership still applies.
 The selected local sample applies its migration before populating a fresh database;
 schema and scenario data are separate steps.
 
-The Doka models and migrations explicitly use `utf8mb4_bin`, matching
-provisioning and preserving the same comparison rules after `--reset`. SQLite
+The Doka models and migrations explicitly use `utf8mb4_bin`, preserving the
+same comparison rules after `--reset`. SQLite
 uses its native binary text comparison. These rules keep the sample's ASCII
 names and permission codes predictable; an application's language-specific
 alphabetical ordering requires its own database/column collation policy.
@@ -191,7 +189,7 @@ Hierarchy rows are inserted through public single-node or bulk operations.
 The library derives their coordinates; the samples do not hard-code bounds in
 `HasData`. SafeMigrations is optional and is not needed to start any sample.
 
-## Sources and further reading
+Further reading:
 
 - [.NET sample guidance](https://github.com/dotnet/samples) favors executable,
   explained console projects where a UI is unnecessary.
@@ -203,5 +201,5 @@ The library derives their coordinates; the samples do not hard-code bounds in
   explain the database comparison policy and its effect on ordering and indexes.
 - [Transactions and locking](../docs/transactions-and-locking.md) defines the
   hierarchy transaction contract.
-- [Operations](../docs/operations.md) documents query, mutation and maintenance
+- [Operations](../docs/guides/queries-and-mutations.md) documents query, mutation and maintenance
   semantics beyond the demonstrations.

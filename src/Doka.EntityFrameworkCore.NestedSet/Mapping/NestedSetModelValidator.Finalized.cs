@@ -8,7 +8,10 @@ internal static partial class NestedSetModelValidator
         IConventionProperty[] roles
     )
     {
-        if (roles.Distinct().Count() != roles.Length)
+        if (roles
+                .Distinct()
+                .Count()
+            != roles.Length)
         {
             throw new InvalidOperationException(
                 $"Nested-set entity '{entity.Name}' requires a different property for every structural role.");
@@ -35,7 +38,8 @@ internal static partial class NestedSetModelValidator
             AssignableOnInsert(scope, entity, NestedSetPropertyRoles.Scope);
         }
 
-        if (!parent.IsNullable || ModelType(parent) != ModelType(nodeKey))
+        if (!parent.IsNullable
+            || ModelType(parent) != ModelType(nodeKey))
         {
             throw new InvalidOperationException(
                 $"Nested-set entity '{entity.Name}' requires a nullable Parent property with the NodeKey model type.");

@@ -56,7 +56,10 @@ public sealed class ProviderMeasurementContractTests
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal("engine", Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            "engine",
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>Both Doka engine profiles retain their actual public marker identities.</summary>

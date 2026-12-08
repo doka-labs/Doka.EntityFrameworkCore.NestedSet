@@ -65,7 +65,7 @@ public sealed partial class UserGroupChainBenchmarkTests
         var branch = Assert.Single(benchmark.Result.Branches);
         Assert.Equal(SupervisorChainStatus.ReachedRequestedHop, branch.Status);
         Assert.Equal(hops, branch.Hops.Count);
-        Assert.Equal(benchmark.Data.Groups[8 - hops], branch.Hops[branch.Hops.Count - 1].Evidence.FoundGroupId);
+        Assert.Equal(benchmark.Data.Groups[8 - hops], branch.Hops[^1].Evidence.FoundGroupId);
         Assert.All(
             branch.Hops,
             hop =>

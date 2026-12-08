@@ -266,10 +266,10 @@ internal sealed partial class NestedSetQuery<TEntity>
         // containment makes it deeper, with greater Left. Nullable COALESCE therefore preserves nearest
         // order without comparing/repeating aggregates or reserving a key or coordinate as absence.
         var selectedLeft = Expression.Coalesce(
-            Expression.Call(s_maximumNullableCoordinate, leftFringe),
+            Expression.Call(NestedSetQueryTemplates.MaximumNullableCoordinate, leftFringe),
             Expression.Coalesce(
-                Expression.Call(s_maximumNullableCoordinate, rightFringe),
-                Expression.Call(s_maximumNullableCoordinate, interior)));
+                Expression.Call(NestedSetQueryTemplates.MaximumNullableCoordinate, rightFringe),
+                Expression.Call(NestedSetQueryTemplates.MaximumNullableCoordinate, interior)));
 
         // WHY: Valid nested-set intervals are laminar. With K coordinate blocks per tree, their
         // noncrossing pairs have at most 3K - 3 cells for K >= 2: 2K - 3 outerplanar edges plus K loops.

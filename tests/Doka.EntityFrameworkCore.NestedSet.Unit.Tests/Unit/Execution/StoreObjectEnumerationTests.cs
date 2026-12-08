@@ -8,8 +8,7 @@ public sealed class StoreObjectEnumerationTests
     public void Resolve_PropertySequence_IsSnapshottedOnce()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite(
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
                 "Data Source=:memory:",
                 provider => provider.UseNestedSets())
             .Options;

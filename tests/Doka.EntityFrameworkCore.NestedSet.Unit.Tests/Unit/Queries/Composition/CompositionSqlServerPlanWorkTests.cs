@@ -150,13 +150,10 @@ public sealed class CompositionSqlServerPlanWorkTests
     )
     {
         // Arrange
-        var read = () =>
-        {
-            _ = CompositionSqlServerPlanWork.ReadXml(plan);
-        };
+        void ReadPlan() => _ = CompositionSqlServerPlanWork.ReadXml(plan);
 
         // Act
-        var exception = Record.Exception(read);
+        var exception = Record.Exception(ReadPlan);
 
         // Assert
         Assert.IsType<FormatException>(exception);
@@ -165,8 +162,7 @@ public sealed class CompositionSqlServerPlanWorkTests
     /// <summary>Builds a minimal actual-plan envelope without retaining a production or hosted query.</summary>
     private static string Plan(
         string counters
-    ) =>
-        "<ShowPlanXML xmlns=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\">"
+    ) => "<ShowPlanXML xmlns=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\">"
         + "<RelOp EstimateRows=\"1e20\"><RunTimeInformation>"
         + counters
         + "</RunTimeInformation></RelOp></ShowPlanXML>";

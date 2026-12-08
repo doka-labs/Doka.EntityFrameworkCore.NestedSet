@@ -22,6 +22,19 @@ internal sealed class ManagedSaveContextOwner<TContext> : IDisposable
     /// <summary>Gets the independently configured model and tracker used by the workload.</summary>
     internal TContext Context { get; }
 
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        try
+        {
+            Context.Dispose();
+        }
+        finally
+        {
+            _services.Dispose();
+        }
+    }
+
     /// <summary>Builds the real SQLite services without populating EF's process-global provider cache.</summary>
     /// <param name="create">Constructs the exact fixture context from its owned options.</param>
     /// <param name="hierarchy">Whether this fixture uses the real NestedSet provider registration.</param>
@@ -57,26 +70,15 @@ internal sealed class ManagedSaveContextOwner<TContext> : IDisposable
         {
             return new ManagedSaveContextOwner<TContext>(
                 services,
-                create(builder.UseInternalServiceProvider(services).Options));
+                create(
+                    builder.UseInternalServiceProvider(services)
+                        .Options));
         }
         catch
         {
             services.Dispose();
 
             throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        try
-        {
-            Context.Dispose();
-        }
-        finally
-        {
-            _services.Dispose();
         }
     }
 }

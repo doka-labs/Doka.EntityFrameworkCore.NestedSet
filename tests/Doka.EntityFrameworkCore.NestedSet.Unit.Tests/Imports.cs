@@ -20,6 +20,7 @@ global using Doka.EntityFrameworkCore.NestedSet.Shared.Structural;
 global using Doka.EntityFrameworkCore.NestedSet.Storage;
 global using Doka.EntityFrameworkCore.NestedSet.Testing;
 global using Doka.NestedSet;
+global using JetBrains.Annotations;
 global using Microsoft.Data.Sqlite;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.ChangeTracking;

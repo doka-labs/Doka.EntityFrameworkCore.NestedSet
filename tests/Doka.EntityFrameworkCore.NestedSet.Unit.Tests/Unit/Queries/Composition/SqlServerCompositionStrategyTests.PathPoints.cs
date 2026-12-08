@@ -56,13 +56,13 @@ public sealed partial class SqlServerCompositionStrategyTests
         // Arrange
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync(CancellationToken.None);
-        var options = new DbContextOptionsBuilder<CoordinateBoundsContext>()
-            .UseSqlite(connection, provider => provider.UseNestedSets());
+        var options = new DbContextOptionsBuilder<CoordinateBoundsContext>().UseSqlite(
+            connection,
+            provider => provider.UseNestedSets());
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CoordinateBoundsContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options,
             scoped);
 
@@ -89,12 +89,12 @@ public sealed partial class SqlServerCompositionStrategyTests
 
         switch (mode)
         {
-            case "blocked":           nodes[location].Position = 99; break;
+            case "blocked": nodes[location].Position = 99; break;
             case "row-aware-blocked": nodes[location].Position = 99; break;
-            case "hidden":            nodes[location].Visible = false; break;
-            case "missing":           nodes[location].ParentId = new BoundsKey(999); break;
-            case "depth":             nodes[location].Depth = 50; break;
-            case "hidden-above":      nodes[0].Visible = false; break;
+            case "hidden": nodes[location].Visible = false; break;
+            case "missing": nodes[location].ParentId = new BoundsKey(999); break;
+            case "depth": nodes[location].Depth = 50; break;
+            case "hidden-above": nodes[0].Visible = false; break;
             case "empty":
                 // WHY: Only node flags change; the arranged list's order and membership stay fixed.
                 // ReSharper disable once ForCanBeConvertedToForeach
@@ -162,8 +162,8 @@ public sealed partial class SqlServerCompositionStrategyTests
                     Lower = lower,
                 });
 
-        Expression<Func<object, CoordinateBoundsNode, CoordinateBoundsNode, bool>> allowed =
-            (_, parent, child) => child.Position != 99;
+        Expression<Func<object, CoordinateBoundsNode, CoordinateBoundsNode, bool>> allowed = (_, parent, child)
+            => child.Position != 99;
 
         var occurrences = rows.Concat(rows);
         var filtered = mode.StartsWith("row-aware", StringComparison.Ordinal)
@@ -198,13 +198,13 @@ public sealed partial class SqlServerCompositionStrategyTests
         // WHY: This host cannot run SQL Server. Reflection selects these exact private production
         // expressions for relational semantic execution while the selected SQLite adapter stays unchanged.
         var type = root.GetType();
-        var nodes = (IQueryable<CoordinateBoundsNode>)type
-            .GetField("_nodes", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .GetValue(root)!;
+        var nodes = (IQueryable<CoordinateBoundsNode>)type.GetField(
+            "_nodes",
+            BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(root)!;
 
         var key = nodes.ElementType;
-        var entity = ((DbContext)type
-                .GetField("_context", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(root)!)
+        var entity =
+            ((DbContext)type.GetField("_context", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(root)!)
             .Model.FindEntityType(key)!;
 
         var projection =
@@ -218,20 +218,20 @@ public sealed partial class SqlServerCompositionStrategyTests
             null,
             projection);
 
-        var failures = (IQueryable<CoordinateBoundsNode>)type
-            .GetMethod("InvalidPathChildSource", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .Invoke(root, [allowed, edges])!;
+        var failures = (IQueryable<CoordinateBoundsNode>)type.GetMethod(
+            "InvalidPathChildSource",
+            BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(root, [allowed, edges])!;
 
         var row = Expression.Parameter(typeof(TRow), "row");
-        var violation = (Expression)type
-            .GetMethod("InvalidCompletedPathChildren", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .Invoke(
-                root,
-                [
-                    NestedSetQueryExpressions.Inline(upper, row),
-                    NestedSetQueryExpressions.Inline(lower, row),
-                    failures,
-                ])!;
+        var violation = (Expression)type.GetMethod(
+            "InvalidCompletedPathChildren",
+            BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(
+            root,
+            [
+                NestedSetQueryExpressions.Inline(upper, row),
+                NestedSetQueryExpressions.Inline(lower, row),
+                failures,
+            ])!;
 
         return rows.Where(Expression.Lambda<Func<TRow, bool>>(Expression.Not(violation), row));
     }

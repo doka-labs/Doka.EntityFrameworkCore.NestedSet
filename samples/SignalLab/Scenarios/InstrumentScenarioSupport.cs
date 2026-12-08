@@ -105,8 +105,8 @@ internal static class InstrumentScenarioSupport
         }
 
         // WHY: Inspection never upgrades an older retained database. Its original instrument results remain readable.
-        var reportingAvailable = (await context.Database.GetAppliedMigrationsAsync(cancellationToken)).Any(migration =>
-            migration.EndsWith("_SignalAcquisition", StringComparison.Ordinal));
+        var reportingAvailable = (await context.Database.GetAppliedMigrationsAsync(cancellationToken)).Any(migration
+            => migration.EndsWith("_SignalAcquisition", StringComparison.Ordinal));
 
         if (!reportingAvailable)
         {

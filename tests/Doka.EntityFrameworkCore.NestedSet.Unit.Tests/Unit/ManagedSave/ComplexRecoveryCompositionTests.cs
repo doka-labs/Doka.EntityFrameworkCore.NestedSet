@@ -1,7 +1,5 @@
-using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyContext;
-using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyItem;
-using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyLeaf;
-using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyPayload;
+using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyContext;
+using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyLeaf;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -135,6 +133,9 @@ public sealed partial class ComplexRecoveryCompositionTests
 
         // WHY: EF acceptance itself throws for this composed ordinal shape. Recovery must also handle that
         // callback failure; requiring the known exception below keeps unrelated setup failures visible.
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var callbackFailure = Record.Exception(() => FinishCallback(context, boundary));
         _output.WriteLine($"Pending={change}; detectPending={detectPending}; boundary={boundary}.");
 
@@ -196,8 +197,7 @@ public sealed partial class ComplexRecoveryCompositionTests
         {
             case 199:
                 entry.Entity.Rows!.Single(item => item.Text == "Pending review item")
-                    .Leaves!
-                    .Add(new TopologyLeaf { Text = "Callback nested addition" });
+                    .Leaves!.Add(new TopologyLeaf { Text = "Callback nested addition" });
 
                 context.ChangeTracker.DetectChanges();
                 break;
@@ -215,15 +215,15 @@ public sealed partial class ComplexRecoveryCompositionTests
                 entry.Entity.Rows = entry.Entity.Rows!.ToList();
                 entry.Entity.Rows![0].Leaves = entry.Entity.Rows![0].Leaves!.ToList();
                 entry
-                    .ComplexCollection(nameof(TopologyPayload.Rows))[0]
-                    .Property(nameof(TopologyItem.Text))
+                    .ComplexCollection(nameof(ComplexTopologyRollbackModel.TopologyPayload.Rows))[0]
+                    .Property(nameof(ComplexTopologyRollbackModel.TopologyItem.Text))
                     .IsModified = true;
 
                 break;
             case 1855:
                 entry
-                    .ComplexCollection(nameof(TopologyPayload.Rows))[0]
-                    .Property(nameof(TopologyItem.Text))
+                    .ComplexCollection(nameof(ComplexTopologyRollbackModel.TopologyPayload.Rows))[0]
+                    .Property(nameof(ComplexTopologyRollbackModel.TopologyItem.Text))
                     .IsModified = true;
 
                 context.ChangeTracker.DetectChanges();

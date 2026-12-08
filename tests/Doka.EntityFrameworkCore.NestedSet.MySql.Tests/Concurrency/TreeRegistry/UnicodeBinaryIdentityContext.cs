@@ -4,8 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Uses a byte bound after converting text identities to their actual UTF-8 storage.</summary>
-internal sealed class UnicodeBinaryIdentityContext
-    : UnicodeIdentityContext<string>
+internal sealed class UnicodeBinaryIdentityContext : UnicodeIdentityContext<string>
 {
     /// <summary>Uses the configured model and database connection.</summary>
     /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>

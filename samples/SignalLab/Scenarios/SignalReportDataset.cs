@@ -174,5 +174,4 @@ internal sealed partial record SignalReportDataset(
         0,
         0,
         1);
-
 }

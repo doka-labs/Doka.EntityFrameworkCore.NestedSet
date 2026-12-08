@@ -5,9 +5,6 @@ namespace Doka.EntityFrameworkCore.NestedSet;
 /// <summary>Registers nested-set services in Entity Framework Core's internal service provider.</summary>
 internal sealed class NestedSetOptionsExtension : IDbContextOptionsExtension
 {
-    /// <summary>Provides the service-provider identity for this stateless extension.</summary>
-    private readonly DbContextOptionsExtensionInfo _info;
-
     /// <summary>Creates the immutable nested-set options value.</summary>
     /// <param name="provider">The selected adapter from its typed native provider module.</param>
     internal NestedSetOptionsExtension(
@@ -15,14 +12,14 @@ internal sealed class NestedSetOptionsExtension : IDbContextOptionsExtension
     )
     {
         Provider = provider;
-        _info = new ExtensionInfo(this);
+        Info = new ExtensionInfo(this);
     }
 
     /// <summary>Gets the immutable adapter selected by the native provider callback.</summary>
     internal NestedSetProviderCapabilities Provider { get; }
 
     /// <inheritdoc />
-    public DbContextOptionsExtensionInfo Info => _info;
+    public DbContextOptionsExtensionInfo Info { get; }
 
     /// <inheritdoc />
     IDbContextOptionsExtension IDbContextOptionsExtension.ApplyDefaults(
@@ -34,8 +31,8 @@ internal sealed class NestedSetOptionsExtension : IDbContextOptionsExtension
         IServiceCollection services
     )
     {
-        var installed = services.FirstOrDefault(descriptor =>
-            descriptor.ServiceType == typeof(NestedSetProviderCapabilities) && !descriptor.IsKeyedService);
+        var installed = services.FirstOrDefault(descriptor
+            => descriptor.ServiceType == typeof(NestedSetProviderCapabilities) && !descriptor.IsKeyedService);
 
         // WHY: An externally assembled EF graph must not silently keep a different adapter through TryAdd.
         // Only the fixed immutable provider instance can prove ownership before scoped context services exist.
@@ -47,8 +44,8 @@ internal sealed class NestedSetOptionsExtension : IDbContextOptionsExtension
                 "The EF service collection already contains a conflicting NestedSet provider adapter.");
         }
 
-        var binding = services.FirstOrDefault(descriptor =>
-            descriptor.ServiceType == typeof(INestedSetProviderBinding) && !descriptor.IsKeyedService);
+        var binding = services.FirstOrDefault(descriptor
+            => descriptor.ServiceType == typeof(INestedSetProviderBinding) && !descriptor.IsKeyedService);
 
         if (binding is not null
             && !ReferenceEquals(binding, NestedSetProviderRegistration.BindingService))
@@ -129,12 +126,12 @@ internal sealed class NestedSetOptionsExtension : IDbContextOptionsExtension
         public override bool IsDatabaseProvider => false;
 
         /// <inheritdoc />
-        public override string LogFragment =>
-            "using NestedSets " + ((NestedSetOptionsExtension)Extension).Provider.TelemetryName + " ";
+        public override string LogFragment
+            => "using NestedSets " + ((NestedSetOptionsExtension)Extension).Provider.TelemetryName + " ";
 
         /// <inheritdoc />
-        public override int GetServiceProviderHashCode() =>
-            RuntimeHelpers.GetHashCode(((NestedSetOptionsExtension)Extension).Provider.GetType());
+        public override int GetServiceProviderHashCode()
+            => RuntimeHelpers.GetHashCode(((NestedSetOptionsExtension)Extension).Provider.GetType());
 
         /// <inheritdoc />
         public override void PopulateDebugInfo(

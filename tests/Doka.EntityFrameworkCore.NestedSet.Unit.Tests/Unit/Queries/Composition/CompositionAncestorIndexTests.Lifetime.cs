@@ -86,10 +86,7 @@ public sealed partial class CompositionAncestorIndexTests
                 row => row.Owner,
                 row => row.Node,
                 (row, parent, child) => child.Id > 0),
-            "any" => hierarchy.WhereAnyAncestorOrSelf(
-                pairs,
-                row => row.Node,
-                (row, owner) => owner.Id > 0),
+            "any" => hierarchy.WhereAnyAncestorOrSelf(pairs, row => row.Node, (row, owner) => owner.Id > 0),
             "nearest" => hierarchy.WhereNearestAncestorOrSelf(
                 pairs,
                 row => row.Node,

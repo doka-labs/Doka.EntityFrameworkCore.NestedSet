@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 public sealed partial class BulkIdentityRetentionTests
 {
     /// <summary>Maps explicit shallow binary snapshots while keeping structural comparer semantics.</summary>
-    private sealed class ShallowBinaryContext
-        : NestedSetDbContext
+    private sealed class ShallowBinaryContext : NestedSetDbContext
     {
         /// <summary>Uses the configured model and database connection.</summary>
         /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
@@ -38,8 +37,8 @@ public sealed partial class BulkIdentityRetentionTests
                     .Metadata
                     .SetValueComparer(
                         new ValueComparer<byte[]>(
-                            (left, right) =>
-                                left != null && right != null && ((IEnumerable<byte>)left).SequenceEqual(right),
+                            (left, right)
+                                => left != null && right != null && ((IEnumerable<byte>)left).SequenceEqual(right),
                             value => value.Length == 0
                                 ? 0
                                 : value[0],
@@ -180,54 +179,54 @@ public sealed partial class BulkIdentityRetentionTests
         /// <summary>Gets or sets the assigned or database-generated node identity.</summary>
         public int Id { get; set; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional parent identity.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left nested-set boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left nested-set boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right nested-set boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right nested-set boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth relative to the tree root.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth relative to the tree root.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 
     /// <summary>Provides composite binary keys whose live buffers must not alias EF identity-map keys.</summary>
     private sealed class BinaryNode
     {
-        /// <summary>Gets or sets the mutable binary node identity.</summary>
-        public byte[] Id { get; set; } = [];
+        /// <summary>Gets or initializes the mutable binary node identity.</summary>
+        public byte[] Id { get; init; } = [];
 
-        /// <summary>Gets or sets the mutable binary scope identity.</summary>
-        public byte[] Scope { get; set; } = [];
+        /// <summary>Gets or initializes the mutable binary scope identity.</summary>
+        public byte[] Scope { get; init; } = [];
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional binary parent identity.</summary>
-        public byte[]? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional binary parent identity.</summary>
+        public byte[]? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left nested-set boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left nested-set boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right nested-set boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right nested-set boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth relative to the tree root.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth relative to the tree root.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets the owned dependent whose native keys share principal values.</summary>
-        public IdentityPayload Payload { get; set; } = new();
+        /// <summary>Gets or initializes the owned dependent whose native keys share principal values.</summary>
+        public IdentityPayload Payload { get; init; } = new();
     }
 
     /// <summary>Provides independently mutable principal and composite scope identities.</summary>
@@ -239,39 +238,39 @@ public sealed partial class BulkIdentityRetentionTests
         /// <summary>Gets or sets the converted mutable scope identity.</summary>
         public MutableIdentity Scope { get; set; } = new(string.Empty);
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional converted parent identity.</summary>
-        public MutableIdentity? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional converted parent identity.</summary>
+        public MutableIdentity? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left nested-set boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left nested-set boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right nested-set boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right nested-set boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth relative to the tree root.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth relative to the tree root.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets the owned dependent whose native keys share principal values.</summary>
-        public IdentityPayload Payload { get; set; } = new();
+        /// <summary>Gets or initializes the owned dependent whose native keys share principal values.</summary>
+        public IdentityPayload Payload { get; init; } = new();
     }
 
     /// <summary>Provides an owned composite-key dependent sharing its principal's identity values.</summary>
     private sealed class IdentityPayload
     {
-        /// <summary>Gets or sets the payload preserved for a later insertion retry.</summary>
-        public string Label { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the payload preserved for a later insertion retry.</summary>
+        public string Label { get; init; } = string.Empty;
     }
 
     /// <summary>Provides unrelated application tracking that cleanup must preserve.</summary>
     private sealed class IdentityMarker
     {
-        /// <summary>Gets or sets the independent application identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the independent application identity.</summary>
+        public int Id { get; init; }
     }
 }

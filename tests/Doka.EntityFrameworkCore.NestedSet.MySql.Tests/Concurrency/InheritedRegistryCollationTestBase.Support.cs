@@ -13,11 +13,7 @@ public abstract partial class InheritedRegistryCollationTestBase
         var entityType = context.Model.FindEntityType(typeof(BroadScopeNode))!;
 
         return scopes
-            .Select(scope => new NestedSetTreeLockRequest<Guid, BroadScope>(
-                entityType,
-                scope,
-                treeId,
-                mode))
+            .Select(scope => new NestedSetTreeLockRequest<Guid, BroadScope>(entityType, scope, treeId, mode))
             .ToArray();
     }
 
@@ -47,16 +43,15 @@ public abstract partial class InheritedRegistryCollationTestBase
     /// <summary>Returns Scope bindings from actual registry lifecycle locks, excluding rowset parameters.</summary>
     private static string[] LockScopes(
         EnterpriseProbe probe
-    )
-        => probe
-            .Commands
-            .Zip(probe.ParameterValues)
-            .Where(command => command.First.Contains(
-                NestedSetTreeRegistryMetadata.Lifecycle,
-                StringComparison.OrdinalIgnoreCase))
-            .SelectMany(command => command.Second)
-            .OfType<string>()
-            .ToArray();
+    ) => probe
+        .Commands
+        .Zip(probe.ParameterValues)
+        .Where(command => command.First.Contains(
+            NestedSetTreeRegistryMetadata.Lifecycle,
+            StringComparison.OrdinalIgnoreCase))
+        .SelectMany(command => command.Second)
+        .OfType<string>()
+        .ToArray();
 
     /// <summary>Counts only the test's fresh TreeId across the model's own physical registry.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>

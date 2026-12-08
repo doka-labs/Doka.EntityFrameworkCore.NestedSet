@@ -178,11 +178,9 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
             // ReSharper disable once ForCanBeConvertedToForeach
             // ReSharper disable once LoopCanBeConvertedToQuery
-            for (
-                int propertyIndex = 0, propertyCount = propertyItems.Count;
+            for (int propertyIndex = 0, propertyCount = propertyItems.Count;
                 propertyIndex < propertyCount;
-                propertyIndex++
-            )
+                propertyIndex++)
             {
                 var property = propertyItems[propertyIndex];
 

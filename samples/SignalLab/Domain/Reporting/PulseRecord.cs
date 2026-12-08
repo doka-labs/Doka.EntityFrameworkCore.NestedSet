@@ -1,10 +1,11 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 
 /// <summary>Stores one pulse-port event in its native counter format.</summary>
+[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class PulseRecord
 {
     /// <summary>Gets the storage-assigned event identity, independent of the event's measured value.</summary>
-    public long Sequence { get; private set; }
+    public long Sequence { get; }
 
     /// <summary>Gets the tenant owning this record.</summary>
     public Guid TenantId { get; init; }

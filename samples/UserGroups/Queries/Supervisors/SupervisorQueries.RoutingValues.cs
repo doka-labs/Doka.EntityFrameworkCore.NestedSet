@@ -2,7 +2,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 
 internal static partial class SupervisorQueries
 {
-
     /// <summary>
     /// Reuses one deferred owner projection across same-owner criteria instead of rebuilding its catalog predicates.
     /// </summary>
@@ -55,9 +54,9 @@ internal static partial class SupervisorQueries
                 }),
             MetadataOwner.SourceMembership or MetadataOwner.CandidateMembership => context
                 .MembershipMetadatas
-                .Where(value =>
-                    context.Groups.Any(group =>
-                        group.TenantId == value.TenantId
+                .Where(value
+                    => context.Groups.Any(group
+                        => group.TenantId == value.TenantId
                         && group.Id == value.UserGroupId
                         && group.TypeId == value.GroupTypeId)
                     && context.MembershipMetadataDefinitions.Any(definition => definition.TenantId == value.TenantId
@@ -80,9 +79,9 @@ internal static partial class SupervisorQueries
                 }),
             MetadataOwner.SourceGroup or MetadataOwner.CandidateGroup => context
                 .GroupMetadatas
-                .Where(value =>
-                    context.Groups.Any(group =>
-                        group.TenantId == value.TenantId
+                .Where(value
+                    => context.Groups.Any(group
+                        => group.TenantId == value.TenantId
                         && group.Id == value.UserGroupId
                         && group.TypeId == value.GroupTypeId)
                     && context.GroupMetadataDefinitions.Any(definition => definition.TenantId == value.TenantId

@@ -24,6 +24,8 @@ internal sealed class NestedSetQueryExpressionInterceptor : IQueryExpressionInte
     {
         private readonly DbContext? _context;
 
+        private readonly NestedSetNormalizedQueryRoots _roots = new();
+
         /// <summary>Binds source-sensitive composition to the context compiling this query.</summary>
         internal NormalizedCompositionVisitor(
             DbContext? context
@@ -31,8 +33,6 @@ internal sealed class NestedSetQueryExpressionInterceptor : IQueryExpressionInte
         {
             _context = context;
         }
-
-        private readonly NestedSetNormalizedQueryRoots _roots = new();
 
         /// <inheritdoc />
         public override Expression? Visit(

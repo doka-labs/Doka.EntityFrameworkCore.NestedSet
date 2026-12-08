@@ -3,6 +3,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab.Migrations.MySql;
 
 /// <inheritdoc />
+[UsedImplicitly]
 public partial class SignalAcquisition : Migration
 {
     /// <inheritdoc />
@@ -641,37 +642,26 @@ public partial class SignalAcquisition : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.DropTable(
-            name: "BurstRecords");
+        migrationBuilder.DropTable(name: "BurstRecords");
 
-        migrationBuilder.DropTable(
-            name: "DokaNestedSetTrees_F2BE5E0377B809DD");
+        migrationBuilder.DropTable(name: "DokaNestedSetTrees_F2BE5E0377B809DD");
 
-        migrationBuilder.DropTable(
-            name: "LinkAvailability");
+        migrationBuilder.DropTable(name: "LinkAvailability");
 
-        migrationBuilder.DropTable(
-            name: "PulseRecords");
+        migrationBuilder.DropTable(name: "PulseRecords");
 
-        migrationBuilder.DropTable(
-            name: "SweepRecords");
+        migrationBuilder.DropTable(name: "SweepRecords");
 
-        migrationBuilder.DropTable(
-            name: "TagChoices");
+        migrationBuilder.DropTable(name: "TagChoices");
 
-        migrationBuilder.DropTable(
-            name: "TagValues");
+        migrationBuilder.DropTable(name: "TagValues");
 
-        migrationBuilder.DropTable(
-            name: "SignalChannels");
+        migrationBuilder.DropTable(name: "SignalChannels");
 
-        migrationBuilder.DropTable(
-            name: "ReportingNodes");
+        migrationBuilder.DropTable(name: "ReportingNodes");
 
-        migrationBuilder.DropTable(
-            name: "TagDefinitions");
+        migrationBuilder.DropTable(name: "TagDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "NodeKinds");
+        migrationBuilder.DropTable(name: "NodeKinds");
     }
 }

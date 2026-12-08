@@ -18,7 +18,7 @@ public sealed partial class IndexConventionTests
         }
 
         /// <summary>Gets the independent cache identity for this test's model configuration.</summary>
-        internal Guid Identity { get; } = Guid.NewGuid();
+        private Guid Identity { get; } = Guid.NewGuid();
 
         /// <inheritdoc />
         object ITestModelVariant.ModelVariant => Identity;

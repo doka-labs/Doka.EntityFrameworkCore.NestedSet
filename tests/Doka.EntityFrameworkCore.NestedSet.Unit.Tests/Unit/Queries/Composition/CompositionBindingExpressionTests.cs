@@ -21,8 +21,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         using var services = Services(options.Options);
         using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var root = context.NestedSet<CompositionGuardNode>(CompositionGuardContext.ScopedMapping);
@@ -30,7 +29,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         // Act
         var tree = scoped.InTree(Guid.Empty);
-        var treeCalls = WhereCalls(
+        var treeCalls = CountWhereCalls(
             BoundRoot(tree)
                 .Expression);
 
@@ -57,8 +56,7 @@ public sealed partial class CompositionBindingExpressionTests
         var options = Options();
         using var services = Services(options.Options);
         using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var scopedEntity = context.Model.FindEntityType(CompositionGuardContext.ScopedMapping)!;
@@ -78,7 +76,7 @@ public sealed partial class CompositionBindingExpressionTests
             _ => throw new ArgumentOutOfRangeException(nameof(binding)),
         };
 
-        var calls = WhereCalls(expression);
+        var calls = CountWhereCalls(expression);
 
         // Assert
         Assert.Equal(expectedCalls, calls);
@@ -96,8 +94,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         using var services = Services(options.Options);
         using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var tree = context
@@ -113,7 +110,7 @@ public sealed partial class CompositionBindingExpressionTests
         // Assert
         var where = Assert.IsAssignableFrom<MethodCallExpression>(second.Expression);
         Assert.Same(first.Expression, where.Arguments[0]);
-        Assert.Equal(3, WhereCalls(second.Expression));
+        Assert.Equal(3, CountWhereCalls(second.Expression));
         Assert.Equal(0, boundary.ConnectionStarts);
         Assert.Equal(0, boundary.Commands.Created);
         Assert.Empty(context.ChangeTracker.Entries());
@@ -130,8 +127,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         using var services = Services(options.Options);
         using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var entity = context.Model.FindEntityType(CompositionGuardContext.ScopedMapping)!;
@@ -158,7 +154,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         // Assert
         Assert.Equal(baselineSql, currentSql);
-        Assert.Equal(MethodCalls(baseline.Expression) - 1, MethodCalls(current.Expression));
+        Assert.Equal(CountMethodCalls(baseline.Expression) - 1, CountMethodCalls(current.Expression));
         Assert.Equal(0, boundary.ConnectionStarts);
         Assert.Equal(0, boundary.Commands.Created);
         Assert.Empty(context.ChangeTracker.Entries());
@@ -177,23 +173,21 @@ public sealed partial class CompositionBindingExpressionTests
     /// <summary>Accesses the internal immutable query solely to guard existing cumulative rebind behavior.</summary>
     private static NestedSetQuery<CompositionGuardNode> Query(
         NestedSetTree<CompositionGuardNode, Guid> tree
-    )
-        => Assert.IsType<NestedSetQuery<CompositionGuardNode>>(
-            tree
-                .GetType()
-                .GetField("_query", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tree));
+    ) => Assert.IsType<NestedSetQuery<CompositionGuardNode>>(
+        tree
+            .GetType()
+            .GetField("_query", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tree));
 
     /// <summary>Creates owned SQLite options for construction or actual in-memory reads.</summary>
     private static DbContextOptionsBuilder<CompositionGuardContext> Options(
         SqliteConnection? connection = null
-    )
-        => connection is null
-            ? new DbContextOptionsBuilder<CompositionGuardContext>().UseSqlite(
-                "Data Source=:memory:",
-                provider => provider.UseNestedSets())
-            : new DbContextOptionsBuilder<CompositionGuardContext>().UseSqlite(
-                connection,
-                provider => provider.UseNestedSets());
+    ) => connection is null
+        ? new DbContextOptionsBuilder<CompositionGuardContext>().UseSqlite(
+            "Data Source=:memory:",
+            provider => provider.UseNestedSets())
+        : new DbContextOptionsBuilder<CompositionGuardContext>().UseSqlite(
+            connection,
+            provider => provider.UseNestedSets());
 
     /// <summary>Keeps new model variants outside EF's process-global service cache.</summary>
     private static ServiceProvider Services(
@@ -234,15 +228,14 @@ public sealed partial class CompositionBindingExpressionTests
         int id,
         int scope,
         Guid tree
-    )
-        => new()
-        {
-            Id = id,
-            Scope = scope,
-            TreeId = tree,
-            Left = 1,
-            Right = 2,
-        };
+    ) => new()
+    {
+        Id = id,
+        Scope = scope,
+        TreeId = tree,
+        Left = 1,
+        Right = 2,
+    };
 
     /// <summary>Rejects accidental execution of a caller filter during binding construction.</summary>
     private static bool DeferredRule(
@@ -250,7 +243,7 @@ public sealed partial class CompositionBindingExpressionTests
     ) => throw new InvalidOperationException($"Unexpected caller read: {id}.");
 
     /// <summary>Counts actual occurrences rather than unique expression object references.</summary>
-    private static int WhereCalls(
+    private static int CountWhereCalls(
         Expression expression
     )
     {
@@ -261,7 +254,7 @@ public sealed partial class CompositionBindingExpressionTests
     }
 
     /// <summary>Counts every visited method occurrence, including repeated references to the same expression.</summary>
-    private static int MethodCalls(
+    private static int CountMethodCalls(
         Expression expression
     )
     {

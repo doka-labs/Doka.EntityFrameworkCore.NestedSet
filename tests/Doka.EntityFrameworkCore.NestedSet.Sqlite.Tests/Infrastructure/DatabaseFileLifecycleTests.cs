@@ -49,6 +49,8 @@ public sealed class DatabaseFileLifecycleTests : ProviderTest,
                 databaseFile = context.Database.GetDbConnection()
                     .DataSource;
 
+                // WHY: CreateAsync awaits the initializer, and the test awaits CreateAsync before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 await cancellation.CancelAsync();
                 token.ThrowIfCancellationRequested();
             },

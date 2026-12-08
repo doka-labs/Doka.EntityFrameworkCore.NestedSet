@@ -12,7 +12,7 @@ internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTree
     where TScope : notnull
 {
     /// <summary>Identifies scalar-only guard reads in provider evidence without exposing identity values.</summary>
-    internal const string QueryTag = "NestedSet native tracked identity guard";
+    private const string QueryTag = "NestedSet native tracked identity guard";
 
     /// <summary>Bounds scalar candidates before grouping their complete Scope and NodeKey identities.</summary>
 
@@ -221,16 +221,12 @@ internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTree
             var (entry, entityState, propertyValues, tKey, tScope, tTreeId) = _candidates[index];
 
             if (entry.State != entityState
-                || !_keyComparer.Equals(
-                    NestedSetTypedValue<TKey>.Read(propertyValues, _map.KeyProperty),
-                    tKey)
+                || !_keyComparer.Equals(NestedSetTypedValue<TKey>.Read(propertyValues, _map.KeyProperty), tKey)
                 || !_treeComparer.Equals(
                     NestedSetTypedValue<TTreeId>.Read(propertyValues, _map.TreeIdProperty),
                     tTreeId)
                 || (_map.ScopeProperty is { } scope
-                    && !_map.ScopeComparer.Equals(
-                        NestedSetTypedValue<TScope>.Read(propertyValues, scope),
-                        tScope)))
+                    && !_map.ScopeComparer.Equals(NestedSetTypedValue<TScope>.Read(propertyValues, scope), tScope)))
             {
                 throw ChangedTracker();
             }

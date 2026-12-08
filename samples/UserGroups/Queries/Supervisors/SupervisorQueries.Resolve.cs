@@ -64,8 +64,8 @@ internal static partial class SupervisorQueries
                 CatalogValid =
                     (roleId == null || context.Roles.Any(role => role.TenantId == tenantId && role.Id == roleId))
                     && (requiredTypes.Length == 0
-                        || context.GroupTypes.LongCount(type =>
-                            type.TenantId == tenantId && Enumerable.Contains(EF.Parameter(requiredTypes), type.Id))
+                        || context.GroupTypes.LongCount(type
+                            => type.TenantId == tenantId && Enumerable.Contains(EF.Parameter(requiredTypes), type.Id))
                         == requiredTypes.Length)
                     && (userFields.Length == 0
                         || context.UserMetadataDefinitions.LongCount(definition => definition.TenantId == tenantId

@@ -16,15 +16,12 @@ public sealed class HistogramAdviceTests
     )
     {
         // Arrange
-        var instruments = new ConcurrentDictionary<string, Histogram<double>>(
-            StringComparer.Ordinal);
+        var instruments = new ConcurrentDictionary<string, Histogram<double>>(StringComparer.Ordinal);
 
-        double[] expected =
-            [0.0001, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60];
+        double[] expected = [0.0001, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60];
 
         await using var context = new DbContext(
-            new DbContextOptionsBuilder()
-                .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+            new DbContextOptionsBuilder().UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
                 .Options);
 
         using var listener = new MeterListener();

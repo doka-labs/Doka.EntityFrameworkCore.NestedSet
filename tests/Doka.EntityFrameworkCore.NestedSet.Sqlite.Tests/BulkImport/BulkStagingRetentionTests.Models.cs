@@ -6,8 +6,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 public sealed partial class BulkStagingRetentionTests
 {
     /// <summary>Maps a shadow scope to exercise ownership before the first graph callback.</summary>
-    private sealed class ShadowStagingContext
-        : NestedSetDbContext
+    private sealed class ShadowStagingContext : NestedSetDbContext
     {
         /// <summary>Uses the configured model and database connection.</summary>
         /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
@@ -113,17 +112,16 @@ public sealed partial class BulkStagingRetentionTests
     /// <summary>Provides one-shot failures that permit exact rollback after their first invocation.</summary>
     private sealed class StagingNode : IScopedNestedSetNode<int, Guid, int>
     {
-        private long _left;
-        private int _version;
+        /// <summary>Gets or initializes the secondary identity used to exercise partially installed key maps.</summary>
+        public string Alias { get; init; } = "input";
 
-        /// <summary>Gets or sets the secondary identity used to exercise partially installed key maps.</summary>
-        public string Alias { get; set; } = "input";
+        /// <summary>Gets or initializes the nullable parent identity.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the nullable parent identity.</summary>
-        public int? ParentId { get; set; }
-
-        /// <summary>Gets or sets an optional owned payload whose lifecycle belongs to the input aggregate.</summary>
-        public StagingPayload? Payload { get; set; }
+        /// <summary>
+        /// Gets or initializes an optional owned payload whose lifecycle belongs to the input aggregate.
+        /// </summary>
+        public StagingPayload? Payload { get; init; }
 
         /// <summary>Gets or sets whether the next generated getter throws.</summary>
         public bool FailGetter { get; set; }
@@ -143,24 +141,30 @@ public sealed partial class BulkStagingRetentionTests
                     throw new InjectedCommandException();
                 }
 
-                return _version;
+                return field;
             }
-            set => _version = value;
+
+            // WHY: EF writes the generated value through this setter (PropertyAccessMode.Property) after the insert.
+            // ReSharper disable once PropertyCanBeMadeInitOnly.Local
+            set;
         }
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public Guid TreeId { get; set; }
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the configured scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the configured scope.</summary>
+        public int Scope { get; init; }
 
         /// <inheritdoc />
         public long Left
         {
-            get => _left;
+            get;
+
+            // WHY: The import writes Left through this setter (PropertyAccessMode.Property); it injects the failure.
+            // ReSharper disable once PropertyCanBeMadeInitOnly.Local
             set
             {
                 if (FailSetter)
@@ -170,42 +174,43 @@ public sealed partial class BulkStagingRetentionTests
                     throw new InjectedCommandException();
                 }
 
-                _left = value;
+                field = value;
             }
         }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 
     /// <summary>Provides a separately tracked owned child in the partial insertion graph.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class StagingPayload
     {
         /// <summary>Gets or sets ordinary caller-owned payload.</summary>
         public string Label { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets a non-owned navigation whose populated graph must be rejected.</summary>
-        public StagingForeign? Foreign { get; set; }
+        /// <summary>Gets or initializes a non-owned navigation whose populated graph must be rejected.</summary>
+        public StagingForeign? Foreign { get; init; }
     }
 
     /// <summary>Provides foreign application data outside the explicit hierarchy aggregate.</summary>
     private sealed class StagingForeign
     {
-        /// <summary>Gets or sets its conventional application identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes its conventional application identity.</summary>
+        public int Id { get; init; }
     }
 
     /// <summary>Keeps unrelated context-owned tracking alive while the failed input is collected.</summary>
     private sealed class StagingMarker
     {
-        /// <summary>Gets or sets the application-owned identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the application-owned identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets application payload persisted after an import failure.</summary>
         public string Name { get; set; } = string.Empty;

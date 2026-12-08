@@ -124,7 +124,7 @@ public sealed partial class DokaStraightJoinTests
         // Arrange
         var adapter = NestedSetTestAdapters.ForEngine("MySql");
         var boundary = new CompositionIoBoundary();
-        using var context = CompositionGuardContext.Create(boundary, boundary.Commands);
+        await using var context = CompositionGuardContext.Create(boundary, boundary.Commands);
         var nodes = context.Set<CompositionGuardNode>(CompositionGuardContext.FirstMapping);
         adapter.TryOrderedJoin(
             nodes,

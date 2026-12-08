@@ -109,7 +109,7 @@ public sealed partial class HierarchyCompositionWorkTests
     }
 
     /// <summary>Derives the known chain's complete contribution bag without reading stored coordinates.</summary>
-    private static CompositionCapacityTotal[] Expected(
+    private static CompositionCapacityTotal[] DeriveExpected(
         int firstAnchor,
         int anchors,
         int firstFact,

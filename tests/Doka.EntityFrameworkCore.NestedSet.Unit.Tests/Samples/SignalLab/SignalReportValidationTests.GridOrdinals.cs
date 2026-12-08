@@ -33,8 +33,8 @@ public sealed partial class SignalReportValidationTests
 
         var identities = snapshot
             .AnchorIds
-            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal =>
-                snapshot.Sources.Select(source => (Anchor: anchor, Channel: signal, Source: source))))
+            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal
+                => snapshot.Sources.Select(source => (Anchor: anchor, Channel: signal, Source: source))))
             .ToArray();
 
         var totals = identities
@@ -49,6 +49,9 @@ public sealed partial class SignalReportValidationTests
             "interleaved" => totals
                 .Where((_, index) => index % 2 == 0)
                 .Concat(totals.Where((_, index) => index % 2 != 0))
+
+                // WHY: Fluent materialization stays explicit instead of a spread over the interleaved sequence.
+                // ReSharper disable once UseCollectionExpression
                 .ToArray(),
             _ => totals,
         };
@@ -100,33 +103,32 @@ public sealed partial class SignalReportValidationTests
             .SelectMany(anchor => snapshot
                 .ChannelIds
                 .Distinct()
-                .SelectMany(signal =>
-                    snapshot
-                        .Sources
-                        .Distinct()
-                        .Select(source => Total(
-                            anchor,
-                            signal,
-                            source,
-                            (anchor == snapshot.AnchorIds[0]
-                                ? 0
-                                : 13)
-                            + (source == CapturePort.Pulse
-                                ? 7
-                                : 0)))))
+                .SelectMany(signal => snapshot
+                    .Sources
+                    .Distinct()
+                    .Select(source => Total(
+                        anchor,
+                        signal,
+                        source,
+                        (anchor == snapshot.AnchorIds[0]
+                            ? 0
+                            : 13)
+                        + (source == CapturePort.Pulse
+                            ? 7
+                            : 0)))))
             .Reverse()
             .ToArray();
 
         var expected = snapshot
             .AnchorIds
-            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal =>
-                snapshot.Sources.Select(source => new SignalReportCell(
+            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal => snapshot.Sources.Select(source
+                => new SignalReportCell(
                     anchor,
                     signal,
                     source,
                     true,
-                    totals.Single(total =>
-                            total.AnchorId == anchor && total.ChannelId == signal && total.Source == source)
+                    totals.Single(total
+                            => total.AnchorId == anchor && total.ChannelId == signal && total.Source == source)
                         .Value))))
             .ToArray();
 
@@ -190,25 +192,24 @@ public sealed partial class SignalReportValidationTests
             .SelectMany(anchor => snapshot
                 .ChannelIds
                 .Distinct()
-                .SelectMany(signal =>
-                    snapshot
-                        .Sources
-                        .Distinct()
-                        .Select(source => (Anchor: anchor, Channel: signal, Source: source))))
+                .SelectMany(signal => snapshot
+                    .Sources
+                    .Distinct()
+                    .Select(source => (Anchor: anchor, Channel: signal, Source: source))))
             .Select((key, index) => Total(key.Anchor, key.Channel, key.Source, index))
             .Reverse()
             .ToArray();
 
         var expected = snapshot
             .AnchorIds
-            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal =>
-                snapshot.Sources.Select(source => new SignalReportCell(
+            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal => snapshot.Sources.Select(source
+                => new SignalReportCell(
                     anchor,
                     signal,
                     source,
                     true,
-                    totals.Single(total =>
-                            total.AnchorId == anchor && total.ChannelId == signal && total.Source == source)
+                    totals.Single(total
+                            => total.AnchorId == anchor && total.ChannelId == signal && total.Source == source)
                         .Value))))
             .ToArray();
 

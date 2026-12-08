@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The FileSystem sample built against the MySQL and SQLite adapter packages, as an application references
+       them. -->
+  <PropertyGroup Label="Sample source">
+    <NestedSetRepositoryRoot Condition="'$(NestedSetRepositoryRoot)' == ''">$(MSBuildThisFileDirectory)../../..</NestedSetRepositoryRoot>
+    <DefineConstants>$(DefineConstants);NESTEDSET_SAMPLE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Label="Actual sample source">
+    <!-- WHY: The consumer runs the maintained sample against the packages, without a copy of its implementation. -->
+    <Compile Include="$(NestedSetRepositoryRoot)/samples/FileSystem/**/*.cs"
+             Exclude="$(NestedSetRepositoryRoot)/samples/FileSystem/**/obj/**;$(NestedSetRepositoryRoot)/samples/FileSystem/**/bin/**"
+             Link="FileSystem/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <Compile Include="$(NestedSetRepositoryRoot)/samples/Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(NestedSetRepositoryRoot)/tests/Shared/Database/DatabaseContainers.cs"
+             Link="Shared/DatabaseContainers.cs" />
+    <Compile Include="$(NestedSetRepositoryRoot)/tests/Shared/Database/DatabaseTestTargets.cs"
+             Link="Shared/DatabaseTestTargets.cs" />
+    <EmbeddedResource Include="$(NestedSetRepositoryRoot)/docker/compose.yml" LogicalName="Doka.NestedSet.DatabaseImages"
+                      Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup Label="Source" Condition="'$(NestedSetPackageConsumerMode)' == 'Source'">
+    <ProjectReference Include="../../../src/Doka.EntityFrameworkCore.NestedSet.MySql/Doka.EntityFrameworkCore.NestedSet.MySql.csproj" />
+    <ProjectReference Include="../../../src/Doka.EntityFrameworkCore.NestedSet.Sqlite/Doka.EntityFrameworkCore.NestedSet.Sqlite.csproj" />
+    <PackageReference Include="Testcontainers.MySql" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package qualification" Condition="'$(NestedSetPackageConsumerMode)' == 'Package'">
+    <PackageReference Include="Doka.EntityFrameworkCore.NestedSet.MySql" Version="[$(NestedSetPackageVersion)]" />
+    <PackageReference Include="Doka.EntityFrameworkCore.NestedSet.Sqlite" Version="[$(NestedSetPackageVersion)]" />
+    <PackageReference Include="Testcontainers.MySql" Version="$(TestcontainersPackageVersion)" />
+  </ItemGroup>
+
+</Project>

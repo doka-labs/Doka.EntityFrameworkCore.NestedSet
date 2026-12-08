@@ -7,6 +7,9 @@ public class KeyComparerMeasurementBenchmarks
 
     /// <summary>Gets or sets whether a nullable comparer exercises the required object fallback.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool BoxedFallback { get; set; }
 
     /// <summary>Creates and checks the populated dictionary outside measured invocations.</summary>
@@ -30,7 +33,9 @@ public class KeyComparerMeasurementBenchmarks
     [GlobalCleanup]
     public void VerifyWorkload()
     {
-        if (!_dictionary.TryGetValue(42, out var value) || value != 1 || _dictionary.ContainsKey(43))
+        if (!_dictionary.TryGetValue(42, out var value)
+            || value != 1
+            || _dictionary.ContainsKey(43))
         {
             throw new InvalidOperationException("The key-comparer dictionary workload changed.");
         }

@@ -15,8 +15,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         await using var services = Services(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         await context.Database.EnsureCreatedAsync(CancellationToken.None);

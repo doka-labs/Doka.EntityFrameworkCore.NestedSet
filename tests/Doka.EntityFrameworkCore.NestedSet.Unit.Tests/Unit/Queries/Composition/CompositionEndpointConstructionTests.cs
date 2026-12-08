@@ -35,11 +35,7 @@ public sealed class CompositionEndpointConstructionTests
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < operations; index++)
         {
-            query = tree.WherePathEdges(
-                source,
-                value => value,
-                value => value,
-                (_, parent, child) => true);
+            query = tree.WherePathEdges(source, value => value, value => value, (_, parent, child) => true);
         }
 
         // Assert
@@ -66,9 +62,7 @@ public sealed class CompositionEndpointConstructionTests
         var payloads = context.Set<CompositionGuardNode>(CompositionGuardContext.SecondMapping);
         var trap = new QueryExpressionTrap(nodes);
         IQueryable<CompositionGuardNode> captured = trap;
-        var unselected = payloads.SelectMany(
-            payload => captured,
-            (payload, ignored) => payload);
+        var unselected = payloads.SelectMany(payload => captured, (payload, ignored) => payload);
 
         var source = shape switch
         {
@@ -94,10 +88,7 @@ public sealed class CompositionEndpointConstructionTests
         };
 
         // Act
-        var query = hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            row => row.Lower,
-            (_, owner) => true);
+        var query = hierarchy.WhereAnyAncestorOrSelf(source, row => row.Lower, (_, owner) => true);
 
         // Assert
         Assert.NotNull(query.Expression);
@@ -264,8 +255,7 @@ public sealed class CompositionEndpointConstructionTests
     }
 
     /// <summary>Exposes unwanted metadata access to a query that does not carry the selected endpoint.</summary>
-    private sealed class QueryExpressionTrap
-        : IQueryable<CompositionGuardNode>
+    private sealed class QueryExpressionTrap : IQueryable<CompositionGuardNode>
     {
         private readonly IQueryable<CompositionGuardNode> _query;
 

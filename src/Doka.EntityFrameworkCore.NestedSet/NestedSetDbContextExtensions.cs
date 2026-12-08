@@ -8,7 +8,9 @@ public static class NestedSetDbContextExtensions
     /// Exposes hierarchy access and coordinated saves on a caller-owned context.
     /// </summary>
     /// <param name="context">The caller-owned context.</param>
-    extension(DbContext context)
+    extension(
+        DbContext context
+    )
     {
         /// <summary>Saves application changes and atomically coordinates tracked hierarchy changes.</summary>
         /// <param name="acceptAllChangesOnSuccess">

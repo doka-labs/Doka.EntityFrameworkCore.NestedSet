@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup Label="Provider package metadata">
-    <IsPackable>true</IsPackable>
     <Description>Nested-set hierarchy integration for the SqlServer Entity Framework Core provider.</Description>
-    <PackageTags>efcore;nested-set;tree;hierarchy;sqlserver</PackageTags>
+    <PackageTags>entity-framework-core;entityframeworkcore;efcore;ef;orm;nested-set;tree;hierarchy;sqlserver</PackageTags>
   </PropertyGroup>
 
   <ItemGroup Label="Common hierarchy and native provider">
@@ -16,4 +16,5 @@
       <DependentUpon>../SqlServerNestedSetProvider.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

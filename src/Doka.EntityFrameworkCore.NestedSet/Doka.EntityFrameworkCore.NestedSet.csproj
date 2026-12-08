@@ -1,14 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <IsPackable>true</IsPackable>
     <Description>Nested-set hierarchy operations for Entity Framework Core.</Description>
-    <PackageTags>efcore;entity-framework-core;nested-set;tree;hierarchy</PackageTags>
+    <PackageTags>entity-framework-core;entityframeworkcore;efcore;ef;orm;nested-set;tree;hierarchy</PackageTags>
   </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../Doka.NestedSet/Doka.NestedSet.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
   </ItemGroup>
+
   <ItemGroup Label="IDE file nesting">
     <Compile Update="Features/BulkImport/NestedSetBulkInsert.*.cs">
       <DependentUpon>NestedSetBulkInsert.cs</DependentUpon>
@@ -101,4 +103,5 @@
       <DependentUpon>ScopedNestedSet.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

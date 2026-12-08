@@ -104,8 +104,8 @@ public class ManualDetectionSaveBenchmarks : DatabaseBenchmark
 
     /// <summary>Requires the unchanged tracked node prepared outside the observation window.</summary>
     /// <returns>The node used by both explicitly marked save cases.</returns>
-    private BenchmarkNode PreparedNode() =>
-        _node ?? throw new InvalidOperationException("Prepare the tracked node first.");
+    private BenchmarkNode PreparedNode()
+        => _node ?? throw new InvalidOperationException("Prepare the tracked node first.");
 
     /// <summary>Distinguishes actual save effects from a valid-looking benchmark no-op.</summary>
     private enum SaveOperation

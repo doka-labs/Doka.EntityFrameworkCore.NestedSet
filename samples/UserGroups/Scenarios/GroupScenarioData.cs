@@ -32,14 +32,7 @@ internal static class GroupScenarioData
         await groups.InsertChildAsync(apiTeam, platform.Id, cancellationToken);
         await groups.InsertChildAsync(finance, organization.Id, cancellationToken);
 
-        return new GroupHierarchy(
-            tenantId,
-            treeId,
-            organization,
-            engineering,
-            platform,
-            apiTeam,
-            finance);
+        return new GroupHierarchy(organization, engineering, platform, apiTeam, finance);
     }
 
     /// <summary>Saves a clearly associated role, permission definition, assignment, and grant.</summary>

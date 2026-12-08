@@ -178,13 +178,13 @@ public sealed partial class UserSupervisorCommandTests
         Assert.DoesNotContain(first.DirectoryPath, runs[1].Output, StringComparison.Ordinal);
         Assert.Contains("SUPERVISORS:", runs[1].Output, StringComparison.Ordinal);
         Assert.DoesNotContain("COMMIT:", runs[1].Output, StringComparison.Ordinal);
-        using var firstFile = File.Open(
+        await using var firstFile = File.Open(
             Path.Combine(first.DirectoryPath, "nestedset_sample_usergroups.sqlite"),
             FileMode.Open,
             FileAccess.Read,
             FileShare.None);
 
-        using var secondFile = File.Open(
+        await using var secondFile = File.Open(
             Path.Combine(second.DirectoryPath, "nestedset_sample_usergroups.sqlite"),
             FileMode.Open,
             FileAccess.Read,
@@ -203,8 +203,8 @@ public sealed partial class UserSupervisorCommandTests
         // Arrange
         await using var directory = new SampleLifecycleDirectory();
         using var cancellation = new CancellationTokenSource();
-        using var output = new CancelOnWriteWriter(cancellation);
-        using var error = new StringWriter();
+        await using var output = new CancelOnWriteWriter(cancellation);
+        await using var error = new StringWriter();
 
         // Act
         var result = await UserGroupsProgram.RunAsync(
@@ -227,8 +227,8 @@ public sealed partial class UserSupervisorCommandTests
         // Arrange
         await using var directory = new SampleLifecycleDirectory();
         var failure = new IOException("The ordinary output sink failed.");
-        using var output = new ThrowOnWriteWriter(failure);
-        using var error = new StringWriter();
+        await using var output = new ThrowOnWriteWriter(failure);
+        await using var error = new StringWriter();
 
         // Act
         var result = await UserGroupsProgram.RunAsync(
@@ -251,8 +251,8 @@ public sealed partial class UserSupervisorCommandTests
         // Arrange
         await using var directory = new SampleLifecycleDirectory();
         var failure = new IOException("The error output sink failed.");
-        using var output = new StringWriter();
-        using var error = new ThrowOnWriteWriter(failure);
+        await using var output = new StringWriter();
+        await using var error = new ThrowOnWriteWriter(failure);
 
         // Act
         var result = await Record.ExceptionAsync(() => UserGroupsProgram.RunAsync(
@@ -278,8 +278,8 @@ public sealed partial class UserSupervisorCommandTests
         await using var directory = new SampleLifecycleDirectory();
         using var cancellation = new CancellationTokenSource();
         var failure = new IOException("The cancellation output sink failed.");
-        using var output = new CancelOnWriteWriter(cancellation);
-        using var error = new ThrowOnWriteWriter(failure);
+        await using var output = new CancelOnWriteWriter(cancellation);
+        await using var error = new ThrowOnWriteWriter(failure);
 
         // Act
         var result = await Record.ExceptionAsync(() => UserGroupsProgram.RunAsync(
@@ -292,8 +292,11 @@ public sealed partial class UserSupervisorCommandTests
         // Assert
         var aggregate = Assert.IsType<AggregateException>(result);
         Assert.Equal(2, aggregate.InnerExceptions.Count);
-        Assert.Equal(cancellation.Token,
-            Assert.IsAssignableFrom<OperationCanceledException>(aggregate.InnerExceptions[0]).CancellationToken);
+        Assert.Equal(
+            cancellation.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(aggregate.InnerExceptions[0])
+                .CancellationToken);
+
         Assert.Same(failure, aggregate.InnerExceptions[1]);
     }
 

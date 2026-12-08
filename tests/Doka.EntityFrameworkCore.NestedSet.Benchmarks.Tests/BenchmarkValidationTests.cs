@@ -15,8 +15,7 @@ public sealed class BenchmarkValidationTests
             BenchmarkConfiguration.Create(new BenchmarkRunOptions()));
 
         var validation = new ValidationParameters(discovery.BenchmarksCases, discovery.Config);
-        var unoptimized = typeof(CompositionConstructionBenchmarks).Assembly
-                .GetCustomAttribute<DebuggableAttribute>()
+        var unoptimized = typeof(CompositionConstructionBenchmarks).Assembly.GetCustomAttribute<DebuggableAttribute>()
                 ?.IsJITOptimizerDisabled
             == true;
 
@@ -61,8 +60,6 @@ public sealed class BenchmarkValidationTests
         Assert.NotEmpty(errors);
         Assert.Contains(
             errors,
-            error => error.Message.Contains(
-                "invocation count and unroll factor 1",
-                StringComparison.Ordinal));
+            error => error.Message.Contains("invocation count and unroll factor 1", StringComparison.Ordinal));
     }
 }

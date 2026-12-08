@@ -12,17 +12,16 @@ public sealed partial class AncestorIndexTests
     )
     {
         // Arrange
-        await using var first = new AncestorContext(
+        // WHY: The Act phase disposes this context itself; a using declaration would dispose it a second time.
+        var first = new AncestorContext(
             "Sqlite",
-            model =>
-                Configure(model)
-                    .HasNestedSet(builder => builder.HasAncestorIndex("FirstFlag")));
+            model => Configure(model)
+                .HasNestedSet(builder => builder.HasAncestorIndex("FirstFlag")));
 
         await using var second = new AncestorContext(
             "Sqlite",
-            model =>
-                Configure(model)
-                    .HasNestedSet(builder => builder.HasAncestorIndex("SecondFlag")));
+            model => Configure(model)
+                .HasNestedSet(builder => builder.HasAncestorIndex("SecondFlag")));
 
         var firstModel = first.Model;
         var secondModel = second.Model;

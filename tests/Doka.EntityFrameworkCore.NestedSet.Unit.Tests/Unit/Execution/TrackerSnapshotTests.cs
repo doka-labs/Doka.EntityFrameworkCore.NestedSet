@@ -11,10 +11,15 @@ public sealed partial class TrackerSnapshotTests
         await using var context = new SnapshotContext();
         var entities = Enumerable
             .Range(1, 20_000)
-            .Select(id => new SnapshotScalars { Id = id, Value01 = id, Value14 = -id })
+            .Select(id => new SnapshotScalars
+            {
+                Id = id,
+                Value01 = id,
+                Value14 = -id,
+            })
             .ToArray();
 
-        context.AttachRange(entities);
+        context.AttachRange(entities.AsEnumerable());
         var snapshot = NestedSetTrackerSnapshot.Capture(context);
 
         // Act
@@ -28,19 +33,38 @@ public sealed partial class TrackerSnapshotTests
         snapshot.Restore();
 
         // Assert
-        Assert.All(entities, entity =>
-        {
-            Assert.Equal(entity.Id, entity.Value01);
-            Assert.Equal(-entity.Id, entity.Value14);
-            var entry = context.Entry(entity);
-            Assert.Equal(EntityState.Unchanged, entry.State);
-            Assert.Equal(entity.Id, entry.Property(value => value.Value01).OriginalValue);
-            Assert.Equal(-entity.Id, entry.Property(value => value.Value14).OriginalValue);
-            Assert.All(entry.Properties, property => Assert.False(property.IsModified));
-        });
+        Assert.All(
+            entities,
+            entity =>
+            {
+                Assert.Equal(entity.Id, entity.Value01);
+                Assert.Equal(-entity.Id, entity.Value14);
+                var entry = context.Entry(entity);
+                Assert.Equal(EntityState.Unchanged, entry.State);
+                Assert.Equal(
+                    entity.Id,
+                    entry.Property(value => value.Value01)
+                        .OriginalValue);
 
-        Assert.Equal(entities.Length, context.ChangeTracker.Entries().Count());
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+                Assert.Equal(
+                    -entity.Id,
+                    entry.Property(value => value.Value14)
+                        .OriginalValue);
+
+                Assert.All(entry.Properties, property => Assert.False(property.IsModified));
+            });
+
+        Assert.Equal(
+            entities.Length,
+            context
+                .ChangeTracker
+                .Entries()
+                .Count());
+
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>Preserves an unchanged mutable value's pre-callback contents through snapshot restoration.</summary>

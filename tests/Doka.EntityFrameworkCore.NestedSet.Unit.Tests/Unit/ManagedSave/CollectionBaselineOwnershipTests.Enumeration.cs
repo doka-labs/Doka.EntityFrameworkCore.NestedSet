@@ -69,8 +69,9 @@ public sealed partial class CollectionBaselineOwnershipTests
         Assert.Same(originalCollection, wave.ExistingOwner.Dependents);
         Assert.Same(wave.ExistingMember, Assert.Single(wave.ExistingOwner.Dependents));
 
-        var members =
-            Assert.IsType<ISet<object>>(nativeOwner.GetRelationshipSnapshotValue(navigation), exactMatch: false);
+        var members = Assert.IsType<ISet<object>>(
+            nativeOwner.GetRelationshipSnapshotValue(navigation),
+            exactMatch: false);
 
         Assert.Same(wave.ExistingMember, Assert.Single(members));
         Assert.Equal(EntityState.Unchanged, externalEntry.State);
@@ -256,9 +257,7 @@ public sealed partial class CollectionBaselineOwnershipTests
             .Select((identity, index) => (identity, index))
             .ToDictionary(item => item.index, item => item.identity)
             .Values,
-        "projection" => identities
-            .Where(static identity => identity is not null)
-            .Select(static identity => identity),
+        "projection" => identities.Select(static identity => identity),
         "flattened" => new[] { identities }.SelectMany(static batch => batch),
         _ => throw new ArgumentOutOfRangeException(nameof(shape)),
     };

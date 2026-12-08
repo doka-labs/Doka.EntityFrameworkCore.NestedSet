@@ -82,16 +82,15 @@ public sealed partial class SupervisorServerRankTests
     {
         // Arrange
         var probe = new SupervisorCommandProbe();
-        await using var services = CreateServices(probe);
+        await using var services = CreateServices();
         await using var scope = services.CreateAsyncScope();
-        await using var context = CreateContext(scope.ServiceProvider);
+        await using var context = CreateContext(scope.ServiceProvider, probe);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.EnsureCreatedAsync(CancellationToken.None);
         var data = await SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
         await context
             .UserGroupMemberships
-            .Where(member => member.TenantId == data.TenantId
-                && member.UserId == data.Users[1])
+            .Where(member => member.TenantId == data.TenantId && member.UserId == data.Users[1])
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(
                     member => member.LeadershipPriority,
@@ -102,8 +101,7 @@ public sealed partial class SupervisorServerRankTests
 
         await context
             .UserGroupMemberships
-            .Where(member => member.TenantId == data.TenantId
-                && member.UserId == data.Users[2])
+            .Where(member => member.TenantId == data.TenantId && member.UserId == data.Users[2])
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(member => member.LeadershipPriority, 0),
                 CancellationToken.None);
@@ -198,9 +196,9 @@ public sealed partial class SupervisorServerRankTests
     {
         // Arrange
         var probe = new SupervisorCommandProbe();
-        await using var services = CreateServices(probe);
+        await using var services = CreateServices();
         await using var scope = services.CreateAsyncScope();
-        await using var context = CreateContext(scope.ServiceProvider);
+        await using var context = CreateContext(scope.ServiceProvider, probe);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.EnsureCreatedAsync(CancellationToken.None);
         var data = await SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
@@ -281,5 +279,35 @@ public sealed partial class SupervisorServerRankTests
         Assert.Single(probe.Commands);
         Assert.Equal(0, probe.Entities);
         Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    /// <summary>
+    /// The owned graph reports materialized sample entities to the probe, so its zero-entity checks can fail.
+    /// </summary>
+    [Fact]
+    public async Task CreateContext_MaterializedSampleUsers_ReachTheContextProbe()
+    {
+        // Arrange
+        var probe = new SupervisorCommandProbe();
+        await using var services = CreateServices();
+        await using var scope = services.CreateAsyncScope();
+        await using var context = CreateContext(scope.ServiceProvider, probe);
+        await context.Database.OpenConnectionAsync(CancellationToken.None);
+        await context.Database.EnsureCreatedAsync(CancellationToken.None);
+        var data = await SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
+        context.ChangeTracker.Clear();
+        probe.Enabled = true;
+
+        // Act
+        var users = await context
+            .Users
+            .AsNoTracking()
+            .Where(user => user.TenantId == data.TenantId)
+            .ToArrayAsync(CancellationToken.None);
+
+        // Assert
+        Assert.NotEmpty(users);
+        Assert.Equal(users.Length, probe.Entities);
+        Assert.Single(probe.Commands);
     }
 }

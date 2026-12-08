@@ -133,8 +133,7 @@ public sealed partial class ComplexPeerRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -161,14 +160,18 @@ public sealed partial class ComplexPeerRollbackTests
     /// <summary>Contains a JSON collection independently of the complex element's optional-reference shape.</summary>
     private sealed class OptionalElementRoot
     {
-        /// <summary>Gets or sets the fixed entity identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed entity identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets ordinary entity payload unrelated to the element's scalar availability.</summary>
-        public string Marker { get; set; } = "Stored marker";
+        /// <summary>
+        /// Gets or initializes ordinary entity payload unrelated to the element's scalar availability.
+        /// </summary>
+        public string Marker { get; init; } = "Stored marker";
 
-        /// <summary>Gets or sets the exact list whose sole element contains only one complex reference.</summary>
-        public List<OptionalOnlyElement> Items { get; set; } = [];
+        /// <summary>
+        /// Gets or initializes the exact list whose sole element contains only one complex reference.
+        /// </summary>
+        public List<OptionalOnlyElement> Items { get; init; } = [];
     }
 
     /// <summary>Has no direct scalar or collection, only one nullable complex reference.</summary>
@@ -181,13 +184,15 @@ public sealed partial class ComplexPeerRollbackTests
     /// <summary>Supplies a required existence marker and an independent nullable stored original.</summary>
     private sealed class OptionalElementValue
     {
-        /// <summary>Gets or sets the non-null existence-determining value when the reference is present.</summary>
-        public string Text { get; set; } = "";
+        /// <summary>
+        /// Gets or initializes the non-null existence-determining value when the reference is present.
+        /// </summary>
+        public string Text { get; init; } = "";
 
-        /// <summary>Gets or sets a nonnullable leaf with an independent stored comparison value.</summary>
-        public int Number { get; set; }
+        /// <summary>Gets or initializes a nonnullable leaf with an independent stored comparison value.</summary>
+        public int Number { get; init; }
 
-        /// <summary>Gets or sets optional payload within the optional complex instance.</summary>
-        public string? Code { get; set; }
+        /// <summary>Gets or initializes optional payload within the optional complex instance.</summary>
+        public string? Code { get; init; }
     }
 }

@@ -1,6 +1,6 @@
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Microsoft.EntityFrameworkCore.Update;
-using SharingContext = Doka.EntityFrameworkCore.NestedSet.Tests.ManagedSharingCaptureTests.SharingContext;
+using SharingContext = Doka.EntityFrameworkCore.NestedSet.Tests.ManagedSharingCaptureModel.SharingContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -40,16 +40,13 @@ public sealed class ManagedSharingClosureScaleTests
         Assert.Equal(EntityState.Modified, medium.EntityState);
         Assert.Equal(EntityState.Modified, large.EntityState);
         Assert.True(
-            one.IsModified(
-                one.EntityType.FindProperty(nameof(ManagedSharingCaptureTests.SharingRoot.Payload))!));
+            one.IsModified(one.EntityType.FindProperty(nameof(ManagedSharingCaptureModel.SharingRoot.Payload))!));
 
         Assert.True(
-            medium.IsModified(
-                medium.EntityType.FindProperty(nameof(ManagedSharingCaptureTests.SharingRoot.Payload))!));
+            medium.IsModified(medium.EntityType.FindProperty(nameof(ManagedSharingCaptureModel.SharingRoot.Payload))!));
 
         Assert.True(
-            large.IsModified(
-                large.EntityType.FindProperty(nameof(ManagedSharingCaptureTests.SharingRoot.Payload))!));
+            large.IsModified(large.EntityType.FindProperty(nameof(ManagedSharingCaptureModel.SharingRoot.Payload))!));
 
         Assert.False(oneContext.ChangeTracker.AutoDetectChangesEnabled);
         Assert.False(mediumContext.ChangeTracker.AutoDetectChangesEnabled);
@@ -79,19 +76,19 @@ public sealed class ManagedSharingClosureScaleTests
     {
         var roots = Enumerable
             .Range(1, rows)
-            .Select(id => ManagedSharingCaptureTests.CreateRoot(id, derived: id % 2 == 0))
+            .Select(id => ManagedSharingCaptureModel.CreateRoot(id, derived: id % 2 == 0))
             .ToArray();
 
-        context.AttachRange(roots);
+        context.AttachRange(roots.AsEnumerable());
         var selected = sharing
             ? (object)roots[0]
             : roots[0]
                 .Related[0];
 
-        var seed = ManagedSharingCaptureTests.Entry(context, selected);
+        var seed = ManagedSharingCaptureModel.Entry(context, selected);
         seed
             .ToEntityEntry()
-            .Property(nameof(ManagedSharingCaptureTests.SharingRoot.Payload))
+            .Property(nameof(ManagedSharingCaptureModel.SharingRoot.Payload))
             .IsModified = true;
 
         return seed;

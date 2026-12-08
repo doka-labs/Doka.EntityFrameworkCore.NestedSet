@@ -1,3 +1,5 @@
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class ComplexTopologyRollbackTests

@@ -12,8 +12,15 @@ internal sealed partial class NestedSetComplexSnapshot
             var count = Math.Max(_currentCount, _originalCount);
             count = Math.Max(count, _items?.Length ?? 0);
             count = Math.Max(count, previous?.Count ?? 0);
-            count = Math.Max(count, NestedSetComplexEntryAccess.Entries(Owner, _property, false).Count);
-            count = Math.Max(count, NestedSetComplexEntryAccess.Entries(Owner, _property, true).Count);
+            count = Math.Max(
+                count,
+                NestedSetComplexEntryAccess.Entries(Owner, _property, false)
+                    .Count);
+
+            count = Math.Max(
+                count,
+                NestedSetComplexEntryAccess.Entries(Owner, _property, true)
+                    .Count);
 
             return count;
         }
@@ -32,7 +39,10 @@ internal sealed partial class NestedSetComplexSnapshot
                 count = Math.Max(count, NestedSetComplexEntryAccess.Ordinal(element.Native, false) + 1);
             }
 
-            if (_property.ComplexType.GetFlattenedComplexProperties().Any(nested => nested.IsCollection))
+            if (_property
+                .ComplexType
+                .GetFlattenedComplexProperties()
+                .Any(nested => nested.IsCollection))
             {
                 // WHY: A Deleted owner's minus-one sentinel borrows a free access slot for its descendants.
                 foreach (var element in addressed)
@@ -65,7 +75,8 @@ internal sealed partial class NestedSetComplexSnapshot
             {
                 var ordinal = NestedSetComplexEntryAccess.Ordinal(element.Native, false);
 
-                if (ordinal >= 0 && items[ordinal] is null)
+                if (ordinal >= 0
+                    && items[ordinal] is null)
                 {
                     items[ordinal] = Instance(element);
                 }
@@ -77,7 +88,9 @@ internal sealed partial class NestedSetComplexSnapshot
             var acceptsNull = staged.GetType() is { IsGenericType: true } type
                 && type.GetGenericTypeDefinition() == typeof(List<>);
 
-            var filler = acceptsNull ? null : FirstStagingItem(items);
+            var filler = acceptsNull
+                ? null
+                : FirstStagingItem(items);
 
             // WHY: Indexed access pairs each temporary slot without a Range/Select delegate or intermediate sequence.
             // ReSharper disable once ForCanBeConvertedToForeach
@@ -86,7 +99,8 @@ internal sealed partial class NestedSetComplexSnapshot
             {
                 var item = StagingItemAt(items, index) ?? filler;
 
-                if (item is null && !acceptsNull)
+                if (item is null
+                    && !acceptsNull)
                 {
                     break;
                 }
@@ -122,6 +136,8 @@ internal sealed partial class NestedSetComplexSnapshot
             int index
         ) => items[index]
             ?? CurrentItem(index)
-            ?? (_original is IList original && index < original.Count ? original[index] : null);
+            ?? (_original is IList original && index < original.Count
+                ? original[index]
+                : null);
     }
 }

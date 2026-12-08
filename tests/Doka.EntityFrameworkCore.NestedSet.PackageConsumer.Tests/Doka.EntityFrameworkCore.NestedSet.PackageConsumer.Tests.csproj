@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WHY: The tests pack these projects and consume the packages from an isolated feed. The references only make a
+       build of the test project build what is packed; the tests must not see the product assemblies. -->
+  <ItemGroup Label="Packed projects">
+    <ProjectReference Include="../../src/Doka.NestedSet/Doka.NestedSet.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../src/Doka.EntityFrameworkCore.NestedSet/Doka.EntityFrameworkCore.NestedSet.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference
+      Include="../../src/Doka.EntityFrameworkCore.NestedSet.MySql/Doka.EntityFrameworkCore.NestedSet.MySql.csproj"
+      ReferenceOutputAssembly="false" />
+    <ProjectReference
+      Include="../../src/Doka.EntityFrameworkCore.NestedSet.Postgres/Doka.EntityFrameworkCore.NestedSet.Postgres.csproj"
+      ReferenceOutputAssembly="false" />
+    <ProjectReference
+      Include="../../src/Doka.EntityFrameworkCore.NestedSet.Sqlite/Doka.EntityFrameworkCore.NestedSet.Sqlite.csproj"
+      ReferenceOutputAssembly="false" />
+    <ProjectReference
+      Include="../../src/Doka.EntityFrameworkCore.NestedSet.SqlServer/Doka.EntityFrameworkCore.NestedSet.SqlServer.csproj"
+      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

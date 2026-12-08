@@ -22,13 +22,19 @@ internal sealed class InliningMeasurementInput
             throw new ArgumentOutOfRangeException(nameof(arity));
         }
 
-        var parameters = Enumerable.Range(0, arity)
-            .Select(_ => Expression.Parameter(member ? typeof(Projection) : typeof(int), "row"))
+        var parameters = Enumerable
+            .Range(0, arity)
+            .Select(_ => Expression.Parameter(
+                member
+                    ? typeof(Projection)
+                    : typeof(int),
+                "row"))
             .ToArray();
 
         var value = Expression.Constant(29);
         Expression argument = member
-            ? Expression.MemberInit(Expression.New(typeof(Projection)),
+            ? Expression.MemberInit(
+                Expression.New(typeof(Projection)),
                 Expression.Bind(typeof(Projection).GetProperty(nameof(Projection.Last))!, value))
             : value;
 
@@ -39,14 +45,22 @@ internal sealed class InliningMeasurementInput
         if (unbound)
         {
             body = staticMember
-                ? Expression.Property(null, typeof(InliningMeasurementInput).GetProperty(
-                    nameof(UnreadStaticValue), BindingFlags.Static | BindingFlags.NonPublic)!)
+                ? Expression.Property(
+                    null,
+                    typeof(InliningMeasurementInput).GetProperty(
+                        nameof(UnreadStaticValue),
+                        BindingFlags.Static | BindingFlags.NonPublic)!)
                 : Expression.Property(Expression.Constant(this), nameof(UnreadValue));
         }
 
         Lambda = Expression.Lambda(body, parameters);
-        Arguments = Enumerable.Repeat(argument, arity).ToArray();
-        Expected = unbound ? body : value;
+        Arguments = Enumerable
+            .Repeat(argument, arity)
+            .ToArray();
+
+        Expected = unbound
+            ? body
+            : value;
     }
 
     /// <summary>Gets the prepared lambda with independent lexical parameter identities.</summary>
@@ -75,13 +89,16 @@ internal sealed class InliningMeasurementInput
     /// <summary>Supplies independent initializer members without hierarchy or storage state.</summary>
     internal sealed class Projection
     {
-        /// <summary>Gets or sets the first initialized member.</summary>
-        public int First { get; set; }
+        /// <summary>Gets or initializes the first initialized member.</summary>
+        public int First { get; init; }
 
         /// <summary>Gets or sets the unrelated initializer member.</summary>
+
+        // WHY: The member only fills the initializer assignment that the lookup must skip; nothing reads it.
+        // ReSharper disable once UnusedAutoPropertyAccessor.Global
         public int Ignored { get; set; }
 
-        /// <summary>Gets or sets the selected initialized member.</summary>
-        public int Last { get; set; }
+        /// <summary>Gets or initializes the selected initialized member.</summary>
+        public int Last { get; init; }
     }
 }

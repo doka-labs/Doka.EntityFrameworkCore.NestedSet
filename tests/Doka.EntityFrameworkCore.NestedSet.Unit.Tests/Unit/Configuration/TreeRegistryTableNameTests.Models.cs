@@ -23,6 +23,7 @@ public sealed partial class TreeRegistryTableNameTests
     }
 
     /// <summary>Provides the mapped hierarchy shape.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private abstract class Node
     {
         /// <summary>Gets or sets the stable identity.</summary>
@@ -54,6 +55,7 @@ public sealed partial class TreeRegistryTableNameTests
     private sealed class SecondNode : Node;
 
     /// <summary>Provides a third hierarchy.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class ThirdNode : Node;
 
     /// <summary>Provides a base hierarchy.</summary>
@@ -65,7 +67,7 @@ public sealed partial class TreeRegistryTableNameTests
     /// <summary>Provides an application table.</summary>
     private sealed class Order
     {
-        /// <summary>Gets or sets the identity.</summary>
-        public long Id { get; set; }
+        /// <summary>Gets or initializes the identity.</summary>
+        public long Id { get; init; }
     }
 }

@@ -3,8 +3,7 @@ using MySqlConnector;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Checks complete and interrupted diagnostic plans against the actual MySQL server.</summary>
-public sealed class QueryPlanReplayTests : ProviderTest,
-    IClassFixture<ProviderFixture<RelationalFixture, MySqlEngine>>
+public sealed class QueryPlanReplayTests : ProviderTest, IClassFixture<ProviderFixture<RelationalFixture, MySqlEngine>>
 {
     /// <summary>Uses the MySQL-owned fixture while each case retains its own database and connection.</summary>
     /// <param name="fixture">The provider-owned relational resource.</param>
@@ -74,6 +73,9 @@ public sealed class QueryPlanReplayTests : ProviderTest,
             {
                 ErrorCode: MySqlErrorCode.CommandTimeoutExpired or MySqlErrorCode.QueryInterrupted,
             },
+
+            // WHY: Record.ExceptionAsync documents null when nothing was thrown, despite its annotation.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             error?.ToString() ?? "The interrupted replay returned partial plan evidence as a success.");
 
         Assert.Equal(1, context.Database.GetCommandTimeout());

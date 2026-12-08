@@ -161,8 +161,8 @@ public sealed partial class DatabaseBenchmarkTests
             TestContext.Current.CancellationToken);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            prepared.Benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(()
+            => prepared.Benchmark.VerifyAsync(TestContext.Current.CancellationToken));
 
         // Assert
         Assert.IsType<InvalidOperationException>(error);

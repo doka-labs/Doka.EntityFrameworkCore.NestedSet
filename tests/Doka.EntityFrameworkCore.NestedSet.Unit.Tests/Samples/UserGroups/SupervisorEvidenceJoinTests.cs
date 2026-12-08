@@ -69,14 +69,19 @@ public sealed partial class SupervisorEvidenceJoinTests
     {
         // Arrange
         var probe = new SupervisorCommandProbe();
-        await using var services = CreateServices(probe);
+        await using var services = CreateServices();
         await using var scope = services.CreateAsyncScope();
-        await using var context = CreateContext(scope.ServiceProvider);
+        await using var context = CreateContext(scope.ServiceProvider, probe);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.EnsureCreatedAsync(CancellationToken.None);
         var data = await SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
-        await PrepareMixedOriginsAsync(context, data, closed, sharedWinner: false,
+        await PrepareMixedOriginsAsync(
+            context,
+            data,
+            closed,
+            sharedWinner: false,
             cancellationToken: TestContext.Current.CancellationToken);
+
         var request = data.Request(SearchStart.IncludeSelf) with
         {
             Groups = new AllEligibleGroups(),
@@ -125,8 +130,8 @@ public sealed partial class SupervisorEvidenceJoinTests
 
         Assert.Equal(
             closed
-                ? new[] { data.Groups[4] }
-                : new[] { data.Groups[2], data.Groups[4] },
+                ? [data.Groups[4]]
+                : [data.Groups[2], data.Groups[4]],
             unique
                 .Evidence
                 .Select(row => row.FoundGroupId)
@@ -159,9 +164,9 @@ public sealed partial class SupervisorEvidenceJoinTests
     {
         // Arrange
         var probe = new SupervisorCommandProbe();
-        await using var services = CreateServices(probe);
+        await using var services = CreateServices();
         await using var scope = services.CreateAsyncScope();
-        await using var context = CreateContext(scope.ServiceProvider);
+        await using var context = CreateContext(scope.ServiceProvider, probe);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.EnsureCreatedAsync(CancellationToken.None);
         var data = await SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
@@ -186,11 +191,7 @@ public sealed partial class SupervisorEvidenceJoinTests
 
         // Act
         var rows = await SupervisorQueries
-            .ResolutionRows(
-                context,
-                data.TenantId,
-                request,
-                SupervisorSelection.RequireUnique)
+            .ResolutionRows(context, data.TenantId, request, SupervisorSelection.RequireUnique)
             .ToArrayAsync(CancellationToken.None);
 
         var result = SupervisorQueries.ReadResolution(data.TenantId, rows, SupervisorSelection.RequireUnique);
@@ -216,6 +217,36 @@ public sealed partial class SupervisorEvidenceJoinTests
         Assert.Single(probe.Commands);
         Assert.Equal(0, probe.Entities);
         Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    /// <summary>
+    /// The owned graph reports materialized sample entities to the probe, so its zero-entity checks can fail.
+    /// </summary>
+    [Fact]
+    public async Task CreateContext_MaterializedSampleGroups_ReachTheContextProbe()
+    {
+        // Arrange
+        var probe = new SupervisorCommandProbe();
+        await using var services = CreateServices();
+        await using var scope = services.CreateAsyncScope();
+        await using var context = CreateContext(scope.ServiceProvider, probe);
+        await context.Database.OpenConnectionAsync(CancellationToken.None);
+        await context.Database.EnsureCreatedAsync(CancellationToken.None);
+        var data = await SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
+        context.ChangeTracker.Clear();
+        probe.Enabled = true;
+
+        // Act
+        var groups = await context
+            .Groups
+            .AsNoTracking()
+            .Where(group => group.TenantId == data.TenantId)
+            .ToArrayAsync(CancellationToken.None);
+
+        // Assert
+        Assert.NotEmpty(groups);
+        Assert.Equal(groups.Length, probe.Entities);
+        Assert.Single(probe.Commands);
     }
 
     /// <summary>Resolves only the three rules that server-reduce evidence to a unique person.</summary>

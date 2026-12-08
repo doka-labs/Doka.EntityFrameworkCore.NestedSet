@@ -23,9 +23,13 @@ public sealed partial class NullableParentIndexTests
         var database = await _fixture.ResetAsync(Engine, TestContext.Current.CancellationToken);
         await using var context = database.CreateContext();
         var entity = Entity(context, scoped);
-        var columns = Columns(context, entity, scoped);
-        var roots = context.GetService<IDesignTimeModel>().Model.FindEntityType(entity.Name)!
-            .GetIndexes().Single(index => index.GetFilter() == columns.Parent + " IS NULL");
+        var columns = ResolveColumns(context, entity, scoped);
+        var roots = context
+            .GetService<IDesignTimeModel>()
+            .Model
+            .FindEntityType(entity.Name)!
+            .GetIndexes()
+            .Single(index => index.GetFilter() == columns.Parent + " IS NULL");
 
         await SeedAsync(context, columns, scoped, TestContext.Current.CancellationToken);
         await using var transaction = await context.Database.BeginTransactionAsync(
@@ -45,8 +49,15 @@ public sealed partial class NullableParentIndexTests
                 ? new[] { columns.Scope, columns.Key, columns.Parent }
                 : new[] { columns.Key, columns.Parent };
 
-            var create = "CREATE INDEX " + sql.DelimitIdentifier(indexName) + " ON " + columns.Table
-                + " (" + string.Join(", ", keys) + ") WHERE " + columns.Parent + " IS NOT NULL";
+            var create = "CREATE INDEX "
+                + sql.DelimitIdentifier(indexName)
+                + " ON "
+                + columns.Table
+                + " ("
+                + string.Join(", ", keys)
+                + ") WHERE "
+                + columns.Parent
+                + " IS NOT NULL";
 
             await context.Database.ExecuteSqlRawAsync(create, TestContext.Current.CancellationToken);
         }
@@ -54,7 +65,11 @@ public sealed partial class NullableParentIndexTests
         await context.Database.ExecuteSqlRawAsync(
             "SET LOCAL enable_seqscan = off",
             TestContext.Current.CancellationToken);
-        var scope = scoped ? "x." + columns.Scope + " = @scope AND " : string.Empty;
+
+        var scope = scoped
+            ? "x." + columns.Scope + " = @scope AND "
+            : string.Empty;
+
         var query = $"SELECT x.{columns.Key} FROM {columns.Table} x WHERE {scope}x.{columns.Parent} IS NULL";
 
         // Act
@@ -83,7 +98,9 @@ public sealed partial class NullableParentIndexTests
         Assert.DoesNotContain(indexName, IndexNames(plan));
         Assert.Equal(1000, ActualRows(plan));
         Assert.Equal(
-            Enumerable.Range(0, 1000).Select(index => (index * 20) + 1),
+            Enumerable
+                .Range(0, 1000)
+                .Select(index => index * 20 + 1),
             rootsAfterIndexChange.Order());
     }
 
@@ -99,12 +116,12 @@ public sealed partial class NullableParentIndexTests
         string during;
 
         // Act
-        await using (var transaction = await context.Database.BeginTransactionAsync(
-                         TestContext.Current.CancellationToken))
+        await using (await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken))
         {
             await context.Database.ExecuteSqlRawAsync(
                 "SET LOCAL enable_seqscan = off",
                 TestContext.Current.CancellationToken);
+
             during = await ReadSequentialScanSettingAsync(context, TestContext.Current.CancellationToken);
         }
 
@@ -121,7 +138,11 @@ public sealed partial class NullableParentIndexTests
         CancellationToken cancellationToken
     )
     {
-        await using var command = context.Database.GetDbConnection().CreateCommand();
+        await using var command = context
+            .Database
+            .GetDbConnection()
+            .CreateCommand();
+
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
         command.CommandTimeout = context.Database.GetCommandTimeout() ?? 0;
         command.CommandText = "SHOW enable_seqscan";

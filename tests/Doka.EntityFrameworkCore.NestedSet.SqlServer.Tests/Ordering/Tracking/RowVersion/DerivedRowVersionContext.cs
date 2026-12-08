@@ -1,11 +1,10 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.SqlServer;
 
 /// <summary>Maps a mixed TPH hierarchy whose generated concurrency token belongs only to one subtype.</summary>
-/// <param name="options">The provider options configured by the isolated fixture.</param>
 public sealed class DerivedRowVersionContext : DbContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
-    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
+    /// <param name="options">The provider options configured by the isolated fixture.</param>
     public DerivedRowVersionContext(
         DbContextOptions<DerivedRowVersionContext> options
     ) : base(options) { }

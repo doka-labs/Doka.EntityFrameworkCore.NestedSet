@@ -15,7 +15,7 @@ public sealed class ScopeMappingContext : DbContext, ITestModelVariant
     }
 
     /// <summary>Gets the shape included in the model cache key.</summary>
-    public string Variant { get; }
+    private string Variant { get; }
 
     /// <inheritdoc />
     object ITestModelVariant.ModelVariant => Variant;

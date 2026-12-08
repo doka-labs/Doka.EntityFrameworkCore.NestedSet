@@ -1,6 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
-internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTreeId, TScope> : IDisposable
+internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTreeId, TScope>
     where TEntity : class
     where TKey : notnull
     where TTreeId : notnull

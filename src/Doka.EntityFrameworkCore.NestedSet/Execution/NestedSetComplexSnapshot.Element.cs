@@ -129,8 +129,7 @@ internal sealed partial class NestedSetComplexSnapshot
             return compatibleState
                 && NestedSetComplexEntryAccess.Ordinal(Native, false) == CapturedOrdinal
                 && NestedSetComplexEntryAccess.Ordinal(Native, true) == CapturedOriginalOrdinal
-                && (CurrentSlot < 0
-                    || (CurrentSlot < current.Count && ReferenceEquals(current[CurrentSlot], Native)))
+                && (CurrentSlot < 0 || (CurrentSlot < current.Count && ReferenceEquals(current[CurrentSlot], Native)))
                 && (OriginalSlot < 0
                     || (OriginalSlot < original.Count && ReferenceEquals(original[OriginalSlot], Native)));
         }

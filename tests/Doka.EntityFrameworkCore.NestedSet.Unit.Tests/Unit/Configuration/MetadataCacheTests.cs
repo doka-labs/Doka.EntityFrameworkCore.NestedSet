@@ -188,15 +188,13 @@ public sealed class MetadataCacheTests
 
         return NestedSetTestAdapters.BuildServices(
             options,
-            services => services.Replace(
-                ServiceDescriptor.Singleton<IModelCacheKeyFactory, CacheKeyFactory>()));
+            services => services.Replace(ServiceDescriptor.Singleton<IModelCacheKeyFactory, CacheKeyFactory>()));
     }
 
     /// <summary>Configures the same native provider and adapter for the owned graph and its contexts.</summary>
-    private static DbContextOptionsBuilder<CacheContext> CreateOptions()
-        => new DbContextOptionsBuilder<CacheContext>()
-            .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+    private static DbContextOptionsBuilder<CacheContext> CreateOptions() => new DbContextOptionsBuilder<CacheContext>()
+        .ConfigureTestWarnings()
+        .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
 
     /// <summary>Separates the model variants used to verify the library's weak model cache.</summary>
     public sealed class CacheKeyFactory : IModelCacheKeyFactory
@@ -279,37 +277,37 @@ public sealed class MetadataCacheTests
     /// <summary>Supplies two alternative coordinate pairs to the model-isolation cases.</summary>
     private sealed class CacheNode
     {
-        /// <summary>Gets or sets the primary key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the primary key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the payload value used by the ordered model variant.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the payload value used by the ordered model variant.</summary>
+        public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the forest scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the forest scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the nullable parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the nullable parent identity.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the first layout's left coordinate.</summary>
-        public long FirstLeft { get; set; }
+        /// <summary>Gets or initializes the first layout's left coordinate.</summary>
+        public long FirstLeft { get; init; }
 
-        /// <summary>Gets or sets the first layout's right coordinate.</summary>
-        public long FirstRight { get; set; }
+        /// <summary>Gets or initializes the first layout's right coordinate.</summary>
+        public long FirstRight { get; init; }
 
-        /// <summary>Gets or sets the second layout's left coordinate.</summary>
-        public long SecondLeft { get; set; }
+        /// <summary>Gets or initializes the second layout's left coordinate.</summary>
+        public long SecondLeft { get; init; }
 
-        /// <summary>Gets or sets the second layout's right coordinate.</summary>
-        public long SecondRight { get; set; }
+        /// <summary>Gets or initializes the second layout's right coordinate.</summary>
+        public long SecondRight { get; init; }
 
-        /// <summary>Gets or sets the persisted depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the persisted depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the zero-based sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the zero-based sibling position.</summary>
+        public long Position { get; init; }
     }
 }

@@ -8,8 +8,7 @@ public sealed partial class PropertyBagRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -100,8 +99,8 @@ public sealed partial class PropertyBagRollbackTests
     {
         private object? _value;
 
-        /// <summary>Gets or sets the assigned identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the sole custom generated value through its configured indexer.</summary>
         public object? this[

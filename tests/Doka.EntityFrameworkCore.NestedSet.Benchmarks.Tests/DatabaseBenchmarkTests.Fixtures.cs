@@ -48,6 +48,9 @@ public sealed partial class DatabaseBenchmarkTests
                     "|",
                     Enumerable
                         .Range(0, reader.FieldCount)
+
+                        // WHY: string.Join enumerates the projection at once, before the reader is disposed.
+                        // ReSharper disable once AccessToDisposedClosure
                         .Select(index => reader
                             .GetValue(index)
                             .ToString())));

@@ -35,8 +35,7 @@ public sealed class CompositionSqlServerTranslationTests
         // add a process-global singleton graph or depend on which other test collections ran first.
         using var provider = services.BuildServiceProvider();
         using var context = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context.NestedSet<CompositionGuardNode>(CompositionGuardContext.FirstMapping);

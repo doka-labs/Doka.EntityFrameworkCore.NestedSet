@@ -29,14 +29,17 @@ internal sealed partial class NestedSetCollectionBaseline
 
             if (entry.EntityState != EntityState.Modified
                 || entry.SharedIdentityEntry is not null
-                || !NestedSetModelMapping.For(entry.EntityType.Model).TryDescriptor(entry.EntityType, out _))
+                || !NestedSetModelMapping
+                    .For(entry.EntityType.Model)
+                    .TryDescriptor(entry.EntityType, out _))
             {
                 continue;
             }
 
             var keys = s_keys.GetValue(
                 entry.EntityType,
-                static type => type.GetForeignKeys()
+                static type => type
+                    .GetForeignKeys()
                     .Where(key => key is { IsOwnership: false, PrincipalToDependent.IsCollection: true })
                     .ToArray());
 
@@ -49,7 +52,9 @@ internal sealed partial class NestedSetCollectionBaseline
             }
         }
 
-        return pending is null ? null : () => CompletePersisted(pending, rollback);
+        return pending is null
+            ? null
+            : () => CompletePersisted(pending, rollback);
     }
 
     /// <summary>Requires an actual written member without capturing the outer loop's native entry.</summary>
@@ -123,14 +128,6 @@ internal sealed partial class NestedSetCollectionBaseline
         }
     }
 
-    /// <summary>Retains only one write set's exact FK values until the provider succeeds or throws.</summary>
-    private sealed record PendingRelationship(
-        IUpdateEntry Entry,
-        IForeignKey ForeignKey,
-        object?[] Values,
-        int[] ReadBack
-    );
-
     /// <summary>Retains only a complete FK vector proven to be consumed or read back by this write.</summary>
     private static PendingRelationship? CapturePersistedRelationship(
         IUpdateEntry entry,
@@ -142,7 +139,11 @@ internal sealed partial class NestedSetCollectionBaseline
             return null;
         }
 
-        if (entry.EntityType.GetUpdateStoredProcedureMappings().Any() && !key.Properties.All(entry.IsStoreGenerated))
+        if (entry
+                .EntityType
+                .GetUpdateStoredProcedureMappings()
+                .Any()
+            && !key.Properties.All(entry.IsStoreGenerated))
         {
             // WHY: Procedures can consume originals or compute values; flags alone cannot prove their stored FK.
             return null;
@@ -192,17 +193,21 @@ internal sealed partial class NestedSetCollectionBaseline
             return true;
         }
 
-        if (entry.IsModified(property) && property.GetAfterSaveBehavior() == PropertySaveBehavior.Save)
+        if (entry.IsModified(property)
+            && property.GetAfterSaveBehavior() == PropertySaveBehavior.Save)
         {
             // WHY: An inserted principal can propagate its real generated key into this written FK later.
             generated = entry.HasTemporaryValue(property);
-            value = generated ? null : entry.GetCurrentValue(property);
+            value = generated
+                ? null
+                : entry.GetCurrentValue(property);
 
             return true;
         }
 
         if (entry.CanHaveOriginalValue(property)
-            && property.GetTableColumnMappings()
+            && property
+                .GetTableColumnMappings()
                 .All(mapping => mapping.Column.PropertyMappings.All(other => other.Property == property)))
         {
             value = entry.GetOriginalValue(property);
@@ -213,4 +218,12 @@ internal sealed partial class NestedSetCollectionBaseline
         // WHY: An aliased unmarked column may be written by another property; originals are not store proof.
         return false;
     }
+
+    /// <summary>Retains only one write set's exact FK values until the provider succeeds or throws.</summary>
+    private sealed record PendingRelationship(
+        IUpdateEntry Entry,
+        IForeignKey ForeignKey,
+        object?[] Values,
+        int[] ReadBack
+    );
 }

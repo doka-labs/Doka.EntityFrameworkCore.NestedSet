@@ -37,75 +37,75 @@ internal static partial class NestedSetComplexEntryAccess
             var nativeOwner = Expression.Convert(owner, nativeBase);
             var nativeElement = Expression.Convert(complex, nativeComplex);
 
-            Setter = BindSetter(runtimeProperty, metadata);
+            ReadSetter = BindSetter(runtimeProperty, metadata);
 
-            CreateCollection = BindCreateCollection(runtimeProperty, property, currentCount);
+            CreateMappedCollection = BindCreateCollection(runtimeProperty, property, currentCount);
 
-            Owner = BindOwner(nativeBase, nativeInterface, member);
+            ReadOwner = BindOwner(nativeBase, nativeInterface, member);
 
-            Collection = BindCollection(nativeInterface, owner, property);
+            CreateCollectionEntry = BindCollection(nativeInterface, owner, property);
 
-            Property = BindProperty(nativeInterface, owner, scalar);
+            CreatePropertyEntry = BindProperty(nativeInterface, owner, scalar);
 
-            Entries = BindEntries(nativeBase, nativeComplex, owner, property, original, nativeOwner);
+            ReadEntries = BindEntries(nativeBase, nativeComplex, owner, property, original, nativeOwner);
 
-            Ordinal = BindOrdinal(nativeComplex, complex, original, nativeElement);
+            ReadOrdinal = BindOrdinal(nativeComplex, complex, original, nativeElement);
 
-            Ordinals = BindOrdinals(nativeBase, owner, nativeOwner);
+            ReadOrdinals = BindOrdinals(nativeBase, owner, nativeOwner);
 
-            SetOrdinal = BindSetOrdinal(nativeComplex, complex, original, ordinal, nativeElement);
+            WriteOrdinal = BindSetOrdinal(nativeComplex, complex, original, ordinal, nativeElement);
 
-            State = BindState(nativeBase, owner, nativeOwner);
+            ReadState = BindState(nativeBase, owner, nativeOwner);
 
-            SetState = BindSetState(nativeBase, owner, state, nativeOwner);
+            WriteState = BindSetState(nativeBase, owner, state, nativeOwner);
 
-            Capacity = BindCapacity(nativeBase, owner, property, currentCount, originalCount, nativeOwner);
+            RestoreCapacity = BindCapacity(nativeBase, owner, property, currentCount, originalCount, nativeOwner);
 
-            Original = BindOriginal(nativeBase, owner, property, nativeOwner);
+            ReadOriginal = BindOriginal(nativeBase, owner, property, nativeOwner);
 
-            SetModified = BindSetModified(nativeBase, owner, property, modified, nativeOwner);
+            WriteModified = BindSetModified(nativeBase, owner, property, modified, nativeOwner);
         }
 
         /// <summary>Gets the exact member-owner infrastructure reader.</summary>
-        internal Func<MemberEntry, object> Owner { get; }
+        internal Func<MemberEntry, object> ReadOwner { get; }
 
         /// <summary>Gets the exact-owner complex collection wrapper constructor.</summary>
-        internal Func<object, IComplexProperty, ComplexCollectionEntry> Collection { get; }
+        internal Func<object, IComplexProperty, ComplexCollectionEntry> CreateCollectionEntry { get; }
 
         /// <summary>Gets a scalar wrapper for original/flag recovery beneath a missing current CLR container.</summary>
-        internal Func<object, IProperty, PropertyEntry> Property { get; }
+        internal Func<object, IProperty, PropertyEntry> CreatePropertyEntry { get; }
 
         /// <summary>Gets the current/original native backing-list reader.</summary>
-        internal Func<object, IComplexProperty, bool, object?> Entries { get; }
+        internal Func<object, IComplexProperty, bool, object?> ReadEntries { get; }
 
         /// <summary>Gets the validated current/original ordinal reader.</summary>
-        internal Func<object, bool, int> Ordinal { get; }
+        internal Func<object, bool, int> ReadOrdinal { get; }
 
         /// <summary>Gets the containing-path ordinal reader.</summary>
-        internal Func<object, IReadOnlyList<int>> Ordinals { get; }
+        internal Func<object, IReadOnlyList<int>> ReadOrdinals { get; }
 
         /// <summary>Gets the validated current/original ordinal setter.</summary>
-        internal Action<object, int, bool> SetOrdinal { get; }
+        internal Action<object, int, bool> WriteOrdinal { get; }
 
         /// <summary>Gets the native state reader.</summary>
-        internal Func<object, EntityState> State { get; }
+        internal Func<object, EntityState> ReadState { get; }
 
         /// <summary>Gets the state transition preserving independent property flags.</summary>
-        internal Action<object, EntityState> SetState { get; }
+        internal Action<object, EntityState> WriteState { get; }
 
         /// <summary>Gets the native exact-capacity restoration operation.</summary>
-        internal Action<object, IComplexProperty, int, int> Capacity { get; }
+        internal Action<object, IComplexProperty, int, int> RestoreCapacity { get; }
 
         /// <summary>Gets the native complex original-value reader.</summary>
-        internal Func<object, IComplexProperty, object?> Original { get; }
+        internal Func<object, IComplexProperty, object?> ReadOriginal { get; }
 
         /// <summary>Gets the nonrecursive complex collection flag restoration operation.</summary>
-        internal Action<object, IComplexProperty, bool> SetModified { get; }
+        internal Action<object, IComplexProperty, bool> WriteModified { get; }
 
         /// <summary>Gets the model-owned mapped setter through its validated runtime metadata contract.</summary>
-        internal Func<IPropertyBase, IClrPropertySetter> Setter { get; }
+        internal Func<IPropertyBase, IClrPropertySetter> ReadSetter { get; }
 
         /// <summary>Gets the mapped collection factory without repeating native signature reflection.</summary>
-        internal Func<IComplexProperty, int, IList> CreateCollection { get; }
+        internal Func<IComplexProperty, int, IList> CreateMappedCollection { get; }
     }
 }

@@ -24,7 +24,7 @@ internal static class NestedSetTestAdapters
     /// <summary>Builds an owned graph from the actual configured provider and adapter options.</summary>
     internal static ServiceProvider BuildServices(
         DbContextOptions options,
-        Action<IServiceCollection>? configure = null
+        [InstantHandle] Action<IServiceCollection>? configure = null
     )
     {
         var services = new ServiceCollection();

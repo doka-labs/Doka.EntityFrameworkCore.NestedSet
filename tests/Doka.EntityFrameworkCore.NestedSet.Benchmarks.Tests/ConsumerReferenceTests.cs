@@ -267,9 +267,7 @@ public sealed class ConsumerReferenceTests
 
         Assert.Contains(
             reference,
-            row => row.AnchorId == sensor
-                && row.ChannelId == pulse
-                && row is { Source: CapturePort.Pulse, Value: 50 });
+            row => row.AnchorId == sensor && row.ChannelId == pulse && row is { Source: CapturePort.Pulse, Value: 50 });
 
         Assert.Contains(
             reference,

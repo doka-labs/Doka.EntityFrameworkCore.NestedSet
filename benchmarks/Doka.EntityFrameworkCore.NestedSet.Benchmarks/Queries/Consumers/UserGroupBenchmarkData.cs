@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
@@ -6,7 +7,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 internal static class UserGroupBenchmarkData
 {
     /// <summary>Names the actual sample's finite metadata catalog instead of unsupported field codes.</summary>
-    internal static IReadOnlyList<string> Fields { get; } = Array.AsReadOnly(
+    private static ReadOnlyCollection<string> Fields { get; } = Array.AsReadOnly(
     [
         "Route",
         "ChannelClass",

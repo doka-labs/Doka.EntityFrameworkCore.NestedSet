@@ -7,6 +7,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed class ForestPreparationBoundaryTests
 {
     private const int NodeCount = 20_000;
+
     /// <summary>A single tree adds bounded orchestration overhead without another pair of per-node indexes.</summary>
     /// <returns>A task that completes after preparation stops at its first connection boundary.</returns>
     [Fact]

@@ -213,10 +213,10 @@ public sealed partial class SupplementalRelationshipRollbackTests
 
         // Assert
         Assert.Equal(originalMembership, nativeBefore.Contains(middle, ReferenceEqualityComparer.Instance));
-        Assert.Equal(new[] { first, last, middle }, pendingOrder);
+        Assert.Equal([first, last, middle], pendingOrder);
         Assert.Equal(
             marked
-                ? new[] { first, middle, last }
+                ? [first, middle, last]
                 : pendingOrder,
             original.Nodes);
 
@@ -229,8 +229,7 @@ public sealed partial class SupplementalRelationshipRollbackTests
         Assert.Same(original, middle.Owner);
         Assert.Same(
             original,
-            update.GetRelationshipSnapshotValue(
-                update.EntityType.FindNavigation(nameof(Node.Owner))!));
+            update.GetRelationshipSnapshotValue(update.EntityType.FindNavigation(nameof(Node.Owner))!));
 
         Assert.False(property.IsModified);
         Assert.Empty(transient.Nodes!);

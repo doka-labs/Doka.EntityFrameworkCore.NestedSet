@@ -5,8 +5,8 @@ using SampleReadSnapshot = SnapshotSample::Doka.EntityFrameworkCore.NestedSet.Sa
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 
 /// <summary>Checks the actual shared sample's native SQLite snapshot and concurrent writer contract.</summary>
-public sealed class SampleReadSnapshotTests
-    : ProviderTest, IClassFixture<ProviderFixture<ProviderResources, SqliteEngine>>
+public sealed class SampleReadSnapshotTests : ProviderTest,
+    IClassFixture<ProviderFixture<ProviderResources, SqliteEngine>>
 {
     /// <summary>Uses immutable SQLite ownership while each test owns its local database.</summary>
     /// <param name="fixture">The fixture identifying this suite's SQLite engine.</param>
@@ -99,9 +99,8 @@ public sealed class SampleReadSnapshotTests
     private static Task<string> ReadValueAsync(
         DbContext context,
         CancellationToken cancellationToken
-    )
-        => context
-            .Database
-            .SqlQueryRaw<string>("SELECT Value FROM SnapshotReadSentinels")
-            .SingleAsync(cancellationToken);
+    ) => context
+        .Database
+        .SqlQueryRaw<string>("SELECT Value FROM SnapshotReadSentinels")
+        .SingleAsync(cancellationToken);
 }

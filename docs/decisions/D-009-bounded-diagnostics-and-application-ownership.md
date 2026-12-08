@@ -1,7 +1,7 @@
 ---
 id: D-009
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -112,15 +112,16 @@ issue and is documented as an explicit unbounded diagnostic operation.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
 - [Diagnostic names](../../src/Doka.EntityFrameworkCore.NestedSet/Diagnostics/NestedSetDiagnostics.cs)
 - [Telemetry implementation](../../src/Doka.EntityFrameworkCore.NestedSet/Diagnostics/NestedSetTelemetry.cs)
 - [Context facade](../../src/Doka.EntityFrameworkCore.NestedSet/NestedSetDbContextExtensions.cs)
-- [Diagnostics tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Diagnostics)
+- [Diagnostics tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Diagnostics)
 - [Tracker snapshot functional controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Execution)
-- [Diagnostics guide](../../docs/diagnostics.md)
+- [Diagnostics guide](../diagnostics.md)
 - [Security design](../security/security-design.md)
 
 ### Sources

@@ -76,6 +76,9 @@ public sealed partial class OptionsExtensionTests
         using var context = new InvalidContext(options);
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -204,8 +207,7 @@ public sealed partial class OptionsExtensionTests
             NestedSetProviderRegistration.Register(builder, NestedSetTestAdapters.ForEngine("Sqlite"));
         }
 
-        var options = builder
-            .UseSqlite(
+        var options = builder.UseSqlite(
                 "Data Source=:memory:",
                 sqlite =>
                 {
@@ -231,9 +233,7 @@ public sealed partial class OptionsExtensionTests
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddScoped<
-            IDatabase,
-            RelationalDatabase>();
+        services.AddScoped<IDatabase, RelationalDatabase>();
 
         var extension =
             (IDbContextOptionsExtension)new NestedSetOptionsExtension(NestedSetTestAdapters.ForEngine("Sqlite"));
@@ -242,9 +242,7 @@ public sealed partial class OptionsExtensionTests
         extension.ApplyServices(services);
 
         // Assert
-        var database = Assert.Single(
-            services,
-            descriptor => descriptor.ServiceType == typeof(IDatabase));
+        var database = Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IDatabase));
 
         Assert.Equal(typeof(NestedSetRelationalDatabase), database.ImplementationType);
         Assert.Equal(ServiceLifetime.Scoped, database.Lifetime);
@@ -256,8 +254,8 @@ public sealed partial class OptionsExtensionTests
     {
         // Arrange
         var services = new ServiceCollection();
-        services.AddScoped<IDatabase>(_ =>
-            throw new InvalidOperationException("The provider-specific test service is never resolved."));
+        services.AddScoped<IDatabase>(_
+            => throw new InvalidOperationException("The provider-specific test service is never resolved."));
 
         IDbContextOptionsExtension extension = new NestedSetOptionsExtension(NestedSetTestAdapters.ForEngine("Sqlite"));
 

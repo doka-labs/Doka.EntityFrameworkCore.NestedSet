@@ -54,23 +54,18 @@ internal static class DensePathWorkFixture
             await context
                 .Set<TreeNode>()
                 .Where(node => node.Tree == 1 && node.TreeId == DensePathWorkScenario.OtherTree)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(node => node.Payload, "clear"),
-                    cancellationToken);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(node => node.Payload, "clear"), cancellationToken);
         }
 
         if (scenario.DenseFailures)
         {
             await context
                 .Set<TreeNode>()
-                .Where(node =>
-                    node.Tree == 1
+                .Where(node => node.Tree == 1
                     && node.TreeId == Guid.Empty
                     && node.NodeId <= scenario.Nodes / 2
                     && node.NodeId % 2 == 0)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(node => node.Payload, "blocked"),
-                    cancellationToken);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(node => node.Payload, "blocked"), cancellationToken);
         }
 
         if (scenario.ExtraFailure is { } failure)
@@ -78,9 +73,7 @@ internal static class DensePathWorkFixture
             await context
                 .Set<TreeNode>()
                 .Where(node => node.NodeId == failure)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(node => node.Payload, "blocked"),
-                    cancellationToken);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(node => node.Payload, "blocked"), cancellationToken);
         }
 
         if (scenario.Branches)
@@ -95,9 +88,7 @@ internal static class DensePathWorkFixture
             await context
                 .Set<TreeNode>()
                 .Where(node => Enumerable.Contains(uppers, node.NodeId))
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(node => node.Payload, "upper"),
-                    cancellationToken);
+                .ExecuteUpdateAsync(setters => setters.SetProperty(node => node.Payload, "upper"), cancellationToken);
 
             await context
                 .Set<UnrelatedRow>()

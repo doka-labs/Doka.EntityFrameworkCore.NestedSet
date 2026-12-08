@@ -2,10 +2,10 @@
 id: D-NNN
 status: proposed
 date: YYYY-MM-DD
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
-scope: "Bounded decision scope"
+scope: "Clearly bounded decision question"
 supersedes: []
 superseded-by: []
 amends: []
@@ -18,13 +18,13 @@ doka-profile-version: "1.0"
 
 ## Context and Problem Statement
 
-Describe the observed problem and the bounded question. Identify existing
-implementation separately from proposed rationale and approval.
+Describe the specific decision question and the constraints that already bind
+it. Replace every placeholder before adding an actual record.
 
 ## Decision Drivers
 
-- Name the behavior or quality that must survive the decision.
-- Name an operational or maintenance constraint.
+- Name the requirements, maintainability, and resource implications that
+  decide the question.
 
 ## Considered Options
 
@@ -33,39 +33,41 @@ implementation separately from proposed rationale and approval.
 
 ## Decision Outcome
 
-Chosen option: "First credible option", because explain which drivers justify
-its costs. This remains a proposed choice until acceptance is recorded.
+Chosen option: "First credible option", because it satisfies the identified
+decision drivers.
 
 ### Consequences
 
-- Good, because state a concrete improvement.
-- Bad, because state a concrete cost or limitation.
+- Good, because it provides a specific benefit.
+- Bad, because a specific obligation or limitation remains.
 
 ### Confirmation
 
-- Run `reproducible command` and expect a stated result. Include the failure
-  condition the check must reject; command text alone does not prove a run.
+- Name a reproducible check, its expected result, and the relevant negative
+  and boundary cases. Mark checks that are still pending.
+- For trigger-dependent implementation, record whether the trigger has
+  occurred and which confirmation procedure applies when it does.
 
 ## Pros and Cons of the Options
 
 ### First credible option
 
-- Good, because explain its actual benefit.
-- Bad, because explain its actual cost.
+- Good, because it offers a relevant advantage.
+- Bad, because it has a relevant disadvantage.
 
 ### Second credible option
 
-- Good, because explain a real reason a maintainer could select it.
-- Bad, because explain the unmet driver or additional cost here.
+- Good, because this alternative offers a real benefit.
+- Bad, because it satisfies one decision driver less effectively.
 
 ## More Information
 
-Clarify ownership and boundaries without duplicating the outcome or inventing
-historical approval. Link canonical runbooks for operational instructions.
+Describe the contract in a self-contained way. Explain relevant details here or
+link repository artifacts that actually exist.
 
 ### Re-evaluation Triggers
 
-- Name a measurable change that would require revisiting the decision.
+- Name an observable condition that calls for a new evaluation.
 
 ### Decision History
 
@@ -73,7 +75,8 @@ historical approval. Link canonical runbooks for operational instructions.
 
 ### Implementation References
 
-- Replace this instruction with an inline link to the actual implementation or test.
+- Link the artifacts that actually exist. Mark pending code and evidence as
+  pending; never present nonexistent paths as evidence.
 
 ### Sources
 

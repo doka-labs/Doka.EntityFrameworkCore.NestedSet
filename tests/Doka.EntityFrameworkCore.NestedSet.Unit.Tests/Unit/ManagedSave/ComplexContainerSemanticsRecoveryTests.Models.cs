@@ -17,8 +17,7 @@ public sealed partial class ComplexContainerSemanticsRecoveryTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -39,9 +38,7 @@ public sealed partial class ComplexContainerSemanticsRecoveryTests
 
             modelBuilder
                 .Entity<NullablePayload>()
-                .ComplexProperty(
-                    value => value.Value,
-                    value => value.PrimitiveCollection(item => item.Tags));
+                .ComplexProperty(value => value.Value, value => value.PrimitiveCollection(item => item.Tags));
 
             modelBuilder
                 .Entity<NullableRowsPayload>()
@@ -105,6 +102,7 @@ public sealed partial class ComplexContainerSemanticsRecoveryTests
     }
 
     /// <summary>Provides a complex collection element.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Row
     {
         /// <summary>Gets or sets element payload.</summary>
@@ -114,111 +112,109 @@ public sealed partial class ComplexContainerSemanticsRecoveryTests
     /// <summary>Holds a validating collection behind an auto-property's backing field.</summary>
     private sealed class GuardedPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the field-mapped collection.</summary>
-        public GuardedRows Rows { get; set; } = [];
+        /// <summary>Gets or initializes the field-mapped collection.</summary>
+        public GuardedRows Rows { get; init; } = [];
     }
 
     /// <summary>Holds a validating collection behind a property-mode setter.</summary>
     private sealed class PropertyGuardedPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the property-mapped collection.</summary>
-        public GuardedRows Rows { get; set; } = [];
+        /// <summary>Gets or initializes the property-mapped collection.</summary>
+        public GuardedRows Rows { get; init; } = [];
     }
 
     /// <summary>Declares a mutable collection whose runtime value can be a read-only view.</summary>
     private sealed class ViewPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the mapped collection.</summary>
-        public IList<Row> Rows { get; set; } = [];
+        /// <summary>Gets or initializes the mapped collection.</summary>
+        public IList<Row> Rows { get; init; } = [];
     }
 
     /// <summary>Copies every assigned list, so assigning can never keep an instance.</summary>
     private sealed class CopyingPayload
     {
-        private List<Row> _store = [];
-
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets the stored list or copies an assigned one.</summary>
         public List<Row> Rows
         {
-            get => _store;
-            set => _store = [.. value];
-        }
+            get;
+            set => field = [.. value];
+        } = [];
     }
 
     /// <summary>Holds an observable collection behind an auto-property's backing field.</summary>
     private sealed class ObservablePayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the field-mapped collection.</summary>
-        public ObservableCollection<Row> Rows { get; set; } = [];
+        /// <summary>Gets or initializes the field-mapped collection.</summary>
+        public ObservableCollection<Row> Rows { get; init; } = [];
     }
 
     /// <summary>Holds a struct whose equality deliberately ignores one member.</summary>
     private sealed class EqualityPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the value-type complex reference.</summary>
         public EqualityValue Value { get; set; }
     }
 
     /// <summary>Compares only its mapped key.</summary>
-    private struct EqualityValue : IEquatable<EqualityValue>
+    private readonly struct EqualityValue : IEquatable<EqualityValue>
     {
-        /// <summary>Gets or sets the mapped scalar.</summary>
-        public int Key { get; set; }
+        /// <summary>Gets or initializes the mapped scalar.</summary>
+        public int Key { get; init; }
 
-        /// <summary>Gets or sets an unmapped member that recovery still treats as part of the box.</summary>
+        /// <summary>Gets or initializes an unmapped member that recovery still treats as part of the box.</summary>
         [NotMapped]
-        public int Note { get; set; }
+        public int Note { get; init; }
 
         /// <inheritdoc />
-        public readonly bool Equals(
+        public bool Equals(
             EqualityValue other
         ) => Key == other.Key;
 
         /// <inheritdoc />
-        public override readonly bool Equals(
+        public override bool Equals(
             object? obj
         ) => obj is EqualityValue other && Equals(other);
 
         /// <inheritdoc />
-        public override readonly int GetHashCode() => Key;
+        public override int GetHashCode() => Key;
     }
 
     /// <summary>Holds a nullable struct reference.</summary>
     private sealed class NullablePayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the nullable value-type complex reference.</summary>
-        public NullableValue? Value { get; set; }
+        /// <summary>Gets or initializes the nullable value-type complex reference.</summary>
+        public NullableValue? Value { get; init; }
     }
 
     /// <summary>Holds collection elements that contain nullable struct references.</summary>
     private sealed class NullableRowsPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the complex collection.</summary>
-        public List<NullableRow> Rows { get; set; } = [];
+        /// <summary>Gets or initializes the complex collection.</summary>
+        public List<NullableRow> Rows { get; init; } = [];
     }
 
     /// <summary>Contains a nullable struct reference.</summary>
@@ -231,10 +227,10 @@ public sealed partial class ComplexContainerSemanticsRecoveryTests
     /// <summary>Provides a scalar and a mutable primitive collection.</summary>
     private struct NullableValue
     {
-        /// <summary>Gets or sets the mapped scalar.</summary>
-        public int Count { get; set; }
+        /// <summary>Gets or initializes the mapped scalar.</summary>
+        public int Count { get; init; }
 
-        /// <summary>Gets or sets the mapped primitive collection.</summary>
-        public List<string>? Tags { get; set; }
+        /// <summary>Gets or initializes the mapped primitive collection.</summary>
+        public List<string>? Tags { get; init; }
     }
 }

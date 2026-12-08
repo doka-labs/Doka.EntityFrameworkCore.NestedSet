@@ -16,9 +16,11 @@ public sealed class ProviderFixtureIsolationTests
                 nameof(FixtureContextProbe.OwnedEngines_ContextAssembly_HasAnOwner))
             .TestClass;
 
-        await using var firstAssembly = new FixtureMappingManager("Assembly");
+        // WHY: The first worker disposes this owner during the Act phase; a using declaration would dispose it a
+        // second time.
+        var firstAssembly = new FixtureMappingManager("Assembly");
         await using var secondAssembly = new FixtureMappingManager("Assembly");
-        Type[] fixtureTypes = [ typeof(TestDatabaseServers), typeof(FixtureDisposalProbe) ];
+        Type[] fixtureTypes = [typeof(TestDatabaseServers), typeof(FixtureDisposalProbe)];
 
         // WHY: Public registration creates separate lazy owners; containers start only when a database is requested.
         await firstAssembly.InitializeAsync(fixtureTypes, createInstances: true);
@@ -45,11 +47,13 @@ public sealed class ProviderFixtureIsolationTests
         var cancellationToken = TestContext.Current.CancellationToken;
 
         // Act
+        // WHY: Task.WhenAll awaits this worker before this method disposes the captured fixture mappings.
         var first = Task.Run(
             async () =>
             {
                 try
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     TestContext.SetForTestClass(firstClass, TestEngineStatus.Running, cancellationToken, firstMappings);
                     var before = await TestDatabaseServers.GetCurrentAsync(
                         cancellationToken: TestContext.Current.CancellationToken);
@@ -73,6 +77,7 @@ public sealed class ProviderFixtureIsolationTests
             },
             cancellationToken);
 
+        // WHY: Task.WhenAll awaits this worker before this method disposes the captured fixture mappings.
         var second = Task.Run(
             async () =>
             {
@@ -82,6 +87,8 @@ public sealed class ProviderFixtureIsolationTests
                         secondClass,
                         TestEngineStatus.Running,
                         cancellationToken,
+
+                        // ReSharper disable once AccessToDisposedClosure
                         secondMappings);
 
                     var before = await TestDatabaseServers.GetCurrentAsync(
@@ -133,9 +140,8 @@ public sealed class ProviderFixtureIsolationTests
             .Where(type => !type.IsAbstract
                 && type
                     .GetMethods()
-                    .Any(method =>
-                        method.CustomAttributes.Any(attribute =>
-                            typeof(IFactAttribute).IsAssignableFrom(attribute.AttributeType))))
+                    .Any(method => method.CustomAttributes.Any(attribute
+                        => typeof(IFactAttribute).IsAssignableFrom(attribute.AttributeType))))
             .SelectMany(type => type.GetCustomAttributes<CollectionAttribute>(inherit: true))
             .Select(attribute => attribute.Name)
             .Distinct(StringComparer.Ordinal)
@@ -175,11 +181,17 @@ public sealed class ProviderFixtureIsolationTests
             true,
             "Collector-sensitive lifetimes");
 
-        var type = assembly.GetExportedTypes().First(candidate => candidate
-            .GetCustomAttribute<CollectionAttribute>()?.Name == "Collector-sensitive lifetimes");
+        var type = assembly
+            .GetExportedTypes()
+            .First(candidate => candidate.GetCustomAttribute<CollectionAttribute>()
+                    ?.Name
+                == "Collector-sensitive lifetimes");
 
-        var method = type.GetMethods().First(candidate => candidate.CustomAttributes.Any(attribute =>
-            typeof(IFactAttribute).IsAssignableFrom(attribute.AttributeType)));
+        var method = type
+            .GetMethods()
+            .First(candidate
+                => candidate.CustomAttributes.Any(attribute
+                    => typeof(IFactAttribute).IsAssignableFrom(attribute.AttributeType)));
 
         var testClass = new XunitTestClass(type, collection);
 
@@ -200,14 +212,15 @@ public sealed class ProviderFixtureIsolationTests
         var testAssembly = new XunitTestAssembly(assembly, null, assembly.Location);
         var collection = new XunitTestCollection(testAssembly, null, false, "Unicode semantics");
         var testClass = new XunitTestClass(typeof(UnicodeIdentityLengthTests), collection);
-        var method = typeof(UnicodeIdentityLengthTests)
-            .GetMethod(nameof(UnicodeIdentityLengthTests.ConvertAll_EveryUnpairedSurrogateCodeUnit_IsRejected))!;
+        var method = typeof(UnicodeIdentityLengthTests).GetMethod(
+            nameof(UnicodeIdentityLengthTests.ConvertAll_EveryUnpairedSurrogateCodeUnit_IsRejected))!;
 
         // Act
         var metadata = new XunitTestMethod(testClass, method, []);
 
         // Assert
-        Assert.False(metadata.Traits.TryGetValue("Category", out var categories)
+        Assert.False(
+            metadata.Traits.TryGetValue("Category", out var categories)
             && (categories.Contains("CollectorSensitive", StringComparer.Ordinal)
                 || categories.Contains("Allocation", StringComparer.Ordinal)));
     }
@@ -217,8 +230,10 @@ public sealed class ProviderFixtureIsolationTests
     /// </summary>
     /// <param name="methodName">The released-root or intentionally live-root registration control.</param>
     [Theory]
-    [InlineData(nameof(AdapterRegistrationLifetimeTests.UseNestedSets_CollectibleAdapterRegistration_DoesNotRetainAdapter))]
-    [InlineData(nameof(AdapterRegistrationLifetimeTests.UseNestedSets_LiveCollectibleAdapterRegistration_RetainsAdapter))]
+    [InlineData(
+        nameof(AdapterRegistrationLifetimeTests.UseNestedSets_CollectibleAdapterRegistration_DoesNotRetainAdapter))]
+    [InlineData(
+        nameof(AdapterRegistrationLifetimeTests.UseNestedSets_LiveCollectibleAdapterRegistration_RetainsAdapter))]
     public void Construct_RegistrationLifetime_ControlsRunWithoutCoverage(
         string methodName
     )
@@ -231,6 +246,7 @@ public sealed class ProviderFixtureIsolationTests
             typeof(CollectorSensitiveLifetimeIsolation),
             true,
             "Collector-sensitive lifetimes");
+
         var testClass = new XunitTestClass(typeof(AdapterRegistrationLifetimeTests), collection);
         var method = typeof(AdapterRegistrationLifetimeTests).GetMethod(methodName)!;
 
@@ -261,7 +277,7 @@ public sealed class ProviderFixtureIsolationTests
     }
 
     /// <summary>Records actual assembly mapping cleanup without creating a database or container.</summary>
-    public sealed class FixtureDisposalProbe : IAsyncDisposable
+    private sealed class FixtureDisposalProbe : IAsyncDisposable
     {
         /// <summary>Allows xUnit to create a distinct sentinel for each assembly mapping.</summary>
         public FixtureDisposalProbe() { }

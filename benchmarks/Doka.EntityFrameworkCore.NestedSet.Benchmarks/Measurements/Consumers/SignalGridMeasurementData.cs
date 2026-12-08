@@ -12,16 +12,23 @@ internal static class SignalGridMeasurementData
     internal static ValidatedSignalReport Request(
         int anchors,
         int channels
-    ) => SignalReportValidation.Snapshot(new SignalReportRequest(
-        SignalReportDataset.Id(1000),
-        SignalReportDataset.Id(1001),
-        Enumerable.Range(1, anchors).Select(SignalReportDataset.Id).ToArray(),
-        Enumerable.Range(101, channels).Select(SignalReportDataset.Id).ToArray(),
-        [CapturePort.Sweep, CapturePort.Pulse, CapturePort.Burst],
-        SignalReportDataset.FirstDay,
-        SignalReportDataset.FirstDay.AddDays(2),
-        MeasurementGranularity.Daily,
-        []));
+    ) => SignalReportValidation.Snapshot(
+        new SignalReportRequest(
+            SignalReportDataset.Id(1000),
+            SignalReportDataset.Id(1001),
+            Enumerable
+                .Range(1, anchors)
+                .Select(SignalReportDataset.Id)
+                .ToArray(),
+            Enumerable
+                .Range(101, channels)
+                .Select(SignalReportDataset.Id)
+                .ToArray(),
+            [CapturePort.Sweep, CapturePort.Pulse, CapturePort.Burst],
+            SignalReportDataset.FirstDay,
+            SignalReportDataset.FirstDay.AddDays(2),
+            MeasurementGranularity.Daily,
+            []));
 
     /// <summary>Builds one exact scalar input without substituting materializer behavior.</summary>
     internal static SignalReportTotal Total(

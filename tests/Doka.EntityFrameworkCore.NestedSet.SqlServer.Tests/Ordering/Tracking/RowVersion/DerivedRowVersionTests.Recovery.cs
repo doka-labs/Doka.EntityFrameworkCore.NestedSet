@@ -10,6 +10,7 @@ public sealed partial class DerivedRowVersionTests
         await using var context = await _fixture.ResetAsync(
             cancellationToken: TestContext.Current.CancellationToken,
             interceptor: null);
+
         var tracked = await SeedAsync(context, cancellationToken: TestContext.Current.CancellationToken);
         var changed = Assert.IsType<DerivedVersionTokenNode>(tracked.Single(node => node.Id == 2));
         var peer = tracked.Single(node => node.Id == 3);
@@ -28,6 +29,8 @@ public sealed partial class DerivedRowVersionTests
             false,
             async token =>
             {
+                // WHY: SaveNestedSetChangesAsync awaits the save callback, and the test awaits it before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 await context.SaveChangesAsync(false, token);
                 callbackRan = true;
 
@@ -176,6 +179,8 @@ public sealed partial class DerivedRowVersionTests
             false,
             async token =>
             {
+                // WHY: SaveNestedSetChangesAsync awaits the save callback, and the test awaits it before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 var count = await context.SaveChangesAsync(false, token);
                 probe.Active = true;
 

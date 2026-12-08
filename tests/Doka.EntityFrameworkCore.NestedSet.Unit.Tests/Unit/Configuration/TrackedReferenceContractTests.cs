@@ -151,8 +151,7 @@ public sealed class TrackedReferenceContractTests
     /// <summary>Constructs a tracking-only SQLite context with no automatic detection or connection opening.</summary>
     private static ReferenceContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<ReferenceContext>()
-            .UseSqlite("Data Source=:memory:")
+        var options = new DbContextOptionsBuilder<ReferenceContext>().UseSqlite("Data Source=:memory:")
             .Options;
 
         var context = new ReferenceContext(options);
@@ -201,8 +200,8 @@ public sealed class TrackedReferenceContractTests
     /// <summary>Provides an application-owned key and ordinary payload without hierarchy configuration.</summary>
     private class ReferenceEntity
     {
-        /// <summary>Gets or sets the fixed application key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed application key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets payload that a lookup must not mark as modified.</summary>
         public string Payload { get; set; } = string.Empty;

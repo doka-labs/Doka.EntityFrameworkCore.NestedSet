@@ -3,7 +3,7 @@
 This standalone console sample demonstrates two tenant-scoped hierarchies: groups with application-defined inherited
 privileges, and users arranged by supervisor. A user can have zero or several groups in the same tenant; moving a user
 beneath a different supervisor does not change those memberships or their grants. The sample uses the Doka provider
-with MariaDB 11.8 by default; MySQL 8.4 and persistent SQLite are optional routes.
+with MariaDB by default; MySQL and persistent SQLite are optional routes.
 
 Here `User` represents a tenant-owned employee, not a global sign-in identity. Its visible `TenantId` names that ownership
 and participates in the supervisor and membership foreign keys. If one sign-in identity can join several tenants,
@@ -24,15 +24,14 @@ filters, projections, and ordering.
 
 ## Run from the repository root
 
-Start the optional developer database once:
+With Docker running, the sample starts its own MariaDB container and removes it when the run ends:
 
 ```sh
-docker compose -f docker/compose.yml --profile mariadb up --build --wait --wait-timeout 180
-docker compose -f docker/compose.yml exec -T mariadb bash -s < docker/provision-samples.sh
 dotnet run --project samples/UserGroups/UserGroups.csproj -c Release
 ```
 
-The first invocation applies the checked-in migration chain and runs all nine scenarios. Results remain in
+The invocation applies the checked-in migration chain and runs all nine scenarios. To keep the results, run it against
+a server of `docker/compose.yml` as the [shared sample setup](../README.md#prerequisites) shows; they then remain in
 `nestedset_sample_usergroups`, including after the process exits. Open that database in Rider using the connection
 settings in the [Docker guide](../../docker/README.md). Each scenario owns a separate tenant key and tree so its expected
 result does not depend on another scenario running first.
@@ -109,6 +108,8 @@ directory.read, invoices.approve, logs.read
 
 ```mermaid
 flowchart TB
+    accTitle: Group move
+    accDescr: The API team moves from Platform under Engineering to Finance under the Organization; another tenant's group stays separate.
     Organization["Organization: directory.read"] --> Engineering["Engineering: app.deploy"]
     Engineering --> Platform["Platform: platform.configure"]
     Platform -. "old parent" .-> Api["API team: own logs.read"]
@@ -138,6 +139,8 @@ as a privilege source.
 
 ```mermaid
 flowchart TB
+    accTitle: Supervisor change
+    accDescr: Taylor moves from the supervisor Alex to Jordan; both report to Morgan, and Taylor keeps the groups API team and Finance.
     Morgan["Morgan: Chief executive"] --> Alex["Alex: Director"]
     Alex -. "old supervisor" .-> Taylor["Taylor: Software engineer; groups = API team + Finance"]
     Morgan --> Jordan["Jordan: Director"]
@@ -146,6 +149,8 @@ flowchart TB
 
 ```mermaid
 erDiagram
+    accTitle: Membership model
+    accDescr: Users and user groups join through memberships; users supervise users, and groups contain groups.
     Users ||--o{ UserGroupMemberships : joins
     UserGroups ||--o{ UserGroupMemberships : joins
     Users ||--o{ Users : supervises
@@ -249,6 +254,8 @@ still appears exactly once and a user with multiple groups is not duplicated.
 
 ```mermaid
 sequenceDiagram
+    accTitle: Application transaction
+    accDescr: The application begins a transaction, inserts a group through the facade, saves roles and grants, commits or rolls back, and verifies the state with a fresh context.
     participant App as Application
     participant Db as EF context / database
     App->>Db: Begin caller transaction
@@ -267,7 +274,7 @@ writer-coordination contract differs. [RollbackScenario](Scenarios/RollbackScena
 the rolled-back operation before checking persisted state. A caller rollback does not rewind CLR instances or EF tracker
 entries; there is no global `ChangeTracker.Clear()` that could discard another operation's work.
 
-Roles, privileges, assignments, and grants are mapped in separate [configuration files](Data/Configurations/). These
+Roles, privileges, assignments, and grants are mapped in separate [configuration files](Data/Configurations). These
 entities stay ordinary EF data. They are not inserted through a hierarchy service and are not coupled to an additional
 sample runner abstraction.
 
@@ -282,7 +289,7 @@ without connecting, migrating, seeding, or resetting a database.
 The feature migration explicitly keeps existing users, groups, roles, and
 memberships visible, with equal membership priority `0`. Existing groups remain
 unclassified and existing memberships retain unrestricted dates. The
-[provider migration regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Samples/UserGroups/GroupSupervisorTests.Migrations.cs)
+[provider migration regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Samples/UserGroups/GroupSupervisorTests.Migrations.cs)
 check fresh schema creation, preservation of old coordinates and grants, and
 the actual sample scenario against the migrated Doka and SQLite schemas.
 
@@ -301,7 +308,7 @@ generation. For these scoped models, the relevant query indexes begin with `Tena
 indexes. SafeMigrations is optional and is not required to run this sample or apply these migrations.
 
 The sample uses `MigrateAsync` throughout; it does not mix migration-owned schemas with `EnsureCreated`. Further details
-are in the repository's [migration guide](../../docs/migrations.md) and
+are in the repository's [migration guide](../../docs/guides/migrations.md) and
 [transaction contract](../../docs/transactions-and-locking.md).
 
 ## Group-derived supervisor queries

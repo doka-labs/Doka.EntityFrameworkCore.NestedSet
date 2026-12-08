@@ -152,8 +152,13 @@ internal static partial class NestedSetQueryEndpoint
     private sealed class VisibilityProof : ExpressionVisitor
     {
         private readonly Expression _boundSource;
-        private readonly MethodInfo? _sourceBindingMethod;
         private readonly MethodInfo? _orderedJoinMethod;
+        private readonly MethodInfo? _sourceBindingMethod;
+
+        private bool _allowed = true;
+        private bool _boundProved;
+        private bool _canReuseBound = true;
+        private bool _checkingBound;
 
         /// <summary>
         /// Retains the exact hierarchy binding and recognized operators for one visibility proof.
@@ -161,7 +166,7 @@ internal static partial class NestedSetQueryEndpoint
         /// <param name="boundSource">The exact hierarchy binding supplied by this operation.</param>
         /// <param name="sourceBindingMethod">The validated statement-local query operator, if present.</param>
         /// <param name="orderedJoinMethod">The validated provider inner-join operator, if present.</param>
-        internal VisibilityProof(
+        private VisibilityProof(
             Expression boundSource,
             MethodInfo? sourceBindingMethod,
             MethodInfo? orderedJoinMethod
@@ -171,11 +176,6 @@ internal static partial class NestedSetQueryEndpoint
             _sourceBindingMethod = sourceBindingMethod;
             _orderedJoinMethod = orderedJoinMethod;
         }
-
-        private bool _allowed = true;
-        private bool _boundProved;
-        private bool _canReuseBound = true;
-        private bool _checkingBound;
 
         /// <summary>Checks every source leg while proving the exact repeated hierarchy binding only once.</summary>
         internal static bool Allows(

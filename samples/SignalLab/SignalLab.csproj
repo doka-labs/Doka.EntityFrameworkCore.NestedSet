@@ -1,8 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup Label="Application">
-    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);NESTEDSET_SAMPLE</DefineConstants>
     <RootNamespace>Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup Label="Database server">
+    <!-- WHY: A server route starts its own container from the pinned image of docker/compose.yml, with the same
+         container setup as the tests; the namespace constant keeps these internal types apart from the copies in
+         the test library, which can see the internals of this sample. -->
+    <Compile Include="../../tests/Shared/Database/DatabaseContainers.cs" Link="Infrastructure/DatabaseContainers.cs" />
+
+    <Compile Include="../../tests/Shared/Database/DatabaseTestTargets.cs" Link="Infrastructure/DatabaseTestTargets.cs" />
+    <EmbeddedResource Include="../../docker/compose.yml" LogicalName="Doka.NestedSet.DatabaseImages" Visible="false" />
+    <PackageReference Include="Testcontainers.MySql" />
+  </ItemGroup>
+
   <ItemGroup Label="Provider adapters and design tooling">
     <ProjectReference Include="../../src/Doka.EntityFrameworkCore.NestedSet.MySql/Doka.EntityFrameworkCore.NestedSet.MySql.csproj" />
     <ProjectReference Include="../../src/Doka.EntityFrameworkCore.NestedSet.Sqlite/Doka.EntityFrameworkCore.NestedSet.Sqlite.csproj" />
@@ -10,6 +23,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
+
   <ItemGroup Label="IDE file nesting">
     <Compile Update="Scenarios/SignalReportDataset.*.cs">
       <DependentUpon>SignalReportDataset.cs</DependentUpon>
@@ -21,4 +35,5 @@
       <DependentUpon>SignalReportValidation.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

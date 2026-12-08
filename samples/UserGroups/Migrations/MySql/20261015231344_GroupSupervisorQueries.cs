@@ -5,6 +5,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups.Migrations.MySql
 /// <summary>
 /// Adds classified group searches, explicit person roles, typed routing values, and direct-edge validity.
 /// </summary>
+[UsedImplicitly]
 public partial class GroupSupervisorQueries : Migration
 {
     /// <inheritdoc />
@@ -15,21 +16,12 @@ public partial class GroupSupervisorQueries : Migration
         // WHY: Existing application rows remain visible and equally ranked. Doka requires the application
         // to choose these replacement values explicitly instead of inventing data for required columns.
         migrationBuilder
-            .AddColumn<bool>(
-                name: "Visible",
-                table: "Users",
-                type: "tinyint(1)",
-                nullable: false,
-                defaultValue: true)
+            .AddColumn<bool>(name: "Visible", table: "Users", type: "tinyint(1)", nullable: false, defaultValue: true)
             .Annotation("Doka:MySql:RequiresExplicitBackfill", true)
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .AddColumn<int>(
-                name: "TypeId",
-                table: "UserGroups",
-                type: "int",
-                nullable: true)
+            .AddColumn<int>(name: "TypeId", table: "UserGroups", type: "int", nullable: true)
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
@@ -43,11 +35,7 @@ public partial class GroupSupervisorQueries : Migration
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .AddColumn<DateOnly>(
-                name: "FromDate",
-                table: "UserGroupMemberships",
-                type: "date",
-                nullable: true)
+            .AddColumn<DateOnly>(name: "FromDate", table: "UserGroupMemberships", type: "date", nullable: true)
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
@@ -61,11 +49,7 @@ public partial class GroupSupervisorQueries : Migration
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .AddColumn<DateOnly>(
-                name: "ToDate",
-                table: "UserGroupMemberships",
-                type: "date",
-                nullable: true)
+            .AddColumn<DateOnly>(name: "ToDate", table: "UserGroupMemberships", type: "date", nullable: true)
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
@@ -79,12 +63,7 @@ public partial class GroupSupervisorQueries : Migration
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .AddColumn<bool>(
-                name: "Visible",
-                table: "Roles",
-                type: "tinyint(1)",
-                nullable: false,
-                defaultValue: true)
+            .AddColumn<bool>(name: "Visible", table: "Roles", type: "tinyint(1)", nullable: false, defaultValue: true)
             .Annotation("Doka:MySql:RequiresExplicitBackfill", true)
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
@@ -243,11 +222,7 @@ public partial class GroupSupervisorQueries : Migration
                     .Annotation("Doka:MySql:GuidFormat", MySqlGuidFormat.Binary16)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 FieldCode = table
-                    .Column<string>(
-                        type: "varchar(64)",
-                        maxLength: 64,
-                        nullable: false,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(64)", maxLength: 64, nullable: false, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 ValueKind = table
                     .Column<string>(type: "varchar(16)", maxLength: 16, nullable: false)
@@ -332,11 +307,7 @@ public partial class GroupSupervisorQueries : Migration
                     .Annotation("Doka:MySql:GuidFormat", MySqlGuidFormat.Binary16)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 FieldCode = table
-                    .Column<string>(
-                        type: "varchar(64)",
-                        maxLength: 64,
-                        nullable: false,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(64)", maxLength: 64, nullable: false, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 GroupTypeId = table
                     .Column<int>(type: "int", nullable: false)
@@ -377,11 +348,7 @@ public partial class GroupSupervisorQueries : Migration
                     .Annotation("Doka:MySql:GuidFormat", MySqlGuidFormat.Binary16)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 FieldCode = table
-                    .Column<string>(
-                        type: "varchar(64)",
-                        maxLength: 64,
-                        nullable: false,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(64)", maxLength: 64, nullable: false, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 GroupTypeId = table
                     .Column<int>(type: "int", nullable: false)
@@ -425,18 +392,10 @@ public partial class GroupSupervisorQueries : Migration
                     .Column<int>(type: "int", nullable: false)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 FieldCode = table
-                    .Column<string>(
-                        type: "varchar(64)",
-                        maxLength: 64,
-                        nullable: false,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(64)", maxLength: 64, nullable: false, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 Value = table
-                    .Column<string>(
-                        type: "varchar(120)",
-                        maxLength: 120,
-                        nullable: true,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(120)", maxLength: 120, nullable: true, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
             },
             constraints: table =>
@@ -485,21 +444,13 @@ public partial class GroupSupervisorQueries : Migration
                     .Column<int>(type: "int", nullable: false)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 FieldCode = table
-                    .Column<string>(
-                        type: "varchar(64)",
-                        maxLength: 64,
-                        nullable: false,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(64)", maxLength: 64, nullable: false, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 GroupTypeId = table
                     .Column<int>(type: "int", nullable: false)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 Value = table
-                    .Column<string>(
-                        type: "varchar(120)",
-                        maxLength: 120,
-                        nullable: true,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(120)", maxLength: 120, nullable: true, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
             },
             constraints: table =>
@@ -552,21 +503,13 @@ public partial class GroupSupervisorQueries : Migration
                     .Column<int>(type: "int", nullable: false)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 FieldCode = table
-                    .Column<string>(
-                        type: "varchar(64)",
-                        maxLength: 64,
-                        nullable: false,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(64)", maxLength: 64, nullable: false, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 GroupTypeId = table
                     .Column<int>(type: "int", nullable: false)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 Value = table
-                    .Column<string>(
-                        type: "varchar(120)",
-                        maxLength: 120,
-                        nullable: true,
-                        collation: "utf8mb4_bin")
+                    .Column<string>(type: "varchar(120)", maxLength: 120, nullable: true, collation: "utf8mb4_bin")
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
             },
             constraints: table =>
@@ -655,90 +598,60 @@ public partial class GroupSupervisorQueries : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.DropForeignKey(
-            name: "FK_UserGroups_GroupTypes_TenantId_TypeId",
-            table: "UserGroups");
+        migrationBuilder.DropForeignKey(name: "FK_UserGroups_GroupTypes_TenantId_TypeId", table: "UserGroups");
 
-        migrationBuilder.DropTable(
-            name: "GroupMetadatas");
+        migrationBuilder.DropTable(name: "GroupMetadatas");
 
-        migrationBuilder.DropTable(
-            name: "GroupRelationPeriods");
+        migrationBuilder.DropTable(name: "GroupRelationPeriods");
 
-        migrationBuilder.DropTable(
-            name: "MembershipMetadatas");
+        migrationBuilder.DropTable(name: "MembershipMetadatas");
 
-        migrationBuilder.DropTable(
-            name: "MembershipRoles");
+        migrationBuilder.DropTable(name: "MembershipRoles");
 
-        migrationBuilder.DropTable(
-            name: "UserMetadatas");
+        migrationBuilder.DropTable(name: "UserMetadatas");
 
-        migrationBuilder.DropTable(
-            name: "UserRoles");
+        migrationBuilder.DropTable(name: "UserRoles");
 
-        migrationBuilder.DropTable(
-            name: "GroupMetadataDefinitions");
+        migrationBuilder.DropTable(name: "GroupMetadataDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "MembershipMetadataDefinitions");
+        migrationBuilder.DropTable(name: "MembershipMetadataDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "UserMetadataDefinitions");
+        migrationBuilder.DropTable(name: "UserMetadataDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "GroupTypes");
+        migrationBuilder.DropTable(name: "GroupTypes");
 
-        migrationBuilder.DropIndex(
-            name: "IX_UserGroups_TenantId_TypeId",
-            table: "UserGroups");
+        migrationBuilder.DropIndex(name: "IX_UserGroups_TenantId_TypeId", table: "UserGroups");
 
         migrationBuilder
-            .DropColumn(
-                name: "Visible",
-                table: "Users")
+            .DropColumn(name: "Visible", table: "Users")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "TypeId",
-                table: "UserGroups")
+            .DropColumn(name: "TypeId", table: "UserGroups")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "Visible",
-                table: "UserGroups")
+            .DropColumn(name: "Visible", table: "UserGroups")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "FromDate",
-                table: "UserGroupMemberships")
+            .DropColumn(name: "FromDate", table: "UserGroupMemberships")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "LeadershipPriority",
-                table: "UserGroupMemberships")
+            .DropColumn(name: "LeadershipPriority", table: "UserGroupMemberships")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "ToDate",
-                table: "UserGroupMemberships")
+            .DropColumn(name: "ToDate", table: "UserGroupMemberships")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "Visible",
-                table: "UserGroupMemberships")
+            .DropColumn(name: "Visible", table: "UserGroupMemberships")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
 
         migrationBuilder
-            .DropColumn(
-                name: "Visible",
-                table: "Roles")
+            .DropColumn(name: "Visible", table: "Roles")
             .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None);
     }
 }

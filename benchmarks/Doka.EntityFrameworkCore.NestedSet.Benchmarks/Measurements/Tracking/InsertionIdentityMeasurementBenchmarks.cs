@@ -3,11 +3,30 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <summary>
 /// Observes insertion identity capture, refresh, comparison and detach preparation across actual EF storage shapes.
 /// </summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class InsertionIdentityMeasurementBenchmarks : IDisposable
 {
     private AllocationContext _context = null!;
     private NestedSetInsertionTracking.Identity _identity = null!;
     private IReadOnlyList<IProperty> _properties = null!;
+
+    /// <summary>Gets or sets the assigned, generated, shadow, field, compound or indexer representation.</summary>
+    [Params(
+        "int",
+        "guid",
+        "compound",
+        "generated",
+        "shadow",
+        "string",
+        "field",
+        "indexer",
+        "indexer-sentinel")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
+    public string Shape { get; set; } = "int";
 
     /// <summary>Releases owned fixture resources independently of semantic verification.</summary>
     public void Dispose()
@@ -35,12 +54,11 @@ public class InsertionIdentityMeasurementBenchmarks : IDisposable
 
         var context = _context;
         _context = null!;
+
+        // WHY: Dispose also runs after a failed or skipped GlobalSetup, before its field is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         context?.Dispose();
     }
-
-    /// <summary>Gets or sets the assigned, generated, shadow, field, compound or indexer representation.</summary>
-    [Params("int", "guid", "compound", "generated", "shadow", "string", "field", "indexer", "indexer-sentinel")]
-    public string Shape { get; set; } = "int";
 
     /// <summary>Creates and validates the exact tracked identity outside measured invocations.</summary>
     [GlobalSetup]
@@ -48,8 +66,11 @@ public class InsertionIdentityMeasurementBenchmarks : IDisposable
     {
         _context = new AllocationContext();
         var entry = Shape == "indexer-sentinel"
-            ? _context.Set<Dictionary<string, object>>("IndexerNode").Add(new Dictionary<string, object> { ["Id"] = 0 })
+            ? _context
+                .Set<Dictionary<string, object>>("IndexerNode")
+                .Add(new Dictionary<string, object> { ["Id"] = 0 })
             : CreateEntry(_context, Shape);
+
         _identity = NestedSetInsertionTracking.Capture(entry);
         _properties = entry.Metadata.FindPrimaryKey()!.Properties;
         if (Shape == "indexer-sentinel")
@@ -285,41 +306,43 @@ public class InsertionIdentityMeasurementBenchmarks : IDisposable
 
     internal sealed class IntNode
     {
-        /// <summary>Gets or sets the assigned scalar identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned scalar identity.</summary>
+        public int Id { get; init; }
     }
 
     private sealed class GuidNode
     {
-        /// <summary>Gets or sets the assigned Guid identity.</summary>
-        public Guid Id { get; set; }
+        /// <summary>Gets or initializes the assigned Guid identity.</summary>
+        public Guid Id { get; init; }
     }
 
     private sealed class CompoundNode
     {
-        /// <summary>Gets or sets the first composite key component.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the first composite key component.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the second composite key component.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the second composite key component.</summary>
+        public int Id { get; init; }
     }
 
     private sealed class GeneratedNode
     {
-        /// <summary>Gets or sets the provider-generated scalar identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the provider-generated scalar identity.</summary>
+        public int Id { get; init; }
     }
 
     private sealed class ShadowNode;
 
     private sealed class StringNode
     {
-        /// <summary>Gets or sets the immutable reference identity.</summary>
-        public string? Id { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the immutable reference identity.</summary>
+        public string? Id { get; init; } = string.Empty;
     }
 
     private sealed class FieldNode
     {
+        private readonly int _id;
+
         /// <summary>Initializes the benchmark fixture with its explicit dependencies.</summary>
         public FieldNode(
             int id
@@ -328,9 +351,8 @@ public class InsertionIdentityMeasurementBenchmarks : IDisposable
             _id = id;
         }
 
-        private readonly int _id;
-
         /// <summary>Gets the identity read through its configured backing field.</summary>
+
         // WHY: EF explicitly binds _id; an auto-property would invalidate the field-access fixture.
         // ReSharper disable once ConvertToAutoProperty
         public int Id => _id;
@@ -338,10 +360,10 @@ public class InsertionIdentityMeasurementBenchmarks : IDisposable
 
     private sealed class ForeignNode
     {
-        /// <summary>Gets or sets the assigned identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the required FK whose tracker value can be conceptually null.</summary>
-        public int ParentId { get; set; }
+        /// <summary>Gets or initializes the required FK whose tracker value can be conceptually null.</summary>
+        public int ParentId { get; init; }
     }
 }

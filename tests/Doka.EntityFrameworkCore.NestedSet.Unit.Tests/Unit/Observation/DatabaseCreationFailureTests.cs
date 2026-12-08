@@ -16,7 +16,10 @@ public sealed class DatabaseCreationFailureTests
         var error = await Record.ExceptionAsync(() => TestDatabase.CreateAsync("Unknown", cancellationToken));
 
         // Assert
-        Assert.Equal("engine", Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            "engine",
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>The unit assembly's absent server fixture fails before any provider or database is owned.</summary>
@@ -32,7 +35,8 @@ public sealed class DatabaseCreationFailureTests
         // Assert
         Assert.Equal(
             "The current test assembly has no database-server fixture.",
-            Assert.IsType<InvalidOperationException>(error).Message);
+            Assert.IsType<InvalidOperationException>(error)
+                .Message);
     }
 
     /// <summary>Cancellation before provider startup retains the caller's exact canceled token.</summary>
@@ -47,6 +51,9 @@ public sealed class DatabaseCreationFailureTests
         var error = await Record.ExceptionAsync(() => TestDatabase.CreateAsync("MySql", cancellation.Token));
 
         // Assert
-        Assert.Equal(cancellation.Token, Assert.IsType<OperationCanceledException>(error).CancellationToken);
+        Assert.Equal(
+            cancellation.Token,
+            Assert.IsType<OperationCanceledException>(error)
+                .CancellationToken);
     }
 }

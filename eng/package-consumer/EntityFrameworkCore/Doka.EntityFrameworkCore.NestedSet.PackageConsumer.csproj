@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The provider-independent EF Core package, as an application references it. -->
+  <ItemGroup Label="Source" Condition="'$(NestedSetPackageConsumerMode)' == 'Source'">
+    <ProjectReference Include="../../../src/Doka.EntityFrameworkCore.NestedSet/Doka.EntityFrameworkCore.NestedSet.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package qualification" Condition="'$(NestedSetPackageConsumerMode)' == 'Package'">
+    <PackageReference Include="Doka.EntityFrameworkCore.NestedSet" Version="[$(NestedSetPackageVersion)]" />
+  </ItemGroup>
+
+</Project>

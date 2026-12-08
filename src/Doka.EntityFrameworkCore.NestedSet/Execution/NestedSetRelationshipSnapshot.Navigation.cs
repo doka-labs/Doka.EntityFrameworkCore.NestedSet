@@ -101,8 +101,8 @@ internal sealed partial class NestedSetRelationshipSnapshot
         }
 
         /// <summary>Gets whether EF changed this reference independently of its scalar FK identity.</summary>
-        internal bool HasNativeReferenceChange =>
-            !_navigation.IsCollection && !ReferenceEquals(_entry.GetRelationshipSnapshotValue(_navigation), _snapshot);
+        internal bool HasNativeReferenceChange => !_navigation.IsCollection
+            && !ReferenceEquals(_entry.GetRelationshipSnapshotValue(_navigation), _snapshot);
 
         /// <summary>Keeps existing pending-relationship authority independent of endpoint capture order.</summary>
         internal void Promote(

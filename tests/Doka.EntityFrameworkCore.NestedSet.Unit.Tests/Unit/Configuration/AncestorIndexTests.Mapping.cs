@@ -51,18 +51,15 @@ public sealed partial class AncestorIndexTests
         // Arrange
         using var context = new AncestorContext(
             "Sqlite",
-            model =>
-                Configure(model)
-                    .HasNestedSet(builder => builder.HasAncestorIndex("Branch")));
+            model => Configure(model)
+                .HasNestedSet(builder => builder.HasAncestorIndex("Branch")));
 
         var entity = context.Model.FindEntityType(typeof(AncestorNode))!;
         var mapping = NestedSetModelMapping.For(context.Model);
 
         // Act
         var descriptor = mapping.Descriptor(entity);
-        var refreshed = NestedSetRefreshProperties.Collect(
-            entity,
-            mapping.StructuralProperties(entity));
+        var refreshed = NestedSetRefreshProperties.Collect(entity, mapping.StructuralProperties(entity));
 
         // Assert
         Assert.Equal("Branch", descriptor.AncestorIndexProperty?.Name);
@@ -118,8 +115,7 @@ public sealed partial class AncestorIndexTests
 
         // Assert
         Assert.Equal(
-            "\"outer r\" > CASE WHEN \"outer l\" = 9223372036854775807 THEN \"outer l\""
-            + " ELSE \"outer l\" + 1 END",
+            "\"outer r\" > CASE WHEN \"outer l\" = 9223372036854775807 THEN \"outer l\"" + " ELSE \"outer l\" + 1 END",
             flag.GetComputedColumnSql());
 
         Assert.Contains(entity.GetIndexes(), index => index.GetDatabaseName() == "ApplicationLeft");

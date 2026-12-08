@@ -45,8 +45,11 @@ public sealed partial class BenchmarkProvenanceTests
         var failure = await Record.ExceptionAsync(async () => await run);
 
         // Assert
-        Assert.Equal(cancellation.Token,
-            Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+        Assert.Equal(
+            cancellation.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(failure)
+                .CancellationToken);
+
         Assert.True(process.HasExited);
         Assert.Empty(await process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken));
         Assert.Empty(await process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken));
@@ -63,8 +66,8 @@ public sealed partial class BenchmarkProvenanceTests
         process.StartInfo.RedirectStandardError = false;
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            BenchmarkProvenance.RunProcessAsync(process, TestContext.Current.CancellationToken));
+        var failure = await Record.ExceptionAsync(()
+            => BenchmarkProvenance.RunProcessAsync(process, TestContext.Current.CancellationToken));
 
         // Assert
         var captureFailure = Assert.IsType<InvalidOperationException>(failure);
@@ -83,13 +86,19 @@ public sealed partial class BenchmarkProvenanceTests
         await cancellation.CancelAsync();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            BenchmarkProvenance.RunProcessAsync(process, cancellation.Token));
+        var failure =
+            await Record.ExceptionAsync(() => BenchmarkProvenance.RunProcessAsync(process, cancellation.Token));
+
+        // WHY: Record.Exception runs the read before it returns, while the process is still undisposed.
+        // ReSharper disable once AccessToDisposedClosure
         var associationFailure = Record.Exception(() => _ = process.Id);
 
         // Assert
-        Assert.Equal(cancellation.Token,
-            Assert.IsAssignableFrom<OperationCanceledException>(failure).CancellationToken);
+        Assert.Equal(
+            cancellation.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(failure)
+                .CancellationToken);
+
         Assert.IsType<InvalidOperationException>(associationFailure);
     }
 
@@ -99,12 +108,19 @@ public sealed partial class BenchmarkProvenanceTests
     {
         // Arrange
         using var process = CreateMetadataProcess(0);
-        process.StartInfo.FileName = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing-child");
+        process.StartInfo.FileName = Path.Combine(
+            Path.GetTempPath(),
+            Guid
+                .NewGuid()
+                .ToString("N"),
+            "missing-child");
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            BenchmarkProvenance.RunProcessAsync(process, TestContext.Current.CancellationToken));
+        var failure = await Record.ExceptionAsync(()
+            => BenchmarkProvenance.RunProcessAsync(process, TestContext.Current.CancellationToken));
 
+        // WHY: Record.Exception runs the read before it returns, while the process is still undisposed.
+        // ReSharper disable once AccessToDisposedClosure
         var associationFailure = Record.Exception(() => _ = process.Id);
 
         // Assert
@@ -117,7 +133,10 @@ public sealed partial class BenchmarkProvenanceTests
         int exitCode
     )
     {
-        var start = new ProcessStartInfo(OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh")
+        var start = new ProcessStartInfo(
+            OperatingSystem.IsWindows()
+                ? "cmd.exe"
+                : "/bin/sh")
         {
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
@@ -125,10 +144,15 @@ public sealed partial class BenchmarkProvenanceTests
             UseShellExecute = false,
         };
 
-        start.ArgumentList.Add(OperatingSystem.IsWindows() ? "/C" : "-c");
-        start.ArgumentList.Add(OperatingSystem.IsWindows()
-            ? $"echo metadata-output& echo metadata-error 1>&2& set /p release=& exit /b {exitCode}"
-            : $"printf 'metadata-output\\n'; printf 'metadata-error\\n' >&2; IFS= read -r release; exit {exitCode}");
+        start.ArgumentList.Add(
+            OperatingSystem.IsWindows()
+                ? "/C"
+                : "-c");
+
+        start.ArgumentList.Add(
+            OperatingSystem.IsWindows()
+                ? $"echo metadata-output& echo metadata-error 1>&2& set /p release=& exit /b {exitCode}"
+                : $"printf 'metadata-output\\n'; printf 'metadata-error\\n' >&2; IFS= read -r release; exit {exitCode}");
 
         return new Process { StartInfo = start };
     }

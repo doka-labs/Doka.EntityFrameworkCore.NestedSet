@@ -21,15 +21,12 @@ public sealed partial class CompositionCoordinateProjectionTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<MappedCoordinateContext>()
-            .UseSqlite(
-                "Data Source=:memory:",
-                provider => provider.UseNestedSets())
+            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
             .AddInterceptors(boundary, boundary.Commands);
 
         await using var services = CoordinateServices(options.Options);
         await using var context = new MappedCoordinateContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var mapping = fields
@@ -167,16 +164,16 @@ public sealed partial class CompositionCoordinateProjectionTests
     /// <summary>Maps exact members and private fields independently on the same CLR type.</summary>
     private sealed class MappedCoordinateContext : DbContext
     {
-        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
-        public MappedCoordinateContext(
-            DbContextOptions<MappedCoordinateContext> options
-        ) : base(options) { }
-
         /// <summary>Identifies the throwing-property mapping.</summary>
         internal const string Properties = "PropertyCoordinates";
 
         /// <summary>Identifies the private-field mapping.</summary>
         internal const string Fields = "FieldCoordinates";
+
+        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
+        public MappedCoordinateContext(
+            DbContextOptions<MappedCoordinateContext> options
+        ) : base(options) { }
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -254,36 +251,40 @@ public sealed partial class CompositionCoordinateProjectionTests
     /// <summary>Rejects accidental evaluation of mapped and conventional geometry getters.</summary>
     private sealed class MappedCoordinateNode
     {
-        private long _end = long.MinValue;
-        private long _start = long.MinValue;
+        /// <summary>Gets or initializes the mapped node identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the mapped node identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the optional scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the optional scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes a converted native tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets a converted native tree identity.</summary>
-        public Guid TreeId { get; set; }
-
-        /// <summary>Gets or sets the nullable mapped parent.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the nullable mapped parent.</summary>
+        public int? ParentId { get; init; }
 
         /// <summary>Rejects lookup by an unmapped conventional role name.</summary>
         public long Left => throw new InvalidOperationException($"Unmapped geometry getter for {Id}.");
 
-        /// <summary>Gets or sets the exact mapped interval start without permitting client reads.</summary>
+        /// <summary>Gets or initializes the exact mapped interval start without permitting client reads.</summary>
         public long Start
         {
             get => throw new InvalidOperationException($"Mapped geometry getter for {_start}.");
-            set => _start = value;
+            init => _start = value;
         }
 
-        /// <summary>Gets or sets the exact mapped interval end without permitting client reads.</summary>
+        /// <summary>Gets or initializes the exact mapped interval end without permitting client reads.</summary>
         public long End
         {
             get => throw new InvalidOperationException($"Mapped geometry getter for {_end}.");
-            set => _end = value;
+            init => _end = value;
         }
+
+        // WHY: The model maps these exact field names with HasField, and field-keyword storage has compiler names.
+        // ReSharper disable ReplaceWithFieldKeyword
+        private long _end = long.MinValue;
+        private long _start = long.MinValue;
+
+        // ReSharper restore ReplaceWithFieldKeyword
     }
 }

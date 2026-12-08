@@ -67,6 +67,4 @@ internal static partial class NativeCompositionQueries
                 group.LongCount(),
                 group.Sum(row => (long)row.Target.NodeId)));
     }
-
-
 }

@@ -25,6 +25,8 @@ another tenant:
 
 ```mermaid
 flowchart TB
+    accTitle: Trees per Scope
+    accDescr: The Scope tenant-a holds the trees files and archive, and the Scope tenant-b holds its own tree files.
     S1["Scope tenant-a"] --> A1["Tree files"]
     S1 --> A2["Tree archive"]
     S2["Scope tenant-b"] --> B1["Tree files"]
@@ -176,7 +178,7 @@ or stored sibling order to reconstruct Position, Depth, Left, and Right. It can
 repair derived coordinates. It cannot infer a missing parent, choose between
 conflicting domain relationships, or repair a cycle without application input.
 
-See [Queries and mutations](operations.md) for the facade and
+See [Queries and mutations](guides/queries-and-mutations.md) for the facade and
 [Transactions and locking](transactions-and-locking.md) before live repair.
 
 ## Core value contracts

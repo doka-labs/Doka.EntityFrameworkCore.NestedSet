@@ -135,30 +135,28 @@ public sealed partial class ComplexTopologyRollbackTests
     }
 
     /// <summary>Creates stored non-null reference and collection topology without database initialization.</summary>
-    private static OptionalCollectionPayload CreateOptionalPayload()
-        => new()
+    private static OptionalCollectionPayload CreateOptionalPayload() => new()
+    {
+        Id = 7,
+        Document = new OptionalDocument
         {
-            Id = 7,
-            Document = new OptionalDocument
-            {
-                Title = "Stored document",
-                Children =
-                [
-                    new OptionalChild { Text = "Stored child first" },
-                    new OptionalChild { Text = "Stored child last" },
-                ],
-            },
-        };
-
-    /// <summary>Creates a genuinely new callback container and native child candidates.</summary>
-    private static OptionalDocument CreateCallbackDocument()
-        => new()
-        {
-            Title = "Callback document",
+            Title = "Stored document",
             Children =
             [
-                new OptionalChild { Text = "Callback child first" },
-                new OptionalChild { Text = "Callback child last" },
+                new OptionalChild { Text = "Stored child first" },
+                new OptionalChild { Text = "Stored child last" },
             ],
-        };
+        },
+    };
+
+    /// <summary>Creates a genuinely new callback container and native child candidates.</summary>
+    private static OptionalDocument CreateCallbackDocument() => new()
+    {
+        Title = "Callback document",
+        Children =
+        [
+            new OptionalChild { Text = "Callback child first" },
+            new OptionalChild { Text = "Callback child last" },
+        ],
+    };
 }

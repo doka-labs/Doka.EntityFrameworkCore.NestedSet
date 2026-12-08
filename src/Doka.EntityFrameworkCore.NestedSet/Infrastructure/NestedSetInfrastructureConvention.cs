@@ -123,12 +123,7 @@ internal sealed class NestedSetInfrastructureConvention : IModelFinalizingConven
                 registry,
                 treeProperty,
                 NestedSetTreeRegistryMetadata.TreeId,
-                NestedSetCollations.ResolveEffective(
-                    hierarchy,
-                    treeProperty,
-                    hierarchyStore,
-                    provider,
-                    typeMappings)));
+                NestedSetCollations.ResolveEffective(hierarchy, treeProperty, hierarchyStore, provider, typeMappings)));
 
         var revision = registry.Property(typeof(long), NestedSetTreeRegistryMetadata.Revision, false, true)
             ?? throw new InvalidOperationException("The EF model rejected the tree-registry revision.");

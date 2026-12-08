@@ -1,11 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="../Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests.csproj" />
+    <ProjectReference Include="../Doka.EntityFrameworkCore.NestedSet.Specification/Doka.EntityFrameworkCore.NestedSet.Specification.csproj" />
   </ItemGroup>
+
+  <ItemGroup Label="Migration tooling">
+    <!-- WHY: The shared migration cases scaffold migrations with the EF Core design-time services at run time. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
   <ItemGroup Label="IDE file nesting">
     <Compile Update="Indexes/NullableParentIndexTests.*.cs">
       <DependentUpon>NullableParentIndexTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

@@ -58,6 +58,7 @@ internal static partial class GroupSupervisorScenario
     )
     {
         await SampleConsole.WriteLineAsync(output, $"{title}: {result.Status}", cancellationToken);
+
         // WHY: The completed branch snapshot is indexable; output retains its recorded path order.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
@@ -70,8 +71,8 @@ internal static partial class GroupSupervisorScenario
                 $"  Origin {SupervisorScenarioData.GroupLabel(data, branch.InitialGroupId)}: "
                 + string.Join(
                     " -> ",
-                    branch.Hops.Select(hop =>
-                        SupervisorScenarioData.PersonLabel(data, hop.Evidence.CandidateUserId)
+                    branch.Hops.Select(hop
+                        => SupervisorScenarioData.PersonLabel(data, hop.Evidence.CandidateUserId)
                         + "/"
                         + SupervisorScenarioData.GroupLabel(data, hop.Evidence.FoundGroupId)))
                 + $"; {branch.Status}",

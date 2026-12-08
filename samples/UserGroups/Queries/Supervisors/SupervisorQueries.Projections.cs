@@ -19,23 +19,20 @@ internal static partial class SupervisorQueries
 
     /// <summary>Keeps both exact mapped aliases in an authorized source origin.</summary>
     private static readonly Expression<Func<UserGroupMembership, UserGroup, SupervisorOrigin>> s_originProjection =
-    (member,
-        group) => new SupervisorOrigin
-    {
-        Membership = member,
-        Group = group,
-    };
+        (member, group) => new SupervisorOrigin
+        {
+            Membership = member,
+            Group = group,
+        };
 
     /// <summary>Retains original mapped endpoints and their structural distance for ancestor composition.</summary>
     private static readonly Expression<Func<UserGroup, UserGroup, int, SupervisorGroupPath>> s_groupPathProjection =
-    (start,
-        found,
-        distance) => new SupervisorGroupPath
-    {
-        StartGroup = start,
-        FoundGroup = found,
-        Distance = distance,
-    };
+        (start, found, distance) => new SupervisorGroupPath
+        {
+            StartGroup = start,
+            FoundGroup = found,
+            Distance = distance,
+        };
 
     /// <summary>Selects the scalar candidate after complete path and routing validation.</summary>
     private static readonly Expression<Func<SupervisorCandidatePath, SupervisorCandidate>> s_candidateProjection =
@@ -66,8 +63,8 @@ internal static partial class SupervisorQueries
         };
 
     /// <summary>Projects complete evidence directly from the already authorized candidate occurrence.</summary>
-    private static readonly Expression<Func<SupervisorCandidate, SupervisorReadRow>> s_evidenceRowProjection =
-        candidate => new SupervisorReadRow
+    private static readonly Expression<Func<SupervisorCandidate, SupervisorReadRow>> s_evidenceRowProjection = candidate
+        => new SupervisorReadRow
         {
             Kind = 1,
             HasEvidence = true,
@@ -84,8 +81,8 @@ internal static partial class SupervisorQueries
         };
 
     /// <summary>Projects a marker from its exact authorized membership, including an empty search result.</summary>
-    private static readonly Expression<Func<SupervisorOrigin, SupervisorReadRow>> s_originMarkerProjection = origin =>
-        new SupervisorReadRow
+    private static readonly Expression<Func<SupervisorOrigin, SupervisorReadRow>> s_originMarkerProjection = origin
+        => new SupervisorReadRow
         {
             Kind = 1,
             HasEvidence = false,
@@ -102,8 +99,8 @@ internal static partial class SupervisorQueries
         };
 
     /// <summary>Represents an origin without evidence; its absent values keep every occurrence aggregate.</summary>
-    private static readonly Expression<Func<SupervisorOrigin, SupervisorOutcomeInput>> s_originOutcomeMarker =
-        origin => new SupervisorOutcomeInput
+    private static readonly Expression<Func<SupervisorOrigin, SupervisorOutcomeInput>> s_originOutcomeMarker = origin
+        => new SupervisorOutcomeInput
         {
             StartGroupId = origin.Group.Id,
             StartTreeId = origin.Group.TreeId,
@@ -115,8 +112,8 @@ internal static partial class SupervisorQueries
         };
 
     /// <summary>Contributes one witness occurrence to its origin's outcome.</summary>
-    private static readonly Expression<Func<SupervisorCandidate, SupervisorOutcomeInput>> s_occurrenceOutcomeInput =
-        row => new SupervisorOutcomeInput
+    private static readonly Expression<Func<SupervisorCandidate, SupervisorOutcomeInput>> s_occurrenceOutcomeInput = row
+        => new SupervisorOutcomeInput
         {
             StartGroupId = row.StartGroupId,
             StartTreeId = row.StartTreeId,
@@ -128,8 +125,8 @@ internal static partial class SupervisorQueries
         };
 
     /// <summary>Groups an origin marker with that origin's witness occurrences.</summary>
-    private static readonly Expression<Func<SupervisorOutcomeInput, SupervisorOriginKey>> s_outcomeOriginKey =
-        input => new SupervisorOriginKey
+    private static readonly Expression<Func<SupervisorOutcomeInput, SupervisorOriginKey>> s_outcomeOriginKey = input
+        => new SupervisorOriginKey
         {
             StartGroupId = input.StartGroupId,
             StartTreeId = input.StartTreeId,
@@ -137,24 +134,25 @@ internal static partial class SupervisorQueries
         };
 
     /// <summary>Classifies one origin with the witness aggregates over its occurrences.</summary>
-    private static readonly Expression<Func<IGrouping<SupervisorOriginKey, SupervisorOutcomeInput>,
-        SupervisorOriginOutcome>> s_originOutcomeProjection = group => new SupervisorOriginOutcome
-    {
-        SourceUserId = group.Key.SourceUserId,
-        StartGroupId = group.Key.StartGroupId,
-        StartTreeId = group.Key.StartTreeId,
-        Count = group.Min(input => input.CandidateUserId) == null
-            ? 0L
-            : group.Min(input => input.CandidateUserId) == group.Max(input => input.CandidateUserId)
-                ? 1L
-                : 2L,
-        PersonId = group.Min(input => input.CandidateUserId) == group.Max(input => input.CandidateUserId)
-            ? group.Min(input => input.CandidateUserId)
-            : null,
-        FoundGroupId = group.Min(input => input.FoundGroupId),
-        Distance = group.Min(input => input.Distance),
-        LeadershipPriority = group.Min(input => input.LeadershipPriority),
-    };
+    private static readonly
+        Expression<Func<IGrouping<SupervisorOriginKey, SupervisorOutcomeInput>, SupervisorOriginOutcome>>
+        s_originOutcomeProjection = group => new SupervisorOriginOutcome
+        {
+            SourceUserId = group.Key.SourceUserId,
+            StartGroupId = group.Key.StartGroupId,
+            StartTreeId = group.Key.StartTreeId,
+            Count = group.Min(input => input.CandidateUserId) == null
+                ? 0L
+                : group.Min(input => input.CandidateUserId) == group.Max(input => input.CandidateUserId)
+                    ? 1L
+                    : 2L,
+            PersonId = group.Min(input => input.CandidateUserId) == group.Max(input => input.CandidateUserId)
+                ? group.Min(input => input.CandidateUserId)
+                : null,
+            FoundGroupId = group.Min(input => input.FoundGroupId),
+            Distance = group.Min(input => input.Distance),
+            LeadershipPriority = group.Min(input => input.LeadershipPriority),
+        };
 
     /// <summary>Preserves every source status and the unique occurrence proven by a single-group rule.</summary>
     private static readonly Expression<Func<SupervisorOriginOutcome, SupervisorReadRow>> s_singleGroupRowProjection =

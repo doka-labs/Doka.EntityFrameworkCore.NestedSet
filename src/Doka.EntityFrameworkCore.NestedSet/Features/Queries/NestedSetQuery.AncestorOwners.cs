@@ -2,9 +2,12 @@ namespace Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 
 internal sealed partial class NestedSetQuery<TEntity>
 {
-    private static readonly MethodInfo s_skipFencedSources = MethodOf(
+    private static readonly MethodInfo s_skipFencedSources = NestedSetQueryTemplates.MethodOf(
         (Expression<Func<IQueryable<TEntity>, IQueryable<TEntity>>>)(sources => sources.Skip(0)));
 
+    // WHY: Each cached method is closed over TEntity as well as the key type, so every closed query type keeps
+    // its own cache.
+    // ReSharper disable once StaticMemberInGenericType
     private static readonly ConditionalWeakTable<Type, MethodInfo> s_orderByKeyMethods = new();
 
     /// <summary>Drives strict ancestors from visible nonleaf owners into each owner's own source interval.</summary>

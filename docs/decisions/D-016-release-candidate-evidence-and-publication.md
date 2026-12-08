@@ -1,7 +1,7 @@
 ---
 id: D-016
 status: implemented
-date: 2026-11-19
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Local qualification, hosted candidate identity, approval, publication, a
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [D-021, D-022]
+amended-by: [D-021, D-022, D-024]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -175,22 +175,23 @@ conflicts before duplicate-tolerant pushes, and public package and PDB readback 
 - 2026-10-30: D-022 replaces the release-only job graph, compiled-byte transport, shared deadline and local serial qualification with the shared quality workflow. Packages, consumers, SBOMs, the sealed candidate, attestation and publication guards are unchanged.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
 
 ### Implementation References
 
 - [Operator pre-tag entry point](../../eng/pre-tag-check.sh)
-- [Shared identity and manifest checks](../../eng/release/common.py)
-- [Shared qualification runner](../../eng/release/qualification.py)
-- [Publication guards](../../eng/release/publication.py)
+- Shared identity and manifest checks (`eng/release/common.py`, removed under D-024)
+- Shared qualification runner (`eng/release/qualification.py`, removed under D-024)
+- Publication guards (`eng/release/publication.py`, removed under D-024)
 - [Approved release signers](../../.github/allowed_signers)
-- [NuGet verification](../../eng/release/nuget.py)
+- NuGet verification (`eng/release/nuget.py`, removed under D-024)
 - [Hosted continuous integration](../../.github/workflows/ci.yml)
-- [Shared quality workflow](../../.github/workflows/quality-gates.yml)
+- [Shared quality workflow](../../.github/workflows/ci.yml)
 - [Hosted release candidate](../../.github/workflows/release-candidate.yml)
-- [Release contract](../../docs/release-process.md)
-- [Publication runbook](../../docs/operations/release-publication.md)
-- [Repository settings](../../docs/runbooks/repository-settings.md)
-- [Consumer verification](../../docs/security/release-verification.md)
+- [Release contract](../release-process.md)
+- [Publication runbook](../operations/release-publication.md)
+- [Repository settings](../operations/repository-settings.md)
+- [Consumer verification](../security/release-verification.md)
 
 ### Sources
 

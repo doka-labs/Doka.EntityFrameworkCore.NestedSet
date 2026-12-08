@@ -4,29 +4,6 @@ Nested sets exchange write amplification for fast ordered hierarchy reads. The
 package keeps client work iterative and bounded, while database range updates
 remain proportional to the affected coordinate suffix in the worst case.
 
-The maintainability, UserGroups, and earlier dated comparisons below identify
-their frozen sources and package graphs.
-They predate the [D-020 provider-package split](decisions/D-020-provider-owned-runtime-packages.md),
-including removal of optional reflected Doka binding. Their measured values
-and test counts remain historical evidence; they do not establish fresh
-performance or qualification of the adapter architecture.
-
-Consumer observations dated 2026-10-25 or earlier also predate the independent
-SignalLab instrument model and its heterogeneous acquisition events. Retained
-numbers describe the frozen predecessor source and workload. Current sample or
-regression links preserve the technical contract; they do not turn those
-numbers into measurements of the redesigned model.
-
-The [2026-10-26/27 SignalLab comparison](qualification/query-performance.md#synthetic-signal-lab-2026-10-26)
-records completed native complete-read, SQLite construction and isolated
-materializer cohorts, three MariaDB 1,000-node pairs and one prespecified
-construction repeat for the redesigned acquisition model. Timings are mixed;
-original adverse observations and additional allocations remain visible. The
-four original-before deep-work controls and their current-source counterparts
-retain independent work and result oracles. The byte limits used for that
-dated qualification are historical; current allocation observations do not gate
-functional acceptance.
-
 ## Allocation measurement and Unicode counting
 
 Numerical allocation, retained-heap, and timing observations are optional
@@ -44,116 +21,12 @@ and configuration checks verify meaningful execution without accepting or
 rejecting a numerical measurement. `MemoryDiagnoser` reports allocation and GC
 observations; it does not reproduce the retired retained/peak-heap estimator.
 
-Only actual collector-sensitive Unit lifetime cases use
-`Category=CollectorSensitive`. CI and RC run these without instrumentation as
-`lifetime.trx`, then run `Category!=CollectorSensitive` under Code Coverage as
-`coverage.trx`. Both reports are mandatory, complete, disjoint, and free of
-failures or skips. The [D-013 instrumentation decision](decisions/D-013-provider-owned-integration-test-projects.md)
-retains Code Coverage 18.12.0 with this lifetime boundary. It does not make
-numerical measurements release requirements.
-
-The dated measurements below retain their original sources, runtimes,
-workloads, and historical acceptance conditions. Their former byte ceilings
-are not current test or release gates. Use the
-[BenchmarkDotNet guide](../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md)
-for explicitly selected current measurements. The 3,072-byte observation in RC
-run 44906220050 has not been causally attributed; this policy does not blame
-.NET 10.0.15 or claim that additional warmup repaired a runtime defect.
-
-### Coverage collector 18.11.0 and unloadability
-
-The 2026-10-26 diagnosis used a framework-only collectible assembly, without
-NestedSet, EF Core or Doka dependencies. On macOS 26.5.2 ARM64 with SDK 10.0.403
-and runtime 10.0.14, the statically instrumented module remained alive after
-ten full GC/finalizer cycles. Capture happened before any assertion or
-`WeakReference.Target` observation. The actual 18.11.0 collector injected two
-independent unloading blockers:
-
-- A strong root through AppDomain `ProcessExit`/`DomainUnload`, an event delegate,
-  its `_methodBase`, and the collectible `LoaderAllocator` reaches the module's
-  static test object.
-- A background thread remains inside the injected `PeriodicFlushLoop`. This is
-  an active method-frame blocker, distinct from the observed strong heap root.
-
-| Independent diagnostic control | Object and load context after GC |
-| --- | --- |
-| No collector | Collected |
-| No collector, intentionally retained object | Alive, as expected |
-| Code Coverage 18.10.1 | Collected |
-| Code Coverage 18.11.0 | Alive |
-| 18.11.0, only injected exit-event registrations removed | Alive; flush frame remains |
-| 18.11.0, only injected flush worker stopped | Alive; event-root path remains |
-| 18.11.0, both diagnostic interventions | Collected |
-
-The interventions are causal controls in that isolated probe, not product
-changes or an application mitigation. The source-only reproduction and raw
-root/stack evidence are retained in the maintainer review archive as
-`finding-codecoverage-18.11.0-collectible-gcroot-2026-10-26.md` and its companion
-directory. Its portable copy reproduced the old collector, unchanged new
-collector and combined-control results. These observations do not establish
-Windows/Linux or dynamic-instrumentation behavior, vendor confirmation, or a
-new hosted release qualification.
-
-The owner retained 18.11.0 because the required uninstrumented partition tests
-ordinary NestedSet ownership without collector-created references. This does
-not repair the collector or qualify unloading in an instrumented host. The two
-GC-lifetime controls contribute no coverage; the complementary Unit cases
-continue to supply instrumented execution evidence.
-
-The 2026-11-21 servicing refresh selects Code Coverage 18.12.0 and retains
-this mandatory partition. Fresh independent controls used the original
-source-only reproduction on macOS 26.5.2 ARM64, SDK 10.0.404 and runtime
-10.0.15, with no diagnostic cleanup or relaxed assertions:
-
-| Independent control | Object and load context after collection |
-| --- | --- |
-| No collector | Both collected |
-| No collector, intentional strong root | Both alive, as required |
-| Code Coverage 18.10.1 | Both collected |
-| Code Coverage 18.12.0 | Both alive; original unload assertion failed |
-
-The freshly rebuilt NestedSet Unit binary also passed both registration-lifetime
-controls without a collector. Under 18.12.0, the intentional-live-registration
-control passed, while the released-registration control failed: the adapter
-and load context remained alive; options and registration did not. Collector
-diagnostics confirmed successful managed instrumentation with the selected
-18.12.0 collector and nonempty coverage output. The diagnostic invocation
-intentionally included these lifetime cases under coverage; CI/RC selection
-remains unchanged.
-
-These controls reproduce the observable unload boundary in 18.12.0 and justify
-the retained uninstrumented partition. They do not establish complete-suite or
-hosted qualification. The 18.11.0 root analysis above remains historical; no
-new GC-root analysis proves an identical mechanism in 18.12.0. Re-evaluation
-follows the criteria below.
-
-To run the existing Unit partition contract from a fresh Release build:
-
-```bash
-dotnet build tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests -c Release
-dotnet test tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests -c Release --no-build --no-restore \
-  --filter "Category=CollectorSensitive" --logger "trx;LogFileName=lifetime.trx" \
-  --results-directory artifacts/unit-instrumentation-review
-dotnet test tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests -c Release --no-build --no-restore \
-  --filter "Category!=CollectorSensitive" --settings eng/coverage.runsettings --collect:"Code Coverage" \
-  --logger "trx;LogFileName=coverage.trx" --results-directory artifacts/unit-instrumentation-review
-python3 -m eng.release.qualification --verify-results artifacts/unit-instrumentation-review \
-  --project Doka.EntityFrameworkCore.NestedSet.Unit.Tests
-```
-
-Use a new results directory for each comparison. Both invocations and result
-validation must succeed. Do not merge the invocations into one instrumented
-run or treat a lifetime failure as a skip. Commands here describe the existing
-procedure; this documentation change does not report a new test run.
-
-Re-evaluate the decision when the collector, executed runtime, platform or
-instrumentation mode changes; repeat the independent plain/18.10.1/candidate
-controls and the opposing NestedSet lifetime tests. Close the collector finding
-only after the instrumented module collects without removing events or stopping
-its worker. A requirement for instrumented unloading, additional retention
-affecting other tests, or changed partition selection/result validation also
-reopens the decision under D-013. Qualify a replacement or the 18.10.1 fallback
-if the required contract cannot be preserved; do not weaken assertions.
+The `Category=CollectorSensitive` unit tests observe garbage-collector
+lifetimes, including the unloading of collectible modules, and therefore run
+without coverage instrumentation; every other test runs with coverage. The
+two selections are complementary, so each test runs exactly once. Their
+assertions verify ownership and reachability, not numerical allocation
+ceilings.
 
 ### Unicode counting contract
 
@@ -161,219 +34,6 @@ The common Unicode counter reuses one immutable framework `SearchValues<char>`
 for the complete surrogate range. Its bounded initialization runs once; warmed
 counting allocates no buffers or boxes in Debug or Release. Exhaustive code-unit
 and malformed-surrogate controls retain its scalar-counting contract.
-
-On 2026-10-28, an ordinary uninstrumented Debug run reproduced 96 bytes per
-call in the generic `IndexOfAnyInRange<char>` helper. This was therefore not
-limited to coverage instrumentation. The cached search preserves the exact
-observed warm counting behavior in both build configurations. The historical comparison
-below retains its latency tradeoff; this change does not establish a universal
-speedup. Current counting correctness remains a blocking functional contract;
-allocation observations run only through explicitly selected BenchmarkDotNet cases.
-
-### Unicode counting and allocation measurement, 2026-10-26
-
-The final source passed 428 uninstrumented Unit cases and 2,250 complementary
-cases with the actual Code Coverage 18.10.1 collector. Their 2,678 test IDs are
-disjoint, and the reports contain executed lines in all six shipping modules.
-The complete native suites passed 4,307 MySQL/MariaDB, 2,007 PostgreSQL and
-2,039 SQLite cases. Migration and optional SafeMigrations suites passed 203
-and 96 cases. The 2,081 native SQL Server cases excluded by the ARM policy
-still require x64 qualification; local metadata cases do not replace it.
-
-An isolated BenchmarkDotNet 0.15.8 comparison used SDK 10.0.403 and runtime
-10.0.14 on an Apple M2 Max, after the native suites finished. Both cohorts use
-the same inputs and scalar validation. `Cached` denotes the preceding cached
-predicate; `Generic` denotes the restored framework range search.
-
-| Count input | Cached before | Generic after | Warm allocation, both |
-| --- | ---: | ---: | ---: |
-| ASCII, 8 code units | 1.302 ns | 1.609 ns | 0 B |
-| ASCII, 256 code units | 21.141 ns | 13.022 ns | 0 B |
-| Late surrogate pair, 256 code units | 21.291 ns | 13.464 ns | 0 B |
-| Mixed short input | 5.387 ns | 5.887 ns | 0 B |
-| Short paired input | 9.195 ns | 8.741 ns | 0 B |
-| BMP, 8 code units, batched control | 1.881 ns | 1.595 ns | 0 B |
-
-The ordinary scan/count comparison completed 24 cases with three warmups and
-five measured iterations per case. The original single-call BMP timing was
-reduced to zero by harness-overhead subtraction and is excluded from latency
-claims. Its paired control uses 512 calls per invocation, identical input read
-through changing array slots, and two fresh launches. That row includes the
-same loop/array cost in both cohorts and is not directly comparable with the
-single-call rows. Independent 10,000-call allocation controls report zero
-bytes for both counters on every shape, and 196,608 first-surrogate comparisons
-agree.
-
-The longer identities save approximately 8 ns. Short ASCII and mixed inputs
-are approximately 0.3-0.5 ns slower; the paired-input timing intervals overlap.
-This restores simpler production code without its extra predicate factory,
-not a universal latency improvement or a benchmark gate. The removed factory
-allocated 2,104 B on its first measured access and retained a compact predicate;
-that was a one-time cost, not an allocation on every read. These isolated
-counter results do not establish whole-query or provider-split performance.
-
-<a id="provider-split-allocation-controls-2026-10-26"></a>
-
-## Provider split allocation controls, 2026-10-26 (historical cached-search run)
-
-The [scoped adapter binding](../src/Doka.EntityFrameworkCore.NestedSet/Infrastructure/NestedSetProviderRegistration.cs)
-validates completed native ownership once per context scope and returns the
-existing immutable adapter. Actual warmed `Resolve` controls allocate zero
-bytes across 10,000 calls on all five engine profiles, including after a full
-GC. They initialize actual provider service graphs without database I/O.
-
-Under Code Coverage 18.10.1, the generic surrogate-range search
-allocated 96 B per counter call; its uninstrumented execution allocated zero.
-The allocation trace recorded 91 warmed-budget samples of boxed `char` objects,
-24 B each, at that helper, with zero lost events. The temporary typed
-cached-search implementation required zero warm bytes in both modes. It
-covered the complete `D800..DFFF` range and preserved valid-pair counting and
-malformed-surrogate rejection. On the measured .NET 10.0.13 ARM64 runtime,
-initialization allocated 2,104 B, including a temporary `bool[2048]`, and
-retained a compact 32 B predicate; its character input buffer was stack-allocated,
-not a retained 4 KiB array.
-
-The separate uninstrumented BenchmarkDotNet comparison completed 24 scan/count
-cases. Complete counting of the two inputs with 256 UTF-16 code units cost
-about 7-9 ns more; the short ASCII/BMP inputs improved by about 0.3 ns. Other
-timings were mixed. This was an allocation/latency tradeoff, not a universal speedup. That
-Unit suite passed 2,676 cases normally and with coverage, with executed
-lines in all six shipping modules. The full MySQL/MariaDB suite passed 4,307
-cases before the isolated counter refinement; 70 affected native Unicode and
-compiled-model cases passed afterward. This local evidence establishes neither
-hosted release qualification nor native SQL Server execution on ARM. The
-[qualified identity boundary](qualification/unicode-identities.md#contract)
-links the metadata, exhaustive range, rejection, and zero-allocation controls.
-These counts describe the cached-search source and earlier SDK, not the later
-measurement split or restored generic counter. The cached predicate and its
-initialization buffer are absent from the current implementation.
-
-## Maintainability comparison on published packages
-
-The 2026-10-25 comparison uses published Doka 10.6.2 and EF 10.0.13 on both
-frozen product cohorts. All 68 plain BenchmarkDotNet records completed across
-17 construction, signal, UserGroups and materialization cases. Two fresh processes
-per cohort run in before/after/after/before order; diagnostic timings are
-excluded. The percentage changes below describe means of process means, not a
-pooled confidence interval, significance test, equivalence proof or hardware gate.
-
-| Complete group read | Before process means | After process means | Descriptive change |
-| --- | --- | --- | ---: |
-| MariaDB, one origin | 6.146 / 6.086 ms | 5.958 / 6.222 ms | -0.43% |
-| MariaDB, 16 origins | 6.567 / 6.935 ms | 9.169 / 6.911 ms | +19.09% |
-| MySQL, one origin | 5.406 / 5.409 ms | 5.679 / 5.869 ms | +6.78% |
-| MySQL, 16 origins | 9.063 / 9.218 ms | 9.122 / 9.287 ms | +0.70% |
-
-The MariaDB 16-origin processes vary substantially; both MySQL one-origin
-after processes are slower. Construction and signal timings are also mixed.
-These observations establish neither a general speedup nor regression-free
-performance. Group reads allocate approximately 20-35 KB more per read in
-these cases, about 3-6%; the fixed per-read overhead is not an improvement.
-The materializer's synchronous 24-cell case stays at 5,016 B/op and its
-6,144-cell case at 865,683 B/op; suspended large reads stay near 866,466 B/op.
-Small suspended reads vary slightly across processes.
-
-Residual background activity remains material: observed mean host CPU idle
-ranges from 45.89% to 59.38%, with substantial memory compression. Whole-child
-CPU includes setup, warmup, verification and observation; it is not isolated
-benchmark-body CPU. The 24-cell materializer has MinIterationTime warnings
-with roughly 8-24 ms actual iterations, so its latency evidence is weaker.
-All 68 separate diagnostic captures were parsed with complete actual-body
-intervals and zero lost events. CPU sample weights include waiting threads;
-allocation ticks are sampled, so neither gives exact CPU duration or bytes per
-type. The synchronous 24-cell profile has only 166/172 before/after actual-body
-thread samples and is excluded from CPU root-cause claims. Diagnostic timings
-remain outside the 68 plain observations; the profiles establish neither a
-universal causal explanation nor exhausted optimization.
-
-The [published runtime record](qualification/provider-migrations.md#published-runtime-qualification-2026-10-25)
-separately records all nine test projects and explicit native SQL Server ARM
-exclusions. The existing [benchmark guide](../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md)
-defines consumers, lifecycle checks, diagnosers and result-retention boundaries.
-Earlier dated measurements below retain their original provider and source
-identities; these fresh comparisons do not relabel historical results.
-
-The separately instrumented setup comparison retains two database containers
-plus one Ryuk helper before and after. The immutable key-comparison fixture
-adds one database, 16 table-creation and 28 index-creation statements per engine;
-the complete two-engine filters use four versus six databases. Seed frequency
-and actual payload stay unchanged at 108 saves and 30,592 readback rows, and the
-server-plan DDL multiset is identical. The 114 explicit readback observations
-are excluded from ordinary command counts. EF completed commands and native
-Execute activities are different layers and are not added together. These
-functional setup scopes overlap and include observer/logging overhead, so
-their durations establish no setup speedup or additive throughput result.
-
-## UserGroups allocation follow-up, 2026-10-26
-
-This comparison starts from the current post-maintainability source, not the
-older before cohort above. Both cohorts use published Doka 10.6.2, EF 10.0.13,
-SDK 10.0.401 and BenchmarkDotNet 0.15.8. All 32 plain records completed: two
-fresh processes per cohort in before/after/after/before order, across actual
-construction and complete `ResolveAsync` reads on MariaDB and MySQL. Each pair
-below lists individual process means or bytes per operation. Diagnostic timings
-are excluded; changes in means of process means are descriptive, not a pooled
-confidence interval or proof of equivalence.
-
-| Complete read, origins / metadata fields | Before B/op | After B/op | Before ms/op | After ms/op |
-| --- | ---: | ---: | ---: | ---: |
-| MariaDB, 1 / 1 | 611808 / 610318 | 585765 / 586140 | 6.239 / 6.200 | 6.125 / 6.229 |
-| MariaDB, 16 / 4 | 617286 / 618310 | 593042 / 590018 | 7.320 / 7.627 | 7.583 / 7.179 |
-| MySQL, 1 / 1 | 610842 / 610461 | 585591 / 586653 | 5.801 / 5.641 | 5.934 / 5.603 |
-| MySQL, 16 / 4 | 617282 / 615733 | 588340 / 589005 | 9.135 / 9.297 | 9.237 / 9.286 |
-
-Complete reads allocate about 24.5-27.8 KB less per operation in these controls,
-4.02-4.51%. Their latency remains mixed: descriptive mean changes are -0.69%
-and -1.24% on MariaDB, +0.84% and +0.49% on MySQL. Individual process confidence
-intervals overlap across cohorts; this is no general read speedup or proof of
-unchanged latency.
-
-| Construction only, origins / metadata fields | Before B/op | After B/op | Before us/op | After us/op |
-| --- | ---: | ---: | ---: | ---: |
-| MariaDB, 1 / 1 | 242448 / 240961 | 217989 / 217299 | 212.616 / 210.761 | 176.135 / 199.259 |
-| MariaDB, 16 / 4 | 243800 / 244001 | 218668 / 218728 | 211.712 / 214.292 | 188.529 / 187.941 |
-| MySQL, 1 / 1 | 241817 / 242974 | 219046 / 218282 | 211.170 / 206.268 | 192.289 / 192.809 |
-| MySQL, 16 / 4 | 244852 / 244745 | 218896 / 219266 | 222.570 / 207.386 | 192.661 / 185.339 |
-
-Construction allocates 23.7-25.7 KB less per call, 9.79-10.51%, with descriptive
-mean-time changes of -11.33% / -11.63% on MariaDB and -7.75% / -12.08% on MySQL.
-These warm observations exclude initialization. The sample retains twelve
-immutable, request-free expression trees per loaded sample assembly; standard
-EF options gain one extension-reference snapshot array and weak-table
-bookkeeping per options instance. Exact retained bytes and cold latency were
-not measured. Per-call savings do not establish a smaller cold footprint.
-
-The [shared projections](../samples/UserGroups/Queries/Supervisors/SupervisorQueries.Projections.cs)
-capture no context, model, request, query or provider extension node. The
-then-current provider-owner reader (`Providers/NestedSetDokaQueryFeatures.cs`,
-replaced by the [typed adapter](../src/Doka.EntityFrameworkCore.NestedSet.MySql/Queries/MySqlNestedSetProvider.Queries.cs))
-snapshots only the exact standard options map's membership. Every lookup still
-reads current provider metadata and validates actual assembly identity; custom
-options and subclasses retain the uncached path. A warm snapshot hit also
-avoids recreating generic type metadata after a full GC. No coordinate cache
-was added: the fresh warm profiles provided no positive named CPU/allocation
-sample for the two coordinate methods. Absence of samples does not prove
-nonexecution or exclude inlining.
-
-The unchanged 224 KiB [construction budget](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Samples/UserGroups/SupervisorProjectionCacheTests.cs)
-rejects the original implementation in all eight engine/request variants and
-passes the new implementation. Capture rejection, reversed deferred request
-execution and changed authorization are separately tested. Two complete Unit
-runs pass 2,691 cases each; the native MariaDB/MySQL selections pass all 500
-UserGroups cases and 36 work/deep-consumer controls, including 100,001 nodes
-at depth 100,000. These functional timings are not comparative benchmarks.
-
-All 32 separate final diagnostic traces contain complete actual-operation
-intervals and zero lost events: 40,960 construction or 1,536 read operations per
-trace. Named provider-owner CPU samples fall from 58-75 to zero in construction
-and 7-12 to zero in reads; sampled allocation stacks also show less repeated
-reflection/expression work. Zero named samples do not prove nonexecution, and
-sample weights are neither exact CPU durations nor bytes per type. GC overlap
-decreases in the construction controls but is mixed for complete reads;
-ThreadPool waits and adjustment events remain observed separately. Host mean
-CPU idle is 51.75-53.20% during plain runs and 51.68-51.93% during profiles,
-with substantial memory compression. These conditions and one process per
-diagnostic cohort/mode limit causal and general latency conclusions.
 
 ## Cost model
 
@@ -426,14 +86,6 @@ the Parent index left a second structural scan eligible. The final model
 excludes these generated paths from that principal check without an FK,
 planner-setting, or maintenance bypass.
 
-The local diagnostic on 2026-10-04 observed actual post-autoanalyze RI statements
-with 500,032 and 965,376 rows visible to the importing transaction. Both used
-the composite alternate key with both index conditions, one returned row,
-five total buffer hits, and no filter scan. Public tree-query plans also use
-the filtered structural path for native and converted TreeIds. These are
-observations of the qualified fixture, not a universal optimizer or latency
-guarantee. An application-owned unfiltered index can change plan eligibility.
-
 The nullable-parent regression records ordinary principal, dependent, and root
 plans without requiring one cost-based index choice. Separate eligibility
 controls use `SET LOCAL enable_seqscan = off` inside an owned transaction.
@@ -454,7 +106,7 @@ A preexisting statement-name rejection must preserve the caller's statement
 and session state. Owned rollback and deallocation remain protected after
 caller cancellation. These plan controls do not replace the actual million-node
 import or change runtime planner settings.
-Review the [migration and index ownership contract](migrations.md#postgresql-index-predicates)
+Review the [migration and index ownership contract](guides/migrations.md#postgresql-index-predicates)
 and PostgreSQL's [partial-index rules](https://www.postgresql.org/docs/17/indexes-partial.html)
 and [plan invalidation](https://www.postgresql.org/docs/17/sql-prepare.html).
 
@@ -684,30 +336,7 @@ The guard does not retain entry wrappers for unrelated entity types or another
 full entity graph. Converted key fallback keeps each query expression bounded
 even when the captured tracked set is large.
 
-The historical 20,000-candidate measurement used an allowance of 2,600
-bytes per candidate after subtracting a warm baseline operation. It covered
-EF guard work and provider collection transport, including serialization;
-it measures allocated bytes, not retained heap, CPU speed, or database latency.
-The baseline difference is normalized by the 20,000 captured candidates.
-
-Local targeted qualification on 2026-09-27 at 13:18-13:19 CEST produced the following
-additional bytes per candidate, rounded down as reported by the test:
-
-| Engine | `int` NodeKey | `Guid` NodeKey |
-| --- | ---: | ---: |
-| MySQL | 1,614 | 2,178 |
-| MariaDB | 1,587 | 2,125 |
-| PostgreSQL | 1,534 | 1,806 |
-| SQL Server | 1,595 | 2,191 |
-| SQLite | 1,587 | 2,237 |
-
-Each of these ten cases used one native membership probe. The 2,600-byte
-ceiling leaves about 16% headroom above the highest observed value, 2,237.
-These values supported that historical allowance; they do not show a net reduction in
-total guard allocation relative to the preceding targeted qualification.
-These are dated local measurements of the targeted cases; they do not establish
-a full-suite release qualification or a minimum allocation for every workload.
-The [scale regression](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Concurrency/NativeTrackedIdentityGuardTests.Scale.cs)
+The [scale regression](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/NativeTrackedIdentityGuardTests.Scale.cs)
 retains functional membership, transport, and rejection assertions. Numerical
 guard, unrelated-tracker, and forest-import observations belong to optional
 BenchmarkDotNet workloads rather than fixed byte acceptance ceilings.
@@ -746,56 +375,7 @@ step. That check reads only EF's pending write set and snapshots only ordinary
 callback writes; queries and saves outside a managed insertion add no
 interception work beyond one weak-table lookup per save.
 
-`SingleInsertScaleTests` separately measures an explicit single-node insertion
-with 20,000 clean, unrelated tracked rows. The current-source local .NET 10.0.12
-SQLite run on 2026-10-04 observed 427 additional allocated bytes per tracked row:
-752,192 baseline bytes and 9,300,416 bytes with the unrelated tracked set.
-The former 500-byte-per-entry ceiling belonged to that numerical test.
-Current scale tests retain exact native, tracker, and rollback assertions;
-allocation scaling is measured separately through BenchmarkDotNet. The earlier 2026-09-24 observation was 419 bytes per row;
-these dated observations do not establish a throughput comparison or an
-allocation reduction for the complete insertion.
-
-### Manual-detection guard budgets, 2026-11-01
-
-The coordinated-save authorization plan is separate from explicit-mutation
-identity capture. It retains exact native entries and role/order snapshots
-only for the original affected candidates. Suppressing a Parent-only write
-does not remove that candidate. Typed reads validate current, available
-original, flag, and independently captured CLR state without acquiring entry
-wrappers on each boundary. Ordinary probes inspect raw CLR storage only for
-actual temporary/store-generated sidecars. Model caches contain metadata and
-delegates, never context instances or entries.
-
-Release observations on .NET 10.0.14, ARM64, without coverage instrumentation:
-
-| Measured work | Fixture | Allocated bytes |
-| --- | --- | ---: |
-| Ten ordinary hierarchy probes | 1 or 128 tracked nodes, empty collections | 720 |
-| Ten ordinary hierarchy probes | One parent with one child, two tracked nodes | 1,120 |
-| Ten ordinary hierarchy probes | 64 parents with one child each, 128 tracked nodes | 26,320 |
-| Ten plan captures, no candidates | 0 or 1,024 tracked nodes | 800 |
-| Ten plan captures, one candidate | 1 or 1,024 tracked nodes | 10,880 |
-| Ten plan captures, 64 candidates | 128 tracked nodes | 579,280 |
-| Ten complete plan validations | 1,024 tracked nodes, one candidate | 1,520 |
-| 10,000 unchanged typed scalar comparisons | Int64 | 0 |
-
-For the populated `List<TEntity>` fixture, the native reference-set comparison
-boxes one 40-byte enumerator per nonempty collection and pass. The 720-byte
-observation therefore applies to the empty-collection fixture, not to every
-unchanged graph. Set comparison retains duplicate/reference semantics; no
-stateful enumerator cache or quadratic scan is introduced to hide this cost.
-The populated fixture has a separate budget of 4,096 B plus 48 B per populated
-collection per pass. The existing empty/scalar/validation budgets are unchanged.
-
-These fixed fixtures demonstrate capture allocation proportional to affected
-candidates rather than unrelated tracked nodes. They measure allocated bytes,
-not retained heap, CPU time, or database latency. Existing limits remain
-unchanged: scalar/ordinary/validation loops allow at most 4,096 B; capture
-allows 4,096 B plus 1,600 B per candidate per repetition. Tests also check the
-observable result, unchanged tracking flags, and a closed database connection.
-
-The [manual-detection benchmark families](../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md#feature-families)
+The [manual-detection benchmark families](../benchmarks/README.md#feature-families)
 compare identical explicitly marked work on MariaDB/MySQL. Raw foreign payload
 is left unchanged in both measured workloads; its unsaved behavior and callback
 write/rollback contracts are tested separately. Full native comparisons must
@@ -814,32 +394,9 @@ Arbitrary mutable callbacks can still require O (N * W) live inspection for N
 members and W waves. Bounded tracking alone does not establish linear total
 import time or a 100,000-node extrapolation.
 
-A historical 2026-11-02 .NET 10.0.14 isolated guard comparison observed the
-following allocations across fixed 64-node waves, with at most 65 tracked
-entries. Plan construction, tracking, persistence and retained heap are outside
-this interval. These values describe that fixed source/fixture, not the current
-cost of every complete import or a new allocation ceiling.
-
-| Prepared members | Before, bytes | After, bytes |
-| --- | ---: | ---: |
-| 1,000 | 3,712,984 | 82,392 |
-| 2,000 | 15,266,008 | 164,824 |
-| 4,000 | 51,382,048 | 329,536 |
-| 8,000 | 207,706,696 | 658,960 |
-
-The corresponding native MariaDB/MySQL comparison covered 28 adjacent pairs,
-including prepared subtree/forest imports and ordinary-save controls. Timings
-were mixed: 25 pairs had overlapping 99.9% intervals and adverse observations
-included slower untracked and small controls. Allocation samples were separate
-MemoryDiagnoser operations. The table therefore supports an isolated allocation
-finding, not a general latency improvement. Use the existing
-[benchmark workloads](../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md#feature-families)
-for new source-matched comparisons; record exact inputs, setup boundaries,
-source/binary identity, host load, adverse results and uncertainty.
-
 Recovery retains the preimages required by the
 [manual-detection contract](configuration.md#manual-change-detection) and
-[bulk restoration boundary](bulk-import.md#failure-and-restoration). An initially
+[bulk restoration boundary](guides/bulk-import.md#failure-and-restoration). An initially
 unchanged FK may still need endpoint evidence. A selected entry can retain a
 wide owner's memberships, and complete coordinated snapshots remain linear in
 the tracked graph. A small inverse-addition receipt is bookkeeping, not the
@@ -864,11 +421,8 @@ savings. Historical complex-capture comparisons without a verifiable raw-input
 manifest do not establish a current performance claim.
 
 The [tracker recovery contract](transactions-and-locking.md#tracker-and-complex-value-restoration)
-defines native membership, complex topology, sharing peers, and retry. The
-[test-selection guide](testing.md#choose-the-right-check) routes their checks.
-Reproduce resource contracts through the existing tests with the
-[uninstrumented allocation partition](#coverage-collector-18110-and-unloadability).
-No hardware-dependent timing becomes a CI or release gate.
+defines native membership, complex topology, sharing peers, and retry. No
+hardware-dependent timing becomes a CI or release gate.
 
 ### Saved relationship completion
 
@@ -882,85 +436,12 @@ add a bounded per-scope cost rather than a per-node buffer, and do not extend
 the managed-save bypass lifetime. The ordering and persistence authority are
 specified in the [save and recovery contract](transactions-and-locking.md#tracking-and-coordinated-saves).
 
-Historical local .NET 10.0.14 ARM64 workstation-GC observations on 2026-11-03
-used five alternating before/after process pairs with fixed tiering, five
-measured windows after two warm windows. Reflection, fixture construction and
-existing guard sets were excluded on both sides. Native identities and restored
-owner memberships were checked independently.
-
-| One array-input wave | Identities | Bytes before | Bytes after |
-| --- | ---: | ---: | ---: |
-| No external relationships | 2,048 | 0 | 0 |
-| Dense external relationships | 64 | 14,040 | 5,696 |
-| Dense external relationships | 2,048 | 545,800 | 188,360 |
-| One relevant identity | 2,048 | 391,792 | 1,432 |
-| Input-navigation completion only | 2,048 | 65,568 | 65,536 |
-
-Producer costs remain distinct: dictionary values and a flattened input can
-allocate their own enumerators even when no new batch buffer is created. The
-navigation-only timing observation was slower despite nearly identical bytes;
-other timing ranges overlapped under recorded background load. These are scoped
-allocation observations, not an elapsed-time or throughput guarantee.
-The collection-baseline controls retain correct materialized/lazy producer
-behavior, owner identity, and complete rollback. Optional BenchmarkDotNet cases
-measure their numerical costs; these historical paired observations do not
-substitute for fresh measurements of a later source.
-
 Table resolution retains its required-property snapshot while avoiding an outer
 copy. Source/target identity selection scans the existing result list and keeps
 missing-before-ambiguous error precedence. The relevant source and controls are
 listed in the [manual-detection contract](configuration.md#manual-change-detection).
 
 ## Qualification targets
-
-### Insertion snapshot allocation observation
-
-On 2026-10-04, the same warmed .NET 10.0.12 harness compared 20,000 unchanged
-identity refreshes before and after typed snapshot reuse. Thread and precise
-process allocation counters agreed:
-
-| Identity shape | Before, bytes/refresh | After, bytes/refresh |
-| --- | --- | --- |
-| Assigned integer | 112 | 0 |
-| Assigned Guid | 128 | 0 |
-| Compound integer | 176 | 0 |
-| Self-FK integer | 472 | 0 |
-| Generated integer sidecar | 112 | 0 |
-| Mutable binary | 1,064 | 1,064 |
-| Converted mutable reference | 112 | 112 |
-
-These are isolated refresh observations, excluding the initial lifecycle handle,
-first snapshot, model compilation, payload writes, and generated value changes.
-They do not assert an allocation-free insertion or import. Mutable identities
-retain independent snapshots and native reinstallation. Differing member/model
-types retain EF's sentinel-aware getter; the integer property-bag control
-observes 48 bytes per refresh at that framework boundary. The
-[refresh regression controls](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/InsertionIdentityTests.cs)
-preserve semantic behavior. Numerical allocation costs are optional
-BenchmarkDotNet observations. The dated million-node measurements below
-separately describe their original occupied-heap and operation-traffic scope.
-
-On 2026-10-08, warmed controls separately measured 10,000 unchanged `Matches`
-and `PrepareDetach` calls on .NET 10.0.12. Integer, Guid, compound, generated,
-shadow, string, and backing-field keys allocated zero bytes in both paths.
-The integer property-bag control retained the native object getter: 48 bytes
-per `Matches` call and 72 bytes per `PrepareDetach` call. The historical regression ceilings
-allowed 2,048 fixed bytes per measurement in addition to these fallback costs;
-they are not current test or release gates.
-This includes the additional installed-relationship-key comparison; current
-values alone cannot reveal an intermediate key registered by change detection.
-
-Initial lifecycle capture is a separate control: 10,000 already-tracked,
-independent integer roots allocated 2,720,000 bytes, or 272 bytes per root,
-excluding model initialization, EF tracking, and the result array. Its historical ceiling
-was 280 bytes per root plus 2,048 fixed bytes. A mutation control that eagerly
-created the unused dependent-bucket list allocated 304 bytes per root and
-failed this test. Bucket storage is now allocated only for a real membership.
-These measurements do not update the million-node occupied-heap observations
-or establish hosted-runner capacity headroom.
-
-Historical comparison source: [comparison and capture controls](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/InsertionIdentityTests.Comparisons.cs)
-and [identity recovery controls](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/InsertionIdentityTests.Recovery.cs).
 
 ### Capacity targets
 
@@ -984,14 +465,10 @@ Mapped payload deletion across TPT or split tables instead uses bounded key
 batches; its command count grows with the number of deleted rows. The
 single-table structural target does not promise constant command count for
 every mapping or for bulk import and rebuild.
-The [test-selection guide](testing.md#choose-the-right-check) identifies the
-positive, negative, and adversarial check families. Neither its entries nor these
-targets imply universal regression coverage or certification of a particular
-hardware throughput.
 
 ### Real relational capacity cases
 
-The shared [capacity suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Capacity/CapacityTests.cs)
+The shared [capacity suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Capacity/CapacityTests.cs)
 executes through the existing provider projects. Its fixture contains actual
 persisted rows, rather than an in-memory plan extrapolated to a larger size:
 
@@ -1021,7 +498,7 @@ The oracle does not materialize entities or increase command timeouts. Its
 root/child branches explicitly check nullable Parent values, avoiding nullable
 inequality compensation inside a table-wide predicate. The range limit bounds
 each statement rather than reducing the total fixture checked. Oracle
-[regressions](performance.md#real-relational-capacity-cases) cover wide and
+regressions cover wide and
 deep fixtures, every structural field, missing/replacement keys, and damage on
 both sides of the 100,000-row boundary.
 
@@ -1031,140 +508,23 @@ Root registration and every child batch share one transaction. Mapped parameters
 preserve provider representations, including binary Guid and converted enum
 values. This bounds client setup memory and insert cardinality without reducing
 the measured forest or changing command timeouts. It is a fixture control,
-not a production throughput measurement. The [seeding regressions](testing.md#fixture-and-evidence-ownership)
+not a production throughput measurement. The seeding regressions
 verify stored values, command counts and early/late failure rollback.
 
-#### Historical heap observation protocol
-
-The following retired handwritten protocol explains the dated capacity numbers
-below. Current tests do not execute its sampler, calibration, or numerical
-heap assertions. Current allocation measurements use BenchmarkDotNet; they do
-not claim to reproduce the old retained/peak-heap estimator.
-
-The earlier heap measurements warmed the provider and model first, then collected a baseline
-after the caller-owned entities, topology, and payload exist. The inputs stay
-alive throughout the operation. Provider and framework allocations above that
-baseline remain included. A five-millisecond timer and command-boundary
-samples record a conservative occupied-heap estimate from completed-GC heap
-minus fragmentation, plus precise managed allocations since a preceding
-collection observation. Stable index reads and full-GC start anchors cover
-collection races and background snapshot publication. Each full-start anchor
-keeps its preceding sample's generation-zero collection count. The newer anchor
-is used only when that count is strictly below the snapshot's collection-start
-index and the index does not exceed the accepted current count. Uncertain or
-wrapped counter epochs, including completion followed by another full start,
-keep the earlier anchor. This avoids charging an entire preceding cycle when
-its allocation history is provably unnecessary. Snapshot adoption remains
-monotone by start index and can conservatively retain an older completion
-record. This is not an exact
-peak or an upper bound on an unobserved transient spike. Total allocation traffic is
-reported separately. Samples and assertions finish before verification reads.
-The precise allocation counter has a documented performance cost. These heap
-samples use it to account for allocations after a completed GC, rather than
-only to read a lifetime total. Replacing it with an approximate counter could
-understate the observed occupied heap. Local elapsed times include this
-instrumentation; they do not establish a GitHub runner time budget or a
-production latency guarantee. The separate total-allocation measurement uses
-precise counters at the operation boundaries.
-The historical 512 MiB assertion applied to the documented integer-key, Guid-TreeId,
-integer-Scope fixture and its fresh operation context. It cannot bound
-arbitrarily large binary keys, application callbacks, or a million independent
-root plans. Full validation of ten million nodes retains linear structural
-state and has a different memory requirement.
-
-The isolated plan test uses blocking collections and completed heap minus
-fragmentation for retained bytes. On the qualified macOS arm64 .NET 10.0.12
-runtime, `GC.GetTotalMemory` reported approximately twice the independently
-allocated size of promoted small objects; it is therefore not used for these
-capacity assertions. For 20,000 inputs, the current plan retained approximately
-3.14 million bytes with sentinel structure and 6.18 million bytes with fully
-prefilled child structure, below the unchanged 6.7-million-byte plan budget.
-These plan measurements do not replace actual public million-node operations.
-
-The public forest path skips redundant cross-plan validation indexes when it
-contains just one tree, whose plan has already checked references and assigned
-keys. On 2026-10-09, the isolated 20,000-node preparation regression measured
-2,523,904 additional allocated bytes above standalone planning before the fix,
-and 3,448 bytes afterward. It stops before connection opening and measures
-allocation rather than occupied heap. Cross-tree rejection remains checked
-before the write boundary. These measurements did not establish the revised
-SQL Server hosted capacity result. The former 512 MiB assertion is historical,
-not part of current release acceptance.
-
-The retired [heap observer](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/blob/dee2172acba533499921964890c1c6bd8b8e682d/tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Observation/ManagedHeapObservation.cs)
-had [held-allocation controls](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/blob/dee2172acba533499921964890c1c6bd8b8e682d/tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Observation/ManagedHeapObservationTests.cs).
-The earlier independent calibration ran the helper in the then-existing Unit
-executable before xUnit initialized. It held 100,000 objects or small arrays,
-counted their allocation bytes independently, and enforced the original +/-10%
-accuracy bound. Runner-state reclamation cannot be hidden by a wider tolerance;
-ordinary test invocations still use xUnit's public console runner.
-The same controls include a captured native scalar tuple, qualified-anchor
-cases, unknown identities, and the completion/start race that would otherwise
-understate occupied bytes. They verify measurement safety rather than relaxing
-the operation's dataset or memory limit.
-Microsoft documents [last-GC heap size](https://learn.microsoft.com/en-us/dotnet/api/system.gcmemoryinfo.heapsizebytes?view=net-10.0),
-[fragmentation](https://learn.microsoft.com/en-us/dotnet/api/system.gcmemoryinfo.fragmentedbytes?view=net-10.0),
-and [precise lifetime allocation](https://learn.microsoft.com/en-us/dotnet/api/system.gc.gettotalallocatedbytes?view=net-10.0).
-The [qualified runtime source](https://github.com/dotnet/runtime/blob/v10.0.12/src/coreclr/gc/gc.cpp)
-defines the segmented estimate and background snapshot ordering.
-
-### Local capacity observations
-
-The following public operations completed on 2026-10-04 using the same frozen
-source and .NET 10.0.12 binaries. Each import contains one root and one million
-direct children, with 15,626 payload saves. Each million-node rebuild completes
-15,625 repair batches. The additional occupied figures are the maximum sampled
-conservative estimates described above; total allocations include transient
-provider and framework traffic across the whole operation.
-
-| Engine | Import additional occupied MiB | Import total allocated GiB | Rebuild additional occupied MiB | Rebuild total allocated GiB |
-| --- | ---: | ---: | ---: | ---: |
-| MySQL | 483.6 | 15.58 | 233.2 | 4.02 |
-| MariaDB | 482.8 | 15.57 | 228.0 | 4.02 |
-| PostgreSQL | 484.9 | 16.88 | 217.0 | 4.85 |
-| SQL Server | 487.7 | 16.44 | 229.7 | 4.37 |
-| SQLite | 483.2 | 19.06 | 161.4 | 3.89 |
-
-MiB and GiB use binary units. The historical limit was 512 MiB of additional
-occupied heap for these operations, not 512 MiB of lifetime allocation traffic.
-It is not a current CI or RC gate.
-Deep public rebuilds on the 100,001-node chain observed 53.7-71.7 additional
-occupied MiB. These are observations of the documented fixtures, including
-their sampling overhead; they are neither exact peaks nor allocation or
-throughput comparisons with the preceding implementation. The SQL Server host
-limitation below applies to its row as well.
-
-The five complete capacity runs passed 70/70 cases, with 14 per engine and no
-skips. This includes exact restoration after million-node late failure and
-cancellation for both import and rebuild. These local results do not establish
-hosted CI/RC qualification or remove the SQL Server supported-host requirement.
-
-Run the capacity suite separately when selecting focused feedback; the cases
-remain discoverable ordinary tests with `Category=Capacity`:
-
-In Rider, the local **Skip tests from categories = Capacity** preference keeps
-ordinary mixed Run All selections free of these datasets. Select and run only
-the **Capacity** category node to execute capacity cases across the provider
-projects; Rider's category-only selection overrides this exclusion. Ignored
-cases in an ordinary Rider session are not executed evidence. These personal
-IDE preferences do not filter CLI, CI, or RC runs. See
-[Rider setup](../CONTRIBUTING.md#rider-feedback-and-capacity-qualification).
+Run the capacity and scale cases of one database line with the `scale` lane
+of the provider script; they carry the trait `Lane=Scale`:
 
 ```bash
-dotnet test tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests.csproj \
-  -c Release --filter 'FullyQualifiedName~.Sqlite.CapacityTests.' \
-  --logger 'console;verbosity=normal' --logger 'trx;LogFileName=sqlite-capacity.trx'
+./eng/testing/test-provider.sh mariadb123 artifacts/providers/mariadb123 scale
 ```
 
-Use the PostgreSql, SqlServer, and MySql projects for their owning engines.
-The MySql project has separate `.MySql.CapacityTests.` and
-`.MariaDb.CapacityTests.` filters. Execute full-size provider qualifications
-serially on a shared local Docker host; each fixture releases its own database.
-When selecting all capacity cases in Rider on that host, temporarily set **Maximum number of test runners to run in
-parallel** to `1` for this deliberate
-qualification, then restore your ordinary regression setting. The allocation
-collection serializes cases within an assembly; it does not serialize separate
-provider processes or reserve Docker memory for their servers.
+Run full-size capacity cases of several databases one after another on a
+shared local Docker host; each fixture releases its own database. In Rider,
+the personal **Skip tests from categories = Capacity** preference keeps
+ordinary Run All selections free of these datasets; run the **Capacity**
+category node on its own when they are needed. Ignored cases in a Rider
+session are not executed evidence, and the preference does not filter CLI or
+CI runs.
 
 Shared functional fixtures, including the persisted-capacity suite (`CapacityTests`
 and its Oracle tests), impose no per-command SQL or native undo latency
@@ -1191,11 +551,11 @@ and [SQLite defaults](https://learn.microsoft.com/en-us/dotnet/standard/data/sql
 SQL Server under x64
 translation on the local Arm host remains outside Microsoft's supported-host
 release qualification. See [provider recovery timeouts](transactions-and-locking.md#savepoints-and-failure-handling)
-and [supported-host requirements](support-and-qualification.md#provider-and-engine-matrix).
+and [supported-host requirements](support-and-qualification.md#platform-matrix).
 
-The [server 64-writer suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Concurrency/ConcurrentCapacityTests.cs)
+The [server 64-writer suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/ConcurrentCapacityTests.cs)
 holds 64 distinct existing registry locks simultaneously on server engines,
-then commits and fully validates all trees. The [common writer suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Concurrency/ConcurrentWriterTests.cs) releases 64
+then commits and fully validates all trees. The [common writer suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/ConcurrentWriterTests.cs) releases 64
 writers against one existing root and verifies dense persisted positions on
 all engines. A canceled server contender retains both callers' earlier
 application writes. SQLite cannot hold independent write transactions
@@ -1208,7 +568,8 @@ and execute through concrete suites in the owning provider projects.
 Provider-exclusive checks retain their actual engine and fixture ownership.
 Functional capacity/scale cells remain required; numerical observations do not
 select a blocking lane. Collector-sensitive lifetime cases retain narrow
-uninstrumented isolation. See [test project ownership](testing.md#test-project-ownership).
+uninstrumented isolation; [Support and qualification](support-and-qualification.md#test-ownership)
+lists the test projects.
 
 CI and RC do not gate on numerical timing, throughput, allocation, retained heap,
 working set, or CPU observations. They verify:
@@ -1227,7 +588,7 @@ outside these mandatory test runs. Numeric measurements remain informational.
 
 ## Development benchmarks
 
-The [BenchmarkDotNet guide](../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md)
+The [BenchmarkDotNet guide](../benchmarks/README.md)
 owns launcher options, fixture lifetimes, diagnostics and output formats.
 Measurements run explicitly in isolated .NET 10 Release processes; they impose
 no CI/RC throughput threshold or automatic merge decision.
@@ -1271,8 +632,8 @@ provider allocations. Untimed command diagnostics observe SQL/effect boundaries
 separately; their UPDATE counts exclude result-producing reader writes and do
 not represent physical I/O or complete write amplification.
 
-The [performance qualification](qualification/query-performance.md) separates
-construction, full reads, materialization and the isolated EF ownership
+Construction, full reads, materialization and the isolated EF ownership
+experiment are separate measurements. The [benchmark regression project](../tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests.csproj)
 experiment. The [benchmark regression project](../tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests.csproj)
 runs in Debug and Release; Debug rejects actual measurements before resources.
 Functional lifecycle tests validate workload structure independently of the
@@ -1283,7 +644,7 @@ production validator is disabled to make functional tests pass in Rider.
 
 ## Query composition and actual consumer profiles
 
-The [composition contract](query-composition.md) adds expression-building
+The [composition contract](guides/query-composition.md) adds expression-building
 operators, not another database engine. Construction must not read a node,
 enumerate a payload, compile an application predicate, or retain a context in a
 global cache. Execution cost still depends on the relational result and plan.
@@ -1343,9 +704,7 @@ The [query-cache controls](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Test
 observe actual asynchronous EF compilation. Changing captures, Scope, TreeId
 and fixed-cardinality anchors must reuse a warm shape while a changed projection
 requires another compilation. Query-cache reuse does not prove small commands,
-cheap parameter processing or efficient native plans. The
-[semantic/native-work summary](qualification/query-composition.md) keeps those
-separate from historical construction/reader observations.
+cheap parameter processing or efficient native plans.
 
 The sample applies `EF.Parameter` to finite catalog arrays and routing indices.
 This per-expression override keeps their collection transport independent of
@@ -1394,9 +753,8 @@ merged payload/EXISTS optimizer search. Each binding
 completes its own source; distinct logical operations are not one global source
 evaluation. This boundary can limit downstream predicate pushdown and adds
 intermediate work. Necessary envelope limits never replace exact containment,
-visibility, or final mapped endpoints. See the
-[ordinary strict-source qualification](#ordinary-strict-source-bounds-and-membership-witnesses)
-for its observed work and additional construction cost.
+visibility, or final mapped endpoints. The additional envelopes add
+construction cost.
 
 Unranked UserGroups requests retain the inclusive relation only when an explicit
 start group and the membership primary key prove at most one origin. Other
@@ -1412,80 +770,6 @@ dialect, but is not proof of an efficient ancestor access path. A separate
 source-sharing/index contract requires native proof before replacing the
 corresponding strategy. The bounded ordinary route and optional generated-index
 route have separate qualification; neither is inferred from the engine name.
-
-### Ordinary strict source bounds and membership witnesses
-
-The frozen 2026-10-25 native work cohorts below precede the later matched-pair
-completion boundary. They qualify their recorded source-bounded strategy,
-not automatically that subsequent query shape. They use a wide tree with
-10,000,000 stored nodes and no generated ancestor index. Strict upward/downward
-composition retains one query command, four parameters, the expected scalar occurrence bag, zero
-materialized entities, and an empty tracker. Each of its two owner-coordinate
-range iterators reports the following actual rows per invocation:
-
-| Selected sources | MySQL owner rows | MariaDB owner rows | Scalar result rows |
-| ---: | ---: | ---: | ---: |
-| 1 | 1 | 1 | 1 |
-| 10 | 10 | 10 | 10 |
-| 100 | 100 | 100 | 100 |
-| 1,000 | 1,000 | 1,000 | 1,000 |
-
-These counts describe iterator output before the remaining nonleaf filtering,
-not distinct physical pages, bytes, or total query work. MariaDB's dynamic
-range-check wrappers report zero full scans and use the existing Right index;
-the nested estimated `access_type=ALL` label alone is not a measured full scan.
-MySQL's replanned range iterators likewise have actual bounded counts despite
-broad estimated row counts. The earlier MariaDB cohort read 10,000,000 rows in
-each owner materialization. The failed earlier MySQL ten-million run has only
-estimated EXPLAIN evidence, so it supplies no actual before/after latency ratio.
-The successful older MySQL million-node balanced case is a different workload.
-
-Supervisor profiles use necessary membership witnesses and rejoin exact
-authorized origins before all existing group and candidate decisions. Both
-engines completed the ten-million-node capacity case, including full structural
-validation and the mixed/query-consumer assertions. The one-reader supervisor
-observations with 1/16/100/1,000 origins and 1/4/16/16 matching routing fields
-retain source/status rows, all expected evidence, zero entities, and 25
-parameters. MySQL's 1,000-origin/16-field observation still took 1,035.717 ms,
-versus MariaDB's 22.273 ms in that run: its plan repeats requested metadata
-lookups rather than scanning all ten million owners. This is residual work,
-not evidence that routing optimization is exhausted or that one engine is
-universally faster.
-
-The ordinary envelope cohort constructs approximately 142 KB per operation,
-versus approximately 114 KB in the earlier fallback; the supervisor witness
-cohort constructs approximately 105 KB versus 98 KB and uses 25 rather than 23
-parameters. Source sharing, envelopes, and the authorization rejoin add
-expression structure. Native work improvements do not establish an allocation
-win, cheaper complete reads, or regression-free deep/broad behavior. These are
-individual capacity observations, separate from paired BenchmarkDotNet
-construction/read/materialization comparisons and their uncertainty. No runtime
-or allocation budget was relaxed and no hardware timing gate was introduced.
-
-The subsequent all-engine matched-pair boundary retained eight targeted native
-walk variants and 86 targeted Unit controls, but failed the actual MariaDB
-UserGroups branched-chain sample. Two diagnostic controls recorded cgroup
-`OOMKilled=true`, exit 137, with the existing 30-second command timeout and the
-same two-CPU/two-GiB container limits. This failed cohort is retained; its narrow
-walk success did not establish complete-consumer viability.
-
-The corrected route adds matched-pair completion only for positively identified
-MySQL, using the existing public engine API. MariaDB and unknown identification
-keep source-only binding, with ordinary source and directed owner hydration.
-The targeted corrected cohort passed 32 native cases, including all eight
-original `SelectAncestors_UpDownUp_RetainsTheCompleteWalkBag` variants and 24 envelope/work/negative
-cases. The actual three-sample SQLite/MariaDB cohort passed 33 child-process
-cases under the same recorded two-CPU/two-GiB MariaDB limits. These are targeted
-semantic and sample checks, not final full-suite, ten-million-node plan, or paired
-construction/read/materialization evidence for the changed query. MySQL's
-intermediate-key materialization and possible lost predicate pushdown remain
-part of that separate cost qualification.
-
-Sources: [ordinary envelope construction and rejection controls](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Queries/Composition/IndependentAncestorEnvelopeTests.cs),
-[sparse identity and visibility semantics](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Models/HierarchyCompositionModelTests.SparseAncestorIdentity.cs),
-[mixed-direction capacity profiles](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Performance/CompositionCapacityProfiles.Mixed.cs),
-[supervisor witness controls](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Samples/UserGroups/GroupSupervisorTests.OriginWitness.cs),
-and [ten-million-node qualification](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Capacity/CapacityTests.cs).
 
 ### Optional ancestor index and shared-source boundaries
 
@@ -1510,14 +794,6 @@ or correct result counts alone cannot establish a stable efficient plan.
 Do not merge source occurrences or discard collection identifiers to make a
 plan faster.
 
-The [ancestor-access summary](qualification/query-composition.md#optional-ancestor-access)
-retains higher storage/write costs, slower indexed chain/balanced reads, failed
-controls and substantial repeated temporary candidate CPU despite reduced
-physical base access. Its `64 * (S + P)` fixture allowance is not a universal
-B-tree complexity bound or proof of output-proportional CPU. Requested source
-occurrences, distinct selected nodes and completed structural cardinality are
-separate quantities. Missing counters remain unknown, never zero.
-
 #### Endpoint provenance construction
 
 Endpoint inspection uses operation-local lexical scopes and memoized stable
@@ -1528,13 +804,7 @@ casts, `as` or `AsQueryable`, and no application getter runs to recover it.
 
 The [endpoint proof controls](../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Queries/Composition/CompositionSourceBindingEndpointTests.Scaling.cs)
 retain fixed 64/128/256 KiB limits at shared-source depths 12/24/48 and a 256 KiB
-ceiling for alternating depth-24 paths. The historical lexical-memo repair
-reduced that accepted/rejected depth-24 fixture from approximately 19.6 GB to
-99,888/97,056 bytes. Later steady-state controls warm CLR metadata once but
-create a fresh operation-local proof for measurement: accepted 90,176 bytes;
-foreign-mapping rejection 87,440-87,480 bytes. Those are different measurement
-boundaries, not another before/after ratio. All require zero construction I/O
-and retain adversarial mapping/capture rejection.
+ceiling for alternating depth-24 paths. All require zero construction I/O
 
 ### Construction observations and transport contracts
 
@@ -1633,14 +903,14 @@ and [index condition pushdown](https://dev.mysql.com/doc/refman/8.4/en/index-con
 
 ### Shared medium, wide and deep populations
 
-The [composition capacity suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Performance/HierarchyCompositionCapacityTests.cs)
+The [composition capacity suite](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Performance/HierarchyCompositionCapacityTests.cs)
 uses 10,000 and 100,000 persisted nodes, wide and balanced shapes, anchor counts
 1/10/100/1,000, and selective/broad facts. The existing capacity suite supplies
 the larger one-million and ten-million populations and the 100,000-level chain.
 Composition assertions run on those existing populations; the samples do not
 seed a second million-node matrix.
 
-The existing [capacity tests](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Capacity/CapacityTests.cs)
+The existing [capacity tests](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Capacity/CapacityTests.cs)
 own each population and its lifetime. Each listed test has a combined outcome:
 structural work, generic composition profiles and actual consumer profiles
 must all complete before that test passes.
@@ -1670,7 +940,7 @@ the observations. Statement count, exact result bags, DTO/entity counts,
 and tracker state remain assertions. Construction allocation and elapsed times
 are diagnostic BenchmarkDotNet observations, not release thresholds.
 
-The [consumer capacity adapter](../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Consumers/CompositionConsumerCapacityProfiles.cs)
+The [consumer capacity adapter](../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Consumers/CompositionConsumerCapacityProfiles.cs)
 uses the actual signal and UserGroups query builders over read-only structural
 views of that same population, with bounded application payload. Its reversible
 identity conversion and tree binding have dedicated unit tests. This proves
@@ -1704,9 +974,7 @@ The current API consumes both readers incrementally; the reference still calls
 `ToArrayAsync` before the shared synchronous validation adapters. Their SQL and
 result contracts remain comparable, but the end-to-end timings include different
 consumption and buffering costs. They do not isolate the query-composition cost.
-Preparation and final equivalence checks are outside both measurements. The
-[complete signal read qualification](qualification/query-performance.md#historical-report-construction-and-materialization)
-records ReadAsync profiling, paired measurements and native-work boundaries;
+Preparation and final equivalence checks are outside both measurements;
 optional observers are absent from timed consumer contexts.
 
 The chain reference compares bounded application orchestration while sharing
@@ -1817,9 +1085,8 @@ repeated axes use proportional arrays. A terminal dictionary resize is capped
 only for a new identity when actual stored groups fill the dictionary and exceed
 half the representable grain. Capacity comes directly from the dictionary;
 sparse inputs do not trigger eager Cartesian reservation.
-The [consumer performance summary](qualification/query-performance.md#historical-report-construction-and-materialization)
-separates actual `ReadAsync`, isolated materialization and expression-construction
-observations. Allocation savings do not imply lower CPU or reader latency;
+Actual `ReadAsync`, isolated materialization and expression construction are
+separate observations. Allocation savings do not imply lower CPU or reader latency;
 record smaller asynchronous and adverse native cases as well as large grids.
 The fixed unit budgets remain distinct from native consumer work allowances.
 
@@ -1919,23 +1186,6 @@ predicate pushdown on one medium profile does not establish pushdown for deep
 overlap or another provider. Retained plan row counts, loops, temporary
 relations and allocations qualify that tradeoff. Scalar results and zero CLR
 entities are not claims of zero server memory or constant database work.
-
-The [execution qualification](testing.md#evidence-limits)
-distinguishes source coverage, the recorded execution boundary and remaining
-native-platform work. Timings describe their measured environment; later
-physical expressions require new evidence.
-
-The [recorded complete-report allocation profile](qualification/query-performance.md#historical-complete-report-phase-attribution)
-separates disjoint sampled parameter/cache/execution stack attribution from
-process-level complete-reader allocated bytes. Both mechanisms retain their
-own units and workload boundaries. The completed serial A-B-B-A matrix separately covers actual construction,
-native complete reports on both engines and dense materialization. It retains
-all process means, mixed materializer/cold observations and normal host-load
-limits for its frozen source. It does not qualify subsequent physical query
-changes; neither lower builders nor overlapping intervals prove universal
-latency or regression freedom. Sixteen native diagnostic traces attribute
-sampled allocation stacks, while process-level bytes and native work remain
-independent observations. These optional timings introduce no CI/RC gate.
 
 ## Regression diagnosis
 
@@ -2045,9 +1295,8 @@ establish that a changed SQL Server query has passed native execution.
 
 PostgreSQL's nearest decision uses one depth-ordered owner projection rather
 than two scalar-key selections and a subsequent owner lookup. This preserves
-the original nearest-before-value/path contract. The
-[successor qualification](qualification/query-composition.md#successor-ci-and-postgresql-broad-payload-correction)
-records a reproduced quadratic broad-payload join and its corrected actual
+the original nearest-before-value/path contract and avoids a quadratic
+broad-payload join. An inactive branch can still affect optimizer costs; command
 operator work. An inactive branch can still affect optimizer costs; command
 count, zero materialized entities and a small final aggregate do not detect
 repeated fact scans. Native work guards therefore count emitted tuples and
@@ -2073,13 +1322,6 @@ measured query; it adds no library-managed production statistics updates.
 5. Confirm the full result bag, payload and hierarchy state with an independent
    oracle; a partial read or incomplete plan is not a qualified timing pair.
 6. Repeat paired observations and retain every adverse or unknown result.
-
-The feature summaries cover [query/native work](qualification/query-composition.md),
-[managed/consumer costs](qualification/query-performance.md),
-[provider and migration inputs](qualification/provider-migrations.md) and
-[Unicode identities](qualification/unicode-identities.md). They describe their
-exact dated inputs. Historical numbers do not qualify a later binary, another
-published package, a different platform or a hosted release.
 
 Do not weaken locks, visibility, validation, limits or required indexes to hide
 an unexplained timing or allocation change.

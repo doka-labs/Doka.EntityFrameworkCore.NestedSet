@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-08.1",
+  "repository": "doka-labs/Doka.EntityFrameworkCore.NestedSet",
+  "authorityRef": "refs/heads/main",
+  "release": {
+    "workflowPath": ".github/workflows/release-candidate.yml",
+    "environment": "nuget",
+    "packages": [
+      "Doka.NestedSet",
+      "Doka.EntityFrameworkCore.NestedSet",
+      "Doka.EntityFrameworkCore.NestedSet.MySql",
+      "Doka.EntityFrameworkCore.NestedSet.Postgres",
+      "Doka.EntityFrameworkCore.NestedSet.Sqlite",
+      "Doka.EntityFrameworkCore.NestedSet.SqlServer"
+    ],
+    "metadata": {
+      "authors": [
+        "Dominic Kalkbrenner"
+      ],
+      "license": {
+        "type": "expression",
+        "value": "MIT"
+      },
+      "projectUrl": "https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/"
+    },
+    "packageRules": {
+      "tags": true,
+      "description": true,
+      "rootLicense": true,
+      "xmlDocumentation": true
+    }
+  },
+  "toolchain": {
+    "frameworkPackages": [
+      "Microsoft.EntityFrameworkCore",
+      "Microsoft.EntityFrameworkCore.*"
+    ],
+    "majorCeilingPackages": [
+      "Doka.EntityFrameworkCore.MySql",
+      "Doka.EntityFrameworkCore.SafeMigrations",
+      "Doka.EntityFrameworkCore.SafeMigrations.*",
+      "Npgsql.EntityFrameworkCore.PostgreSQL",
+      "System.Security.Cryptography.Pkcs",
+      "dotnet-ef"
+    ],
+    "coherentGroups": [
+      [
+        "Microsoft.EntityFrameworkCore",
+        "Microsoft.EntityFrameworkCore.*"
+      ]
+    ],
+    "lockfiles": [
+      "src/*/packages.lock.json",
+      "tests/*/packages.lock.json",
+      "samples/*/packages.lock.json",
+      "benchmarks/*/packages.lock.json",
+      "eng/package-consumer/*/packages.lock.json"
+    ],
+    "expectedLockfiles": 27,
+    "versionPrefix": "src/Directory.Build.props",
+    "coupling": "coupled"
+  },
+  "lines": [
+    {
+      "sourceRef": "refs/heads/main",
+      "role": "main",
+      "packageMajor": 10,
+      "channel": "stable-and-prerelease",
+      "upstreamStage": "ga",
+      "state": "active"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "audit",
+      "workflow": ".github/workflows/dependency-audit.yml",
+      "requiredJobs": [
+        "dependency-audit / Audit"
+      ],
+      "timeoutMinutes": 60
+    },
+    {
+      "id": "maintenance",
+      "workflow": ".github/workflows/maintenance.yml",
+      "requiredJobs": [
+        "mysql / MariaDB 11.8",
+        "mysql / MariaDB 12.3",
+        "mysql / MySQL 8.4",
+        "mysql / MariaDB 11.8 scale",
+        "mysql / MariaDB 12.3 scale",
+        "mysql / MySQL 8.4 scale",
+        "postgres / PostgreSQL 17",
+        "sqlserver / SQL Server 2022"
+      ],
+      "timeoutMinutes": 240
+    }
+  ],
+  "qualification": {
+    "gates": [
+      {
+        "name": "required / Required",
+        "kind": "protected-check",
+        "workflow": ".github/workflows/ci.yml"
+      },
+      {
+        "name": "coverage / Gate",
+        "kind": "candidate-produced",
+        "workflow": ".github/workflows/release-candidate.yml"
+      }
+    ],
+    "testResults": {
+      "skips": []
+    }
+  }
+}

@@ -87,14 +87,14 @@ public sealed class SignalReportModelTests
     )
     {
         // Arrange
-        var dokaOptions = new DbContextOptionsBuilder<SignalLabContext>()
-            .UseMySql(
-                "Server=localhost;Database=unused;User ID=unused;Password=unused",
-                MySqlServerVersion.MariaDb(new Version(11, 8, 0)),
-                provider => provider.UseNestedSets());
+        var dokaOptions = new DbContextOptionsBuilder<SignalLabContext>().UseMySql(
+            "Server=localhost;Database=unused;User ID=unused;Password=unused",
+            MySqlServerVersion.MariaDb(new Version(12, 3, 0)),
+            provider => provider.UseNestedSets());
 
-        var sqliteOptions = new DbContextOptionsBuilder<SignalLabSqliteContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        var sqliteOptions = new DbContextOptionsBuilder<SignalLabSqliteContext>().UseSqlite(
+            "Data Source=:memory:",
+            provider => provider.UseNestedSets());
 
         using var services = SampleTestServices.Create(
             doka
@@ -103,12 +103,10 @@ public sealed class SignalReportModelTests
 
         using var context = doka
             ? new SignalLabContext(
-                dokaOptions
-                    .UseInternalServiceProvider(services)
+                dokaOptions.UseInternalServiceProvider(services)
                     .Options)
             : new SignalLabSqliteContext(
-                sqliteOptions
-                    .UseInternalServiceProvider(services)
+                sqliteOptions.UseInternalServiceProvider(services)
                     .Options);
 
         // Act
@@ -120,7 +118,8 @@ public sealed class SignalReportModelTests
 
     /// <summary>Constructs the same model without connecting, creating tables or invoking migration I/O.</summary>
     private static SignalLabSqliteContext CreateSqliteContext() => new(
-        new DbContextOptionsBuilder<SignalLabSqliteContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        new DbContextOptionsBuilder<SignalLabSqliteContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options);
 }

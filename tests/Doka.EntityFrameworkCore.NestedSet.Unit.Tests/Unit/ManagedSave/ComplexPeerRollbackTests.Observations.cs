@@ -83,15 +83,14 @@ public sealed partial class ComplexPeerRollbackTests
     private static IUpdateEntry Update(
         DbContext context,
         object entity
-    )
-        => context
-            .GetService<IUpdateAdapterFactory>()
-            .Create()
-            .Entries
-            .Single(entry => ReferenceEquals(
-                entry.ToEntityEntry()
-                    .Entity,
-                entity));
+    ) => context
+        .GetService<IUpdateAdapterFactory>()
+        .Create()
+        .Entries
+        .Single(entry => ReferenceEquals(
+            entry.ToEntityEntry()
+                .Entity,
+            entity));
 
     /// <summary>Captures observable element references and independent current/original/flag/state storage.</summary>
     private static CollectionObservation ObserveCollection(

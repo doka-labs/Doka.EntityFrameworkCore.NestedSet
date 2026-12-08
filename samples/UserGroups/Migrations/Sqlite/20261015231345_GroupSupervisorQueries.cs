@@ -5,6 +5,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups.Migrations.Sqlit
 /// <summary>
 /// Adds classified group searches, explicit person roles, typed routing values, and direct-edge validity.
 /// </summary>
+[UsedImplicitly]
 public partial class GroupSupervisorQueries : Migration
 {
     /// <inheritdoc />
@@ -19,11 +20,7 @@ public partial class GroupSupervisorQueries : Migration
             nullable: false,
             defaultValue: true);
 
-        migrationBuilder.AddColumn<int>(
-            name: "TypeId",
-            table: "UserGroups",
-            type: "INTEGER",
-            nullable: true);
+        migrationBuilder.AddColumn<int>(name: "TypeId", table: "UserGroups", type: "INTEGER", nullable: true);
 
         migrationBuilder.AddColumn<bool>(
             name: "Visible",
@@ -490,74 +487,44 @@ public partial class GroupSupervisorQueries : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.DropForeignKey(
-            name: "FK_UserGroups_GroupTypes_TenantId_TypeId",
-            table: "UserGroups");
+        migrationBuilder.DropForeignKey(name: "FK_UserGroups_GroupTypes_TenantId_TypeId", table: "UserGroups");
 
-        migrationBuilder.DropTable(
-            name: "GroupMetadatas");
+        migrationBuilder.DropTable(name: "GroupMetadatas");
 
-        migrationBuilder.DropTable(
-            name: "GroupRelationPeriods");
+        migrationBuilder.DropTable(name: "GroupRelationPeriods");
 
-        migrationBuilder.DropTable(
-            name: "MembershipMetadatas");
+        migrationBuilder.DropTable(name: "MembershipMetadatas");
 
-        migrationBuilder.DropTable(
-            name: "MembershipRoles");
+        migrationBuilder.DropTable(name: "MembershipRoles");
 
-        migrationBuilder.DropTable(
-            name: "UserMetadatas");
+        migrationBuilder.DropTable(name: "UserMetadatas");
 
-        migrationBuilder.DropTable(
-            name: "UserRoles");
+        migrationBuilder.DropTable(name: "UserRoles");
 
-        migrationBuilder.DropTable(
-            name: "GroupMetadataDefinitions");
+        migrationBuilder.DropTable(name: "GroupMetadataDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "MembershipMetadataDefinitions");
+        migrationBuilder.DropTable(name: "MembershipMetadataDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "UserMetadataDefinitions");
+        migrationBuilder.DropTable(name: "UserMetadataDefinitions");
 
-        migrationBuilder.DropTable(
-            name: "GroupTypes");
+        migrationBuilder.DropTable(name: "GroupTypes");
 
-        migrationBuilder.DropIndex(
-            name: "IX_UserGroups_TenantId_TypeId",
-            table: "UserGroups");
+        migrationBuilder.DropIndex(name: "IX_UserGroups_TenantId_TypeId", table: "UserGroups");
 
-        migrationBuilder.DropColumn(
-            name: "Visible",
-            table: "Users");
+        migrationBuilder.DropColumn(name: "Visible", table: "Users");
 
-        migrationBuilder.DropColumn(
-            name: "TypeId",
-            table: "UserGroups");
+        migrationBuilder.DropColumn(name: "TypeId", table: "UserGroups");
 
-        migrationBuilder.DropColumn(
-            name: "Visible",
-            table: "UserGroups");
+        migrationBuilder.DropColumn(name: "Visible", table: "UserGroups");
 
-        migrationBuilder.DropColumn(
-            name: "FromDate",
-            table: "UserGroupMemberships");
+        migrationBuilder.DropColumn(name: "FromDate", table: "UserGroupMemberships");
 
-        migrationBuilder.DropColumn(
-            name: "LeadershipPriority",
-            table: "UserGroupMemberships");
+        migrationBuilder.DropColumn(name: "LeadershipPriority", table: "UserGroupMemberships");
 
-        migrationBuilder.DropColumn(
-            name: "ToDate",
-            table: "UserGroupMemberships");
+        migrationBuilder.DropColumn(name: "ToDate", table: "UserGroupMemberships");
 
-        migrationBuilder.DropColumn(
-            name: "Visible",
-            table: "UserGroupMemberships");
+        migrationBuilder.DropColumn(name: "Visible", table: "UserGroupMemberships");
 
-        migrationBuilder.DropColumn(
-            name: "Visible",
-            table: "Roles");
+        migrationBuilder.DropColumn(name: "Visible", table: "Roles");
     }
 }

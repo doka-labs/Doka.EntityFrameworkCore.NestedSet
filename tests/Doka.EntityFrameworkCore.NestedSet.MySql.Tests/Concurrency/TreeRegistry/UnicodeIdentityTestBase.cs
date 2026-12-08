@@ -186,9 +186,6 @@ public abstract partial class UnicodeIdentityTestBase : ProviderTest
 
         Assert.Equal(
             before,
-            await RegistryCountAsync(
-                context,
-                entity,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistryCountAsync(context, entity, cancellationToken: TestContext.Current.CancellationToken));
     }
 }

@@ -1,89 +1,79 @@
 <Project>
+
   <PropertyGroup Label="Central package management">
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <!-- WHY: One value is both the development version and the dependency range a shipping package declares.
+       NuGet restores the lowest version of a range, so the lower bound is the version every project builds and
+       tests with; the upper bound is the compatibility the packed adapter promises. -->
+  <PropertyGroup Label="Shared compatibility and qualification versions">
+    <EfCorePackageVersion Condition="'$(EfCorePackageVersion)' == ''">[10.0.15,11.0.0)</EfCorePackageVersion>
+    <DokaMySqlPackageVersion Condition="'$(DokaMySqlPackageVersion)' == ''">[10.7.1,10.8.0)</DokaMySqlPackageVersion>
+    <NpgsqlPackageVersion Condition="'$(NpgsqlPackageVersion)' == ''">[10.0.4,11.0.0)</NpgsqlPackageVersion>
+  </PropertyGroup>
+
   <ItemGroup Label="Production">
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EfCorePackageVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(EfCorePackageVersion)" />
   </ItemGroup>
 
-  <ItemGroup Label="Production analyzers">
-    <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+  <ItemGroup Label="Database providers">
+    <PackageVersion Include="Doka.EntityFrameworkCore.MySql" Version="$(DokaMySqlPackageVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EfCorePackageVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EfCorePackageVersion)" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(NpgsqlPackageVersion)" />
   </ItemGroup>
 
-  <!-- Native adapters declare bounded production compatibility below; qualification uses these fixed baselines. -->
-  <ItemGroup Label="Database provider baselines">
-    <PackageVersion Include="Doka.EntityFrameworkCore.MySql" Version="10.7.0" />
-    <!-- WHY: Qualification exercises the admitted 3.x transport without adding a direct shipping dependency. -->
-    <PackageVersion Include="MySqlConnector" Version="3.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
-  </ItemGroup>
-
-  <ItemGroup Label="Optional SafeMigrations qualification">
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.MySql" Version="10.7.3" />
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.PostgreSql" Version="10.7.3" />
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.SqlServer" Version="10.7.3" />
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.Sqlite" Version="10.7.3" />
-  </ItemGroup>
-
-  <ItemGroup Label="Test tooling">
-    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
-  </ItemGroup>
-
-  <ItemGroup Label="SQL Server qualification security">
+  <ItemGroup Label="SQL Server transitive security floor">
+    <!-- WHY: The SQL Server adapter explicitly publishes this minimum; a lockfile or a development-only central
+         promotion would not protect consumers. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
 
-  <ItemGroup Label="Container-backed tests and benchmarks">
-    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+  <ItemGroup Label="Production analyzers">
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="IDE annotations">
+    <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Design-time tooling">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(EfCorePackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Optional SafeMigrations qualification">
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.MySql" Version="10.7.4" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.PostgreSql" Version="10.7.4" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.SqlServer" Version="10.7.4" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.Sqlite" Version="10.7.4" />
+  </ItemGroup>
+
+  <ItemGroup Label="MySQL transport qualification">
+    <!-- WHY: The tests run the 3.x transport that the MySQL provider admits, without a direct shipping
+         dependency; transitive pinning applies it to every non-shipping project. -->
+    <PackageVersion Include="MySqlConnector" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test tooling">
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.v3.assert" Version="4.0.4" />
+    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup Label="Container-backed tests and samples">
     <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.MySql" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
   </ItemGroup>
 
-  <ItemGroup Label="Shared test specifications"
-             Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet.Specification.Tests'">
-    <!-- WHY: The shared library uses existing framework components without changing other test lockfiles. -->
-    <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.3" />
-    <PackageVersion Include="xunit.v3.assert" Version="4.0.3" />
+  <ItemGroup Label="Benchmarks">
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
   </ItemGroup>
 
-  <ItemGroup Label="Production EF Core compatibility"
-             Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet'">
-    <!-- WHY: The shipping contract supports EF Core 10; a new major requires explicit compatibility validation. -->
-    <PackageVersion Update="Microsoft.EntityFrameworkCore" Version="[10.0.12,11.0.0)" />
-    <PackageVersion Update="Microsoft.EntityFrameworkCore.Relational" Version="[10.0.12,11.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup Label="Production MySql provider compatibility"
-             Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet.MySql'">
-    <!-- WHY: The 10.7 line admits the qualified 3.x transport and matches the optional migration adapter. -->
-    <PackageVersion Update="Doka.EntityFrameworkCore.MySql" Version="[10.7.0,10.8.0)" />
-  </ItemGroup>
-
-  <ItemGroup Label="Production Postgres provider compatibility"
-             Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet.Postgres'">
-    <PackageVersion Update="Npgsql.EntityFrameworkCore.PostgreSQL" Version="[10.0.3,11.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup Label="Production Sqlite provider compatibility"
-             Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet.Sqlite'">
-    <PackageVersion Update="Microsoft.EntityFrameworkCore.Sqlite" Version="[10.0.13,11.0.0)" />
-  </ItemGroup>
-
-  <ItemGroup Label="Production SqlServer provider compatibility"
-             Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet.SqlServer'">
-    <PackageVersion Update="Microsoft.EntityFrameworkCore.SqlServer" Version="[10.0.13,11.0.0)" />
-    <!-- WHY: PKCS 9.0.21 fixes the reviewed advisories. Keep that security minimum independent of the
-         newer qualification pin so an already patched consumer is not forced into a servicing update. -->
-    <PackageVersion Update="System.Security.Cryptography.Pkcs" Version="9.0.21" />
-  </ItemGroup>
 </Project>

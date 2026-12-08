@@ -3,6 +3,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab.Migrations.MySql;
 
 /// <inheritdoc />
+[UsedImplicitly]
 public partial class InitialInstruments : Migration
 {
     /// <inheritdoc />
@@ -10,8 +11,7 @@ public partial class InitialInstruments : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.AlterDatabase(
-            collation: "utf8mb4_bin");
+        migrationBuilder.AlterDatabase(collation: "utf8mb4_bin");
 
         migrationBuilder.CreateTable(
             name: "DokaNestedSetTrees_6D3B959BCB7F6518",
@@ -125,10 +125,8 @@ public partial class InitialInstruments : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.DropTable(
-            name: "DokaNestedSetTrees_6D3B959BCB7F6518");
+        migrationBuilder.DropTable(name: "DokaNestedSetTrees_6D3B959BCB7F6518");
 
-        migrationBuilder.DropTable(
-            name: "Instruments");
+        migrationBuilder.DropTable(name: "Instruments");
     }
 }

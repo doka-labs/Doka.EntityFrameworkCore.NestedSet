@@ -101,7 +101,8 @@ internal sealed class BenchmarkSelection : IDisposable
                     if (benchmarkCase.Descriptor.Type == typeof(NativeGuardBenchmarks))
                     {
                         // WHY: Guard baselines contain fewer than ten nodes and protect independent root trees.
-                        NativeGuardBenchmarks.ValidateCase((NativeGuardCase)benchmarkCase.Parameters[nameof(NativeGuardBenchmarks.Case)]);
+                        NativeGuardBenchmarks.ValidateCase(
+                            (NativeGuardCase)benchmarkCase.Parameters[nameof(NativeGuardBenchmarks.Case)]);
                     }
                     else if (benchmarkCase.Descriptor.Type == typeof(CleanMutationBoundaryBenchmarks))
                     {
@@ -159,12 +160,24 @@ internal sealed class BenchmarkSelection : IDisposable
         {
             var value = (NativeGuardCase)benchmarkCase.Parameters[nameof(NativeGuardBenchmarks.Case)];
 
-            var wholeTree = value.Keys is NativeGuardKeyKind.NativeNumber or NativeGuardKeyKind.NativeIdentifier || value.Delete;
-            var otherNodes = value.Candidates + (wholeTree ? 0 : 1);
-            var affectedNodes = value.Requests + (value.Delete ? 1 : 0);
+            var wholeTree = value.Keys is NativeGuardKeyKind.NativeNumber or NativeGuardKeyKind.NativeIdentifier
+                || value.Delete;
 
-            return new BenchmarkScenario(otherNodes + affectedNodes, BenchmarkShape.Wide,
-                value.Requests + 1, value.Candidates);
+            var otherNodes = value.Candidates
+                + (wholeTree
+                    ? 0
+                    : 1);
+
+            var affectedNodes = value.Requests
+                + (value.Delete
+                    ? 1
+                    : 0);
+
+            return new BenchmarkScenario(
+                otherNodes + affectedNodes,
+                BenchmarkShape.Wide,
+                value.Requests + 1,
+                value.Candidates);
         }
 
         if (benchmarkCase.Descriptor.Type == typeof(NativeTrackerWriteBenchmarks))
@@ -176,7 +189,10 @@ internal sealed class BenchmarkSelection : IDisposable
 
         if (benchmarkCase.Descriptor.Type == typeof(CleanMutationBoundaryBenchmarks))
         {
-            return new BenchmarkScenario(0, BenchmarkShape.Wide, 1,
+            return new BenchmarkScenario(
+                0,
+                BenchmarkShape.Wide,
+                1,
                 (int)benchmarkCase.Parameters[nameof(CleanMutationBoundaryBenchmarks.Tracked)]);
         }
 
@@ -191,7 +207,13 @@ internal sealed class BenchmarkSelection : IDisposable
         {
             var value = (NativeFactCase)benchmarkCase.Parameters[nameof(AncestorFactReadBenchmarks.Case)];
 
-            return new BenchmarkScenario(value.Nodes, value.Chain ? BenchmarkShape.Deep : BenchmarkShape.Wide, 1, 0);
+            return new BenchmarkScenario(
+                value.Nodes,
+                value.Chain
+                    ? BenchmarkShape.Deep
+                    : BenchmarkShape.Wide,
+                1,
+                0);
         }
 
         return new BenchmarkScenario(

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Preserves captured guard identities across empty and block-boundary candidate counts.</summary>
-
 public sealed class TrackedIdentityTraversalTests
 {
     /// <summary>Late checks preserve the complete captured candidate blocks.</summary>
@@ -17,8 +16,9 @@ public sealed class TrackedIdentityTraversalTests
     )
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         using var context = new TreeContext(options);
@@ -38,17 +38,16 @@ public sealed class TrackedIdentityTraversalTests
                     End = 2,
                 }));
 
-        using var guard =
-            NestedSetTrackedIdentityGuard<TreeNode, int, Guid, int>.Capture(
-                context,
-                map,
-                [
-                    new NestedSetTreeLockRequest<Guid, int>(
-                        metadata,
-                        scope,
-                        Guid.NewGuid(),
-                        NestedSetTreeLockMode.Existing),
-                ])!;
+        using var guard = NestedSetTrackedIdentityGuard<TreeNode, int, Guid, int>.Capture(
+            context,
+            map,
+            [
+                new NestedSetTreeLockRequest<Guid, int>(
+                    metadata,
+                    scope,
+                    Guid.NewGuid(),
+                    NestedSetTreeLockMode.Existing),
+            ])!;
 
         // Act
         guard.VerifyUnchanged();

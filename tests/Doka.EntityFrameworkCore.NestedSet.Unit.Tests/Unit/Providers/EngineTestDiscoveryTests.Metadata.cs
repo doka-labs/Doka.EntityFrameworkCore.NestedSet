@@ -24,9 +24,7 @@ public sealed partial class EngineTestDiscoveryTests
         if (databaseIndependent)
         {
             builder.SetCustomAttribute(
-                new CustomAttributeBuilder(
-                    typeof(DatabaseIndependentAttribute).GetConstructor(Type.EmptyTypes)!,
-                    []));
+                new CustomAttributeBuilder(typeof(DatabaseIndependentAttribute).GetConstructor(Type.EmptyTypes)!, []));
         }
 
         fixtureTypes ??= [GetFixtureType(engine)];
@@ -75,8 +73,7 @@ public sealed partial class EngineTestDiscoveryTests
         bool preEnumerate
     )
     {
-        var options = TestFrameworkOptions.ForDiscovery(
-            new TestAssemblyConfiguration());
+        var options = TestFrameworkOptions.ForDiscovery(new TestAssemblyConfiguration());
 
         options.SetValue(TestOptionsNames.Discovery.PreEnumerateTheories, preEnumerate);
 

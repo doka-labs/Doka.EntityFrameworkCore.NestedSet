@@ -44,10 +44,10 @@ public sealed class CompositionCoordinateWidthTests
     /// <summary>Invokes the actual private builder without exposing a diagnostic-only public API.</summary>
     private static Expression Width(
         NestedSetQuery<CompositionGuardNode> query
-    )
-        => typeof(NestedSetQuery<CompositionGuardNode>)
-            .GetMethod("VisibleCoordinateBlockWidth", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .CreateDelegate<Func<Expression>>(query)();
+    ) => typeof(NestedSetQuery<CompositionGuardNode>).GetMethod(
+            "VisibleCoordinateBlockWidth",
+            BindingFlags.NonPublic | BindingFlags.Instance)!
+        .CreateDelegate<Func<Expression>>(query)();
 
     /// <summary>Translates the retained width expression without evaluating its aggregate or opening SQLite.</summary>
     private static IQueryable<long> Project(

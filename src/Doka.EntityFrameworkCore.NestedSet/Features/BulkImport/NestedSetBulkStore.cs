@@ -194,9 +194,7 @@ internal sealed partial class NestedSetBulkStore<TEntity, TKey, TTreeId, TScope>
     )
     {
         var column = _batch.Column(property);
-        sql.Append(
-            CultureInfo.InvariantCulture,
-            $"{column} = CASE {_batch.Column(_store.Map.Key)}");
+        sql.Append(CultureInfo.InvariantCulture, $"{column} = CASE {_batch.Column(_store.Map.Key)}");
 
         for (var index = 0; index < count; index++)
         {

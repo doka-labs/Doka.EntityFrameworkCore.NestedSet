@@ -64,6 +64,7 @@ public sealed class BenchmarkLifecycleTests
         // Arrange
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
+        var canceledToken = cancellation.Token;
         var scenario = new BenchmarkScenario(20, BenchmarkShape.Wide, 1, 0);
 
         // Act
@@ -72,10 +73,10 @@ public sealed class BenchmarkLifecycleTests
             false,
             new BenchmarkRunOptions(),
             "Data Source=:memory:;Pooling=False",
-            cancellation.Token));
+            canceledToken));
 
         // Assert
         var canceled = Assert.IsType<OperationCanceledException>(error);
-        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        Assert.Equal(canceledToken, canceled.CancellationToken);
     }
 }

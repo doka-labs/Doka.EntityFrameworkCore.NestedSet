@@ -66,11 +66,7 @@ public sealed partial class CompositionSourceBindingEndpointTests
         var captured = nodes.Provider.CreateQuery<CompositionGuardNode>(converted);
         var parameter = Expression.Parameter(typeof(IQueryable<CompositionGuardNode>), "selected");
         var selected = nodes.Provider.CreateQuery<CompositionGuardNode>(parameter);
-        var composed = selected.Join(
-            captured,
-            node => node.Id,
-            payload => payload.Id,
-            (node, payload) => node);
+        var composed = selected.Join(captured, node => node.Id, payload => payload.Id, (node, payload) => node);
 
         var compose = Expression.Lambda<Func<IQueryable<CompositionGuardNode>, IQueryable<CompositionGuardNode>>>(
             composed.Expression,
@@ -88,11 +84,7 @@ public sealed partial class CompositionSourceBindingEndpointTests
             if (carrier != "property")
             {
                 _ = nodes
-                    .Join(
-                        captured,
-                        node => node.Id,
-                        payload => payload.Id,
-                        (node, payload) => node.Id)
+                    .Join(captured, node => node.Id, payload => payload.Id, (node, payload) => node.Id)
                     .ToQueryString();
             }
 

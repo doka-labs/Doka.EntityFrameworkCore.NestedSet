@@ -3,11 +3,21 @@ using System.Linq.Expressions;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Observes finalized mapped-member construction beside ordinary expression member construction.</summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class MappedMemberReadBenchmarks : IDisposable
 {
+    private ParameterExpression _alias = null!;
     private QueryMeasurementModel _model = null!;
     private IProperty _property = null!;
-    private ParameterExpression _alias = null!;
+
+    /// <summary>Releases owned setup state independently of semantic cleanup validation.</summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Creates actual detached runtime property metadata outside measured invocations.</summary>
     [GlobalSetup]
@@ -16,8 +26,11 @@ public class MappedMemberReadBenchmarks : IDisposable
         _model = new QueryMeasurementModel();
         var runtime = (RuntimeModel)_model.Context.Model;
         var entity = runtime.AddEntityType("MappedRead", typeof(MappedReadNode), sharedClrType: true);
-        _property = entity.AddProperty(nameof(MappedReadNode.Value), typeof(int),
+        _property = entity.AddProperty(
+            nameof(MappedReadNode.Value),
+            typeof(int),
             propertyInfo: typeof(MappedReadNode).GetProperty(nameof(MappedReadNode.Value)));
+
         _alias = Expression.Parameter(typeof(MappedReadNode), "node");
         Validate();
     }
@@ -57,13 +70,6 @@ public class MappedMemberReadBenchmarks : IDisposable
         }
     }
 
-    /// <summary>Releases owned setup state independently of semantic cleanup validation.</summary>
-    public void Dispose()
-    {
-        Dispose(disposing: true);
-        GC.SuppressFinalize(this);
-    }
-
     /// <summary>Releases managed setup resources when disposal was explicitly requested.</summary>
     /// <param name="disposing">Whether managed state can be released.</param>
     protected virtual void Dispose(
@@ -72,6 +78,8 @@ public class MappedMemberReadBenchmarks : IDisposable
     {
         if (disposing)
         {
+            // WHY: Dispose also runs after a failed or skipped GlobalSetup, before this field is assigned.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             _model?.Dispose();
         }
     }

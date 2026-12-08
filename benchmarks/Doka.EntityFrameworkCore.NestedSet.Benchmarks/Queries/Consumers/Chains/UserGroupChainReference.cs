@@ -193,10 +193,9 @@ internal static partial class UserGroupChainReference
             Groups = step.Groups,
             Matches = step.Matches,
             OnDay = step.OnDay,
-            RoutingUserId =
-                initialRouting && step.Matches.Any(match => match.SourceOwner != MetadataOwner.SourceGroup)
-                    ? chain.SourceUserId
-                    : null,
+            RoutingUserId = initialRouting && step.Matches.Any(match => match.SourceOwner != MetadataOwner.SourceGroup)
+                ? chain.SourceUserId
+                : null,
             RoutingGroupId = initialRouting && step.Matches.Any(match => match.SourceOwner != MetadataOwner.SourceUser)
                 ? path!.InitialGroup
                 : null,
@@ -320,6 +319,10 @@ internal static partial class UserGroupChainReference
     {
         private readonly SupervisorChainRequest _request;
 
+        private int _reads;
+        private int _results;
+        private int _visits;
+
         /// <summary>Retains the same immutable budget limits as the compared application chain.</summary>
         internal ReferenceBudget(
             SupervisorChainRequest request
@@ -327,10 +330,6 @@ internal static partial class UserGroupChainReference
         {
             _request = request;
         }
-
-        private int _reads;
-        private int _results;
-        private int _visits;
 
         /// <summary>Admits a physical row before the reference buffers it.</summary>
         internal bool Read() => _reads < _request.MaxResultRows && ++_reads > 0;

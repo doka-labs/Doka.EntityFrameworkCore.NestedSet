@@ -53,8 +53,8 @@ public sealed partial class BenchmarkLauncherTests
             typeof(InsertBenchmarks),
             BenchmarkConfiguration.Create(options));
 
-        var selected = discovery.BenchmarksCases.Single(benchmark =>
-            benchmark.Descriptor.WorkloadMethod.Name == nameof(InsertBenchmarks.Root)
+        var selected = discovery.BenchmarksCases.Single(benchmark
+            => benchmark.Descriptor.WorkloadMethod.Name == nameof(InsertBenchmarks.Root)
             && HasParameters(benchmark, 40, BenchmarkShape.Deep, 4, 0));
 
         var filter = FullNameProvider.GetBenchmarkName(selected);
@@ -136,8 +136,8 @@ public sealed partial class BenchmarkLauncherTests
             typeof(InsertBenchmarks),
             BenchmarkConfiguration.Create(options));
 
-        var selected = discovery.BenchmarksCases.Single(benchmark =>
-            benchmark.Descriptor.WorkloadMethod.Name == nameof(InsertBenchmarks.Root)
+        var selected = discovery.BenchmarksCases.Single(benchmark
+            => benchmark.Descriptor.WorkloadMethod.Name == nameof(InsertBenchmarks.Root)
             && HasParameters(benchmark, 40, BenchmarkShape.Deep, 2, 3));
 
         var filter = FullNameProvider.GetBenchmarkName(selected);

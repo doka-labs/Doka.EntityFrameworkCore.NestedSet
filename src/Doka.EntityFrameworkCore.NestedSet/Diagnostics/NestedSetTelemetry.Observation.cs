@@ -100,6 +100,8 @@ internal static partial class NestedSetTelemetry
         CancellationToken cancellationToken
     )
     {
+        // WHY: The activity carries the stable lock operation name, not the name of this measuring member.
+        // ReSharper disable once ExplicitCallerInfoArgument
         using var activity = s_source.StartActivity("nestedset.lock");
         var started = Stopwatch.GetTimestamp();
         Exception? failure = null;
@@ -136,6 +138,8 @@ internal static partial class NestedSetTelemetry
         CancellationToken cancellationToken
     )
     {
+        // WHY: The activity carries the stable lock operation name, not the name of this measuring member.
+        // ReSharper disable once ExplicitCallerInfoArgument
         using var activity = s_source.StartActivity("nestedset.lock");
         var started = Stopwatch.GetTimestamp();
         Exception? failure = null;

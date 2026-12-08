@@ -215,7 +215,7 @@ internal readonly record struct DensePathNativeWork(
     {
         var loops = Number(value);
 
-        return loops != Math.Truncate(loops)
+        return !double.IsInteger(loops)
             ? throw new FormatException("The MariaDB actual loop count is not an integer.")
             : loops;
     }

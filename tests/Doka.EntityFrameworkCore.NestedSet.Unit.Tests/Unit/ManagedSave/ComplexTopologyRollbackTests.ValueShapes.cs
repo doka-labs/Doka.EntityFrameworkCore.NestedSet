@@ -1,4 +1,5 @@
 using System.Collections;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -204,8 +205,7 @@ public sealed partial class ComplexTopologyRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -247,8 +247,8 @@ public sealed partial class ComplexTopologyRollbackTests
     /// <summary>Accepts caller-owned fixed-size arrays and mutable lists through the same mapped interface.</summary>
     private sealed class CollectionPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the runtime array or list independently of EF's original collection.</summary>
 
@@ -260,8 +260,8 @@ public sealed partial class ComplexTopologyRollbackTests
     /// <summary>Contains a value-type complex reference with class-based nested collection elements.</summary>
     private sealed class StructPayload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the supported struct complex reference.</summary>
         public StructValue Data { get; set; }
@@ -270,10 +270,10 @@ public sealed partial class ComplexTopologyRollbackTests
     /// <summary>Is a complex reference value, never an unsupported value-type collection element.</summary>
     private struct StructValue
     {
-        /// <summary>Gets or sets the value-type complex scalar.</summary>
-        public string Text { get; set; }
+        /// <summary>Gets or initializes the value-type complex scalar.</summary>
+        public string Text { get; init; }
 
-        /// <summary>Gets or sets caller-owned reference storage nested inside the value-type complex.</summary>
-        public List<TopologyLeaf>? Leaves { get; set; }
+        /// <summary>Gets or initializes caller-owned reference storage nested inside the value-type complex.</summary>
+        public List<TopologyLeaf>? Leaves { get; init; }
     }
 }

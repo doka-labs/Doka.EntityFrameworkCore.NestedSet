@@ -81,13 +81,11 @@ internal static class SignalReportReference
         var pairs = nodes
             .Where(node => measurements.Any(value => value.TenantId == node.TenantId && value.NodeId == node.Id))
             .SelectMany(
-                node => nodes.Where(anchor =>
-                    EF.Property<long>(node, SignalStorage.Left) >= EF.Property<long>(anchor, SignalStorage.Left)
-                    && EF.Property<long>(node, SignalStorage.Right)
-                    <= EF.Property<long>(anchor, SignalStorage.Right)
+                node => nodes.Where(anchor
+                    => EF.Property<long>(node, SignalStorage.Left) >= EF.Property<long>(anchor, SignalStorage.Left)
+                    && EF.Property<long>(node, SignalStorage.Right) <= EF.Property<long>(anchor, SignalStorage.Right)
                     && EF.Property<long>(node, SignalStorage.Left) < EF.Property<long>(anchor, SignalStorage.Right)
-                    && EF.Property<long>(node, SignalStorage.Right)
-                    > EF.Property<long>(anchor, SignalStorage.Left)),
+                    && EF.Property<long>(node, SignalStorage.Right) > EF.Property<long>(anchor, SignalStorage.Left)),
                 (node, anchor) => new
                 {
                     Anchor = anchor,
@@ -108,8 +106,7 @@ internal static class SignalReportReference
                     value.TenantId,
                     value.NodeId,
                 },
-                (pair,
-                    value) => new
+                (pair, value) => new
                 {
                     pair.Anchor,
                     pair.Node,
@@ -128,8 +125,7 @@ internal static class SignalReportReference
                     definition.TenantId,
                     definition.Id,
                 },
-                (row,
-                    definition) => new Contribution
+                (row, definition) => new Contribution
                 {
                     Anchor = row.Anchor,
                     Node = row.Node,
@@ -140,20 +136,17 @@ internal static class SignalReportReference
 
         // WHY: An ordinary row filter or an EXISTS over visible blockers is cheaper but semantically different:
         // count every visible direct edge and compare with stored depth to reject hidden intermediate nodes.
-        contributions = contributions.Where(row => nodes.LongCount(child =>
-                EF.Property<long>(child, SignalStorage.Left) > EF.Property<long>(row.Anchor, SignalStorage.Left)
+        contributions = contributions.Where(row
+            => nodes.LongCount(child
+                => EF.Property<long>(child, SignalStorage.Left) > EF.Property<long>(row.Anchor, SignalStorage.Left)
                 && EF.Property<long>(child, SignalStorage.Left) <= EF.Property<long>(row.Node, SignalStorage.Left)
-                && EF.Property<long>(child, SignalStorage.Right)
-                >= EF.Property<long>(row.Node, SignalStorage.Right)
-                && EF.Property<long>(child, SignalStorage.Right)
-                < EF.Property<long>(row.Anchor, SignalStorage.Right)
+                && EF.Property<long>(child, SignalStorage.Right) >= EF.Property<long>(row.Node, SignalStorage.Right)
+                && EF.Property<long>(child, SignalStorage.Right) < EF.Property<long>(row.Anchor, SignalStorage.Right)
                 && nodes.Any(parent => parent.Id == EF.Property<Guid?>(child, SignalStorage.ParentId)
                     && EF.Property<int>(child, SignalStorage.Depth)
                     == (long)EF.Property<int>(parent, SignalStorage.Depth) + 1
-                    && EF.Property<long>(parent, SignalStorage.Left)
-                    < EF.Property<long>(child, SignalStorage.Left)
-                    && EF.Property<long>(parent, SignalStorage.Right)
-                    > EF.Property<long>(child, SignalStorage.Right)
+                    && EF.Property<long>(parent, SignalStorage.Left) < EF.Property<long>(child, SignalStorage.Left)
+                    && EF.Property<long>(parent, SignalStorage.Right) > EF.Property<long>(child, SignalStorage.Right)
                     && EF.Property<long>(parent, SignalStorage.Left)
                     >= EF.Property<long>(row.Anchor, SignalStorage.Left)
                     && EF.Property<long>(parent, SignalStorage.Right)
@@ -226,31 +219,25 @@ internal static class SignalReportReference
                     .OrderByDescending(candidate => EF.Property<int>(candidate, SignalStorage.Depth))
                     .Select(candidate => (Guid?)candidate.Id)
                     .FirstOrDefault()
-                && nodes.LongCount(child =>
-                    EF.Property<long>(child, SignalStorage.Left) > EF.Property<long>(owner, SignalStorage.Left)
-                    && EF.Property<long>(child, SignalStorage.Left)
-                    <= EF.Property<long>(row.Node, SignalStorage.Left)
-                    && EF.Property<long>(child, SignalStorage.Right)
-                    >= EF.Property<long>(row.Node, SignalStorage.Right)
-                    && EF.Property<long>(child, SignalStorage.Right)
-                    < EF.Property<long>(owner, SignalStorage.Right)
+                && nodes.LongCount(child
+                    => EF.Property<long>(child, SignalStorage.Left) > EF.Property<long>(owner, SignalStorage.Left)
+                    && EF.Property<long>(child, SignalStorage.Left) <= EF.Property<long>(row.Node, SignalStorage.Left)
+                    && EF.Property<long>(child, SignalStorage.Right) >= EF.Property<long>(row.Node, SignalStorage.Right)
+                    && EF.Property<long>(child, SignalStorage.Right) < EF.Property<long>(owner, SignalStorage.Right)
                     && nodes.Any(parent => parent.Id == EF.Property<Guid?>(child, SignalStorage.ParentId)
                         && EF.Property<int>(child, SignalStorage.Depth)
                         == (long)EF.Property<int>(parent, SignalStorage.Depth) + 1
-                        && EF.Property<long>(parent, SignalStorage.Left)
-                        < EF.Property<long>(child, SignalStorage.Left)
+                        && EF.Property<long>(parent, SignalStorage.Left) < EF.Property<long>(child, SignalStorage.Left)
                         && EF.Property<long>(parent, SignalStorage.Right)
                         > EF.Property<long>(child, SignalStorage.Right)
-                        && EF.Property<long>(parent, SignalStorage.Left)
-                        >= EF.Property<long>(owner, SignalStorage.Left)
+                        && EF.Property<long>(parent, SignalStorage.Left) >= EF.Property<long>(owner, SignalStorage.Left)
                         && EF.Property<long>(parent, SignalStorage.Right)
                         <= EF.Property<long>(owner, SignalStorage.Right)))
-                == (long)EF.Property<int>(row.Node, SignalStorage.Depth)
-                - EF.Property<int>(owner, SignalStorage.Depth);
+                == (long)EF.Property<int>(row.Node, SignalStorage.Depth) - EF.Property<int>(owner, SignalStorage.Depth);
 
             body = Expression.AndAlso(
                 body,
-                new ParameterReplacer(nearest.Parameters, predicate.Parameters).Visit(nearest.Body)!);
+                new ParameterReplacer(nearest.Parameters, predicate.Parameters).Visit(nearest.Body));
         }
 
         // WHY: The captured MySQL plan pulled owner EXISTS into the outer event join before its node

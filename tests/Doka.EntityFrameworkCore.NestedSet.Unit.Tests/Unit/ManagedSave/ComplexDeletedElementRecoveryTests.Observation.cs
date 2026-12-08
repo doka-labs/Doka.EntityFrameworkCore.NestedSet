@@ -8,8 +8,7 @@ public sealed partial class ComplexDeletedElementRecoveryTests
     private static Task<DeletedContext> CreateAsync(
         Payload seed,
         CancellationToken cancellationToken
-    )
-        => CreateAsync(seed, new SqliteConnection("Data Source=:memory:"), cancellationToken: cancellationToken);
+    ) => CreateAsync(seed, new SqliteConnection("Data Source=:memory:"), cancellationToken: cancellationToken);
 
     /// <summary>Owns the supplied connection until initialization transfers it to the returned context.</summary>
     /// <param name="seed">The single payload to persist before recovery begins.</param>
@@ -115,35 +114,32 @@ public sealed partial class ComplexDeletedElementRecoveryTests
     private static string Describe(
         object native,
         IComplexProperty property
-    )
-        => NestedSetComplexEntryAccess.State(native)
-            + "@"
-            + NestedSetComplexEntryAccess.Ordinal(native, false)
-            + "/"
-            + NestedSetComplexEntryAccess.Ordinal(native, true)
-            + string.Concat(
-                property
-                    .ComplexType
-                    .GetComplexProperties()
-                    .Where(nested => nested.IsCollection)
-                    .Select(nested => Lanes(native, nested)));
+    ) => NestedSetComplexEntryAccess.State(native)
+        + "@"
+        + NestedSetComplexEntryAccess.Ordinal(native, false)
+        + "/"
+        + NestedSetComplexEntryAccess.Ordinal(native, true)
+        + string.Concat(
+            property
+                .ComplexType
+                .GetComplexProperties()
+                .Where(nested => nested.IsCollection)
+                .Select(nested => Lanes(native, nested)));
 
     /// <summary>Gets a first-level original element entry through EF's public API.</summary>
     private static ComplexElementEntry Original(
         EntityEntry<Payload> entry,
         int ordinal
-    )
-        => entry
-            .ComplexCollection(nameof(Payload.Rows))
-            .GetOriginalEntry(ordinal);
+    ) => entry
+        .ComplexCollection(nameof(Payload.Rows))
+        .GetOriginalEntry(ordinal);
 
     /// <summary>Gets a second-level current element entry through EF's public API.</summary>
     private static ComplexElementEntry Current(
         EntityEntry<Payload> entry,
         int outer,
         int middle
-    )
-        => entry
-            .ComplexCollection(nameof(Payload.Rows))[outer]
-            .ComplexCollection(nameof(Outer.Middles))[middle];
+    ) => entry
+        .ComplexCollection(nameof(Payload.Rows))[outer]
+        .ComplexCollection(nameof(Outer.Middles))[middle];
 }

@@ -1,32 +1,64 @@
 <Project>
+
+  <!-- WHY: MSBuild stops at the nearest Directory.Build.props; tests must still inherit the root settings.
+       Packing and XML documentation stay disabled by the root defaults. -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup Label="Test project roles">
-    <!-- WHY: The inherited contract library also ends in .Tests, but must never acquire an executable runner. -->
-    <DokaTestApplication Condition="'$(MSBuildProjectName)' != 'Doka.EntityFrameworkCore.NestedSet.Specification.Tests'">$(MSBuildProjectName.EndsWith('.Tests'))</DokaTestApplication>
-    <DokaTestApplication Condition="'$(MSBuildProjectName)' == 'Doka.EntityFrameworkCore.NestedSet.Specification.Tests'">false</DokaTestApplication>
-    <!-- WHY: Qualification pins existing transitive dependencies without promoting them into shipping packages. -->
+  <PropertyGroup Label="Project kind">
+    <!-- WHY: Directory.Build.props is evaluated before the project file, so the project kind cannot come from
+         a property the project sets itself. Test applications end in .Tests; helper libraries such as the
+         shared specification library do not, and must not become test projects. -->
+    <DokaTestApplication>$(MSBuildProjectName.EndsWith('.Tests'))</DokaTestApplication>
+
+    <!-- WHY: Tests use the centrally reviewed versions for transitive packages as well. Never enabled in src,
+         where pinned packages would become explicit package dependencies on pack. -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
   <PropertyGroup Label="Executable test defaults" Condition="'$(DokaTestApplication)' == 'true'">
     <IsTestProject>true</IsTestProject>
-    <!-- WHY: xUnit v3 runs tests in executable projects while the VSTest adapter preserves Rider discovery. -->
     <OutputType>Exe</OutputType>
+
+    <!-- WHY: One shared testconfig.json supplies the coverage filter, attribute exclusions and format to every test
+         application; coverage still starts only with the coverlet switch. The settings sit under
+         platformOptions.Coverlet, which coverlet.MTP treats as authoritative. Given as command-line options instead,
+         coverlet also adds dynamic exclude filters for the package and library names in the test application's
+         deps.json, which can silently exclude product assemblies; under platformOptions it adds no defaults, so the
+         attribute exclusions are listed explicitly.
+         https://github.com/coverlet-coverage/coverlet/blob/v10.1.1/Documentation/Coverlet.MTP.Integration.md -->
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --config-file $(MSBuildThisFileDirectory)Shared/testconfig.json</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
-  <PropertyGroup Label="Shared specification defaults" Condition="'$(DokaTestApplication)' != 'true'">
+  <PropertyGroup Label="Test helper library defaults" Condition="'$(DokaTestApplication)' != 'true'">
     <IsTestProject>false</IsTestProject>
     <OutputType>Library</OutputType>
   </PropertyGroup>
 
-  <ItemGroup Label="Executable test tooling" Condition="'$(DokaTestApplication)' == 'true'">
+  <ItemGroup Label="Shared test tooling" Condition="'$(DokaTestApplication)' == 'true'">
+    <PackageReference Include="coverlet.MTP" PrivateAssets="all" />
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit.v3.mtp-off" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
-    <!-- WHY: Independent collections own their databases, while shared fixtures explicitly use one collection.
-         Keep xUnit's CPU-based default instead of imposing a repository-wide concurrency limit. -->
+    <PackageReference Include="xunit.v3" />
+
     <Content Include="$(MSBuildThisFileDirectory)Shared/xunit.runner.json"
              Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <ItemGroup Label="Shared test infrastructure" Condition="'$(DokaTestApplication)' == 'true'">
+    <!-- WHY: Each test application compiles the shared fixtures. Helper libraries do not, because a test
+         application referencing them would otherwise contain the same types twice. Database server code needs
+         container packages, so only database tests and database samples link Shared/Database explicitly. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/**/*.cs"
+             Exclude="$(MSBuildThisFileDirectory)Shared/Database/**"
+             Link="Infrastructure/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Database image pins">
+    <!-- WHY: docker/compose.yml is the one place that pins the database images; fixtures read the image of a
+         service from this resource instead of keeping a copy. -->
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../docker/compose.yml"
+                      LogicalName="Doka.NestedSet.DatabaseImages" Visible="false" />
+  </ItemGroup>
+
 </Project>

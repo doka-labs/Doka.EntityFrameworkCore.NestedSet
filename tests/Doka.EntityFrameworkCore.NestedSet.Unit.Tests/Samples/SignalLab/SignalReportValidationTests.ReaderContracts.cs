@@ -40,18 +40,18 @@ public sealed partial class SignalReportValidationTests
         var snapshot = SignalReportValidation.Snapshot(Request());
         var probe = new ReaderProbe();
         using var cancellation = new CancellationTokenSource();
-        Func<Task> read = aggregate
-            ? () => SignalReportValidation.CreateGridAsync(
+        Func<CancellationToken, Task> read = aggregate
+            ? token => SignalReportValidation.CreateGridAsync(
                 snapshot,
                 ReadRows(Array.Empty<SignalReportTotal>(), probe, CancellationToken.None),
-                cancellation.Token)
-            : () => SignalReportValidation.RequireCatalogAsync(
+                token)
+            : token => SignalReportValidation.RequireCatalogAsync(
                 snapshot,
                 ReadRows(Catalog(snapshot), probe, CancellationToken.None),
-                cancellation.Token);
+                token);
 
         // Act
-        await read();
+        await read(cancellation.Token);
 
         // Assert
         Assert.Equal(cancellation.Token, probe.EnumerationToken);
@@ -71,6 +71,9 @@ public sealed partial class SignalReportValidationTests
         var snapshot = SignalReportValidation.Snapshot(Request());
         var total = Total(snapshot.AnchorIds[0], snapshot.ChannelIds[0], CapturePort.Pulse, 7);
         var key = (total.AnchorId, total.ChannelId, total.Source);
+
+        // WHY: The dictionary only raises the framework's own duplicate-key error as the expected message.
+        // ReSharper disable once CollectionNeverQueried.Local
         var reference = new Dictionary<(Guid AnchorId, Guid ChannelId, CapturePort Source), byte> { [key] = 0 };
         SignalReportTotal[] rows = [total, total];
         var probe = new ReaderProbe();

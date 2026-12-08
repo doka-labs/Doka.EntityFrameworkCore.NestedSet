@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.UnchangedForeignKeyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -58,33 +59,30 @@ public sealed partial class UnchangedForeignKeyRollbackTests
     }
 
     /// <summary>Resolves the exact native entry without asking EF to detect any pending raw changes.</summary>
-    private static IUpdateEntry Update(
+    private static IUpdateEntry FindUpdate(
         DbContext context,
         object entity
-    )
-        => context
-            .GetService<IUpdateAdapterFactory>()
-            .Create()
-            .Entries
-            .Single(entry => ReferenceEquals(
-                entry.ToEntityEntry()
-                    .Entity,
-                entity));
+    ) => context
+        .GetService<IUpdateAdapterFactory>()
+        .Create()
+        .Entries
+        .Single(entry => ReferenceEquals(
+            entry.ToEntityEntry()
+                .Entity,
+            entity));
 
     /// <summary>Copies the installed native FK vector independently of current and original scalar storage.</summary>
-    private static object?[] Installed(
+    private static object?[] ReadInstalled(
         IUpdateEntry entry,
         IForeignKey key
-    )
-        => key
-            .Properties
-            .Select(entry.GetRelationshipSnapshotValue)
-            .ToArray();
+    ) => key
+        .Properties
+        .Select(entry.GetRelationshipSnapshotValue)
+        .ToArray();
 
     /// <summary>Copies only actual native inverse membership, preserving absent storage as an empty set.</summary>
     private static object[] Members(
         IUpdateEntry entry,
         INavigation navigation
-    )
-        => (entry.GetRelationshipSnapshotValue(navigation) as IEnumerable<object> ?? []).ToArray();
+    ) => (entry.GetRelationshipSnapshotValue(navigation) as IEnumerable<object> ?? []).ToArray();
 }

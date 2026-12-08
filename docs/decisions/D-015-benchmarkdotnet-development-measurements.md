@@ -1,7 +1,7 @@
 ---
 id: D-015
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -197,7 +197,7 @@ status does not qualify every optional benchmark scenario or timing observation.
   resources or artifacts. Debug diagnostics must still execute and verify the
   selected database operations without timing them.
 - Run the documented `--list flat` command in the
-  [benchmark operating guide](../../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md);
+  [benchmark operating guide](../../benchmarks/README.md);
   expect all feature methods without starting a database container.
 - Run a selected SQLite database family with `--job dry`; expect a successful
   isolated Release process, one operation per restored iteration, valid effect
@@ -275,6 +275,7 @@ by recording this decision or its run procedures.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: The owner explicitly requested complete separation of numerical allocation measurements from CI/RC acceptance, replacement of the proposed warmup-only patch, and preservation of blocking functional and lifetime controls. Updated this decision to require explicitly selected BenchmarkDotNet workloads without numeric gates; no new historical approval or hosted result is inferred.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 

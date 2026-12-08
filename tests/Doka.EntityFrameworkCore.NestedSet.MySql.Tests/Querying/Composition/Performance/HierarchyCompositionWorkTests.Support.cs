@@ -46,10 +46,7 @@ public sealed partial class HierarchyCompositionWorkTests
             row => row.Node,
             (_, parent, child) => child.Payload != "blocked");
 
-        var any = hierarchy.WhereAnyAncestorOrSelf(
-            paths,
-            row => row.Node,
-            (_, owner) => owner.Payload != "blocked");
+        var any = hierarchy.WhereAnyAncestorOrSelf(paths, row => row.Node, (_, owner) => owner.Payload != "blocked");
 
         var nearest = hierarchy.WhereNearestAncestorOrSelf(
             any,

@@ -106,9 +106,8 @@ public sealed class CompositionMappedMemberTests
             context.Model.FindEntityType("BagNodes")!.FindProperty("Left")!),
         "complex" => Select(
             context.Set<ComplexNode>(),
-            context.Model.FindEntityType(typeof(ComplexNode))!
-                .FindComplexProperty(nameof(ComplexNode.Coordinates))!.ComplexType
-                .FindProperty(nameof(Coordinates.Left))!),
+            context.Model.FindEntityType(typeof(ComplexNode))!.FindComplexProperty(nameof(ComplexNode.Coordinates))!
+                .ComplexType.FindProperty(nameof(Coordinates.Left))!),
         _ => throw new ArgumentOutOfRangeException(nameof(storage)),
     };
 
@@ -199,16 +198,18 @@ public sealed class CompositionMappedMemberTests
     /// <summary>Proves that a mapped property is translated without invoking its application getter.</summary>
     private sealed class PropertyNode
     {
+        // WHY: The model maps this exact field name with HasField, and field-keyword storage has a compiler name.
+        // ReSharper disable once ReplaceWithFieldKeyword
         private long _mappedLeft;
 
-        /// <summary>Gets or sets the ordinary row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary row identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the actual mapped member whose physical column has a different name.</summary>
+        /// <summary>Gets or initializes the actual mapped member whose physical column has a different name.</summary>
         public long MappedLeft
         {
             get => throw new InvalidOperationException($"The mapped CLR getter must not run: {_mappedLeft}.");
-            set => _mappedLeft = value;
+            init => _mappedLeft = value;
         }
 
         /// <summary>Rejects accidental lookup by conventional role name instead of the mapped member.</summary>
@@ -224,8 +225,8 @@ public sealed class CompositionMappedMemberTests
         // initialization that analyzers correctly flag; these scalar queries never construct a CLR row.
         public long StoredLeft = long.MinValue;
 
-        /// <summary>Gets or sets the ordinary row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary row identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Rejects property-name guessing for the mapped field.</summary>
         public long Left => throw new InvalidOperationException($"The field-only role-name getter must not run: {Id}.");
@@ -234,8 +235,8 @@ public sealed class CompositionMappedMemberTests
     /// <summary>Stores its boundary exclusively in EF shadow state.</summary>
     private sealed class ShadowNode
     {
-        /// <summary>Gets or sets the ordinary row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary row identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Rejects substitution of the unmapped conventional role for shadow metadata.</summary>
         public long Left => throw new InvalidOperationException($"The shadow role-name getter must not run: {Id}.");
@@ -244,16 +245,18 @@ public sealed class CompositionMappedMemberTests
     /// <summary>Maps a CLR property whose backing field and physical column both have different names.</summary>
     private sealed class BackedNode
     {
+        // WHY: The model maps this exact field name with HasField, and field-keyword storage has a compiler name.
+        // ReSharper disable once ReplaceWithFieldKeyword
         private long _value;
 
-        /// <summary>Gets or sets the ordinary row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary row identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the mapped scalar with an independently named backing field.</summary>
+        /// <summary>Gets or initializes the mapped scalar with an independently named backing field.</summary>
         public long MappedValue
         {
             get => throw new InvalidOperationException($"The property-backed getter must not run: {_value}.");
-            set => _value = value;
+            init => _value = value;
         }
 
         /// <summary>Rejects conventional role-name lookup in place of the mapped property.</summary>
@@ -263,11 +266,11 @@ public sealed class CompositionMappedMemberTests
     /// <summary>Places a scalar inside a complex mapping rather than directly on the entity.</summary>
     private sealed class ComplexNode
     {
-        /// <summary>Gets or sets the ordinary row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary row identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the containing mapped complex value.</summary>
-        public Coordinates Coordinates { get; set; } = new();
+        /// <summary>Gets or initializes the containing mapped complex value.</summary>
+        public Coordinates Coordinates { get; init; } = new();
 
         /// <summary>Rejects binding the complex leaf to an unrelated root member with the same name.</summary>
         public long Left => throw new InvalidOperationException($"The root role-name getter must not run: {Id}.");
@@ -276,6 +279,8 @@ public sealed class CompositionMappedMemberTests
     /// <summary>Provides an exact complex leaf that can only be read through SQL in these tests.</summary>
     private sealed class Coordinates
     {
+        // WHY: The model maps this exact field name with HasField, and field-keyword storage has a compiler name.
+        // ReSharper disable once ReplaceWithFieldKeyword
         private long _left;
 
         /// <summary>Gets or sets the complex boundary through EF field access.</summary>

@@ -16,9 +16,11 @@ public sealed class ShadowPropertyTests : ProviderTest, IClassFixture<ProviderFi
         // Arrange
         var options = new DbContextOptionsBuilder<ShadowPropertyContext>()
             .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                "Data Source=:memory:",
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new ShadowPropertyContext(options);

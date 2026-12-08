@@ -159,8 +159,8 @@ internal static partial class SignalReportBuilder
         };
 
         /// <summary>Projects an authorized channel identity, measurement classification and unit.</summary>
-        internal static readonly Expression<Func<SignalChannel, SignalCatalogRow>> Channel = channel =>
-            new SignalCatalogRow
+        internal static readonly Expression<Func<SignalChannel, SignalCatalogRow>> Channel = channel
+            => new SignalCatalogRow
             {
                 Kind = 1,
                 Id = channel.Id,
@@ -171,8 +171,8 @@ internal static partial class SignalReportBuilder
             };
 
         /// <summary>Projects one requested metadata field definition.</summary>
-        internal static readonly Expression<Func<TagDefinition, SignalCatalogRow>> Definition = field =>
-            new SignalCatalogRow
+        internal static readonly Expression<Func<TagDefinition, SignalCatalogRow>> Definition = field
+            => new SignalCatalogRow
             {
                 Kind = 2,
                 Id = Guid.Empty,

@@ -1,7 +1,7 @@
 ---
 id: D-014
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Shared database image pins, optional developer Compose, and test resourc
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [D-024]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -229,13 +229,14 @@ workflow and no benchmark acceptance criterion.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 - 2026-11-21: Refreshed the shared images within the authorized existing database lines: PostgreSQL 17.12 on Alpine 3.24, SQL Server 2022 CU28 on Ubuntu 22.04, and rebuilt MySQL 8.4.13/MariaDB 11.8.9 digests. Historical image evidence remains unchanged; native SQL Server x64 qualification is still required.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
 
 ### Implementation References
 
-- [Canonical image source](../../docker/database-images.Dockerfile)
+- [Canonical image source](../../docker/compose.yml)
 - [Developer Compose profiles](../../docker/compose.yml)
 - [Operating guide](../../docker/README.md)
-- [Embedded image reader](../../tests/Shared/DatabaseTestTargets.cs)
+- [Embedded image reader](../../tests/Shared/Database/DatabaseTestTargets.cs)
 - [Manifest regression contracts](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/DatabaseImageManifestTests.cs)
 - [Solution configuration](../../Doka.EntityFrameworkCore.NestedSet.slnx)
 - [Dependency updates](../../.github/dependabot.yml)

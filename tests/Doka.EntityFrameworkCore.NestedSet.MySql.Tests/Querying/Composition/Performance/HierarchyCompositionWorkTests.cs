@@ -106,7 +106,7 @@ public sealed partial class HierarchyCompositionWorkTests : ProviderTest,
 
         var expected = shape == "DenseOnPath"
             ? []
-            : Expected(firstAnchor, 10, Nodes - 9, Nodes);
+            : DeriveExpected(firstAnchor, 10, Nodes - 9, Nodes);
 
         var requiredEdges = shape == "DenseOnPath"
             ? 200L

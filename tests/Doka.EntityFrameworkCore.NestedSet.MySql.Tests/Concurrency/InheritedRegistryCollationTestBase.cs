@@ -41,8 +41,8 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
             .ForScope(firstScope)
             .InsertRootAsync(firstRoot, treeId, CancellationToken.None);
 
-        var before = (firstRoot.Scope.Value, firstRoot.Id, firstRoot.TreeId, firstRoot.ParentId,
-            firstRoot.Left, firstRoot.Right, firstRoot.Depth, firstRoot.Position, firstRoot.Name);
+        var before = (firstRoot.Scope.Value, firstRoot.Id, firstRoot.TreeId, firstRoot.ParentId, firstRoot.Left,
+            firstRoot.Right, firstRoot.Depth, firstRoot.Position, firstRoot.Name);
 
         // WHY: Remove only arrangement-owned tracking so the test isolates registry reservation parity rather
         // than the independent explicit-mutation guard for tracked hierarchy rows.
@@ -80,9 +80,9 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
 
         Assert.Equal(
             before,
-            (persistedFirst.Scope.Value, persistedFirst.Id,
-                persistedFirst.TreeId, persistedFirst.ParentId, persistedFirst.Left, persistedFirst.Right,
-                persistedFirst.Depth, persistedFirst.Position, persistedFirst.Name));
+            (persistedFirst.Scope.Value, persistedFirst.Id, persistedFirst.TreeId, persistedFirst.ParentId,
+                persistedFirst.Left, persistedFirst.Right, persistedFirst.Depth, persistedFirst.Position,
+                persistedFirst.Name));
 
         Assert.Equal(firstScope.Value, persistedFirst.Scope.Value);
         Assert.Equal(secondScope.Value, persistedSecond.Scope.Value);
@@ -153,11 +153,7 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
         Assert.Equal(new[] { firstScope.Value, secondScope.Value }, LockScopes(probe));
         Assert.Equal(
             firstState,
-            await ReadRootAsync(
-                context,
-                firstScope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await ReadRootAsync(context, firstScope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             secondState,
@@ -169,10 +165,7 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
 
         Assert.Equal(
             2,
-            await RegistryCountAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistryCountAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.Null(context.Database.CurrentTransaction);
@@ -237,20 +230,20 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
 
     /// <summary>Preserves every hierarchy and payload value, including untouched detached input Scope.</summary>
     private static RootState Snapshot(
-            BroadScopeNode root
-        )
+        BroadScopeNode root
+    ) => new(
 
         // WHY: The facade assigns Scope during insertion; a rejected detached input must retain its original null.
-        => new(
-            root.Scope?.Value,
-            root.Id,
-            root.TreeId,
-            root.ParentId,
-            root.Left,
-            root.Right,
-            root.Depth,
-            root.Position,
-            root.Name);
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
+        root.Scope?.Value,
+        root.Id,
+        root.TreeId,
+        root.ParentId,
+        root.Left,
+        root.Right,
+        root.Depth,
+        root.Position,
+        root.Name);
 
     /// <summary>Captures exact root values independently of broad domain Scope equality.</summary>
     /// <param name="Scope">The exact stored Scope text, or null on an untouched detached input.</param>
@@ -262,6 +255,9 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
     /// <param name="Depth">The ancestor count.</param>
     /// <param name="Position">The sibling position.</param>
     /// <param name="Name">The unchanged payload value.</param>
+
+    // WHY: Assertions compare complete root snapshots through the record's value equality.
+    // ReSharper disable NotAccessedPositionalProperty.Local
     private readonly record struct RootState(
         string? Scope,
         int Id,
@@ -273,4 +269,6 @@ public abstract partial class InheritedRegistryCollationTestBase : ProviderTest
         long Position,
         string Name
     );
+
+    // ReSharper restore NotAccessedPositionalProperty.Local
 }

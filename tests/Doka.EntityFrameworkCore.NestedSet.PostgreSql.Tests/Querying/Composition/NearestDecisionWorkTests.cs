@@ -40,6 +40,7 @@ public sealed class NearestDecisionWorkTests : ProviderTest,
             cancellationToken: TestContext.Current.CancellationToken,
             deep: false,
             corrupt: false);
+
         int[] anchors = [1, 10, 100, 1_000];
 
         // Act

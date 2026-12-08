@@ -9,7 +9,12 @@ internal static class NestedSetNativePointRange<TValue>
     /// <param name="point">The source-derived point using the column's mapping.</param>
     /// <returns>The database comparison result after translation.</returns>
     internal static bool Contains(
+
+        // WHY: The relational plugin translates this marker from its call; the operands exist only in SQL.
+        // ReSharper disable once UnusedParameter.Global
         TValue value,
+
+        // ReSharper disable once UnusedParameter.Global
         TValue point
     ) => throw new InvalidOperationException("Native point ranges are supported only in translated queries.");
 }

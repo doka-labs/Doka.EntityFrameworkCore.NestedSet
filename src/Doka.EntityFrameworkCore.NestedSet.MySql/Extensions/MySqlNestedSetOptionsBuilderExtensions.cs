@@ -11,7 +11,9 @@ public static class MySqlNestedSetOptionsBuilderExtensions
     /// Enables the hierarchy engine through the selected native provider builder.
     /// </summary>
     /// <param name="optionsBuilder">The native provider options builder being configured.</param>
-    extension(MySqlDbContextOptionsBuilder optionsBuilder)
+    extension(
+        MySqlDbContextOptionsBuilder optionsBuilder
+    )
     {
         /// <summary>Registers the common hierarchy engine and its matching MySql adapter.</summary>
         /// <returns>The same native provider builder for further configuration.</returns>

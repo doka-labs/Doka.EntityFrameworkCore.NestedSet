@@ -21,8 +21,7 @@ public sealed partial class CompositionBindingExpressionTests
         var options = Options(connection);
         await using var services = Services(options.Options);
         await using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         await SeedBindingsAsync(context, cancellationToken: TestContext.Current.CancellationToken);
@@ -59,16 +58,15 @@ public sealed partial class CompositionBindingExpressionTests
 
         Assert.Equal(
             1,
-            WhereCalls(
+            CountWhereCalls(
                 BoundRoot(original)
                     .Expression));
 
         Assert.Equal(
             1,
-            WhereCalls(
+            CountWhereCalls(
                 Assert
-                    .IsAssignableFrom<MethodCallExpression>(
-                        rebound.OrderedNodes.Expression)
+                    .IsAssignableFrom<MethodCallExpression>(rebound.OrderedNodes.Expression)
                     .Arguments[0]));
 
         Assert.Empty(context.ChangeTracker.Entries());
@@ -89,8 +87,7 @@ public sealed partial class CompositionBindingExpressionTests
         var options = Options(connection);
         await using var services = Services(options.Options);
         await using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         await SeedBindingsAsync(context, cancellationToken: TestContext.Current.CancellationToken);
@@ -128,7 +125,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         Assert.Equal(
             1,
-            WhereCalls(
+            CountWhereCalls(
                 BoundRoot(rebound)
                     .Expression));
 

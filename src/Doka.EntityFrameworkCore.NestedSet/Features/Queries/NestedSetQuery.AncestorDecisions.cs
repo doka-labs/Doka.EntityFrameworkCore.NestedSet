@@ -130,8 +130,8 @@ internal sealed partial class NestedSetQuery<TEntity>
         var path = Expression.Equal(PathEdgeEvidence(owner, lower, row, edgeAllowed: null), distance);
         var decision = Expression.Condition(
             NestedSetQueryExpressions.Inline(predicate, row, owner),
-            Expression.Condition(path, s_oneEdge, s_zeroDistance),
-            s_zeroDistance);
+            Expression.Condition(path, NestedSetQueryTemplates.OneEdge, NestedSetQueryTemplates.ZeroDistance),
+            NestedSetQueryTemplates.ZeroDistance);
 
         // WHY: Candidate selection stays in WHERE and value/path stay in SELECT before FirstOrDefault.
         // A rejected nearest candidate yields zero without searching farther; an absent candidate also
@@ -141,7 +141,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             candidates,
             Expression.Quote(Expression.Lambda<Func<TEntity, long>>(decision, owner)));
 
-        return Expression.Call(s_firstDecision, decisions);
+        return Expression.Call(NestedSetQueryTemplates.FirstDecision, decisions);
     }
 
     /// <summary>Selects the nearest candidate before applying its value and complete-path conditions.</summary>

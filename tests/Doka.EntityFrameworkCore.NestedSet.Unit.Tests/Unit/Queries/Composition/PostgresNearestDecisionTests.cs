@@ -18,13 +18,11 @@ public sealed class PostgresNearestDecisionTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>("PostgreSql"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>("PostgreSql")).AddInterceptors(boundary);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var hierarchy = context
@@ -49,6 +47,9 @@ public sealed class PostgresNearestDecisionTests
                 rows,
                 row => row.Node,
                 (row, owner) => owner.Candidate
+
+                    // WHY: The query expression is translated in this test before the captured context is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     && context
                         .Set<CompositionNode>()
                         .Any(other => other.ParentId == owner.Id),
@@ -80,9 +81,9 @@ public sealed class PostgresNearestDecisionTests
         // Arrange
         const int nodes = 100_000;
         const string plan = """
-                            [{"Plan":{"Node Type":"Aggregate","Actual Rows":1,"Actual Loops":1,
-                                "Plans":[{"Node Type":"Materialize","Actual Rows":50000,"Actual Loops":100000}]}}]
-                            """;
+            [{"Plan":{"Node Type":"Aggregate","Actual Rows":1,"Actual Loops":1,
+                "Plans":[{"Node Type":"Materialize","Actual Rows":50000,"Actual Loops":100000}]}}]
+            """;
 
         var budget = CompositionPlanWorkBudget.ForPairs(nodes, anchors: 1, facts: nodes, contributions: nodes);
 

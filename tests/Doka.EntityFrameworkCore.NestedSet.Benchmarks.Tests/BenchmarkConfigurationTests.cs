@@ -175,9 +175,7 @@ public sealed class BenchmarkConfigurationTests
 
         // Act
         var (isSuccess, config, _) = ConfigParser.Parse(arguments, NullLogger.Instance, configuration);
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(
-            type,
-            ManualConfig.Union(configuration, config));
+        using var discovery = BenchmarkConverter.TypeToBenchmarks(type, ManualConfig.Union(configuration, config));
 
         // Assert
         Assert.True(isSuccess);
@@ -221,9 +219,7 @@ public sealed class BenchmarkConfigurationTests
             : ["--minIterationCount", "20", "--maxIterationCount", "10"];
 
         var (isSuccess, config, _) = ConfigParser.Parse(arguments, NullLogger.Instance, configuration);
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(
-            type,
-            ManualConfig.Union(configuration, config));
+        using var discovery = BenchmarkConverter.TypeToBenchmarks(type, ManualConfig.Union(configuration, config));
 
         var validation = new ValidationParameters(discovery.BenchmarksCases, discovery.Config);
         var maximum = warmup

@@ -169,9 +169,7 @@ public sealed class CompositionConsumerAdapterTests
                 if (observed.tree)
                 {
                     Assert.Equal(typeof(Guid), observed.ProviderClrType);
-                    Assert.Equal(
-                        new object[] { CompositionConsumerModel.Tree, Guid.Empty, otherTree },
-                        observed.encoded);
+                    Assert.Equal<object?>([CompositionConsumerModel.Tree, Guid.Empty, otherTree], observed.encoded);
                 }
                 else
                 {

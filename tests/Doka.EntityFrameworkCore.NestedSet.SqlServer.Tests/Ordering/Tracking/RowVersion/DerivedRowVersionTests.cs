@@ -171,6 +171,7 @@ public sealed partial class DerivedRowVersionTests : ProviderTest,
         await using var context = await _fixture.ResetAsync(
             cancellationToken: TestContext.Current.CancellationToken,
             interceptor: null);
+
         var tracked = await SeedAsync(context, cancellationToken: TestContext.Current.CancellationToken);
         var leaf = Assert.IsType<DerivedVersionTokenNode>(tracked.Single(node => node.Id == 4));
         var original = leaf.Version.ToArray();
@@ -222,6 +223,7 @@ public sealed partial class DerivedRowVersionTests : ProviderTest,
         await using var context = await _fixture.ResetAsync(
             cancellationToken: TestContext.Current.CancellationToken,
             interceptor: null);
+
         var hierarchy = context
             .NestedSet<DerivedVersionBaseNode>()
             .ForScope(1);
@@ -314,8 +316,8 @@ public sealed partial class DerivedRowVersionTests : ProviderTest,
             .ToArrayAsync(cancellationToken);
 
         return rows
-            .Select(node =>
-                $"{node.Id}/{node.ParentId}/{node.TreeId}/{node.Left}/{node.Right}/{node.Depth}/{node.Position}"
+            .Select(node
+                => $"{node.Id}/{node.ParentId}/{node.TreeId}/{node.Left}/{node.Right}/{node.Depth}/{node.Position}"
                 + $"/{node.Name}/{node.Payload}/"
                 + (node is DerivedVersionTokenNode versioned
                     ? Convert.ToHexString(versioned.Version)

@@ -41,8 +41,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var holder = new QueryHolder(context.Set<SelectionFact>());
@@ -50,9 +49,7 @@ public sealed partial class CompositionAncestorIndexTests
         var selection = shape switch
         {
             "plain" => (Expression<Func<CompositionNode, bool>>)(node => node.Id > 0),
-            "facts" => FactSelection(
-                context.Set<SelectionFact>(),
-                (node, fact) => fact.NodeId == node.Id),
+            "facts" => FactSelection(context.Set<SelectionFact>(), (node, fact) => fact.NodeId == node.Id),
             "inherited-facts" => FactSelection(
                 context.Set<DerivedSelectionFact>(),
                 (node, fact) => fact.NodeId == node.Id),
@@ -64,15 +61,13 @@ public sealed partial class CompositionAncestorIndexTests
             "scalar-property" => FactSelection(
                 context.Set<SelectionFact>(),
                 (node, fact) => EF.Property<int>(fact, nameof(SelectionFact.NodeId)) == node.Id),
-            "hierarchy" => FactSelection(
-                context.Set<CompositionNode>(),
-                (node, other) => other.Id == node.Id),
-            "navigation" => FactSelection(
-                context.Set<SelectionFact>(),
-                (node, fact) => fact.Node!.Id == node.Id),
+            "hierarchy" => FactSelection(context.Set<CompositionNode>(), (node, other) => other.Id == node.Id),
+            "navigation" => FactSelection(context.Set<SelectionFact>(), (node, fact) => fact.Node!.Id == node.Id),
             "navigation-property" => FactSelection(
                 context.Set<SelectionFact>(),
-                (node, fact) => EF.Property<CompositionNode>(fact, nameof(SelectionFact.Node))!.Id == node.Id),
+                (node, fact) => EF.Property<CompositionNode>(fact, nameof(SelectionFact.Node))
+                        .Id
+                    == node.Id),
             "named-filter" => FactSelection(
                 context.Set<HierarchyFilteredFact>(),
                 (node, fact) => fact.NodeId == node.Id),
@@ -135,14 +130,12 @@ public sealed partial class CompositionAncestorIndexTests
         var options = new DbContextOptionsBuilder<IndexCompositionContext>(
                 ModelCompatibilityDatabase.Options<IndexCompositionContext>(
                     engine,
-                    "Server=127.0.0.1;Database=fact_selection;User ID=unused;Pooling=false"))
-            .AddInterceptors(io)
+                    "Server=127.0.0.1;Database=fact_selection;User ID=unused;Pooling=false")).AddInterceptors(io)
             .Options;
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -254,33 +247,33 @@ public sealed partial class CompositionAncestorIndexTests
     /// <summary>Provides an ordinary scalar-filtered fact root with an optional hierarchy navigation.</summary>
     private class SelectionFact
     {
-        /// <summary>Gets or sets the independent fact identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the independent fact identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the tenant shared with the referenced node.</summary>
-        public Guid Scope { get; set; }
+        /// <summary>Gets or initializes the tenant shared with the referenced node.</summary>
+        public Guid Scope { get; init; }
 
-        /// <summary>Gets or sets the measured node key.</summary>
-        public int NodeId { get; set; }
+        /// <summary>Gets or initializes the measured node key.</summary>
+        public int NodeId { get; init; }
 
-        /// <summary>Gets or sets the scalar application filter.</summary>
-        public bool Visible { get; set; }
+        /// <summary>Gets or initializes the scalar application filter.</summary>
+        public bool Visible { get; init; }
 
-        /// <summary>Gets or sets a navigation that must retain hierarchy-dependent routing.</summary>
-        public CompositionNode? Node { get; set; }
+        /// <summary>Gets or initializes a navigation that must retain hierarchy-dependent routing.</summary>
+        public CompositionNode? Node { get; init; }
     }
 
     /// <summary>Hides a hierarchy dependency in the second named EF filter.</summary>
     private class HierarchyFilteredFact
     {
-        /// <summary>Gets or sets the independent fact identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the independent fact identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the node selected by the hidden relational filter.</summary>
-        public int NodeId { get; set; }
+        /// <summary>Gets or initializes the node selected by the hidden relational filter.</summary>
+        public int NodeId { get; init; }
 
-        /// <summary>Gets or sets the harmless first named filter value.</summary>
-        public bool Visible { get; set; }
+        /// <summary>Gets or initializes the harmless first named filter value.</summary>
+        public bool Visible { get; init; }
     }
 
     /// <summary>Retains an inherited ordinary fact filter without introducing a hierarchy dependency.</summary>
@@ -292,6 +285,12 @@ public sealed partial class CompositionAncestorIndexTests
     /// <summary>Proves conservative inspection never calls application query getters.</summary>
     private sealed class QueryHolder
     {
+        /// <summary>Retains an opaque captured query without exposing its expression as owned syntax.</summary>
+        public readonly IQueryable<SelectionFact> Field;
+
+        /// <summary>Hides a captured query behind a non-query declared type.</summary>
+        public readonly object Untyped;
+
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public QueryHolder(
             IQueryable<SelectionFact> query
@@ -300,12 +299,6 @@ public sealed partial class CompositionAncestorIndexTests
             Field = query;
             Untyped = query;
         }
-
-        /// <summary>Retains an opaque captured query without exposing its expression as owned syntax.</summary>
-        public readonly IQueryable<SelectionFact> Field;
-
-        /// <summary>Hides a captured query behind a non-query declared type.</summary>
-        public readonly object Untyped;
 
         /// <summary>Gets the number of application getter invocations.</summary>
         public int GetterCalls { get; private set; }

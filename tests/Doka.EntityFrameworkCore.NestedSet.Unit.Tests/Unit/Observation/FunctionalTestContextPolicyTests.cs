@@ -65,23 +65,31 @@ public sealed class FunctionalTestContextPolicyTests
         // Act
         FunctionalTestContextPolicy.ConfigureOptions(builder);
         var clone = new DbContextOptionsBuilder<TreeContext>(builder.Options).Options;
+
         // WHY: GUID-format variants belong to this option-copy test, not EF's process-global provider cache.
         using var services = OwnedModelTestServices<TreeContext>.Create(clone);
         using var context = new TreeContext(services.Options);
-        var mapping = context.Model.FindEntityType(typeof(TreeNode))!
-            .FindProperty(nameof(TreeNode.TreeId))!
+        var mapping = context.Model.FindEntityType(typeof(TreeNode))!.FindProperty(nameof(TreeNode.TreeId))!
             .GetRelationalTypeMapping();
 
         // Assert
         var core = Assert.IsType<CoreOptionsExtension>(services.Options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Equal("char(36)", mapping.StoreType);
         Assert.Equal(0, context.Database.GetCommandTimeout());
-        Assert.Equal(17, RelationalOptionsExtension.Extract(original).CommandTimeout);
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            17,
+            RelationalOptionsExtension.Extract(original)
+                .CommandTimeout);
+
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>A missing relational provider is rejected rather than creating unusable provider options.</summary>
@@ -130,19 +138,31 @@ public sealed class FunctionalTestContextPolicyTests
             case "PostgreSql":
                 builder.UseNpgsql(
                     "Host=localhost;Database=functional_options",
-                    provider => provider.CommandTimeout(17).MaxBatchSize(29).UseRelationalNulls().UseNestedSets());
+                    provider => provider
+                        .CommandTimeout(17)
+                        .MaxBatchSize(29)
+                        .UseRelationalNulls()
+                        .UseNestedSets());
 
                 break;
             case "SqlServer":
                 builder.UseSqlServer(
                     "Server=localhost;Database=functional_options",
-                    provider => provider.CommandTimeout(17).MaxBatchSize(29).UseRelationalNulls().UseNestedSets());
+                    provider => provider
+                        .CommandTimeout(17)
+                        .MaxBatchSize(29)
+                        .UseRelationalNulls()
+                        .UseNestedSets());
 
                 break;
             case "Sqlite":
                 builder.UseSqlite(
                     "Data Source=:memory:",
-                    provider => provider.CommandTimeout(17).MaxBatchSize(29).UseRelationalNulls().UseNestedSets());
+                    provider => provider
+                        .CommandTimeout(17)
+                        .MaxBatchSize(29)
+                        .UseRelationalNulls()
+                        .UseNestedSets());
 
                 break;
             default:

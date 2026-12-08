@@ -109,7 +109,9 @@ internal abstract class NestedSetSaveGroup
         internal Lock Gate { get; } = new();
 
         /// <summary>Stores closed generic factories guarded by the model-owned gate.</summary>
-        internal Dictionary<IEntityType, Func<DbContext, IEntityType, EntityEntry[], NestedSetSaveGroup>>
-            Factories { get; } = new();
+        internal Dictionary<IEntityType, Func<DbContext, IEntityType, EntityEntry[], NestedSetSaveGroup>> Factories
+        {
+            get;
+        } = new();
     }
 }

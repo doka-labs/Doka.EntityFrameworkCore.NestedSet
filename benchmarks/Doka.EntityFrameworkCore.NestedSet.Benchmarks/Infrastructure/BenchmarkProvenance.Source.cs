@@ -151,7 +151,8 @@ public static partial class BenchmarkProvenance
             start.ArgumentList.Add(argument);
         }
 
-        using var process = new Process { StartInfo = start };
+        using var process = new Process();
+        process.StartInfo = start;
 
         return await RunProcessAsync(process, cancellationToken);
     }

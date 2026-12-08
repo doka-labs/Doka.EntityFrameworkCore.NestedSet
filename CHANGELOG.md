@@ -1,14 +1,42 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version policy,
-including documented exceptions to Semantic Versioning, is defined in
-[Release governance](docs/release-governance.md#version-policy).
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the rules in [Versioning](VERSIONING.md).
 
-## 10.4.0 (2026-11-21)
+## [Unreleased]
+
+## [10.4.1] - 2026-12-08
+
+### Changed
+
+- `Doka.EntityFrameworkCore.NestedSet` requires `Microsoft.EntityFrameworkCore`
+  and `Microsoft.EntityFrameworkCore.Relational` `[10.0.15,11.0.0)` instead of
+  `[10.0.12,11.0.0)`; update a direct EF Core reference of the application into
+  that range, see the
+  [upgrade notes](docs/guides/upgrading.md#upgrade-from-1040-to-1041).
+- `Doka.EntityFrameworkCore.NestedSet.MySql` requires
+  `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` instead of
+  `[10.7.0,10.8.0)`.
+- `Doka.EntityFrameworkCore.NestedSet.Postgres` requires
+  `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` instead of
+  `[10.0.3,11.0.0)`.
+- `Doka.EntityFrameworkCore.NestedSet.Sqlite` and
+  `Doka.EntityFrameworkCore.NestedSet.SqlServer` require their EF Core provider
+  `[10.0.15,11.0.0)` instead of `[10.0.13,11.0.0)`, and the SQL Server adapter
+  requires `System.Security.Cryptography.Pkcs` from 10.0.15 instead of 9.0.21.
+- The optional SafeMigrations integration is tested against
+  `Doka.EntityFrameworkCore.SafeMigrations` 10.7.4 and its four adapters.
+- The supported database lines are tested against MySQL 8.4.13, MariaDB
+  11.8.10 and 12.3.4, PostgreSQL 17.12 and SQL Server 2022; MariaDB 12.3 is new
+  in the matrix.
+- Each package shows its own README and icon on nuget.org, with its features,
+  its compatibility, installation, a first hierarchy and examples; the project
+  link leads to the documentation site and the release notes to the GitHub
+  release of the version.
+
+## [10.4.0] - 2026-11-21
 
 Stable maintenance update for all six packages on .NET 10 and EF Core 10.
-See the [compatible upgrade](docs/upgrading-provider-packages.md#upgrade-from-1030-to-1040).
+See the [compatible upgrade](docs/guides/upgrading.md#upgrade-from-1030-to-1040).
 
 ### Changed
 
@@ -47,7 +75,7 @@ See the [compatible upgrade](docs/upgrading-provider-packages.md#upgrade-from-10
 - Keep the chain benchmark's independent person reduction valid on MariaDB
   without buffering candidate fan-in or changing ambiguity and result budgets.
 
-## 10.3.0 (2026-11-06)
+## [10.3.0] - 2026-11-06
 
 Stable contract for all six packages on .NET 10 and EF Core 10. Update all
 selected adapters and the common EF package together.
@@ -59,7 +87,7 @@ selected adapters and the common EF package together.
   `[10.6.4,10.7.0)` while preserving the EF and database LTS lines.
 - Require explicit `CancellationToken` arguments on owned asynchronous
   operations and helpers. This is source-breaking for calls that omitted them;
-  see the [upgrade guide](docs/upgrading-provider-packages.md#upgrade-from-1020-to-1030).
+  see the [upgrade guide](docs/guides/upgrading.md#upgrade-from-1020-to-1030).
 
 ### Fixed
 
@@ -79,13 +107,13 @@ selected adapters and the common EF package together.
   discover it. Preserve signature verification and exact asset inventories;
   published releases retain their original assets and tagged verification guide.
 
-## 10.2.0 (2026-11-03)
+## [10.2.0] - 2026-11-03
 
 Stable contract for all six packages on .NET 10 and EF Core 10. This additive
 release preserves the provider-callback registration introduced in `10.1.0`.
 Update selected adapters and the common EF package together. Existing mappings
 need no migration unless an application opts into an explicit registry name.
-See the [upgrade guide](docs/upgrading-provider-packages.md#upgrade-from-1010-to-1020).
+See the [upgrade guide](docs/guides/upgrading.md#upgrade-from-1010-to-1020).
 
 ### Added
 
@@ -197,11 +225,11 @@ See the [upgrade guide](docs/upgrading-provider-packages.md#upgrade-from-1010-to
   recursion for empty nested metadata. Preserve the general divergent-lane
   protocol and unchanged complete capture/recovery allocation ceilings.
 
-## 10.1.0 (2026-10-29)
+## [10.1.0] - 2026-10-29
 
 Stable contract for all six NestedSet packages on .NET 10 and EF Core 10.
 The provider-package and registration transition below is explicitly breaking;
-follow the [upgrade guide](docs/upgrading-provider-packages.md) when updating
+follow the [upgrade guide](docs/guides/upgrading.md) when updating
 from `10.0.0`. The shipped API baselines record the `10.1.0` contract, while SDK
 package validation retains the published `10.0.0` compatibility baseline and
 the narrowly approved registration-removal exception.
@@ -244,7 +272,7 @@ the narrowly approved registration-removal exception.
 - **Breaking:** install the selected NestedSet adapter and register
   `UseNestedSets()` inside its native provider callback. Remove the former
   `DbContextOptionsBuilder.UseNestedSets()` calls. Model mappings and public
-  hierarchy operations stay common. See the [upgrade guide](docs/upgrading-provider-packages.md)
+  hierarchy operations stay common. See the [upgrade guide](docs/guides/upgrading.md)
   and [D-020](docs/decisions/D-020-provider-owned-runtime-packages.md).
 - Bind each adapter to the exact common EF package version it was built with.
   Update NestedSet adapters together; their private integration contract is not
@@ -257,7 +285,7 @@ the narrowly approved registration-removal exception.
   10.6.1 and EF Core 10.0.14. Preserve shipping
   EF compatibility ranges and database LTS lines. The newer local adapter
   contract, dated local evidence and fresh published-graph qualification are explicit in the
-  [qualification boundary](docs/qualification/provider-migrations.md).
+  [qualification boundary](docs/support-and-qualification.md#evidence-boundaries).
 - Refresh the existing MySQL 8.4.13 and MariaDB 11.8.9 image digests from their
   official registries. Pin CodeQL SARIF uploader 4.39.1 to its release commit
   rather than the annotated tag object. Retain dated runtime evidence separately
@@ -315,7 +343,7 @@ the narrowly approved registration-removal exception.
 - Separate instrumented plan replay from ordinary query deadlines, reject
   interrupted MySQL plans, and retain failed deep-query SQL and estimated plans.
   Result, allocation and native-work assertions remain unchanged. See the
-  [CI correction evidence](docs/qualification/query-composition.md#ci-correction-qualification-2026-10-28)
+  [CI correction evidence](docs/support-and-qualification.md#evidence-boundaries)
   for executed checks and remaining native-platform limits.
 - Bound eligible strict ancestor owners by a shared selected source and the
   existing structural index, without requiring generated ancestor schema.
@@ -337,13 +365,41 @@ the narrowly approved registration-removal exception.
 - Preserve overflow-safe nonleaf classification at `Int64.MaxValue`, including
   representable malformed split intervals, without changing mutation arithmetic.
 
-## 10.0.0 (2026-10-09)
+## [10.0.0] - 2026-10-09
 
 First stable contract for `Doka.NestedSet` and
 `Doka.EntityFrameworkCore.NestedSet`, targeting .NET 10 and EF Core 10.
 It includes the hierarchy, query, mutation, ordering, bulk-import, maintenance,
 and diagnostics APIs introduced in `10.0.0-rc.1`, with the corrections below.
 Both packages share the same stable version and reviewed API contract.
+
+### Added
+
+- Add FsCheck properties for Int64 bounds, complete tree identity, generated
+  bulk geometry and sibling ordering, and malformed-import rejection. Keep
+  shrinkable input and replay evidence in the existing unit test projects.
+- Review the two native Microsoft license files used by optional SQL Server
+  qualification through targeted Dependency Review exceptions, restricted to
+  SNI.runtime 6.0.2 and NativeInterop 0.20.6 by the inline version check.
+- Add optional SQL Server SafeMigrations 10.4.9 consumer integration for `dbo`
+  and explicit schemas, generated tooling registration, index apply/replay and
+  drift rejection, and CHECK creation, trust, and data-proof boundaries. Verify
+  generated Int32-to-Int64 upgrades and valid populated integer CHECKs, reject
+  invalid rows with complete upgrade rollback, and preserve Int64 schemas on
+  refused narrowing even when rows fit Int32. Ordinary EF migrations and shipping
+  dependencies remain unchanged.
+- Add real relational capacity cases for ten million stored nodes, one million
+  direct children, Depth 100,000, million-node import/rebuild memory and late
+  rollback, plus 64 independent-tree and hot-tree writers.
+
+### Changed
+
+- Establish the reviewed public API contract in both shipped baselines and use
+  `10.0.0` as the shared package version without a prerelease suffix.
+- Upgrade optional SafeMigrations qualification adapters from 10.4.5 to
+  10.4.9. Verify PostgreSQL's canonical Parent and TreeId null-filter indexes
+  through creation, preflight, replay, catalog comparison, and drift rejection
+  without changing the regression expectations or ordinary migration path.
 
 ### Fixed
 
@@ -396,57 +452,12 @@ Both packages share the same stable version and reviewed API contract.
   Keep cross-tree reference/key rejection before database work and release its
   validation indexes before entering the asynchronous mutation boundary.
 
-### Changed
-
-- Establish the reviewed public API contract in both shipped baselines and use
-  `10.0.0` as the shared package version without a prerelease suffix.
-- Upgrade optional SafeMigrations qualification adapters from 10.4.5 to
-  10.4.9. Verify PostgreSQL's canonical Parent and TreeId null-filter indexes
-  through creation, preflight, replay, catalog comparison, and drift rejection
-  without changing the regression expectations or ordinary migration path.
-
-### Added
-
-- Add FsCheck properties for Int64 bounds, complete tree identity, generated
-  bulk geometry and sibling ordering, and malformed-import rejection. Keep
-  shrinkable input and replay evidence in the existing unit test projects.
-- Review the two native Microsoft license files used by optional SQL Server
-  qualification through targeted Dependency Review exceptions, restricted to
-  SNI.runtime 6.0.2 and NativeInterop 0.20.6 by the inline version check.
-
-- Add optional SQL Server SafeMigrations 10.4.9 consumer integration for `dbo`
-  and explicit schemas, generated tooling registration, index apply/replay and
-  drift rejection, and CHECK creation, trust, and data-proof boundaries. Verify
-  generated Int32-to-Int64 upgrades and valid populated integer CHECKs, reject
-  invalid rows with complete upgrade rollback, and preserve Int64 schemas on
-  refused narrowing even when rows fit Int32. Ordinary EF migrations and shipping
-  dependencies remain unchanged.
-- Add real relational capacity cases for ten million stored nodes, one million
-  direct children, Depth 100,000, million-node import/rebuild memory and late
-  rollback, plus 64 independent-tree and hot-tree writers.
-
-## 10.0.0-rc.1 (2026-10-01)
+## [10.0.0-rc.1] - 2026-10-01
 
 First release candidate of `Doka.NestedSet` and
 `Doka.EntityFrameworkCore.NestedSet` for .NET 10 and EF Core 10. This prerelease
 precedes the initial stable `10.0.0`; no stable compatibility baseline has been
 published yet.
-
-### Changes from development builds
-
-- Hierarchy insertion and deletion require the `NestedSet<TEntity>` facade;
-  direct `DbSet<TEntity>.Add` and `Remove` do not coordinate bounds, registry
-  state, or tree locks and are rejected by the save guard.
-- Context options must call `UseNestedSets()` to install the model conventions,
-  provider capabilities, save guard, and persistence boundary. Mapping alone is
-  not sufficient. A provider-specific `IDatabase` service is rejected.
-- Registry table names now derive from physical hierarchy identifiers instead
-  of the CLR entity name. Existing development databases using the earlier
-  naming rule need a data-preserving registry table rename; see
-  [migration guidance](docs/migrations.md).
-- SQL Server caller transactions with `XACT_ABORT ON` now fail before a
-  hierarchy write with `InvalidTransaction`. Use `SET XACT_ABORT OFF` when the
-  library must preserve earlier caller work through a savepoint.
 
 ### Added
 
@@ -479,9 +490,41 @@ published yet.
   PostgreSQL, and SQLite without making SafeMigrations a runtime prerequisite.
 - Add runnable hierarchy, aggregation, and tenant user-group samples, including role and
   privilege relationships owned by the application.
+- Add locked dependency graphs, warning-free Release builds, public API
+  baselines, XML documentation, exact package/symbol inspection, isolated
+  package consumers, and per-package SPDX 2.2 SBOM validation using the
+  standalone Microsoft binary.
+- Add full-SHA-pinned CI, dependency review, Scorecard, and release-candidate
+  workflows with signed provenance, signed SBOM attestations, protected
+  short-lived NuGet authentication, repository-signature verification, public
+  package/symbol readback, and immutable GitHub release reconciliation.
+- Add digest-pinned MySQL 8.4, MariaDB 11.8, PostgreSQL 17, and SQL Server 2025
+  test images plus Dependabot updates for SDK, images, packages, and actions.
+- Add task-oriented product, configuration, ordering, migration, transaction,
+  diagnostics, performance, deployment, security, and release documentation.
+- Add a Doka MADR Enterprise Profile 1.0 decision corpus based on MADR 4.0,
+  deterministic validation/indexing, release governance, threat model,
+  assurance case, OpenSSF evidence mapping, and hosted-settings runbook.
+- Prepare the 10.0.0-rc.1 public API declarations in the unshipped baselines and
+  complete Passing evidence for OpenSSF project 15143, including
+  secure-development guidance and measured branch coverage. The badge remains
+  a self-assessment, not a certification.
 
-### Performance and reliability
+### Changed
 
+- Hierarchy insertion and deletion require the `NestedSet<TEntity>` facade;
+  direct `DbSet<TEntity>.Add` and `Remove` do not coordinate bounds, registry
+  state, or tree locks and are rejected by the save guard.
+- Context options must call `UseNestedSets()` to install the model conventions,
+  provider capabilities, save guard, and persistence boundary. Mapping alone is
+  not sufficient. A provider-specific `IDatabase` service is rejected.
+- Registry table names now derive from physical hierarchy identifiers instead
+  of the CLR entity name. Existing development databases using the earlier
+  naming rule need a data-preserving registry table rename; see
+  [migration guidance](docs/guides/migrations.md).
+- SQL Server caller transactions with `XACT_ABORT ON` now fail before a
+  hierarchy write with `InvalidTransaction`. Use `SET XACT_ABORT OFF` when the
+  library must preserve earlier caller work through a savepoint.
 - Use set-based scoped range updates, bounded structural projections, cached
   model metadata, iterative traversal, changed-interval refresh, and bounded
   rebuild batches.
@@ -513,27 +556,11 @@ published yet.
 - Keep local benchmark timing and allocation observations outside CI and release
   acceptance because hosted runner hardware is not a deterministic baseline.
 
-### Packaging and supply chain
-
-- Add locked dependency graphs, warning-free Release builds, public API
-  baselines, XML documentation, exact package/symbol inspection, isolated
-  package consumers, and per-package SPDX 2.2 SBOM validation using the
-  standalone Microsoft binary.
-- Add full-SHA-pinned CI, dependency review, Scorecard, and release-candidate
-  workflows with signed provenance, signed SBOM attestations, protected
-  short-lived NuGet authentication, repository-signature verification, public
-  package/symbol readback, and immutable GitHub release reconciliation.
-- Add digest-pinned MySQL 8.4, MariaDB 11.8, PostgreSQL 17, and SQL Server 2025
-  test images plus Dependabot updates for SDK, images, packages, and actions.
-
-### Documentation and governance
-
-- Add task-oriented product, configuration, ordering, migration, transaction,
-  diagnostics, performance, deployment, security, and release documentation.
-- Add a Doka MADR Enterprise Profile 1.0 decision corpus based on MADR 4.0,
-  deterministic validation/indexing, release governance, threat model,
-  assurance case, OpenSSF evidence mapping, and hosted-settings runbook.
-- Prepare the 10.0.0-rc.1 public API declarations in the unshipped baselines and
-  complete Passing evidence for OpenSSF project 15143, including
-  secure-development guidance and measured branch coverage. The badge remains
-  a self-assessment, not a certification.
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.1...HEAD
+[10.4.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.0...v10.4.1
+[10.4.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.3.0...v10.4.0
+[10.3.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.2.0...v10.3.0
+[10.2.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.1.0...v10.2.0
+[10.1.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.0.0...v10.1.0
+[10.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.0.0-rc.1...v10.0.0
+[10.0.0-rc.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/releases/tag/v10.0.0-rc.1

@@ -150,11 +150,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase
             (_, parent, child) => child.EdgeOpen);
 
         var query = hierarchy
-            .WherePathEdges(
-                allowedUp,
-                row => row.Pivot,
-                row => row.Target,
-                (_, parent, child) => child.EdgeOpen)
+            .WherePathEdges(allowedUp, row => row.Pivot, row => row.Target, (_, parent, child) => child.EdgeOpen)
             .OrderBy(row => row.Source.Id)
             .Select(row => new
             {
@@ -229,12 +225,13 @@ public abstract partial class IndependentAncestorEnvelopeTestBase
 
         var selection = shape switch
         {
-            "embedded" => FactSelection(
-                facts,
-                (node, fact) => fact.Scope == node.Scope && fact.NodeId == node.Id),
+            "embedded" => FactSelection(facts, (node, fact) => fact.Scope == node.Scope && fact.NodeId == node.Id),
             "captured" => node => facts.Any(fact => fact.Scope == node.Scope && fact.NodeId == node.Id),
             "hierarchy" => node => facts.Any(fact => fact.Scope == node.Scope
                 && fact.NodeId == node.Id
+
+                // WHY: This query expression is translated and executed in this test, before the context is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 && context
                     .Set<CompositionNode>()
                     .Any(hidden => hidden.Scope == fact.Scope && hidden.Id == fact.NodeId)),

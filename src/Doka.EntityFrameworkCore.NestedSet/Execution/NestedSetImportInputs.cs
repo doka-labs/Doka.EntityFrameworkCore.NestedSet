@@ -15,8 +15,8 @@ internal sealed record NestedSetImportInputs(
     private HashSet<object>? _collectionScratch;
 
     /// <summary>Reuses reference membership storage bounded to still-tracked collection snapshot members.</summary>
-    internal HashSet<object> CollectionScratch =>
-        _collectionScratch ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+    internal HashSet<object> CollectionScratch
+        => _collectionScratch ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
 
     /// <summary>Releases every probed reference after a guard or its owning import scope completes.</summary>
     internal void ClearCollectionScratch() => _collectionScratch?.Clear();

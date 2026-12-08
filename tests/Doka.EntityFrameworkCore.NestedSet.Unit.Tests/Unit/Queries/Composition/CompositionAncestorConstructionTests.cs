@@ -33,8 +33,7 @@ public sealed class CompositionAncestorConstructionTests
 
         await using var provider = services.BuildServiceProvider();
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var tree = context
@@ -123,8 +122,7 @@ public sealed class CompositionAncestorConstructionTests
 
         await using var provider = services.BuildServiceProvider();
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -197,8 +195,7 @@ public sealed class CompositionAncestorConstructionTests
         // EF's process-wide provider cache merely to inspect a deferred expression.
         await using var provider = services.BuildServiceProvider();
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -206,6 +203,9 @@ public sealed class CompositionAncestorConstructionTests
             .ForScope(Guid.Parse("820bc0eb-7a3c-4dd9-9cbb-87d758889237"));
 
         Expression<Func<CompositionNode, bool>> selected = queryBearing
+
+            // WHY: The query expression is translated in this test before the captured context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? node => context
                 .Set<CompositionNode>()
                 .Any(other => other.Id == node.Id && SelectedNode(other.Id))
@@ -243,8 +243,7 @@ public sealed class CompositionAncestorConstructionTests
     /// <summary>Marks the caller selection and fails if deferred construction evaluates application code.</summary>
     private static bool SelectedNode(
         int key
-    )
-        => throw new InvalidOperationException($"Selection for node {key} must remain deferred.");
+    ) => throw new InvalidOperationException($"Selection for node {key} must remain deferred.");
 
     /// <summary>Detects query-valued closure members without reading or trusting their runtime values.</summary>
     private sealed class QueryCaptureCounter : ExpressionVisitor

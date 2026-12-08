@@ -16,8 +16,9 @@ public sealed partial class DatabaseBenchmarkTests
 
         var keys = method switch
         {
-            nameof(QueryBenchmarks.CompleteTree) or nameof(QueryBenchmarks.TrackedTree) =>
-                Enumerable.Range(1, firstTreeSize),
+            nameof(QueryBenchmarks.CompleteTree) or nameof(QueryBenchmarks.TrackedTree) => Enumerable.Range(
+                1,
+                firstTreeSize),
             nameof(QueryBenchmarks.Descendants) => Enumerable.Range(2, firstTreeSize - 1),
             nameof(QueryBenchmarks.FilteredDescendants) => Enumerable
                 .Range(2, firstTreeSize - 1)

@@ -37,8 +37,9 @@ public sealed partial class QueryPlanReplayTests
         // Assert
         var core = Assert.IsType<CoreOptionsExtension>(services.Options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Contains("complete plan", plan, StringComparison.Ordinal);
         Assert.NotNull(connection.Command);
@@ -136,8 +137,7 @@ public sealed partial class QueryPlanReplayTests
     private static OwnedModelTestServices<DbContext> CreateServices(
         PlanReplayConnection connection
     ) => OwnedModelTestServices<DbContext>.Create(
-        new DbContextOptionsBuilder<DbContext>()
-            .UseSqlite(connection)
+        new DbContextOptionsBuilder<DbContext>().UseSqlite(connection)
             .Options);
 
     /// <summary>Supplies an exact recorded statement without creating an unrelated EF command.</summary>

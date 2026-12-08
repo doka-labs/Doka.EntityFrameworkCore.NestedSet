@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 public sealed partial class BulkOwnedGeneratedTests
 {
     /// <summary>Maps separate generated owned rows together with a table-sharing generated owned payload.</summary>
-    private sealed class OwnedGeneratedContext
-        : NestedSetDbContext
+    private sealed class OwnedGeneratedContext : NestedSetDbContext
     {
         /// <summary>Uses the configured model and database connection.</summary>
         /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
@@ -84,42 +83,42 @@ public sealed partial class BulkOwnedGeneratedTests
     /// <summary>Provides caller-owned root structure and a generated default.</summary>
     private sealed class OwnedGeneratedNode
     {
-        /// <summary>Gets or sets the assigned node identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned node identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional parent identity.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left nested-set boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left nested-set boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right nested-set boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right nested-set boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth relative to the root.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth relative to the root.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets the database-generated root default.</summary>
-        public int Revision { get; set; }
+        /// <summary>Gets or initializes the database-generated root default.</summary>
+        public int Revision { get; init; }
 
-        /// <summary>Gets or sets the generated table-sharing owned payload.</summary>
-        public OwnedGeneratedPayload Payload { get; set; } = new();
+        /// <summary>Gets or initializes the generated table-sharing owned payload.</summary>
+        public OwnedGeneratedPayload Payload { get; init; } = new();
 
-        /// <summary>Gets or sets the owned collection containing database-generated identities.</summary>
-        public List<OwnedGeneratedRow> Rows { get; set; } = [];
+        /// <summary>Gets or initializes the owned collection containing database-generated identities.</summary>
+        public List<OwnedGeneratedRow> Rows { get; init; } = [];
     }
 
     /// <summary>Provides a database-generated non-key default within a table-sharing owned entity.</summary>
     private sealed class OwnedGeneratedPayload
     {
-        /// <summary>Gets or sets the public ownership foreign and primary identity.</summary>
-        public int OwnerId { get; set; }
+        /// <summary>Gets or initializes the public ownership foreign and primary identity.</summary>
+        public int OwnerId { get; init; }
 
         /// <summary>Gets or sets an ordinary business foreign key controlled by application callbacks.</summary>
         public int? ReferenceId { get; set; }
@@ -132,10 +131,11 @@ public sealed partial class BulkOwnedGeneratedTests
     }
 
     /// <summary>Provides both a generated owned collection identity and a generated ordinary scalar.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class OwnedGeneratedRow
     {
-        /// <summary>Gets or sets the public ownership foreign identity.</summary>
-        public int OwnerId { get; set; }
+        /// <summary>Gets or initializes the public ownership foreign identity.</summary>
+        public int OwnerId { get; init; }
 
         /// <summary>Gets or sets the generated owned-row identity.</summary>
         public int Id { get; set; }
@@ -150,7 +150,7 @@ public sealed partial class BulkOwnedGeneratedTests
     /// <summary>Provides a business principal whose foreign key is separate from aggregate ownership.</summary>
     private sealed class OwnedReference
     {
-        /// <summary>Gets or sets the business principal identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the business principal identity.</summary>
+        public int Id { get; init; }
     }
 }

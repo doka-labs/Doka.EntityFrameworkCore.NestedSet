@@ -84,8 +84,13 @@ public sealed partial class CompositionSourceBindingEndpointTests
         var mapping = context.Model.FindEntityType(CompositionGuardContext.FirstMapping)!;
 
         // Act
-        var actual =
-            NestedSetQueryEndpoint.Require(query, row => row.Node, mapping, nodes.Expression, "node", s_binding);
+        var actual = NestedSetQueryEndpoint.Require(
+            query,
+            row => row.Node,
+            mapping,
+            nodes.Expression,
+            "node",
+            s_binding);
 
         // Assert
         Assert.Same(mapping, actual.EntityType);
@@ -257,8 +262,13 @@ public sealed partial class CompositionSourceBindingEndpointTests
         var mapping = context.Model.FindEntityType(CompositionGuardContext.FirstMapping)!;
 
         // Act
-        var actual =
-            NestedSetQueryEndpoint.Require(query, row => row.Node, mapping, nodes.Expression, "node", s_binding);
+        var actual = NestedSetQueryEndpoint.Require(
+            query,
+            row => row.Node,
+            mapping,
+            nodes.Expression,
+            "node",
+            s_binding);
 
         // Assert
         Assert.Same(mapping, actual.EntityType);
@@ -270,6 +280,12 @@ public sealed partial class CompositionSourceBindingEndpointTests
     /// <summary>Hides a captured query's runtime identity behind an ordinary object-valued field.</summary>
     private sealed class ObjectQueryCapture
     {
+        /// <summary>Retains an opaque static capture for serialized cases in this test class.</summary>
+        public static object? StaticQuery;
+
+        /// <summary>Retains the caller's query without exposing IQueryable in the field's declared type.</summary>
+        public readonly object Query;
+
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public ObjectQueryCapture(
             object query
@@ -277,12 +293,6 @@ public sealed partial class CompositionSourceBindingEndpointTests
         {
             Query = query;
         }
-
-        /// <summary>Retains an opaque static capture for serialized cases in this test class.</summary>
-        public static object? StaticQuery;
-
-        /// <summary>Retains the caller's query without exposing IQueryable in the field's declared type.</summary>
-        public readonly object Query;
 
         /// <summary>Gets the number of application getter invocations during metadata inspection.</summary>
         internal int GetterReads { get; private set; }
@@ -300,8 +310,7 @@ public sealed partial class CompositionSourceBindingEndpointTests
     }
 
     /// <summary>Exposes application-owned expression metadata that deliberately changes between references.</summary>
-    private sealed class ChangingQuery
-        : IQueryable<CompositionGuardNode>
+    private sealed class ChangingQuery : IQueryable<CompositionGuardNode>
     {
         private readonly IQueryable<CompositionGuardNode> _first;
         private readonly IQueryable<CompositionGuardNode> _second;

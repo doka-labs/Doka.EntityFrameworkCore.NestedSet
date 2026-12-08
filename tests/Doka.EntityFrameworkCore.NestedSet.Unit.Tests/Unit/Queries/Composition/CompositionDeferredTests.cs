@@ -174,24 +174,15 @@ public sealed class CompositionDeferredTests
         string operation
     ) => operation switch
     {
-        "Subtrees" => hierarchy.SelectSubtrees(
-            node => node.Id > 0,
-            (upper, lower, distance) => distance),
-        "Ancestors" => hierarchy.SelectAncestors(
-            node => node.Id > 0,
-            (lower, upper, distance) => distance),
-        "AncestorsOrSelf" => hierarchy.SelectAncestorsOrSelf(
-            node => node.Id > 0,
-            (node, owner, distance) => distance),
+        "Subtrees" => hierarchy.SelectSubtrees(node => node.Id > 0, (upper, lower, distance) => distance),
+        "Ancestors" => hierarchy.SelectAncestors(node => node.Id > 0, (lower, upper, distance) => distance),
+        "AncestorsOrSelf" => hierarchy.SelectAncestorsOrSelf(node => node.Id > 0, (node, owner, distance) => distance),
         "Path" => hierarchy.WherePathEdges(
             source,
             row => row.Upper,
             row => row.Lower,
             (row, parent, child) => parent.Id != child.Id),
-        "Any" => hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            row => row.Lower,
-            (row, owner) => owner.Id == row.Upper.Id),
+        "Any" => hierarchy.WhereAnyAncestorOrSelf(source, row => row.Lower, (row, owner) => owner.Id == row.Upper.Id),
         "Nearest" => hierarchy.WhereNearestAncestorOrSelf(
             source,
             row => row.Lower,
@@ -207,24 +198,15 @@ public sealed class CompositionDeferredTests
         string operation
     ) => operation switch
     {
-        "Subtrees" => hierarchy.SelectSubtrees(
-            node => node.Id > 0,
-            (upper, lower, distance) => distance),
-        "Ancestors" => hierarchy.SelectAncestors(
-            node => node.Id > 0,
-            (lower, upper, distance) => distance),
-        "AncestorsOrSelf" => hierarchy.SelectAncestorsOrSelf(
-            node => node.Id > 0,
-            (node, owner, distance) => distance),
+        "Subtrees" => hierarchy.SelectSubtrees(node => node.Id > 0, (upper, lower, distance) => distance),
+        "Ancestors" => hierarchy.SelectAncestors(node => node.Id > 0, (lower, upper, distance) => distance),
+        "AncestorsOrSelf" => hierarchy.SelectAncestorsOrSelf(node => node.Id > 0, (node, owner, distance) => distance),
         "Path" => hierarchy.WherePathEdges(
             source,
             row => row.Upper,
             row => row.Lower,
             (row, parent, child) => parent.Id != child.Id),
-        "Any" => hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            row => row.Lower,
-            (row, owner) => owner.Id == row.Upper.Id),
+        "Any" => hierarchy.WhereAnyAncestorOrSelf(source, row => row.Lower, (row, owner) => owner.Id == row.Upper.Id),
         "Nearest" => hierarchy.WhereNearestAncestorOrSelf(
             source,
             row => row.Lower,
@@ -240,24 +222,15 @@ public sealed class CompositionDeferredTests
         string operation
     ) => operation switch
     {
-        "Subtrees" => hierarchy.SelectSubtrees(
-            node => node.Id > 0,
-            (upper, lower, distance) => distance),
-        "Ancestors" => hierarchy.SelectAncestors(
-            node => node.Id > 0,
-            (lower, upper, distance) => distance),
-        "AncestorsOrSelf" => hierarchy.SelectAncestorsOrSelf(
-            node => node.Id > 0,
-            (node, owner, distance) => distance),
+        "Subtrees" => hierarchy.SelectSubtrees(node => node.Id > 0, (upper, lower, distance) => distance),
+        "Ancestors" => hierarchy.SelectAncestors(node => node.Id > 0, (lower, upper, distance) => distance),
+        "AncestorsOrSelf" => hierarchy.SelectAncestorsOrSelf(node => node.Id > 0, (node, owner, distance) => distance),
         "Path" => hierarchy.WherePathEdges(
             source,
             row => row.Upper,
             row => row.Lower,
             (row, parent, child) => parent.Id != child.Id),
-        "Any" => hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            row => row.Lower,
-            (row, owner) => owner.Id == row.Upper.Id),
+        "Any" => hierarchy.WhereAnyAncestorOrSelf(source, row => row.Lower, (row, owner) => owner.Id == row.Upper.Id),
         "Nearest" => hierarchy.WhereNearestAncestorOrSelf(
             source,
             row => row.Lower,

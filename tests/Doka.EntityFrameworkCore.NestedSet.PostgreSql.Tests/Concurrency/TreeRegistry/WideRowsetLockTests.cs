@@ -33,11 +33,7 @@ public sealed class WideRowsetLockTests : ProviderTest,
             await TreeRegistryLockTestSupport.AcquireManyAsync(
                 setup,
                 treeIds
-                    .Select(treeId => TreeRegistryLockTestSupport.Request(
-                        setup,
-                        7,
-                        treeId,
-                        NestedSetTreeLockMode.New))
+                    .Select(treeId => TreeRegistryLockTestSupport.Request(setup, 7, treeId, NestedSetTreeLockMode.New))
                     .ToArray(),
                 TestContext.Current.CancellationToken);
         }
@@ -50,6 +46,7 @@ public sealed class WideRowsetLockTests : ProviderTest,
             treeIds,
             gate.Task,
             operationCancellationToken);
+
         var descending = TreeRegistryLockTestSupport.LockAfterGateAsync(
             database,
             7,

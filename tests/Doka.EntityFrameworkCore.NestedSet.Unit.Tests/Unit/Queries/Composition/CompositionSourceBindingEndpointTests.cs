@@ -6,8 +6,9 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>Checks lexical source-binding provenance independently of a provider's SQL lowering.</summary>
 public sealed partial class CompositionSourceBindingEndpointTests
 {
-    private static readonly MethodInfo s_binding = typeof(CompositionSourceBindingEndpointTests)
-        .GetMethod(nameof(Bind), BindingFlags.NonPublic | BindingFlags.Static)!;
+    private static readonly MethodInfo s_binding = typeof(CompositionSourceBindingEndpointTests).GetMethod(
+        nameof(Bind),
+        BindingFlags.NonPublic | BindingFlags.Static)!;
 
     /// <summary>Identity and projected endpoints retain their exact named mapping through a trusted binding.</summary>
     /// <param name="shape">The ordinary composition within the statement-local binding.</param>
@@ -131,11 +132,7 @@ public sealed partial class CompositionSourceBindingEndpointTests
             "compose" => Bind(nodes, selected => selected.IgnoreQueryFilters()),
             "payload" => Bind(
                 nodes,
-                selected => selected.Join(
-                    payloads,
-                    node => node.Id,
-                    payload => payload.Id,
-                    (node, payload) => node)),
+                selected => selected.Join(payloads, node => node.Id, payload => payload.Id, (node, payload) => node)),
             _ => throw new ArgumentOutOfRangeException(nameof(location)),
         };
 

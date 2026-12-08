@@ -12,12 +12,15 @@ public sealed class NativeWriteMeasurementBenchmarkTests
     [InlineData(false, 20)]
     [InlineData(true, 0)]
     [InlineData(true, 20)]
-    public async Task Write_TrackerProfiles_PersistCompleteWork(bool forest, int tracked)
+    public async Task Write_TrackerProfiles_PersistCompleteWork(
+        bool forest,
+        int tracked
+    )
     {
         // Arrange
         var previous = Environment.GetEnvironmentVariable("NESTEDSET_BENCHMARK_OPTIONS");
         new BenchmarkRunOptions { Engine = BenchmarkEngine.SqliteMemory }.ApplyEnvironment();
-        var benchmark = new NativeTrackerWriteBenchmarks { Case = new(forest, tracked) };
+        var benchmark = new NativeTrackerWriteBenchmarks { Case = new NativeTrackerWriteCase(forest, tracked) };
 
         try
         {
@@ -69,12 +72,15 @@ public sealed class NativeWriteMeasurementBenchmarkTests
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(false, true)]
-    public async Task SaveAndRefresh_ActualOrderedSave_RetainsTrackedCoordinates(bool sparse, bool adjacent)
+    public async Task SaveAndRefresh_ActualOrderedSave_RetainsTrackedCoordinates(
+        bool sparse,
+        bool adjacent
+    )
     {
         // Arrange
         var previous = Environment.GetEnvironmentVariable("NESTEDSET_BENCHMARK_OPTIONS");
         new BenchmarkRunOptions { Engine = BenchmarkEngine.SqliteMemory }.ApplyEnvironment();
-        var benchmark = new NativeRefreshBenchmarks { Case = new(10, sparse, adjacent) };
+        var benchmark = new NativeRefreshBenchmarks { Case = new NativeRefreshCase(10, sparse, adjacent) };
 
         try
         {
@@ -99,7 +105,9 @@ public sealed class NativeWriteMeasurementBenchmarkTests
     [Theory]
     [InlineData(BenchmarkEngine.MySql)]
     [InlineData(BenchmarkEngine.MariaDb)]
-    public async Task Construct_CapacityProfiles_PreservesAllDeferredVariants(BenchmarkEngine engine)
+    public async Task Construct_CapacityProfiles_PreservesAllDeferredVariants(
+        BenchmarkEngine engine
+    )
     {
         // Arrange
         var benchmark = new NativeCompositionConstructionBenchmarks { Engine = engine };
@@ -108,12 +116,15 @@ public sealed class NativeWriteMeasurementBenchmarkTests
         try
         {
             // Act
-            var queries = NativeCompositionConstructionBenchmarks.Cases.Select(value =>
-            {
-                benchmark.Case = value;
+            var queries = NativeCompositionConstructionBenchmarks
+                .Cases
+                .Select(value =>
+                {
+                    benchmark.Case = value;
 
-                return benchmark.Construct();
-            }).ToArray();
+                    return benchmark.Construct();
+                })
+                .ToArray();
 
             // Assert
             Assert.Equal(94, queries.Length);

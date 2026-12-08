@@ -53,8 +53,7 @@ public abstract partial class AncestorIndexWorkTestBase
                 .Where(occurrence => occurrence.Selection == "dense"),
             pair => pair.Source,
             occurrence => occurrence.Node,
-            (pair,
-                occurrence) => new
+            (pair, occurrence) => new
             {
                 Occurrence = occurrence.Id,
                 pair.Source,

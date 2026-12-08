@@ -27,13 +27,11 @@ public sealed partial class CompositionAncestorIndexTests
         await using var provider = SelectionServices(options);
         await using var otherProvider = SelectionServices(options);
         await using var context = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         await using var other = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(otherProvider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(otherProvider)
                 .Options);
 
         var entity = context.Model.FindEntityType(CompositionGuardContext.ScopedMapping)!;
@@ -100,8 +98,7 @@ public sealed partial class CompositionAncestorIndexTests
         var options = ModelCompatibilityDatabase.Options<CompositionGuardContext>("Sqlite", "Data Source=:memory:");
         await using var provider = SelectionServices(options);
         await using var context = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var entity = context.Model.FindEntityType(CompositionGuardContext.ScopedMapping)!;

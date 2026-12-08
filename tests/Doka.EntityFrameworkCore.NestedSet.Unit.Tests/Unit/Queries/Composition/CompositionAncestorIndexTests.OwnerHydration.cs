@@ -24,8 +24,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new OwnerHydrationContext(
-            new DbContextOptionsBuilder<OwnerHydrationContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<OwnerHydrationContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var mapping = scoped
@@ -82,16 +81,16 @@ public sealed partial class CompositionAncestorIndexTests
     /// <summary>Provides equivalent scoped and unscoped mappings without inheriting a different test model.</summary>
     private sealed class OwnerHydrationContext : DbContext
     {
-        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
-        public OwnerHydrationContext(
-            DbContextOptions<OwnerHydrationContext> options
-        ) : base(options) { }
-
         /// <summary>Names the hierarchy whose identity includes Scope, TreeId and NodeKey.</summary>
         internal const string Scoped = "ScopedOwnerHydration";
 
         /// <summary>Names the hierarchy whose identity includes TreeId and NodeKey.</summary>
         internal const string Unscoped = "UnscopedOwnerHydration";
+
+        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
+        public OwnerHydrationContext(
+            DbContextOptions<OwnerHydrationContext> options
+        ) : base(options) { }
 
         /// <inheritdoc />
         protected override void OnModelCreating(

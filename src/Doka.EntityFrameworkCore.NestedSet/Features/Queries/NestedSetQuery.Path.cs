@@ -2,7 +2,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 
 internal sealed partial class NestedSetQuery<TEntity>
 {
-    private static readonly MethodInfo s_countPathChildren = MethodOf(
+    private static readonly MethodInfo s_countPathChildren = NestedSetQueryTemplates.MethodOf(
         (Expression<Func<IQueryable<TEntity>, long>>)(nodes => nodes.LongCount(node => true)));
 
     /// <summary>Filters rows by a complete visible path and the caller's direct-edge condition.</summary>
@@ -155,7 +155,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             // row-aware rules below must still retain their own exact joined count.
             longPath = Expression.Condition(
                 InvalidPathChildren(upper, lower, edgeAllowed, _edges),
-                s_invalidPath,
+                NestedSetQueryTemplates.InvalidPath,
                 distance);
         }
         else
@@ -188,14 +188,20 @@ internal sealed partial class NestedSetQuery<TEntity>
         // Interval counting for each fact made valid broad profiles quadratic in the stored population.
         // Longer paths retain the same visible-edge proof, including hidden and corrupted parent rejection.
         return Expression.Condition(
-            Expression.Equal(distance, s_zeroDistance),
-            Expression.Condition(Expression.Equal(upper, lower), s_zeroDistance, s_invalidPath),
+            Expression.Equal(distance, NestedSetQueryTemplates.ZeroDistance),
             Expression.Condition(
-                Expression.Equal(distance, s_oneEdge),
-                Expression.Condition(direct, s_oneEdge, s_zeroDistance),
+                Expression.Equal(upper, lower),
+                NestedSetQueryTemplates.ZeroDistance,
+                NestedSetQueryTemplates.InvalidPath),
+            Expression.Condition(
+                Expression.Equal(distance, NestedSetQueryTemplates.OneEdge),
+                Expression.Condition(direct, NestedSetQueryTemplates.OneEdge, NestedSetQueryTemplates.ZeroDistance),
                 Expression.Condition(
-                    Expression.Equal(distance, s_twoEdges),
-                    Expression.Condition(twoEdges, s_twoEdges, s_zeroDistance),
+                    Expression.Equal(distance, NestedSetQueryTemplates.TwoEdges),
+                    Expression.Condition(
+                        twoEdges,
+                        NestedSetQueryTemplates.TwoEdges,
+                        NestedSetQueryTemplates.ZeroDistance),
                     longPath)));
     }
 
@@ -218,7 +224,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             identity,
             Expression.Equal(
                 Expression.Convert(Depth(child), typeof(long)),
-                Expression.Add(Expression.Convert(Depth(parent), typeof(long)), s_oneEdge)));
+                Expression.Add(Expression.Convert(Depth(parent), typeof(long)), NestedSetQueryTemplates.OneEdge)));
 
         if (!_treeBound)
         {

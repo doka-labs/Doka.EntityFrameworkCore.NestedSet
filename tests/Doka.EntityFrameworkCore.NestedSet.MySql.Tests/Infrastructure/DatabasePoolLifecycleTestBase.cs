@@ -7,6 +7,12 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 /// <summary>Verifies exact database-pool ownership on MySQL and MariaDB test servers.</summary>
 public abstract class DatabasePoolLifecycleTestBase : ProviderTest
 {
+    /// <summary>Uses the concrete provider fixture as the immutable engine owner.</summary>
+    /// <param name="fixture">The neutral resource fixture bound to this provider suite.</param>
+    protected DatabasePoolLifecycleTestBase(
+        IProviderFixture<ProviderResources> fixture
+    ) : base(fixture) { }
+
     /// <summary>A changed native timeout cannot leave a reusable session in a disposed fixture's second pool.</summary>
     /// <returns>A task that completes after a fresh session proves the exact former pool was cleared.</returns>
     [Fact]
@@ -38,8 +44,8 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
         var expected = new InvalidOperationException("Injected database deletion failure.");
 
         // Act
-        var actual = await Record.ExceptionAsync(async () => await database.DisposeAsync(
-            _ => Task.FromException(expected)));
+        var actual =
+            await Record.ExceptionAsync(async () => await database.DisposeAsync(_ => Task.FromException(expected)));
 
         long reusedSession;
         await using (var probe = new MySqlConnection(poolString))
@@ -63,12 +69,6 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
         Assert.NotEqual(completedSession, reusedSession);
     }
 
-    /// <summary>Uses the concrete provider fixture as the immutable engine owner.</summary>
-    /// <param name="fixture">The neutral resource fixture bound to this provider suite.</param>
-    protected DatabasePoolLifecycleTestBase(
-        IProviderFixture<ProviderResources> fixture
-    ) : base(fixture) { }
-
     /// <summary>Verifies completed MySQL-compatible databases release only their own pooled sessions.</summary>
     /// <param name="initializationFailure">Whether database initialization fails after opening its session.</param>
     /// <param name="deletionFailure">Whether deletion fails after reopening the owned database session.</param>
@@ -88,22 +88,22 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
     )
     {
         // Arrange
-        var cancellationToken = TestContext.Current.CancellationToken;
+        var testCancellationToken = TestContext.Current.CancellationToken;
         await using var live = await TestDatabase.CreateAsync(
             Engine,
             cancellationToken: TestContext.Current.CancellationToken);
 
         await using var liveContext = live.CreateContext();
-        await liveContext.AddAsync(new UnrelatedRow { Id = 701 }, cancellationToken);
-        await liveContext.SaveChangesAsync(cancellationToken);
-        await liveContext.Database.OpenConnectionAsync(cancellationToken);
-        var activeSession = await ReadMySqlSessionIdAsync(liveContext, cancellationToken);
+        await liveContext.AddAsync(new UnrelatedRow { Id = 701 }, testCancellationToken);
+        await liveContext.SaveChangesAsync(testCancellationToken);
+        await liveContext.Database.OpenConnectionAsync(testCancellationToken);
+        var activeSession = await ReadMySqlSessionIdAsync(liveContext, testCancellationToken);
         long idleSession;
 
         await using (var idleContext = live.CreateContext())
         {
-            await idleContext.Database.OpenConnectionAsync(cancellationToken);
-            idleSession = await ReadMySqlSessionIdAsync(idleContext, cancellationToken);
+            await idleContext.Database.OpenConnectionAsync(testCancellationToken);
+            idleSession = await ReadMySqlSessionIdAsync(idleContext, testCancellationToken);
         }
 
         var failure = new InvalidOperationException("Injected fixture lifetime failure.");
@@ -143,6 +143,8 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
         }
         else
         {
+            // WHY: Explicit disposal is the action under test; the declaration still cleans up earlier failures.
+            // ReSharper disable once DisposeOnUsingVariable
             await completed!.DisposeAsync();
         }
 
@@ -152,8 +154,8 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
         {
             // WHY: Remote session removal also lags a global pool clear. Reusing the exact foreign idle
             // session detects that ownership error independently of the server's PROCESSLIST timing.
-            await reusedContext.Database.OpenConnectionAsync(cancellationToken);
-            reusedIdleSession = await ReadMySqlSessionIdAsync(reusedContext, cancellationToken);
+            await reusedContext.Database.OpenConnectionAsync(testCancellationToken);
+            reusedIdleSession = await ReadMySqlSessionIdAsync(reusedContext, testCancellationToken);
         }
 
         await using var command = liveContext
@@ -175,14 +177,14 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
             command.Parameters.Add(parameter);
         }
 
-        var sessions = await ReadSessionsAsync(command, cancellationToken);
+        var sessions = await ReadSessionsAsync(command, testCancellationToken);
 
         // WHY: ClearPool sends COM_QUIT and closes the socket without waiting for the server to remove
         // its session. Await that acknowledgement using only the runner token; server load is not a contract.
         while (sessions.ContainsKey(completedSession))
         {
-            await Task.Delay(TimeSpan.FromMilliseconds(20), cancellationToken);
-            sessions = await ReadSessionsAsync(command, cancellationToken);
+            await Task.Delay(TimeSpan.FromMilliseconds(20), testCancellationToken);
+            sessions = await ReadSessionsAsync(command, testCancellationToken);
         }
 
         // Assert
@@ -198,7 +200,7 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
             1,
             await liveContext
                 .Set<UnrelatedRow>()
-                .CountAsync(cancellationToken));
+                .CountAsync(testCancellationToken));
 
         if (initializationFailure || deletionFailure)
         {

@@ -25,8 +25,9 @@ public sealed class SupervisorPayloadValidationTests
     )
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<UserGroupContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<UserGroupContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         await using var context = new UserGroupContext(options);
@@ -88,6 +89,9 @@ public sealed class SupervisorPayloadValidationTests
         await context.AddAsync(payload, CancellationToken.None);
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => SupervisorPayloadValidation.Validate(context));
 
         // Assert

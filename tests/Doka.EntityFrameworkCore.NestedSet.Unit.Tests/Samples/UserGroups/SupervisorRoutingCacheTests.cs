@@ -12,8 +12,9 @@ public sealed class SupervisorRoutingCacheTests
     public void GetField_CachedRoutingShapes_ContainNoScopedQueryState()
     {
         // Arrange
-        var field = typeof(SupervisorQueries)
-            .GetField("s_routingTemplates", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var field = typeof(SupervisorQueries).GetField(
+            "s_routingTemplates",
+            BindingFlags.Static | BindingFlags.NonPublic)!;
 
         var templates = (Array)field.GetValue(null)!;
         var visitor = new RoutingCacheProbe();
@@ -23,8 +24,7 @@ public sealed class SupervisorRoutingCacheTests
         {
             var expression = (LambdaExpression)template!
                 .GetType()
-                .GetField("_expression", BindingFlags.Instance | BindingFlags.NonPublic)!
-                .GetValue(template)!;
+                .GetField("_expression", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(template)!;
 
             visitor.Visit(expression);
         }

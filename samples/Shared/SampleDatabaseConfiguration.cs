@@ -81,8 +81,10 @@ internal sealed class SampleDatabaseConfiguration
 
         var defaults = provider switch
         {
-            SampleProvider.MariaDb => "Server=127.0.0.1;Port=33069;User ID=nestedset;Password=nestedset-local-mariadb;",
-            SampleProvider.MySql => "Server=127.0.0.1;Port=33068;User ID=nestedset;Password=nestedset-local-mysql;",
+            // WHY: The servers of docker/compose.yml with their local default root credentials. The root account
+            // creates the sample-owned databases; design-time tooling reads only this configuration.
+            SampleProvider.MariaDb => "Server=127.0.0.1;Port=37123;User ID=root;Password=nestedset-local-root;",
+            SampleProvider.MySql => "Server=127.0.0.1;Port=37084;User ID=root;Password=nestedset-local-root;",
             _ => throw new ArgumentException("Unknown sample provider.", nameof(provider)),
         };
 
@@ -135,7 +137,7 @@ internal sealed class SampleDatabaseConfiguration
         else
         {
             var version = Provider == SampleProvider.MariaDb
-                ? MySqlServerVersion.MariaDb(new Version(11, 8, 0))
+                ? MySqlServerVersion.MariaDb(new Version(12, 3, 0))
                 : MySqlServerVersion.MySql(new Version(8, 4, 0));
 
             // WHY: Explicit versions avoid a database connection during help, configuration and design-time discovery.

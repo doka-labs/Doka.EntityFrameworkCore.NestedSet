@@ -7,15 +7,14 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
     where TScope : notnull
 {
     /// <summary>Gets every root and owned payload entry permitted through the current guarded insertion save.</summary>
-    internal IEnumerable<object> ManagedEntities =>
-        (_activeEntries ?? throw new InvalidOperationException("No bulk insertion batch is active.")).Select(entry =>
-            entry.Entity);
+    internal IEnumerable<object> ManagedEntities
+        => (_activeEntries ?? throw new InvalidOperationException("No bulk insertion batch is active.")).Select(entry
+            => entry.Entity);
 
     /// <summary>Gets only the current bounded wave's native lifecycle handles, or none after detachment.</summary>
-    internal IEnumerable<NestedSetInsertionTracking.Identity> ActiveIdentities
-        => _activeIdentities is null
-            ? []
-            : _activeIdentities.Values;
+    internal IEnumerable<NestedSetInsertionTracking.Identity> ActiveIdentities => _activeIdentities is null
+        ? []
+        : _activeIdentities.Values;
 
     /// <summary>Stages one bounded insertion batch without retaining EF entries for the complete import.</summary>
     /// <param name="destination">The locked destination before the gap is opened.</param>

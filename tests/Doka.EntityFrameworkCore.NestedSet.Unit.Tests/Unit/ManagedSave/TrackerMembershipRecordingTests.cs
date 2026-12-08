@@ -13,13 +13,13 @@ public sealed class TrackerMembershipRecordingTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
-        var owner = new HierarchyChangeDetectionTests.ProbeOwner { Id = 7 };
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
+        var owner = new HierarchyChangeDetectionModel.ProbeOwner { Id = 7 };
         var existing = Enumerable
             .Range(1, width)
             .Select(id =>
             {
-                var node = HierarchyChangeDetectionTests.CreateNode(id);
+                var node = HierarchyChangeDetectionModel.CreateNode(id);
                 node.TreeId = Guid.NewGuid();
 
                 return node;
@@ -35,7 +35,7 @@ public sealed class TrackerMembershipRecordingTests
         var ownerEntry = HierarchyChangeDetectionTests.UpdateEntry(context, owner);
         var navigation = ownerEntry.EntityType.FindNavigation(nameof(owner.ScopeNodes))!;
         var collection = owner.ScopeNodes;
-        var member = HierarchyChangeDetectionTests.CreateNode(width + 1);
+        var member = HierarchyChangeDetectionModel.CreateNode(width + 1);
         member.TreeId = Guid.NewGuid();
 
         // WHY: An empty write set isolates membership recovery while every existing member has a real EF identity.

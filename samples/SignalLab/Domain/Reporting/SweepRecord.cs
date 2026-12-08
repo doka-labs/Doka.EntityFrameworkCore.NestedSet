@@ -1,10 +1,11 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 
 /// <summary>Stores one sweep-port event using its receiver and integration-window fields.</summary>
+[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SweepRecord
 {
     /// <summary>Gets the storage-assigned event identity within the sweep input relation.</summary>
-    public long Sequence { get; private set; }
+    public long Sequence { get; }
 
     /// <summary>Gets the tenant owning this record.</summary>
     public Guid TenantId { get; init; }

@@ -68,8 +68,7 @@ public sealed partial class SupplementalRelationshipRollbackTests
         var originalSnapshot = update.GetRelationshipSnapshotValue(reference);
         var originalMembers = owner.Nodes!.ToArray();
         var originalNativeMembers = Assert
-            .IsAssignableFrom<ISet<object>>(
-                principal.GetRelationshipSnapshotValue(reference.Inverse!))
+            .IsAssignableFrom<ISet<object>>(principal.GetRelationshipSnapshotValue(reference.Inverse!))
             .ToArray();
 
         var originalDependents = updates

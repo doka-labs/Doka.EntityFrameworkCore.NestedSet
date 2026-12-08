@@ -5,7 +5,12 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <param name="Nodes">The original logical node or depth limit.</param>
 /// <param name="Anchors">The selected source cardinality.</param>
 /// <param name="Facts">The selected payload cardinality.</param>
-public sealed record NativeCompositionCase(string Profile, int Nodes, int Anchors, int Facts)
+public sealed record NativeCompositionCase(
+    string Profile,
+    int Nodes,
+    int Anchors,
+    int Facts
+)
 {
     /// <inheritdoc />
     public override string ToString() => $"{Profile}-nodes-{Nodes}-anchors-{Anchors}-facts-{Facts}";

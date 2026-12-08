@@ -209,6 +209,10 @@ public sealed class ProviderCollectionFixtureContractTests
     /// <summary>
     /// Fails immediately if a metadata check accidentally constructs an unrelated registered resource.
     /// </summary>
+
+    // WHY: The dynamically emitted collection definition implements ICollectionFixture<UnrelatedFixture>, which a
+    // type in another assembly can do only for an accessible fixture type.
+    // ReSharper disable once MemberCanBePrivate.Global
     public sealed class UnrelatedFixture
     {
         /// <summary>Demonstrates that a registration-set audit must not initialize fixture resources.</summary>

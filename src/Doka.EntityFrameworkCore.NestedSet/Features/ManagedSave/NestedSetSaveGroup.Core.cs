@@ -161,8 +161,7 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
             {
                 // WHY: Scope participates in node identity. Filtering before key correlation supports tenant-local
                 // NodeKeys while retaining the database's native collation and converter semantics.
-                var matched =
-                    _map.HasNativeKeyEquality
+                var matched = _map.HasNativeKeyEquality
                     && batch.Length > 1
                     && capabilities.SupportsTrackedKeyCollection(_map.KeyProperty)
                         ? capabilities.MatchTrackedKeyCollection(source, _map.KeyProperty, batch)

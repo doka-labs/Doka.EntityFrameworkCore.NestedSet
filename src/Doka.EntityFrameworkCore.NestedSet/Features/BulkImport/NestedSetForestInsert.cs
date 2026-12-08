@@ -84,8 +84,8 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
         // WHY: Callback writes from all trees share one persistence order; restoring them as one log keeps an
         // entry changed by several tree saves at its earliest pending database-relative state.
         var callbackWrites = new NestedSetCallbackWrites();
-        var inputs = NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
-            .CreateImportInputs(prepared.Select(tree => tree.Plan));
+        var inputs =
+            NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>.CreateImportInputs(prepared.Select(tree => tree.Plan));
 
         callbackWrites.CaptureInputOwners(_context, inputs);
         using var inputScope = NestedSetSaveChanges.EnterImportInputs(_context, inputs);

@@ -28,13 +28,11 @@ public sealed partial class SqlServerPathFailureTranslationTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer")).AddInterceptors(boundary);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var tree = context
@@ -56,11 +54,7 @@ public sealed partial class SqlServerPathFailureTranslationTests
                 row => row.Upper,
                 row => row.Lower,
                 (row, parent, child) => child.EdgeOpen && child.Id <= row.Upper.Id + 100)
-            : tree.WherePathEdges(
-                rows,
-                row => row.Upper,
-                row => row.Lower,
-                (row, parent, child) => child.EdgeOpen);
+            : tree.WherePathEdges(rows, row => row.Upper, row => row.Lower, (row, parent, child) => child.EdgeOpen);
 
         // Act
         var sql = query
@@ -98,13 +92,11 @@ public sealed partial class SqlServerPathFailureTranslationTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer")).AddInterceptors(boundary);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var tree = context
@@ -126,11 +118,7 @@ public sealed partial class SqlServerPathFailureTranslationTests
                 row => row.Lower,
                 (row, owner) => owner.Candidate && owner.Id != row.Lower.Id,
                 (row, owner) => owner.Matches)
-            : tree.WherePathEdges(
-                rows,
-                row => row.Upper,
-                row => row.Lower,
-                (_, parent, child) => child.EdgeOpen);
+            : tree.WherePathEdges(rows, row => row.Upper, row => row.Lower, (_, parent, child) => child.EdgeOpen);
 
         // Act
         var sql = query

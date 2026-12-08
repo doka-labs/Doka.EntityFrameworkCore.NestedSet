@@ -1,8 +1,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Declares conflicting defaults on two owners of the same physical ancestor identity columns.</summary>
-internal sealed class ConflictingTptCollationContext
-    : DbContext
+internal sealed class ConflictingTptCollationContext : DbContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
     /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>

@@ -44,7 +44,12 @@ public sealed class ConsumerMeasurementContractTests
         var admitted = workload.Advance();
 
         // Assert
-        Assert.Equal(shape == "Admissions" ? 10_000 : 1024, admitted);
+        Assert.Equal(
+            shape == "Admissions"
+                ? 10_000
+                : 1024,
+            admitted);
+
         workload.Verify();
     }
 
@@ -121,7 +126,12 @@ public sealed class ConsumerMeasurementContractTests
         workload.Prepare();
 
         // Act
+        // WHY: Repeated explicit disposal is the action under test; the declaration still cleans up earlier failures.
+        // ReSharper disable once DisposeOnUsingVariable
         await workload.DisposeAsync();
+
+        // WHY: The second explicit disposal proves that cleanup is idempotent.
+        // ReSharper disable once DisposeOnUsingVariable
         await workload.DisposeAsync();
 
         // Assert

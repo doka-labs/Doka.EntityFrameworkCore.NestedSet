@@ -10,10 +10,16 @@ public class FixedBindingBenchmarks
 
     /// <summary>Gets or sets the number of fixed bindings.</summary>
     [Params(1, 2, 3)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Arity { get; set; }
 
     /// <summary>Gets or sets whether direct member selection replaces complete-argument selection.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool Member { get; set; }
 
     /// <summary>Prepares exact expression identities outside measured invocations.</summary>
@@ -29,11 +35,11 @@ public class FixedBindingBenchmarks
     [Benchmark(Baseline = true)]
     public Expression GeneralArray() => Arity switch
     {
-        1 => NestedSetQueryExpressions.Inline(_input.Lambda, new Expression[] { _input.Arguments[0] }),
-        2 => NestedSetQueryExpressions.Inline(_input.Lambda,
-            new Expression[] { _input.Arguments[0], _input.Arguments[1] }),
-        3 => NestedSetQueryExpressions.Inline(_input.Lambda,
-            new Expression[] { _input.Arguments[0], _input.Arguments[1], _input.Arguments[2] }),
+        1 => NestedSetQueryExpressions.Inline(_input.Lambda, [_input.Arguments[0]]),
+        2 => NestedSetQueryExpressions.Inline(_input.Lambda, [_input.Arguments[0], _input.Arguments[1]]),
+        3 => NestedSetQueryExpressions.Inline(
+            _input.Lambda,
+            [_input.Arguments[0], _input.Arguments[1], _input.Arguments[2]]),
         _ => throw new InvalidOperationException("Only fixed overload arities are configured."),
     };
 
@@ -46,7 +52,8 @@ public class FixedBindingBenchmarks
     [GlobalCleanup]
     public void Validate()
     {
-        if (!ReferenceEquals(_input.Expected, Fixed()) || !ReferenceEquals(_input.Expected, GeneralArray()))
+        if (!ReferenceEquals(_input.Expected, Fixed())
+            || !ReferenceEquals(_input.Expected, GeneralArray()))
         {
             throw new InvalidOperationException("Expression bindings no longer retain the supplied identity.");
         }

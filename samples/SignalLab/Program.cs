@@ -24,7 +24,28 @@ internal static class Program
     )
     {
         using var cancellation = new SampleCancellation();
-        var cancellationToken = cancellation.Token;
+
+        return await RunAsync(args, Console.Out, Console.Error, null, cancellation.Token);
+    }
+
+    /// <summary>Runs one invocation using caller-owned output and an explicit optional SQLite directory.</summary>
+    /// <param name="args">The sample options shown by --help.</param>
+    /// <param name="output">The writer receiving the endpoint and completion lines.</param>
+    /// <param name="error">The writer receiving failures without changing the process console.</param>
+    /// <param name="sqliteDirectory">The owned SQLite directory, or null for the documented console default.</param>
+    /// <param name="cancellationToken">Cancels forward work while preserving required resource cleanup.</param>
+    /// <returns>Zero on success, one on failure, or 130 when the invocation is canceled.</returns>
+    internal static async Task<int> RunAsync(
+        string[] args,
+        TextWriter output,
+        TextWriter error,
+        string? sqliteDirectory,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(error);
 
         try
         {
@@ -36,8 +57,14 @@ internal static class Program
                 return 0;
             }
 
-            var configuration = SampleDatabaseConfiguration.Create("signal-lab", command.Provider);
-            await SampleConsole.WriteLineAsync(configuration.Description, cancellationToken);
+            await using var server = await SampleServer.StartAsync(command.Provider, cancellationToken);
+            var configuration = SampleDatabaseConfiguration.Create(
+                "signal-lab",
+                command.Provider,
+                server.ConnectionString,
+                sqliteDirectory);
+
+            await SampleConsole.WriteLineAsync(output, configuration.Description, cancellationToken);
 
             await using (var context = CreateContext(configuration, command.Inspect))
             {
@@ -90,6 +117,7 @@ internal static class Program
             }
 
             await SampleConsole.HeadingAsync(
+                output,
                 "SignalLab scenarios completed. Results remain available for --inspect.",
                 cancellationToken);
 
@@ -98,6 +126,7 @@ internal static class Program
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             await SampleConsole.WriteLineAsync(
+                error,
                 "Canceled. Retained data can be inspected; use --reset for a fresh run.",
                 CancellationToken.None);
 
@@ -108,7 +137,10 @@ internal static class Program
             or DbException
             or IOException)
         {
-            await SampleConsole.WriteLineAsync($"SignalLab sample failed: {exception.Message}", CancellationToken.None);
+            await SampleConsole.WriteLineAsync(
+                error,
+                $"SignalLab sample failed: {exception.Message}",
+                CancellationToken.None);
 
             return 1;
         }
@@ -138,7 +170,7 @@ internal static class Program
 
         await SampleConsole.WriteLineAsync("dotnet run --project samples/SignalLab -- [options]", cancellationToken);
         await SampleConsole.WriteLineAsync(
-            "  --provider mariadb|mysql|sqlite   Doka MariaDB 11.8 by default",
+            "  --provider mariadb|mysql|sqlite   Doka MariaDB 12.3 by default",
             cancellationToken);
 
         await SampleConsole.WriteLineAsync(

@@ -80,9 +80,7 @@ mapping classification without an additional annotation or registration.
 The physical charset and collation still determine representability and
 equality. For MySQL/MariaDB supplementary characters, configure a compatible
 charset such as `utf8mb4`. This length correction does not change key comparers,
-padding semantics, required identity roles, or the full-index byte budget. See
-the [Unicode qualification](qualification/unicode-identities.md)
-for native boundaries and the primary sources defining these units.
+padding semantics, required identity roles, or the full-index byte budget.
 
 When a converted Scope, TreeId, or NodeKey has broader CLR equality than its
 stored identity, configure its EF value comparer to match the stored key.
@@ -153,7 +151,7 @@ query execution. NestedSet does not infer Scope from a global query filter.
 tree registry instead of the generated `DokaNestedSetTrees_<hash>`. It changes
 only the physical table name, stays in the hierarchy's schema and is validated
 per provider. On an existing database it is a schema change that needs an ordinary
-migration. See [explicit registry table name](migrations.md#explicit-registry-table-name).
+migration. See [explicit registry table name](guides/migrations.md#explicit-registry-table-name).
 
 ## Optional ancestor index
 
@@ -177,7 +175,7 @@ with `builder.Property<bool>("NestedSetIsNonLeaf")` first. Its database-generate
 value expresses `Right > Left + 1` with a scalar CASE guarding
 `Left == long.MaxValue`, where adding one would overflow and no signed Right
 can satisfy the nonleaf predicate. The expression uses final mapped boundary
-columns; see the [exact generated SQL](migrations.md#optional-ancestor-index).
+columns; see the [exact generated SQL](guides/migrations.md#optional-ancestor-index).
 A compatible existing Boolean property may be used instead. It cannot
 also be a structural role, order criterion, key, foreign key, converted value,
 or concurrency token. Conflicting defaults, generation, and save behavior fail
@@ -197,16 +195,14 @@ co-location can be established from their completed EF mapping.
 
 ### Current query capabilities
 
-This table is the canonical current capability matrix. Dated qualifications
-and ADR history describe their own frozen source and provider builds.
+This table is the canonical current capability matrix.
 The MySql adapter directly calls the required public
 `DatabaseFacade.IsMariaDb()` API to identify the configured Doka engine without
 database I/O. It selects MySQL/MariaDB-specific physical strategies; it does
-not activate the ancestor index. Its declared Doka minimum is 10.7.0, which
-supplies engine identification, source binding, and ordered joins. Older
+not activate the ancestor index. Its declared Doka minimum, 10.7.1, supplies
+engine identification, source binding, and ordered joins. Older
 missing-feature discovery and legacy API-availability paths are not part of
-this adapter contract. Historical package comparisons remain in the
-[dated qualification](qualification/provider-migrations.md#doka-mapping-compatibility).
+this adapter contract.
 The generated property and index are model features on every supported
 provider. Both indexed readers require the explicit model option, Doka's
 independent-owner capability, its verified public `WithMaterializedSource` API,
@@ -301,25 +297,9 @@ order the entire SELECT, add a result ordering or introduce another capability.
 Missing ordered-join capability does not disable the strict indexed path. PostgreSQL,
 SQLite, SQL Server, and ineligible selections retain the existing read strategy
 and its shared overflow-safe nonleaf predicate. Configuring the index alone
-does not select a different query or establish a performance benefit. The
-required Doka APIs are published in 10.6.1. Their
-[historical index qualification](qualification/query-composition.md#optional-ancestor-access)
-records read/write costs. The
-[2026-10-20 correction qualification](qualification/query-composition.md#fact-selections-and-consumer-filters)
-adds fact-source and downstream-consumer evidence, including higher allocation
-costs and case-matched timing limits. Select the option for the actual workload.
-The [provider qualification](qualification/provider-migrations.md#doka-mapping-compatibility)
-distinguishes the published Doka 10.6.1 entity-split GUID failure from the
-corrected local source. That dated local graph passed the recorded ordinary
-MySQL/MariaDB regressions, including the formerly failing split mappings.
-Repository qualification now declares published Doka 10.7.0 and SafeMigrations
-10.7.3; the optional MySQL adapter requires Doka [10.7.0,10.8.0). Only the new
-adapter contract is retained in tests. The earlier pending pin update is
-complete. The earlier Doka 10.6.2 [2026-10-25 public-binary run](qualification/provider-migrations.md#published-runtime-qualification-2026-10-25)
-passed all 4,289 MySQL/MariaDB and 2,649 Unit cases, with ordinary and optional
-migration scope recorded separately. Local ARM exclusions remain native SQL
-Server work for x64 CI; neither private packages nor these exclusions count as
-a native SQL Server pass.
+does not select a different query or establish a performance benefit; the
+index adds storage and coordinate-write cost. Select the option for the actual
+workload and compare it there.
 
 A configured ancestor index read on an adapter without an optimized reader
 emits `Doka.EntityFrameworkCore.NestedSet.Query.AncestorIndexWithoutReader`
@@ -335,14 +315,9 @@ the MySql adapter's declared Doka minimum provides all three public APIs and
 the compiler binds them directly. Missing or wrong adapter registration is an
 explicit configuration error rather than an optional feature notification.
 
-Historical published Doka 10.5.0 also had a separately reproduced implicit-string
-index-budgeting defect for this schema. The corrected private provider passed
-the actual implicit-length model on both engines; those recorded results are
-not relabeled as qualification of the current published 10.7.0 pin. Neither provider
-version selection nor an index option authorizes arbitrary identity truncation; see
-[physical mapping and provider budgeting](configuration.md#current-query-capabilities)
-and the [combined-provider acceptance](qualification/query-composition.md#optional-ancestor-access)
-for the exact boundary.
+Neither provider version selection nor an index option authorizes arbitrary
+identity truncation; see
+[physical mapping and provider budgeting](configuration.md#current-query-capabilities).
 
 ### Choose for the workload
 
@@ -355,15 +330,11 @@ for the exact boundary.
 | A provider or source shape using the existing reader | Keep the default unless the application has an independently measured use for the generated column/index. The library provides no optimized reader for a schema-only path. |
 | Portable EF model shared across providers | The option remains valid on every supported provider. Review migrations and qualify each database separately; portability does not imply equivalent plans. |
 
-The [2026-10-19 frozen qualification](qualification/query-composition.md#optional-ancestor-access)
-measured 23%/36% more index pages and 6%/121% longer imports on MariaDB/MySQL
-respectively in that fixture. Its indexed read medians were lower in only
-24/42 and 21/42 comparable cases; this is not a statistical significance test.
-Construction and read allocations also rose in many cases. These are observed
-costs and opportunities, not universal
-budgets or a promise that opting in is always beneficial. The
-[performance guide](performance.md#optional-ancestor-index-and-shared-source-boundaries)
-keeps those measurements separate from later source qualification.
+The option costs index pages and import time on MySQL and MariaDB, and its
+indexed reads are not faster in every case. These are observed costs and
+opportunities, not universal budgets or a promise that opting in is always
+beneficial; see the
+[performance guide](performance.md#optional-ancestor-index-and-shared-source-boundaries).
 
 The flag is generated on insert and structural updates. The library refreshes
 its tracked value through the normal bounded structural refresh; applications
@@ -382,16 +353,15 @@ Scaffold and apply a migration before using the changed model, and regenerate
 application-owned compiled models. The extra index consumes storage and adds
 maintenance to coordinate writes, so it is deliberately opt-in. It exposes an
 access path, not a guarantee that the optimizer will select it or avoid every
-population scan. See the [migration contract](migrations.md#optional-ancestor-index)
-and [query strategy](query-composition.md#optional-selected-ancestor-access-path).
+population scan. See the [migration contract](guides/migrations.md#optional-ancestor-index)
+and [query strategy](guides/query-composition.md#optional-selected-ancestor-access-path).
 
 Compiled models preserve the schema/mapping descriptor; the current adapter is
 selected separately through its native options callback. Regenerate the model
 after configuration changes, then qualify it against that actual adapter and
 provider. The [generated-model regression](configuration.md#optional-ancestor-index)
-retains query and value-lifecycle checks for the selected adapter. Earlier
-optional-feature build cohorts remain dated historical evidence; metadata
-success alone does not prove current query eligibility or native x64 SQL Server
+retains query and value-lifecycle checks for the selected adapter. Metadata
+success alone does not prove query eligibility or native x64 SQL Server
 execution.
 
 ## Parent relationship
@@ -654,7 +624,7 @@ Generated sidecar values and the CLR key representation are checked separately
 before acceptance can overwrite a callback edit. A cleanup failure preserves
 the original error in an `AggregateException`; discard that context rather
 than retrying with partially restored tracking. See
-[insertion recovery](bulk-import.md#failure-and-restoration).
+[insertion recovery](guides/bulk-import.md#failure-and-restoration).
 
 ## Model compatibility
 
@@ -722,6 +692,6 @@ unicode facets, and collation from the hierarchy identity. It is library-owned
 and is included in ordinary EF migrations. Applications do not add or delete
 registry rows directly.
 
-SafeMigrations is optional. See [Migrations and indexes](migrations.md) for the
+SafeMigrations is optional. See [Migrations and indexes](guides/migrations.md) for the
 exact paths and adoption procedure, including the
-[generated-column adapter contracts and historical limits](migrations.md#optional-safemigrations-generated-column-contracts).
+[generated-column adapter contracts and historical limits](guides/migrations.md#optional-safemigrations-generated-column-contracts).

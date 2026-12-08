@@ -53,7 +53,7 @@ public sealed partial class EngineTestDiscoveryTests
     {
         // Arrange
         var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Member));
-        var attribute = new EngineMemberDataAttribute(nameof(DiscoveryProbe.Rows))
+        var attribute = new EngineMemberDataAttribute(nameof(ExplicitDataSource.Rows))
         {
             MemberType = typeof(ExplicitDataSource),
         };

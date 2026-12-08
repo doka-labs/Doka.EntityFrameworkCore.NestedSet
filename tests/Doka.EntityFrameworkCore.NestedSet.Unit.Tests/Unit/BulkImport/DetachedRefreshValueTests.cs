@@ -185,8 +185,7 @@ public sealed class DetachedRefreshValueTests
     /// <summary>Creates a provider-backed finalized model without opening a database connection.</summary>
     private static RefreshContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<RefreshContext>()
-            .UseSqlite("Data Source=:memory:")
+        var options = new DbContextOptionsBuilder<RefreshContext>().UseSqlite("Data Source=:memory:")
             .Options;
 
         return new RefreshContext(options);
@@ -216,10 +215,7 @@ public sealed class DetachedRefreshValueTests
                 .Property(value => value.Token)
                 .Metadata
                 .SetValueComparer(
-                    new ValueComparer<byte[]>(
-                        (first, second) => true,
-                        value => 0,
-                        value => value.ToArray()));
+                    new ValueComparer<byte[]>((first, second) => true, value => 0, value => value.ToArray()));
 
             node
                 .Property(value => value.Rejected)
@@ -245,34 +241,36 @@ public sealed class DetachedRefreshValueTests
     private sealed class RefreshNode
     {
         private int _fieldRevision = -1;
-        private int _rejected;
 
-        /// <summary>Gets or sets the model identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the model identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets the configured field-backed generated value.</summary>
+
         // WHY: EF explicitly binds _fieldRevision; compiler-generated storage cannot replace that field.
         // ReSharper disable once ConvertToAutoProperty
         public int FieldRevision => _fieldRevision;
 
-        /// <summary>Gets or sets the binary representation tested with an intentionally broad comparer.</summary>
-        public byte[] Token { get; set; } = [];
+        /// <summary>
+        /// Gets or initializes the binary representation tested with an intentionally broad comparer.
+        /// </summary>
+        public byte[] Token { get; init; } = [];
 
-        /// <summary>Gets or sets the reference container enclosing two value-complex levels.</summary>
-        public RefreshEnvelope Envelope { get; set; } = new();
+        /// <summary>Gets or initializes the reference container enclosing two value-complex levels.</summary>
+        public RefreshEnvelope Envelope { get; init; } = new();
 
         /// <summary>Rejects a nonzero database value to exercise the original application setter exception.</summary>
         public int Rejected
         {
-            get => _rejected;
-            set
+            get;
+            init
             {
                 if (value != 0)
                 {
                     throw new InvalidOperationException("Rejected refresh value.");
                 }
 
-                _rejected = value;
+                field = value;
             }
         }
     }
@@ -280,23 +278,20 @@ public sealed class DetachedRefreshValueTests
     /// <summary>Preserves reference identity while a nested complex scalar is refreshed.</summary>
     private sealed class RefreshEnvelope
     {
-        /// <summary>Gets or sets the first value-complex level.</summary>
-        public RefreshBody Body { get; set; }
+        /// <summary>Gets or initializes the first value-complex level.</summary>
+        public RefreshBody Body { get; init; }
     }
 
     /// <summary>Provides a value-complex parent requiring copyback after its child changes.</summary>
     /// <param name="Details">The nested value-complex container.</param>
-    private readonly record struct RefreshBody(
-        RefreshDetails Details
-    )
+    private readonly record struct RefreshBody(RefreshDetails Details)
     {
         /// <summary>Allows EF to materialize the container before assigning its complex child.</summary>
+        [UsedImplicitly]
         public RefreshBody() : this(default) { }
     }
 
     /// <summary>Provides the generated scalar inside a nested value-complex leaf.</summary>
     /// <param name="Revision">The final database-generated value.</param>
-    private readonly record struct RefreshDetails(
-        int Revision
-    );
+    private readonly record struct RefreshDetails(int Revision);
 }

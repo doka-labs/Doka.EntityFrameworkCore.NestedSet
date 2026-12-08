@@ -183,7 +183,7 @@ internal sealed partial class NestedSetQuery<TEntity>
     private static class AnyMethod<TSource>
     {
         /// <summary>Gets the closed predicate overload without retaining a source or caller predicate.</summary>
-        internal static readonly MethodInfo Method = MethodOf(
+        internal static readonly MethodInfo Method = NestedSetQueryTemplates.MethodOf(
             (Expression<Func<IQueryable<TSource>, bool>>)(source => source.Any(value => true)));
     }
 }

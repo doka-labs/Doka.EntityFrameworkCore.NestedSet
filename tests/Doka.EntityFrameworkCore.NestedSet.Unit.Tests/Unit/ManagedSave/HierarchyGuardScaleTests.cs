@@ -20,12 +20,13 @@ public sealed class HierarchyGuardScaleTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
         var entities = Enumerable
             .Range(1, nodes)
-            .Select(HierarchyChangeDetectionTests.CreateNode)
+            .Select(HierarchyChangeDetectionModel.CreateNode)
             .ToArray();
-        context.AttachRange(entities);
+
+        context.AttachRange(entities.AsEnumerable());
         var entries = entities
             .Take(candidates)
             .Select(node => (EntityEntry)context.Entry(node))
@@ -33,15 +34,16 @@ public sealed class HierarchyGuardScaleTests
 
         foreach (var entry in entries)
         {
-            entry.Property(nameof(HierarchyChangeDetectionTests.ProbeNode.Name)).IsModified = true;
+            entry.Property(nameof(HierarchyChangeDetectionModel.ProbeNode.Name))
+                .IsModified = true;
         }
 
         // Act
-        var plan = HierarchyChangeDetectionTests.CapturePlan(entries);
+        var plan = HierarchyChangeDetectionPlanAccess.CapturePlan(entries);
 
         // Assert
-        Assert.Equal(candidates, HierarchyChangeDetectionTests.PlanCount(plan));
-        Assert.False(HierarchyChangeDetectionTests.PlanHasChanges(context, plan));
+        Assert.Equal(candidates, HierarchyChangeDetectionPlanAccess.PlanCount(plan));
+        Assert.False(HierarchyChangeDetectionPlanAccess.PlanHasChanges(context, plan));
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);
         Assert.Equal(
             ConnectionState.Closed,
@@ -54,22 +56,25 @@ public sealed class HierarchyGuardScaleTests
     public async Task PlanHasChanges_GuardPlanValidation_RetainsExactAuthorization()
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
         var entities = Enumerable
             .Range(1, 1024)
-            .Select(HierarchyChangeDetectionTests.CreateNode)
+            .Select(HierarchyChangeDetectionModel.CreateNode)
             .ToArray();
-        context.AttachRange(entities);
+
+        context.AttachRange(entities.AsEnumerable());
         var entry = context.Entry(entities[0]);
-        entry.Property(value => value.Name).IsModified = true;
-        var plan = HierarchyChangeDetectionTests.CapturePlan([entry]);
+        entry.Property(value => value.Name)
+            .IsModified = true;
+
+        var plan = HierarchyChangeDetectionPlanAccess.CapturePlan([entry]);
 
         // Act
-        var changed = HierarchyChangeDetectionTests.PlanHasChanges(context, plan);
+        var changed = HierarchyChangeDetectionPlanAccess.PlanHasChanges(context, plan);
 
         // Assert
         Assert.False(changed);
-        Assert.Equal(1, HierarchyChangeDetectionTests.PlanCount(plan));
+        Assert.Equal(1, HierarchyChangeDetectionPlanAccess.PlanCount(plan));
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);
         Assert.Equal(
             ConnectionState.Closed,
@@ -87,8 +92,11 @@ public sealed class HierarchyGuardScaleTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
-        context.AttachRange(Enumerable.Range(1, nodes).Select(HierarchyChangeDetectionTests.CreateNode));
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
+        context.AttachRange(
+            Enumerable
+                .Range(1, nodes)
+                .Select(HierarchyChangeDetectionModel.CreateNode));
 
         // Act
         var changed = NestedSetSaveChanges.HasHierarchyChanges(context);
@@ -97,8 +105,11 @@ public sealed class HierarchyGuardScaleTests
         Assert.False(changed);
         Assert.Equal(
             nodes,
-            context.ChangeTracker.Entries()
+            context
+                .ChangeTracker
+                .Entries()
                 .Count());
+
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);
         Assert.Equal(
             ConnectionState.Closed,
@@ -116,17 +127,17 @@ public sealed class HierarchyGuardScaleTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
 
         // WHY: Each pair needs distinct identities but one shared tree within that pair.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < parents; index++)
         {
-            var parent = HierarchyChangeDetectionTests.CreateNode(index * 2 + 1);
+            var parent = HierarchyChangeDetectionModel.CreateNode(index * 2 + 1);
             parent.TreeId = Guid.NewGuid();
             parent.Right = 4;
-            var child = HierarchyChangeDetectionTests.CreateNode(index * 2 + 2);
+            var child = HierarchyChangeDetectionModel.CreateNode(index * 2 + 2);
             child.TreeId = parent.TreeId;
             child.ParentId = parent.Id;
             child.Parent = parent;
@@ -144,8 +155,11 @@ public sealed class HierarchyGuardScaleTests
         Assert.False(changed);
         Assert.Equal(
             parents * 2,
-            context.ChangeTracker.Entries()
+            context
+                .ChangeTracker
+                .Entries()
                 .Count());
+
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);
         Assert.Equal(
             ConnectionState.Closed,
@@ -158,11 +172,11 @@ public sealed class HierarchyGuardScaleTests
     public async Task HasChanged_UnchangedValueTypeComparison_PreservesNativeEquality()
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
-        var node = HierarchyChangeDetectionTests.CreateNode();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
+        var node = HierarchyChangeDetectionModel.CreateNode();
         context.Attach(node);
         var entry = HierarchyChangeDetectionTests.UpdateEntry(context, node);
-        var property = entry.EntityType.FindProperty(nameof(HierarchyChangeDetectionTests.ProbeNode.Left))!;
+        var property = entry.EntityType.FindProperty(nameof(HierarchyChangeDetectionModel.ProbeNode.Left))!;
 
         // Act
         var changed = NestedSetTrackedProperty.HasChanged(entry, property);

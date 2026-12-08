@@ -128,8 +128,8 @@ public sealed partial class InsertionIdentityTests
 
     private sealed class GuidNode
     {
-        /// <summary>Gets or sets the assigned Guid identity.</summary>
-        public Guid Id { get; set; }
+        /// <summary>Gets or initializes the assigned Guid identity.</summary>
+        public Guid Id { get; init; }
     }
 
     private sealed class CompoundNode
@@ -157,6 +157,8 @@ public sealed partial class InsertionIdentityTests
 
     private sealed class FieldNode
     {
+        private readonly int _id;
+
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public FieldNode(
             int id
@@ -165,9 +167,8 @@ public sealed partial class InsertionIdentityTests
             _id = id;
         }
 
-        private readonly int _id;
-
         /// <summary>Gets the identity read through its configured backing field.</summary>
+
         // WHY: EF explicitly binds _id; an auto-property would invalidate the field-access fixture.
         // ReSharper disable once ConvertToAutoProperty
         public int Id => _id;
@@ -175,10 +176,10 @@ public sealed partial class InsertionIdentityTests
 
     private sealed class ForeignNode
     {
-        /// <summary>Gets or sets the assigned identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the required FK whose tracker value can be conceptually null.</summary>
-        public int ParentId { get; set; }
+        /// <summary>Gets or initializes the required FK whose tracker value can be conceptually null.</summary>
+        public int ParentId { get; init; }
     }
 }

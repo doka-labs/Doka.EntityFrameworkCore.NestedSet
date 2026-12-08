@@ -18,17 +18,25 @@ internal sealed class ProviderMeasurementContext : IDisposable
         {
             case "MySql":
             case "MariaDb":
-                builder.UseMySql("Server=127.0.0.1;Database=provider_observation;User ID=unused;Pooling=false",
-                    engine == "MySql" ? DatabaseTestTargets.MySql : DatabaseTestTargets.MariaDb,
+                builder.UseMySql(
+                    "Server=127.0.0.1;Database=provider_observation;User ID=unused;Pooling=false",
+                    engine == "MySql"
+                        ? DatabaseTestTargets.MySql
+                        : DatabaseTestTargets.MariaDb,
                     provider => provider.UseNestedSets());
+
                 break;
             case "PostgreSql":
-                builder.UseNpgsql("Host=127.0.0.1;Database=provider_observation;Username=unused;Pooling=false",
+                builder.UseNpgsql(
+                    "Host=127.0.0.1;Database=provider_observation;Username=unused;Pooling=false",
                     provider => provider.UseNestedSets());
+
                 break;
             case "SqlServer":
-                builder.UseSqlServer("Server=127.0.0.1;Database=provider_observation;Integrated Security=true",
+                builder.UseSqlServer(
+                    "Server=127.0.0.1;Database=provider_observation;Integrated Security=true",
                     provider => provider.UseNestedSets());
+
                 break;
             case "Sqlite":
                 builder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
@@ -44,7 +52,9 @@ internal sealed class ProviderMeasurementContext : IDisposable
         }
 
         _services = services.BuildServiceProvider();
-        Context = new DbContext(builder.UseInternalServiceProvider(_services).Options);
+        Context = new DbContext(
+            builder.UseInternalServiceProvider(_services)
+                .Options);
     }
 
     /// <summary>Gets the actual unopened context whose adapter is selected by the provider callback.</summary>

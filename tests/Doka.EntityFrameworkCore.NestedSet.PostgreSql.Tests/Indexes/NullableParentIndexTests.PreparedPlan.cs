@@ -130,12 +130,16 @@ public sealed partial class NullableParentIndexTests
                 throw new AggregateException("Prepared query execution and cleanup failed.", cleanupFailures);
             }
 
-            ExceptionDispatchInfo.Capture(operationFailure).Throw();
+            ExceptionDispatchInfo
+                .Capture(operationFailure)
+                .Throw();
         }
 
         if (cleanupFailures is { Count: 1 })
         {
-            ExceptionDispatchInfo.Capture(cleanupFailures[0]).Throw();
+            ExceptionDispatchInfo
+                .Capture(cleanupFailures[0])
+                .Throw();
         }
         else if (cleanupFailures is not null)
         {
@@ -186,7 +190,9 @@ public sealed partial class NullableParentIndexTests
         Exception? operationFailure
     )
     {
-        List<Exception>? failures = operationFailure is null ? null : [operationFailure];
+        List<Exception>? failures = operationFailure is null
+            ? null
+            : [operationFailure];
 
         try
         {
@@ -208,7 +214,9 @@ public sealed partial class NullableParentIndexTests
 
         if (failures is { Count: 1 })
         {
-            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+            ExceptionDispatchInfo
+                .Capture(failures[0])
+                .Throw();
         }
         else if (failures is not null)
         {

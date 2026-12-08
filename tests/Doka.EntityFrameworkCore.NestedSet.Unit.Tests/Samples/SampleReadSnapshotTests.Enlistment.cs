@@ -40,8 +40,7 @@ public sealed partial class SampleReadSnapshotTests
         services.AddScoped<IRelationalConnection, SnapshotEnlistmentRelationalConnection>();
         await using var provider = services.BuildServiceProvider();
         await using var context = new SampleLifecycleContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         if (alreadyOpen)
@@ -110,8 +109,7 @@ public sealed partial class SampleReadSnapshotTests
     }
 
     /// <summary>Introduces a provider-owned boundary without changing the global ambient transaction.</summary>
-    private sealed class SnapshotEnlistmentConnection
-        : SqliteConnection
+    private sealed class SnapshotEnlistmentConnection : SqliteConnection
     {
         private readonly string _boundary;
         private readonly CommittableTransaction _enlistment;
@@ -152,8 +150,7 @@ public sealed partial class SampleReadSnapshotTests
     }
 
     /// <summary>Exercises the public relational extension seam with connection-specific transaction state.</summary>
-    private sealed class SnapshotEnlistmentRelationalConnection
-        : RelationalConnection
+    private sealed class SnapshotEnlistmentRelationalConnection : RelationalConnection
     {
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         /// <param name="dependencies">The configured context's relational dependencies.</param>

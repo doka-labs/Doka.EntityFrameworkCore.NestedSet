@@ -7,12 +7,11 @@ public sealed partial class CompositionVisibilityTraversalTests
     /// <summary>Creates one visible mapped source without executing or translating it.</summary>
     private static IQueryable<CompositionGuardNode> Nodes(
         CompositionGuardContext context
-    )
-        => context
-            .NestedSet<CompositionGuardNode>(CompositionGuardContext.ScopedMapping)
-            .ForScope(1)
-            .InTree(Guid.Empty)
-            .Nodes;
+    ) => context
+        .NestedSet<CompositionGuardNode>(CompositionGuardContext.ScopedMapping)
+        .ForScope(1)
+        .InTree(Guid.Empty)
+        .Nodes;
 
     /// <summary>Embeds actual queries in a predicate so endpoint resolution does not visit the probes.</summary>
     private static IQueryable<CompositionGuardNode> Source(
@@ -33,8 +32,7 @@ public sealed partial class CompositionVisibilityTraversalTests
     /// <summary>Uses the public Queryable Any metadata without evaluating a query or compiling a delegate.</summary>
     private static Expression Any(
         Expression source
-    )
-        => Expression.Call(typeof(Queryable), nameof(Queryable.Any), [typeof(CompositionGuardNode)], source);
+    ) => Expression.Call(typeof(Queryable), nameof(Queryable.Any), [typeof(CompositionGuardNode)], source);
 
     /// <summary>Creates an ordinary immutable query operator with runtime-owned reflection metadata.</summary>
     private static MethodCallExpression Where(
@@ -49,5 +47,4 @@ public sealed partial class CompositionVisibilityTraversalTests
             source,
             Expression.Quote(Expression.Lambda<Func<CompositionGuardNode, bool>>(predicate, node)));
     }
-
 }

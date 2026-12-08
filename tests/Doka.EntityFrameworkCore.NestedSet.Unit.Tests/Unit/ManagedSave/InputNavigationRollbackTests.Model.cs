@@ -14,8 +14,7 @@ public sealed partial class InputNavigationRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -62,35 +61,35 @@ public sealed partial class InputNavigationRollbackTests
     /// <summary>Retains caller-owned nullable input collections and an optional owned payload.</summary>
     private sealed class RollbackNode : INestedSetNode<int, Guid>
     {
-        /// <summary>Gets or sets the optional direct-parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional direct-parent key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the non-owned parent reference initialized only by actual EF fixup.</summary>
-        public RollbackNode? Parent { get; set; }
+        /// <summary>Gets or initializes the non-owned parent reference initialized only by actual EF fixup.</summary>
+        public RollbackNode? Parent { get; init; }
 
         /// <summary>Gets or sets the caller's nullable non-owned collection storage.</summary>
         public List<RollbackNode>? Children { get; set; }
 
-        /// <summary>Gets or sets the owned payload whose foreign references have separate validation.</summary>
-        public RollbackPayload? Payload { get; set; }
+        /// <summary>Gets or initializes the owned payload whose foreign references have separate validation.</summary>
+        public RollbackPayload? Payload { get; init; }
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public Guid TreeId { get; set; }
+        public Guid TreeId { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 
     /// <summary>Distinguishes owned graph membership from ordinary, caller-owned payload references.</summary>
@@ -99,11 +98,13 @@ public sealed partial class InputNavigationRollbackTests
         /// <summary>Gets or sets the ownership back-reference.</summary>
         public RollbackNode? Root { get; set; }
 
-        /// <summary>Gets or sets the ordinary FK whose business value is never reset by rollback.</summary>
-        public int? OwnerId { get; set; }
+        /// <summary>Gets or initializes the ordinary FK whose business value is never reset by rollback.</summary>
+        public int? OwnerId { get; init; }
 
-        /// <summary>Gets or sets the non-owned reference rejected when populated before graph validation.</summary>
-        public RollbackOwner? Owner { get; set; }
+        /// <summary>
+        /// Gets or initializes the non-owned reference rejected when populated before graph validation.
+        /// </summary>
+        public RollbackOwner? Owner { get; init; }
 
         /// <summary>Gets or sets ordinary application payload preserved by both cleanup paths.</summary>
         public string Value { get; set; } = "Caller payload";
@@ -112,7 +113,7 @@ public sealed partial class InputNavigationRollbackTests
     /// <summary>Provides an unrelated tracked principal for native owned-payload FK fixup.</summary>
     private sealed class RollbackOwner
     {
-        /// <summary>Gets or sets the fixed principal identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed principal identity.</summary>
+        public int Id { get; init; }
     }
 }

@@ -8,6 +8,9 @@ public sealed partial class PersistedRelationshipProofTests
         /// <summary>Keeps prepared collections and explicit property flags under caller control.</summary>
         protected ProofContext()
         {
+            // WHY: No context in this test overrides DbContext.ChangeTracker, so the call reaches EF's own
+            // implementation before any derived constructor runs.
+            // ReSharper disable once VirtualMemberCallInConstructor
             ChangeTracker.AutoDetectChangesEnabled = false;
         }
 
@@ -23,10 +26,9 @@ public sealed partial class PersistedRelationshipProofTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlServer(
-                "Server=localhost;Database=RelationshipProof;Integrated Security=True;TrustServerCertificate=True",
-                provider => provider.UseNestedSets());
+        ) => optionsBuilder.UseSqlServer(
+            "Server=localhost;Database=RelationshipProof;Integrated Security=True;TrustServerCertificate=True",
+            provider => provider.UseNestedSets());
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -141,15 +143,14 @@ public sealed partial class PersistedRelationshipProofTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
     }
 
     /// <summary>Provides an ordinary principal with an independently observable collection baseline.</summary>
     private sealed class ProofOwner
     {
-        /// <summary>Gets or sets the fixed or generated principal key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed or generated principal key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets the prepared CLR collection that may precede EF's native membership snapshot.</summary>
         public List<ProofNode> Nodes { get; } = [];
@@ -158,8 +159,8 @@ public sealed partial class PersistedRelationshipProofTests
     /// <summary>Separates hierarchy ordering from one ordinary, single-member owner FK.</summary>
     private sealed class ProofNode : INestedSetNode<int, Guid>
     {
-        /// <summary>Gets or sets the optional hierarchy parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional hierarchy parent identity.</summary>
+        public int? ParentId { get; init; }
 
         /// <summary>Gets or sets the configured ordering candidate used by the unmarked-FK control.</summary>
         public string Name { get; set; } = "Before";
@@ -167,25 +168,27 @@ public sealed partial class PersistedRelationshipProofTests
         /// <summary>Gets or sets an ordinary FK whose temporary value is not its own generated column.</summary>
         public int? OwnerId { get; set; }
 
-        /// <summary>Gets or sets the ordinary principal reference independently of hierarchy structure.</summary>
-        public ProofOwner? Owner { get; set; }
+        /// <summary>
+        /// Gets or initializes the ordinary principal reference independently of hierarchy structure.
+        /// </summary>
+        public ProofOwner? Owner { get; init; }
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public Guid TreeId { get; set; }
+        public Guid TreeId { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 }

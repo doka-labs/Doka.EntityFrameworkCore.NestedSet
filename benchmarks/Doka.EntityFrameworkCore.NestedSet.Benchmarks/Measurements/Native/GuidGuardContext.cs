@@ -4,5 +4,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 internal sealed class GuidGuardContext : NativeGuardContext
 {
     /// <summary>Uses the provider and catalog owned by the current benchmark iteration.</summary>
-    internal GuidGuardContext(DbContextOptions options) : base(options) { }
+    internal GuidGuardContext(
+        DbContextOptions options
+    ) : base(options) { }
 }

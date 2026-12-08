@@ -10,6 +10,7 @@ public sealed partial class DatabaseBenchmarkTests
     {
         var expected = new Dictionary<int, ExpectedNode>();
         var offset = 0;
+
         // WHY: Tree ordinals independently define the expected identity and remainder partition.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
@@ -21,6 +22,7 @@ public sealed partial class DatabaseBenchmarkTests
                     : 0);
 
             var identity = new Guid(tree + 1, 0, 0, new byte[8]);
+
             // WHY: Local ordinals derive the oracle adjacency without reading production import output.
             // ReSharper disable once ForCanBeConvertedToForeach
             // ReSharper disable once LoopCanBeConvertedToQuery
@@ -108,6 +110,7 @@ public sealed partial class DatabaseBenchmarkTests
                 .Order());
 
         var coordinates = ExpectedCoordinates(expected);
+
         // WHY: Compare each indexed row with the independent oracle while source membership remains fixed.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery

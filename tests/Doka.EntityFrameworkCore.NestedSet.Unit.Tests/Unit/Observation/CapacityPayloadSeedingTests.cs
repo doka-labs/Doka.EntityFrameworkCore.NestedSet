@@ -24,8 +24,13 @@ public sealed class CapacityPayloadSeedingTests
 
         await using (var setup = database.CreateContext())
         {
-            await CapacitySeed.SeedAsync(setup, nodes, deep: false, corrupt: false,
+            await CapacitySeed.SeedAsync(
+                setup,
+                nodes,
+                deep: false,
+                corrupt: false,
                 cancellationToken: TestContext.Current.CancellationToken);
+
             setup
                 .Set<UnrelatedRow>()
                 .Add(

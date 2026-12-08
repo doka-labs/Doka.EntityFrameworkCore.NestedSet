@@ -20,8 +20,8 @@ public abstract partial class AncestorIndexWorkTestBase
             .CreateCommand();
 
         command.CommandText = "SHOW SESSION STATUS WHERE Variable_name IN "
-        + "('Handler_read_first','Handler_read_key','Handler_read_last','Handler_read_next',"
-        + "'Handler_read_prev','Handler_read_rnd','Handler_read_rnd_next')";
+            + "('Handler_read_first','Handler_read_key','Handler_read_last','Handler_read_next',"
+            + "'Handler_read_prev','Handler_read_rnd','Handler_read_rnd_next')";
 
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         long total = 0;

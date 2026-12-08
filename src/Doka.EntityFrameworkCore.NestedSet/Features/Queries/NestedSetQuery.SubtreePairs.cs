@@ -27,20 +27,12 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: Fence only the selected nonleaf keys. Materializing every structural pair prevented
         // selective payload joins from reaching the related alias; joining selected leaves by range
         // instead multiplied broad payload by all anchors. Rehydration retains mapped navigation identity.
-        var nonLeafNodes = _nodes.Join(
-            nonLeafKeys,
-            key,
-            nodeKey => nodeKey,
-            (node, nodeKey) => node);
+        var nonLeafNodes = _nodes.Join(nonLeafKeys, key, nodeKey => nodeKey, (node, nodeKey) => node);
 
         // WHY: EF retains UNION row identifiers only when both branches expose matching identifier sets.
         // The self branch needs the same keyset join as the strict branch so anchor collections remain
         // shapeable. Only selected keys are fenced; the full structural pair relation stays correlated.
-        var selfNodes = _nodes.Join(
-            selectedKeys,
-            key,
-            nodeKey => nodeKey,
-            (node, nodeKey) => node);
+        var selfNodes = _nodes.Join(selectedKeys, key, nodeKey => nodeKey, (node, nodeKey) => node);
 
         var self = Expression.Call(
             s_where,
@@ -70,7 +62,7 @@ internal sealed partial class NestedSetQuery<TEntity>
 
         var selectMany = s_selectManyMethods.GetValue(
             typeof(TResult),
-            static resultType => s_selectManyDefinition.MakeGenericMethod(
+            static resultType => NestedSetQueryTemplates.SelectManyDefinition.MakeGenericMethod(
                 typeof(TEntity),
                 typeof(TEntity),
                 resultType));
@@ -224,7 +216,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         // instead can retain APPLY, which SQLite cannot execute.
         var selectMany = s_selectManyMethods.GetValue(
             typeof(TResult),
-            static resultType => s_selectManyDefinition.MakeGenericMethod(
+            static resultType => NestedSetQueryTemplates.SelectManyDefinition.MakeGenericMethod(
                 typeof(TEntity),
                 typeof(TEntity),
                 resultType));
@@ -269,10 +261,6 @@ internal sealed partial class NestedSetQuery<TEntity>
             .Select(key)
             .Distinct();
 
-        return _nodes.Join(
-            keys,
-            key,
-            value => value,
-            (anchor, _) => anchor);
+        return _nodes.Join(keys, key, value => value, (anchor, _) => anchor);
     }
 }

@@ -231,11 +231,9 @@ internal static partial class NestedSetSaveChanges
                             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
                             // ReSharper disable once ForCanBeConvertedToForeach
                             // ReSharper disable once LoopCanBeConvertedToQuery
-                            for (
-                                int groupIndex2 = 0, groupCount2 = groups.Count;
+                            for (int groupIndex2 = 0, groupCount2 = groups.Count;
                                 groupIndex2 < groupCount2;
-                                groupIndex2++
-                            )
+                                groupIndex2++)
                             {
                                 var group = groups[groupIndex2];
 
@@ -247,11 +245,9 @@ internal static partial class NestedSetSaveChanges
                             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
                             // ReSharper disable once ForCanBeConvertedToForeach
                             // ReSharper disable once LoopCanBeConvertedToQuery
-                            for (
-                                int groupIndex3 = 0, groupCount3 = groups.Count;
+                            for (int groupIndex3 = 0, groupCount3 = groups.Count;
                                 groupIndex3 < groupCount3;
-                                groupIndex3++
-                            )
+                                groupIndex3++)
                             {
                                 var group = groups[groupIndex3];
 
@@ -279,11 +275,9 @@ internal static partial class NestedSetSaveChanges
                                 // order.
                                 // ReSharper disable once ForCanBeConvertedToForeach
                                 // ReSharper disable once LoopCanBeConvertedToQuery
-                                for (
-                                    int groupIndex4 = 0, groupCount4 = groups.Count;
+                                for (int groupIndex4 = 0, groupCount4 = groups.Count;
                                     groupIndex4 < groupCount4;
-                                    groupIndex4++
-                                )
+                                    groupIndex4++)
                                 {
                                     var group = groups[groupIndex4];
 
@@ -294,11 +288,9 @@ internal static partial class NestedSetSaveChanges
                             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
                             // ReSharper disable once ForCanBeConvertedToForeach
                             // ReSharper disable once LoopCanBeConvertedToQuery
-                            for (
-                                int groupIndex5 = 0, groupCount5 = groups.Count;
+                            for (int groupIndex5 = 0, groupCount5 = groups.Count;
                                 groupIndex5 < groupCount5;
-                                groupIndex5++
-                            )
+                                groupIndex5++)
                             {
                                 var group = groups[groupIndex5];
 
@@ -310,11 +302,9 @@ internal static partial class NestedSetSaveChanges
                             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
                             // ReSharper disable once ForCanBeConvertedToForeach
                             // ReSharper disable once LoopCanBeConvertedToQuery
-                            for (
-                                int groupIndex6 = 0, groupCount6 = groups.Count;
+                            for (int groupIndex6 = 0, groupCount6 = groups.Count;
                                 groupIndex6 < groupCount6;
-                                groupIndex6++
-                            )
+                                groupIndex6++)
                             {
                                 var group = groups[groupIndex6];
 
@@ -326,11 +316,9 @@ internal static partial class NestedSetSaveChanges
                             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
                             // ReSharper disable once ForCanBeConvertedToForeach
                             // ReSharper disable once LoopCanBeConvertedToQuery
-                            for (
-                                int groupIndex7 = 0, groupCount7 = groups.Count;
+                            for (int groupIndex7 = 0, groupCount7 = groups.Count;
                                 groupIndex7 < groupCount7;
-                                groupIndex7++
-                            )
+                                groupIndex7++)
                             {
                                 var group = groups[groupIndex7];
 

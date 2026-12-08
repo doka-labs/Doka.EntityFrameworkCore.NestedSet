@@ -44,7 +44,12 @@ public sealed class QueryMeasurementContractTests
     )
     {
         // Arrange
-        var benchmark = new FixedBindingBenchmarks { Arity = arity, Member = member };
+        var benchmark = new FixedBindingBenchmarks
+        {
+            Arity = arity,
+            Member = member,
+        };
+
         benchmark.Setup();
 
         // Act
@@ -72,7 +77,10 @@ public sealed class QueryMeasurementContractTests
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal("arity", Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            "arity",
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>Static and ordinary captured getter traps remain unevaluated in the actual workload.</summary>
@@ -91,7 +99,12 @@ public sealed class QueryMeasurementContractTests
     )
     {
         // Arrange
-        var benchmark = new UnboundMemberBenchmarks { Arity = arity, StaticMember = staticMember };
+        var benchmark = new UnboundMemberBenchmarks
+        {
+            Arity = arity,
+            StaticMember = staticMember,
+        };
+
         benchmark.Setup();
 
         // Act
@@ -118,7 +131,10 @@ public sealed class QueryMeasurementContractTests
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal("arity", Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            "arity",
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>The projection and replacement micro-workloads retain their lexical argument identities.</summary>
@@ -201,7 +217,12 @@ public sealed class QueryMeasurementContractTests
     )
     {
         // Arrange
-        var benchmark = new EndpointDagBenchmarks { Shape = shape, Depth = depth };
+        var benchmark = new EndpointDagBenchmarks
+        {
+            Shape = shape,
+            Depth = depth,
+        };
+
         benchmark.Setup();
         try
         {
@@ -223,13 +244,20 @@ public sealed class QueryMeasurementContractTests
     public void EndpointDag_UnknownShape_RejectsSetup()
     {
         // Arrange
-        var benchmark = new EndpointDagBenchmarks { Shape = "unknown", Depth = 12 };
+        var benchmark = new EndpointDagBenchmarks
+        {
+            Shape = "unknown",
+            Depth = 12,
+        };
 
         // Act
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal(nameof(EndpointDagBenchmarks.Shape), Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            nameof(EndpointDagBenchmarks.Shape),
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>Increasing references retains the actual proof result without a numeric assertion.</summary>

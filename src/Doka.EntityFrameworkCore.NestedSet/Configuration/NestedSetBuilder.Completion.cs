@@ -13,7 +13,9 @@ public sealed partial class NestedSetBuilder<TEntity>
         RequireStructuralRoles();
         var order = _order ?? ExistingOrder();
         var orderMode = _orderMode ?? ExistingOrderMode();
-        var orderProperties = order.Select(criterion => criterion.Name).ToArray();
+        var orderProperties = order
+            .Select(criterion => criterion.Name)
+            .ToArray();
 
         // WHY: Validate every pending selection before publishing any mapping or ordering annotation.
         ValidatePendingOrder(order, orderProperties);
@@ -36,8 +38,9 @@ public sealed partial class NestedSetBuilder<TEntity>
             && type.GetGenericTypeDefinition() == typeof(IScopedNestedSetNode<,,>));
 
         // WHY: Scoped nodes inherit the unscoped interface; prefer their complete tree identity.
-        var hierarchy = scoped ?? interfaces.FirstOrDefault(type => type.IsGenericType
-            && type.GetGenericTypeDefinition() == typeof(INestedSetNode<,>));
+        var hierarchy = scoped
+            ?? interfaces.FirstOrDefault(type
+                => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(INestedSetNode<,>));
 
         if (hierarchy is null)
         {
@@ -61,7 +64,7 @@ public sealed partial class NestedSetBuilder<TEntity>
 
         if (scoped is not null)
         {
-            InferRole(NestedSetPropertyRoles.Scope, nameof(IScopedNestedSetNode<object, object, object>.Scope));
+            InferRole(NestedSetPropertyRoles.Scope, nameof(IScopedNestedSetNode<,,>.Scope));
         }
     }
 
@@ -77,7 +80,8 @@ public sealed partial class NestedSetBuilder<TEntity>
             return;
         }
 
-        var propertyType = typeof(TEntity).GetProperty(propertyName)?.PropertyType
+        var propertyType = typeof(TEntity).GetProperty(propertyName)
+                ?.PropertyType
             ?? throw new InvalidOperationException(
                 $"Nested-set interface property '{propertyName}' is not implemented as a CLR property.");
 
@@ -105,7 +109,8 @@ public sealed partial class NestedSetBuilder<TEntity>
 
         if (order.Count == 0)
         {
-            if (_orderMode is not null || entity.FindAnnotation(NestedSetAnnotationNames.OrderMode) is not null)
+            if (_orderMode is not null
+                || entity.FindAnnotation(NestedSetAnnotationNames.OrderMode) is not null)
             {
                 throw new InvalidOperationException(
                     "Configure sibling-order properties before selecting an order mode.");
@@ -125,7 +130,9 @@ public sealed partial class NestedSetBuilder<TEntity>
         ];
 
         var nodeKey = OptionalName(NestedSetPropertyRoles.NodeKey)
-            ?? (entity.FindPrimaryKey() is { Properties.Count: 1 } primaryKey ? primaryKey.Properties[0].Name : null);
+            ?? (entity.FindPrimaryKey() is { Properties.Count: 1 } primaryKey
+                ? primaryKey.Properties[0].Name
+                : null);
 
         if (nodeKey is not null)
         {
@@ -138,8 +145,13 @@ public sealed partial class NestedSetBuilder<TEntity>
         }
 
         NestedSetOrdering.ValidateProperties(
-            entity, orderProperties, structuralProperties,
-            order.Select(criterion => criterion.NullSortOrder).ToArray(), false);
+            entity,
+            orderProperties,
+            structuralProperties,
+            order
+                .Select(criterion => criterion.NullSortOrder)
+                .ToArray(),
+            false);
     }
 
     /// <summary>Publishes role annotations only after all pending selections have passed validation.</summary>
@@ -158,7 +170,8 @@ public sealed partial class NestedSetBuilder<TEntity>
         {
             // WHY: The common scalar-primary-key case needs no redundant node-key configuration.
             entity.SetAnnotation(
-                NestedSetAnnotationNames.Prefix + NestedSetPropertyRoles.NodeKey, primaryKey.Properties[0].Name);
+                NestedSetAnnotationNames.Prefix + NestedSetPropertyRoles.NodeKey,
+                primaryKey.Properties[0].Name);
         }
 
         if (_preserveApplicationConcurrencyTokens)
@@ -182,10 +195,20 @@ public sealed partial class NestedSetBuilder<TEntity>
 
         var entity = _builder.Metadata;
         entity.SetAnnotation(NestedSetAnnotationNames.OrderProperties, orderProperties);
-        entity.SetAnnotation(NestedSetAnnotationNames.OrderDescending, order.Select(criterion => criterion.Descending)
-            .ToArray());
-        entity.SetAnnotation(NestedSetAnnotationNames.OrderNullSort, order.Select(criterion =>
-            criterion.NullSortOrder is { } value ? (int)value : -1).ToArray());
+        entity.SetAnnotation(
+            NestedSetAnnotationNames.OrderDescending,
+            order
+                .Select(criterion => criterion.Descending)
+                .ToArray());
+
+        entity.SetAnnotation(
+            NestedSetAnnotationNames.OrderNullSort,
+            order
+                .Select(criterion => criterion.NullSortOrder is { } value
+                    ? (int)value
+                    : -1)
+                .ToArray());
+
         entity.SetAnnotation(NestedSetAnnotationNames.OrderMode, (int)orderMode);
     }
 }

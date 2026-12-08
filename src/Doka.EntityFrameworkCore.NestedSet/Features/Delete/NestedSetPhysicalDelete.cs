@@ -320,8 +320,8 @@ internal sealed class NestedSetPhysicalDelete<TEntity, TKey, TTreeId, TScope>
 
             while (pending.Count > 0)
             {
-                var next = pending.FirstOrDefault(table => pending.All(other =>
-                    ReferenceEquals(other, table)
+                var next = pending.FirstOrDefault(table => pending.All(other
+                    => ReferenceEquals(other, table)
                     || other.ForeignKeyConstraints.All(foreignKey => !ReferenceEquals(
                         foreignKey.PrincipalTable,
                         table))));

@@ -195,7 +195,9 @@ public sealed class BenchmarkProvenanceDriftTests
 
                     await RunGitAsync(directory, ["add", "source.cs"], callbackCancellationToken);
                     await RunGitAsync(
-                        directory, ["commit", "--quiet", "--message", "source fixture"], callbackCancellationToken);
+                        directory,
+                        ["commit", "--quiet", "--message", "source fixture"],
+                        callbackCancellationToken);
                 },
                 cancellationToken);
 

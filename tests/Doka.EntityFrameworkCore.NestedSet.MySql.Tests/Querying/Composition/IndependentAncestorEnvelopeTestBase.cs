@@ -38,9 +38,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
         var query = context
             .NestedSet<CompositionNode>()
             .ForScope(scope)
-            .SelectAncestors(
-                node => node.Id < 0,
-                (source, owner, distance) => owner.Id);
+            .SelectAncestors(node => node.Id < 0, (source, owner, distance) => owner.Id);
 
         // Act
         var rows = await query.ToArrayAsync(CancellationToken.None);
@@ -58,25 +56,22 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
         // Arrange
         var scope = Guid.NewGuid();
         var probe = new CompositionCommandProbe();
-        await using var context =
-            await CompositionTestData.CreateContextAsync(
-                _fixture,
-                Engine,
-                scope,
-                probe,
-                hidden: 2,
-                cancellationToken: TestContext.Current.CancellationToken,
-                closed: null,
-                planProbe: null,
-                chainNodes: null,
-                ownerMode: CompositionTestData.ChainOwnerMode.RootValue);
+        await using var context = await CompositionTestData.CreateContextAsync(
+            _fixture,
+            Engine,
+            scope,
+            probe,
+            hidden: 2,
+            cancellationToken: TestContext.Current.CancellationToken,
+            closed: null,
+            planProbe: null,
+            chainNodes: null,
+            ownerMode: CompositionTestData.ChainOwnerMode.RootValue);
 
         var query = context
             .NestedSet<CompositionNode>()
             .ForScope(scope)
-            .SelectAncestors(
-                node => node.Id == 3,
-                (source, owner, distance) => owner.Id);
+            .SelectAncestors(node => node.Id == 3, (source, owner, distance) => owner.Id);
 
         // Act
         var rows = await query.ToArrayAsync(CancellationToken.None);
@@ -173,6 +168,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
                 cancellationToken: TestContext.Current.CancellationToken,
                 deep: false,
                 corrupt: false);
+
             await QueryPlanTestSupport.RefreshStatisticsAsync<TreeNode>(
                 setup,
                 Engine,

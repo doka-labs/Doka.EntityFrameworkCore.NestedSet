@@ -23,24 +23,33 @@ public class SignalMaterializationBenchmarks
         SignalMaterializationDensity.Empty,
         SignalMaterializationDensity.Sparse,
         SignalMaterializationDensity.Dense)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public SignalMaterializationDensity Density { get; set; }
 
     /// <summary>Gets or sets whether each catalog and totals reader suspends on its first read.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool SuspendFirstRead { get; set; }
 
     /// <summary>Gets or sets whether incoming totals interleave anchors and channels by measurement source.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool InterleavedSources { get; set; }
 
     /// <summary>Gets the latest complete result array, without retaining earlier invocation arrays.</summary>
     /// <remarks>The sample projection is internal; object exposes its actual array reference without copying.</remarks>
-    public object Result =>
-        _result ?? throw new InvalidOperationException("Materialize the prepared SignalLab grid first.");
+    public object Result
+        => _result ?? throw new InvalidOperationException("Materialize the prepared SignalLab grid first.");
 
     /// <summary>Rejects execution and verification before successful global preparation.</summary>
-    private SignalMaterializationData Data =>
-        _data ?? throw new InvalidOperationException("Prepare the materialization fixture first.");
+    private SignalMaterializationData Data
+        => _data ?? throw new InvalidOperationException("Prepare the materialization fixture first.");
 
     /// <summary>Prepares stable inputs and verifies a complete untimed operation before adaptive measurement.</summary>
     /// <returns>Completion after the independent full-cell and reader-counter setup controls pass.</returns>

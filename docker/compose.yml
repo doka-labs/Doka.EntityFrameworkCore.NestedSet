@@ -1,118 +1,118 @@
-name: doka-nestedset-dev
+name: doka-nestedset
+
+# WHY: This file is the one place that pins the database images. Tests, samples and benchmarks read the
+#      image of a service as data; each service name is a test target. Pin the multi-platform index digest
+#      so arm64 and amd64 hosts resolve the same image. A service names its image directly: a container then
+#      reports the pinned reference, and no locally built image is left behind. SQL Server images exist for
+#      amd64 only.
+#
+# The servers are for running the samples against an existing server and for checking results by hand.
+# Start a server by its service name, for example "docker compose up -d mariadb123"; a bare "up" starts
+# every server. The services have no profiles, so "docker compose down --volumes" removes every container
+# and volume of the project. The tests do not start these services; they start their own servers with
+# Testcontainers. Ports listen on 127.0.0.1 only, and the credentials are local defaults that an
+# environment variable overrides.
 
 services:
-  mysql:
-    profiles: [mysql]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mysql
+  mysql84:
+    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
-      MYSQL_DATABASE: "${NESTEDSET_DEV_MYSQL_DATABASE:-nestedset}"
-      MYSQL_USER: "${NESTEDSET_DEV_MYSQL_USER:-nestedset}"
-      MYSQL_PASSWORD: "${NESTEDSET_DEV_MYSQL_PASSWORD:-nestedset-local-mysql}"
-      MYSQL_ROOT_PASSWORD: "${NESTEDSET_DEV_MYSQL_ROOT_PASSWORD:-nestedset-local-mysql-root}"
+      MYSQL_DATABASE: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      MYSQL_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      MYSQL_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+      MYSQL_ROOT_PASSWORD: "${NESTEDSET_DEV_ROOT_PASSWORD:-nestedset-local-root}"
     ports:
-      - "127.0.0.1:${NESTEDSET_DEV_MYSQL_PORT:-33068}:3306"
+      - "127.0.0.1:${NESTEDSET_DEV_MYSQL84_PORT:-37084}:3306"
     volumes:
-      - mysql-data:/var/lib/mysql
-      - ./provision-samples.sh:/docker-entrypoint-initdb.d/20-nestedset-samples.sh:ro
+      - mysql84-data:/var/lib/mysql
     healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          mysql --protocol=TCP --host=127.0.0.1 --user="$${MYSQL_USER}"
-          --password="$${MYSQL_PASSWORD}" --database="$${MYSQL_DATABASE}"
-          --execute="SELECT 1" --silent
+      test: [CMD-SHELL, 'mysqladmin ping --host=127.0.0.1 --user=root --password="$${MYSQL_ROOT_PASSWORD}" --silent']
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 40s
 
-  mariadb:
-    profiles: [mariadb]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: mariadb
+  mariadb118:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
-      MARIADB_DATABASE: "${NESTEDSET_DEV_MARIADB_DATABASE:-nestedset}"
-      MARIADB_USER: "${NESTEDSET_DEV_MARIADB_USER:-nestedset}"
-      MARIADB_PASSWORD: "${NESTEDSET_DEV_MARIADB_PASSWORD:-nestedset-local-mariadb}"
-      MARIADB_ROOT_PASSWORD: "${NESTEDSET_DEV_MARIADB_ROOT_PASSWORD:-nestedset-local-mariadb-root}"
+      MARIADB_DATABASE: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      MARIADB_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      MARIADB_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+      MARIADB_ROOT_PASSWORD: "${NESTEDSET_DEV_ROOT_PASSWORD:-nestedset-local-root}"
     ports:
-      - "127.0.0.1:${NESTEDSET_DEV_MARIADB_PORT:-33069}:3306"
+      - "127.0.0.1:${NESTEDSET_DEV_MARIADB118_PORT:-37118}:3306"
     volumes:
-      - mariadb-data:/var/lib/mysql
-      - ./provision-samples.sh:/docker-entrypoint-initdb.d/20-nestedset-samples.sh:ro
+      - mariadb118-data:/var/lib/mysql
     healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          mariadb --protocol=TCP --host=127.0.0.1 --user="$${MARIADB_USER}"
-          --password="$${MARIADB_PASSWORD}" --database="$${MARIADB_DATABASE}"
-          --execute="SELECT 1" --silent
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 40s
 
-  postgres:
-    profiles: [postgres]
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: postgres
+  mariadb123:
+    image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
-      POSTGRES_DB: "${NESTEDSET_DEV_POSTGRES_DATABASE:-nestedset}"
-      POSTGRES_USER: "${NESTEDSET_DEV_POSTGRES_USER:-nestedset}"
-      POSTGRES_PASSWORD: "${NESTEDSET_DEV_POSTGRES_PASSWORD:-nestedset-local-postgres}"
+      MARIADB_DATABASE: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      MARIADB_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      MARIADB_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+      MARIADB_ROOT_PASSWORD: "${NESTEDSET_DEV_ROOT_PASSWORD:-nestedset-local-root}"
     ports:
-      - "127.0.0.1:${NESTEDSET_DEV_POSTGRES_PORT:-54328}:5432"
+      - "127.0.0.1:${NESTEDSET_DEV_MARIADB123_PORT:-37123}:3306"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - mariadb123-data:/var/lib/mysql
     healthcheck:
-      # WHY: The vendor image trusts loopback; the service address exercises password authentication like Rider.
-      test:
-        - CMD-SHELL
-        - >-
-          PGPASSWORD="$${POSTGRES_PASSWORD}" psql --host=postgres
-          --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"
-          --no-password --no-psqlrc --set=ON_ERROR_STOP=1 --command="SELECT 1"
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  postgres17:
+    image: postgres:17.12-alpine3.24@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f
+    environment:
+      POSTGRES_DB: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      POSTGRES_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      POSTGRES_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_POSTGRES17_PORT:-57417}:5432"
+    volumes:
+      - postgres17-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 10s
 
-  sqlserver:
-    profiles: [sqlserver]
-    # WHY: Microsoft publishes and supports SQL Server Linux containers for x86-64 only.
+  sqlserver2022:
+    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd
     platform: linux/amd64
-    build:
-      context: .
-      dockerfile: database-images.Dockerfile
-      target: sqlserver
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: "${NESTEDSET_DEV_SQLSERVER_SA_PASSWORD:-NestedSet_Local_Sa_123!}"
+      MSSQL_SA_PASSWORD: "${NESTEDSET_DEV_SQLSERVER_PASSWORD:-NestedSet-local-1}"
     ports:
-      - "127.0.0.1:${NESTEDSET_DEV_SQLSERVER_PORT:-14338}:1433"
+      - "127.0.0.1:${NESTEDSET_DEV_SQLSERVER2022_PORT:-52422}:1433"
     volumes:
-      - sqlserver-data:/var/opt/mssql
+      - sqlserver2022-data:/var/opt/mssql
     healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}"
-          -C -d master -Q "SELECT 1" -b
+      test: [CMD-SHELL, '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" -b']
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 60s
 
 volumes:
-  mysql-data:
-  mariadb-data:
-  postgres-data:
-  sqlserver-data:
+  mysql84-data:
+  mariadb118-data:
+  mariadb123-data:
+  postgres17-data:
+  sqlserver2022-data:

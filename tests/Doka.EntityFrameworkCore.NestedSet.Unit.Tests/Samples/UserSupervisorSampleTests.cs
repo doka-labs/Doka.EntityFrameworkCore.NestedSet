@@ -382,8 +382,9 @@ public sealed class UserSupervisorSampleTests
     /// <summary>Creates the sample context with the same registered nested-set extension used in production.</summary>
     private static UserGroupSqliteContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<UserGroupSqliteContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<UserGroupSqliteContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         return new UserGroupSqliteContext(options);

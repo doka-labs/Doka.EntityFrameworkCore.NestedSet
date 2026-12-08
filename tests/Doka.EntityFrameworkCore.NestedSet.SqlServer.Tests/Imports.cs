@@ -7,7 +7,5 @@ global using Doka.EntityFrameworkCore.NestedSet.Testing;
 global using Doka.NestedSet;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.EntityFrameworkCore.Infrastructure;
-global using Microsoft.Extensions.DependencyInjection;
 global using Xunit;
-global using Xunit.Sdk;
 global using Specifications = Doka.EntityFrameworkCore.NestedSet.Tests;

@@ -217,8 +217,7 @@ internal sealed partial class NestedSetQuery<TEntity>
                     Source = source,
                     Owner = owner,
                 })
-            .Where(pair =>
-                pair.Owner.Left < pair.Source.Left
+            .Where(pair => pair.Owner.Left < pair.Source.Left
                 && pair.Owner.Right > pair.Source.Right
                 && pair.Source.Left < pair.Owner.Right
                 && pair.Source.Right > pair.Owner.Left)

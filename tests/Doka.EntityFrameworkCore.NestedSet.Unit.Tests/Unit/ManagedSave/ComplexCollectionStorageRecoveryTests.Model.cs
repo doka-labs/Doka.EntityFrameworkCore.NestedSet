@@ -112,8 +112,8 @@ public sealed partial class ComplexCollectionStorageRecoveryTests
     /// <summary>Declares mutable snapshot storage independently of the caller's runtime implementation.</summary>
     private sealed class CollectionPayload
     {
-        /// <summary>Gets or sets the fixed entity identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed entity identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets independent application payload.</summary>
         public string Marker { get; set; } = "Stored marker";
@@ -127,24 +127,22 @@ public sealed partial class ComplexCollectionStorageRecoveryTests
     /// <summary>Exposes a legal copying setter whose invocation changes caller-owned collection identity.</summary>
     private sealed class CopyingPayload
     {
-        private List<StorageItem> _rows = [];
-
-        /// <summary>Gets or sets the fixed entity identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed entity identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets the number of CLR setter calls independently of EF state.</summary>
-        public int SetterCalls { get; private set; }
+        public int SetterCalls { get; private init; }
 
-        /// <summary>Gets the current container or copies an assigned sequence into distinct storage.</summary>
+        /// <summary>Gets the current container or copies an initialized sequence into distinct storage.</summary>
         public List<StorageItem> Rows
         {
-            get => _rows;
-            set
+            get;
+            init
             {
                 SetterCalls++;
-                _rows = new List<StorageItem>(value);
+                field = new List<StorageItem>(value);
             }
-        }
+        } = [];
     }
 
     /// <summary>Contains scalar payload in each complex collection element.</summary>
@@ -157,8 +155,8 @@ public sealed partial class ComplexCollectionStorageRecoveryTests
     /// <summary>Contains a supported struct complex reference with mutable primitive scalar values.</summary>
     private sealed class StructPayload
     {
-        /// <summary>Gets or sets the fixed entity identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed entity identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the value-type complex reference.</summary>
         public PrimitiveValue Data { get; set; }
@@ -167,8 +165,8 @@ public sealed partial class ComplexCollectionStorageRecoveryTests
     /// <summary>Requires primitive scalar recovery to copy values through two containing struct references.</summary>
     private sealed class NestedStructPayload
     {
-        /// <summary>Gets or sets the fixed entity identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed entity identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the outer mapped struct reference.</summary>
         public OuterValue Data { get; set; }
@@ -184,8 +182,8 @@ public sealed partial class ComplexCollectionStorageRecoveryTests
     /// <summary>Contains class-based complex rows with supported struct references.</summary>
     private sealed class StructRowsPayload
     {
-        /// <summary>Gets or sets the fixed entity identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed entity identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the caller-owned complex collection.</summary>
         public List<StructRow> Rows { get; set; } = [];

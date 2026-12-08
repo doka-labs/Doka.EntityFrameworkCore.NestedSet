@@ -1,5 +1,6 @@
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 

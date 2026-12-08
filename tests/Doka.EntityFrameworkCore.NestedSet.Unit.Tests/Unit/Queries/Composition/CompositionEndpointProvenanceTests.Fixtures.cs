@@ -8,12 +8,11 @@ public sealed partial class CompositionEndpointProvenanceTests
     /// <summary>Retains an ordinary mapped alias in an explicitly selected application row.</summary>
     private static IQueryable<CompositionGuardRow> Project(
         IQueryable<CompositionGuardNode> nodes
-    )
-        => nodes.Select(node => new CompositionGuardRow
-        {
-            Upper = node,
-            Lower = node,
-        });
+    ) => nodes.Select(node => new CompositionGuardRow
+    {
+        Upper = node,
+        Lower = node,
+    });
 
     /// <summary>Reads the source of the public presentation ordering without comparing predicate values.</summary>
     private static Expression BoundSource(
@@ -31,25 +30,13 @@ public sealed partial class CompositionEndpointProvenanceTests
         IQueryable<TNode> source,
         string operation
     )
-        where TNode : class
-        => operation switch
-        {
-            "path" => tree.WherePathEdges(
-                source,
-                node => node,
-                node => node,
-                (row, parent, child) => true),
-            "any" => tree.WhereAnyAncestorOrSelf(
-                source,
-                node => node,
-                (row, owner) => true),
-            "nearest" => tree.WhereNearestAncestorOrSelf(
-                source,
-                node => node,
-                (row, owner) => true,
-                (row, owner) => true),
-            _ => throw new ArgumentOutOfRangeException(nameof(operation)),
-        };
+        where TNode : class => operation switch
+    {
+        "path" => tree.WherePathEdges(source, node => node, node => node, (row, parent, child) => true),
+        "any" => tree.WhereAnyAncestorOrSelf(source, node => node, (row, owner) => true),
+        "nearest" => tree.WhereNearestAncestorOrSelf(source, node => node, (row, owner) => true, (row, owner) => true),
+        _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+    };
 
     /// <summary>Seeds matching keys in a foreign scope and a foreign tree alongside one hidden local node.</summary>
     /// <param name="context">The context used by this fixture operation.</param>

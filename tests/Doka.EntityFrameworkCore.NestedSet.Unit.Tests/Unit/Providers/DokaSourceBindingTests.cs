@@ -13,8 +13,8 @@ public sealed partial class DokaSourceBindingTests
         // Arrange
         var probe = new ProviderQueryProbe();
         var source = probe.Source<int>();
-        Expression<Func<IQueryable<int>, IQueryable<string>>> compose =
-            rows => rows.Select(value => value.ToString(CultureInfo.InvariantCulture));
+        Expression<Func<IQueryable<int>, IQueryable<string>>> compose = rows
+            => rows.Select(value => value.ToString(CultureInfo.InvariantCulture));
 
         var adapter = NestedSetTestAdapters.ForEngine("MySql");
 
@@ -45,7 +45,12 @@ public sealed partial class DokaSourceBindingTests
         var source = probe.Source<int>();
         var firstLimit = 2;
         var secondLimit = 7;
+
+        // WHY: The test reassigns the captured limits so each bound query must read the live closure value.
+        // ReSharper disable once AccessToModifiedClosure
         Expression<Func<IQueryable<int>, IQueryable<int>>> first = rows => rows.Where(value => value > firstLimit);
+
+        // ReSharper disable once AccessToModifiedClosure
         Expression<Func<IQueryable<int>, IQueryable<int>>> second = rows => rows.Where(value => value > secondLimit);
         var adapter = NestedSetTestAdapters.ForEngine("MySql");
         int[] values = [3, 5, 9];
@@ -205,7 +210,6 @@ public sealed partial class DokaSourceBindingTests
     /// <summary>Reads the actual quoted user composition without executing the provider marker.</summary>
     private static Expression<Func<IQueryable<int>, IQueryable<int>>> Composition(
         IQueryable<int> query
-    )
-        => (Expression<Func<IQueryable<int>, IQueryable<int>>>)((UnaryExpression)
-            ((MethodCallExpression)query.Expression).Arguments[1]).Operand;
+    ) => (Expression<Func<IQueryable<int>, IQueryable<int>>>)((UnaryExpression)((MethodCallExpression)query.Expression)
+        .Arguments[1]).Operand;
 }

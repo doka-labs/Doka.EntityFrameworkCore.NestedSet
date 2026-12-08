@@ -1,7 +1,7 @@
 ---
 id: D-018
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -104,7 +104,7 @@ candidate-before-value ordering and public row multiplicity. SQL short-circuit
 evaluation, a particular index or optimizer plan, and constant execution cost
 are not public guarantees. The [performance guide](../performance.md#query-composition-and-actual-consumer-profiles)
 owns strategy trade-offs, construction budgets and capacity qualification;
-the [dated record](../qualification/query-composition.md#semantic-and-native-work-evidence) preserves
+the [dated record](../support-and-qualification.md#evidence-boundaries) preserves
 historical measurements and their limitations.
 
 Invariant Doka long-path proofs partition invalid-child coordinates into
@@ -274,7 +274,7 @@ source binding are now implemented in the working source under
 [D-019](D-019-optional-ancestor-index-and-source-binding.md). Its 2026-10-19 local
 qualification used an unpublished Doka feature build; mixed performance results
 and the exact recorded source are retained in the
-[dated qualification](../qualification/query-composition.md#optional-ancestor-access).
+[dated qualification](../support-and-qualification.md#evidence-boundaries).
 Those additions do not turn the rejected historical alternatives into qualified
 ancestor-cost fixes. Activation retains the supported public
 provider boundary, without changing bounds to Parent traversal or duplicating
@@ -474,11 +474,12 @@ A malformed existing API fails clearly instead of guessing a server family.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: Distinguished diagnostic allocation comparisons from configured transport/admission contracts following the owner's D-015 measurement-separation instruction. Functional query and lifetime controls remain blocking; numerical observations do not gate CI or RC. Earlier qualification and approval records are unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
-- [Historical predecessor construction qualification](../qualification/query-performance.md#historical-report-construction-and-materialization)
-- [Public query contracts](../query-composition.md)
+- [Historical predecessor construction qualification](../support-and-qualification.md#evidence-boundaries)
+- [Public query contracts](../guides/query-composition.md)
 - [Shared composition implementation](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQuery.Composition.cs)
 - [Selected subtree pairs](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQuery.SubtreePairs.cs)
 - [Complete path proof](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQuery.Path.cs)
@@ -495,9 +496,9 @@ A malformed existing API fails clearly instead of guessing a server family.
 - [Actual SignalLab query pipeline](../../samples/SignalLab/Reporting/SignalReportBuilder.Query.cs)
 - [SignalLab execution and snapshot ownership](../../samples/SignalLab/Reporting/SignalReportBuilder.cs)
 - [Shared sample snapshot](../../samples/Shared/SampleReadSnapshot.cs)
-- [Composition usage and failure contracts](../query-composition.md)
+- [Composition usage and failure contracts](../guides/query-composition.md)
 - [Performance contract](../performance.md)
-- [Matched cost qualification](../qualification/query-composition.md#semantic-and-native-work-evidence)
+- [Matched cost qualification](../support-and-qualification.md#evidence-boundaries)
 
 The cited EF aggregate preparation, navigation expansion, row-identity and
 scalar-default implementations are unchanged between 10.0.12 and 10.0.13.

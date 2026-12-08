@@ -19,12 +19,12 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
     {
         // Arrange
         const string plan = """
-                            {"query_block":{"filesort":{"r_output_rows":2,"table":{
-                              "r_rows":2.5,"r_loops":4,"attached_condition":"TreeId = '\x00'",
-                              "materialized":{"query_block":{"r_loops":1,"filesort":{"r_output_rows":25001,
-                                "temporary_table":{"table":{"r_rows":300000,"r_loops":1}}}}}
-                            }}}}
-                            """;
+            {"query_block":{"filesort":{"r_output_rows":2,"table":{
+              "r_rows":2.5,"r_loops":4,"attached_condition":"TreeId = '\x00'",
+              "materialized":{"query_block":{"r_loops":1,"filesort":{"r_output_rows":25001,
+                "temporary_table":{"table":{"r_rows":300000,"r_loops":1}}}}}
+            }}}}
+            """;
 
         // Act
         var work = DensePathNativeWork.MariaDb(plan);
@@ -46,8 +46,8 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
     {
         // Arrange
         const string plan = """
-                            {"query_block":{"table":{"r_rows":2,"r_index_rows":1000,"r_loops":4}}}
-                            """;
+            {"query_block":{"table":{"r_rows":2,"r_index_rows":1000,"r_loops":4}}}
+            """;
 
         // Act
         var work = DensePathNativeWork.MariaDb(plan);
@@ -65,9 +65,9 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
     {
         // Arrange
         const string plan = """
-                            {"query_block":{"table":{"r_rows":300000,"r_loops":1,
-                              "materialized":{"query_block":{"r_loops":1,"table":{"r_rows":100,"r_loops":1}}}}}}
-                            """;
+            {"query_block":{"table":{"r_rows":300000,"r_loops":1,
+              "materialized":{"query_block":{"r_loops":1,"table":{"r_rows":100,"r_loops":1}}}}}}
+            """;
 
         // Act
         var work = DensePathNativeWork.MariaDb(plan);
@@ -84,13 +84,13 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
     {
         // Arrange
         const string plan = """
-                            {"query_block":{"tables":[
-                              {"r_rows":1,"r_loops":1,"materialized":{"query_block":{"r_loops":1,
-                                "filesort":{"r_output_rows":25001,"temporary_table":{}}}}},
-                              {"r_rows":1,"r_loops":1,"materialized":{"query_block":{"r_loops":1,
-                                "table":{"r_rows":10,"r_loops":1}}}}
-                            ]}}
-                            """;
+            {"query_block":{"tables":[
+              {"r_rows":1,"r_loops":1,"materialized":{"query_block":{"r_loops":1,
+                "filesort":{"r_output_rows":25001,"temporary_table":{}}}}},
+              {"r_rows":1,"r_loops":1,"materialized":{"query_block":{"r_loops":1,
+                "table":{"r_rows":10,"r_loops":1}}}}
+            ]}}
+            """;
 
         // Act
         var work = DensePathNativeWork.MariaDb(plan);
@@ -106,10 +106,10 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
     {
         // Arrange
         const string plan = """
-                            {"query_block":{"table":{"r_rows":1,"r_loops":1,
-                              "materialized":{"query_block":{"filesort":{"r_loops":null,"r_output_rows":null,
-                                "temporary_table":{"table":{"r_rows":null,"r_loops":0}}}}}}}}
-                            """;
+            {"query_block":{"table":{"r_rows":1,"r_loops":1,
+              "materialized":{"query_block":{"filesort":{"r_loops":null,"r_output_rows":null,
+                "temporary_table":{"table":{"r_rows":null,"r_loops":0}}}}}}}}
+            """;
 
         // Act
         var work = DensePathNativeWork.MariaDb(plan);
@@ -128,10 +128,10 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
     {
         // Arrange
         const string plan = """
-                            {"query_block":{"table":{"r_rows":300000,"r_loops":1,
-                              "materialized":{"query_block":{"r_loops":1,"filesort":{"r_output_rows":25001,
-                                "table":{"r_rows":300000,"r_loops":1}}}}}}}
-                            """;
+            {"query_block":{"table":{"r_rows":300000,"r_loops":1,
+              "materialized":{"query_block":{"r_loops":1,"filesort":{"r_output_rows":25001,
+                "table":{"r_rows":300000,"r_loops":1}}}}}}}
+            """;
 
         // Act
         var work = DensePathNativeWork.MariaDb(plan);
@@ -170,11 +170,8 @@ public sealed class DensePathNativeWorkTests : ProviderTest,
         string plan
     )
     {
-        // Arrange
-        var read = () => DensePathNativeWork.MariaDb(plan);
-
         // Act
-        var error = Record.Exception(() => read());
+        var error = Record.Exception(() => DensePathNativeWork.MariaDb(plan));
 
         // Assert
         Assert.IsType<FormatException>(error);

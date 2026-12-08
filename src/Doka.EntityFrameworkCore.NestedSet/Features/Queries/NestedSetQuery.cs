@@ -103,11 +103,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         ArgumentNullException.ThrowIfNull(scope);
         var snapshot = NestedSetTypedValue<TScope>.Snapshot(property, scope);
 
-        return new NestedSetQuery<TEntity>(
-            this,
-            Bind(property, snapshot),
-            scopeBound: true,
-            treeBound: _treeBound);
+        return new NestedSetQuery<TEntity>(this, Bind(property, snapshot), scopeBound: true, treeBound: _treeBound);
     }
 
     /// <summary>Returns one complete tree in stable nested-set preorder.</summary>
@@ -131,11 +127,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: Query execution is deferred. Its predicate and later tree maintenance must own the same identity
         // rather than independently snapshotting a caller value that can change between those bindings.
         return new NestedSetTree<TEntity, TTreeId>(
-            new NestedSetQuery<TEntity>(
-                this,
-                Bind(property, snapshot),
-                scopeBound: _scopeBound,
-                treeBound: true),
+            new NestedSetQuery<TEntity>(this, Bind(property, snapshot), scopeBound: _scopeBound, treeBound: true),
             operations,
             snapshot);
     }
@@ -156,8 +148,8 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: An anchor-driven join exposes TreeId and boundary ranges to the index planner instead of
         // testing a correlated EXISTS for every candidate row in the application scope.
         return anchor
-            .SelectMany(value => nodes.Where(node =>
-                EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)))
+            .SelectMany(value
+                => nodes.Where(node => EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)))
             .OrderBy(Left());
     }
 

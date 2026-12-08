@@ -56,13 +56,18 @@ public sealed partial class CompositionAncestorIndexTests
             // WHY: Mapped endpoints can use ordinary CLR members, so their final guard cannot
             // prove rejected candidates avoided hydration. Exclude this model's entity aliases;
             // an envelope's MaxLeft/MinRight alone is only a necessary prefilter.
-            if (node.Left is MemberExpression { Expression: MemberExpression leftAlias } left
-                && node.Right is MemberExpression { Expression: MemberExpression rightAlias } right
+            if (node is
+                {
+                    Left: MemberExpression
+                    {
+                        Expression: MemberExpression { Expression: ParameterExpression parameter } leftAlias,
+                    } left,
+                    Right: MemberExpression { Expression: MemberExpression rightAlias } right,
+                }
                 && left.Type == typeof(long)
                 && right.Type == typeof(long)
                 && leftAlias.Type != typeof(CompositionNode)
                 && rightAlias.Type != typeof(CompositionNode)
-                && leftAlias.Expression is ParameterExpression parameter
                 && ReferenceEquals(parameter, rightAlias.Expression)
                 && leftAlias.Member != rightAlias.Member)
             {

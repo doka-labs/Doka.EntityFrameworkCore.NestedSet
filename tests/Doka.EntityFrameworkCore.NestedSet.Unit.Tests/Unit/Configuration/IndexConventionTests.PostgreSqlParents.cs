@@ -246,28 +246,28 @@ public sealed partial class IndexConventionTests
     /// <summary>Uses the same physical structure through an independently named CLR entity.</summary>
     private sealed class PhysicalAliasNode
     {
-        /// <summary>Gets or sets the node key.</summary>
-        public int Key { get; set; }
+        /// <summary>Gets or initializes the node key.</summary>
+        public int Key { get; init; }
 
-        /// <summary>Gets or sets the hierarchy scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the hierarchy scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional parent key.</summary>
-        public int? Parent { get; set; }
+        /// <summary>Gets or initializes the optional parent key.</summary>
+        public int? Parent { get; init; }
 
-        /// <summary>Gets or sets the left coordinate.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left coordinate.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right coordinate.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right coordinate.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 }

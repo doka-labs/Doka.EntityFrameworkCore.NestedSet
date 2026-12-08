@@ -201,8 +201,8 @@ internal static class NestedSetQueryExpressions
     /// <summary>Retains the general binding-list behavior for larger and mismatched argument counts.</summary>
     private sealed class ArgumentsReplacement : ProjectionReplacement
     {
-        private readonly IReadOnlyList<ParameterExpression> _parameters;
         private readonly IReadOnlyList<Expression> _arguments;
+        private readonly IReadOnlyList<ParameterExpression> _parameters;
 
         /// <summary>Retains the simultaneous parameter and argument vectors without copying them.</summary>
         internal ArgumentsReplacement(
@@ -238,8 +238,8 @@ internal static class NestedSetQueryExpressions
     /// <summary>Substitutes one exact projection binding without visiting the supplied argument.</summary>
     private sealed class ParameterReplacement : ProjectionReplacement
     {
-        private readonly ParameterExpression _parameter;
         private readonly Expression _argument;
+        private readonly ParameterExpression _parameter;
 
         /// <summary>Retains one exact parameter identity and its unvisited replacement expression.</summary>
         internal ParameterReplacement(
@@ -262,8 +262,8 @@ internal static class NestedSetQueryExpressions
     /// <summary>Stores two supplied expressions directly while retaining exact parameter identity.</summary>
     private sealed class PairReplacement : ProjectionReplacement
     {
-        private readonly IReadOnlyList<ParameterExpression> _parameters;
         private readonly Expression _first;
+        private readonly IReadOnlyList<ParameterExpression> _parameters;
         private readonly Expression _second;
 
         /// <summary>Retains two simultaneous arguments without allocating a replacement array.</summary>
@@ -292,8 +292,8 @@ internal static class NestedSetQueryExpressions
     /// <summary>Stores three supplied expressions directly without recursively replacing their bindings.</summary>
     private sealed class TripleReplacement : ProjectionReplacement
     {
-        private readonly IReadOnlyList<ParameterExpression> _parameters;
         private readonly Expression _first;
+        private readonly IReadOnlyList<ParameterExpression> _parameters;
         private readonly Expression _second;
         private readonly Expression _third;
 

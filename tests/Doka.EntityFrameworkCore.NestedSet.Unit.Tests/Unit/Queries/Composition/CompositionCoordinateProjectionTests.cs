@@ -4,7 +4,6 @@ using Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Checks immutable structural selector reuse without sharing model, query, or request identities.</summary>
-
 public sealed partial class CompositionCoordinateProjectionTests
 {
     /// <summary>Repeated roots of one exact finalized mapping share only their immutable selector.</summary>
@@ -24,13 +23,11 @@ public sealed partial class CompositionCoordinateProjectionTests
         var options = CoordinateOptions();
         await using var provider = CoordinateServices(options);
         await using var first = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         await using var second = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         // Act
@@ -63,13 +60,11 @@ public sealed partial class CompositionCoordinateProjectionTests
         await using var firstProvider = CoordinateServices(options);
         await using var secondProvider = CoordinateServices(options);
         await using var first = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(firstProvider)
+            options.UseInternalServiceProvider(firstProvider)
                 .Options);
 
         await using var second = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(secondProvider)
+            options.UseInternalServiceProvider(secondProvider)
                 .Options);
 
         var original = Coordinates(first, CoordinateContext.Scoped, includeNonLeaf: false);
@@ -105,8 +100,7 @@ public sealed partial class CompositionCoordinateProjectionTests
         var options = CoordinateOptions();
         await using var provider = CoordinateServices(options);
         await using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var scoped = mapping == CoordinateContext.Scoped;
@@ -158,8 +152,6 @@ public sealed partial class CompositionCoordinateProjectionTests
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
-
-
     /// <summary>Concurrent first access publishes a single immutable selector for the exact mapping.</summary>
     [Fact]
     public async Task CoordinateSelection_ColdCoordinatePublication_ReturnsOneSelector()
@@ -168,8 +160,7 @@ public sealed partial class CompositionCoordinateProjectionTests
         var options = CoordinateOptions();
         await using var provider = CoordinateServices(options);
         await using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var mapping = context.Model.FindEntityType(CoordinateContext.Scoped)!;
@@ -202,8 +193,7 @@ public sealed partial class CompositionCoordinateProjectionTests
         var options = CoordinateOptions();
         await using var provider = CoordinateServices(options);
         await using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var entity = context.Model.FindEntityType(CoordinateContext.Scoped)!;
@@ -248,8 +238,7 @@ public sealed partial class CompositionCoordinateProjectionTests
 
         await using var provider = CoordinateServices(options);
         await using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var entity = context.Model.FindEntityType(typeof(CoordinateNode))!;

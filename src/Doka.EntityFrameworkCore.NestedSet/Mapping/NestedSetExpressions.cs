@@ -3,8 +3,9 @@ namespace Doka.EntityFrameworkCore.NestedSet.Mapping;
 /// <summary>Builds mapped property access consistently for structural projections, predicates, and updates.</summary>
 internal static class NestedSetExpressions
 {
-    private static readonly MethodInfo s_property = typeof(EF)
-        .GetMethod(nameof(EF.Property), [typeof(object), typeof(string)])!;
+    private static readonly MethodInfo s_property = typeof(EF).GetMethod(
+        nameof(EF.Property),
+        [typeof(object), typeof(string)])!;
 
     private static readonly ConditionalWeakTable<Type, MethodInfo> s_propertyMethods = new();
 

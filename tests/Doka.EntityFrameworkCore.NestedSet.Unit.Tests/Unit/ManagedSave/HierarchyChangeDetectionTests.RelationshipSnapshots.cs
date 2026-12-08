@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -76,16 +77,13 @@ public sealed partial class HierarchyChangeDetectionTests
         var unexpectedUpdate = UpdateEntry(context, unexpected);
         var parentNavigation = movingEntry.Metadata.FindNavigation(nameof(ProbeNode.Parent))!;
         var parentKey = parentNavigation.ForeignKey;
-        var parentProperty = movingEntry
-            .Property(value => value.ParentId)
+        var parentProperty = movingEntry.Property(value => value.ParentId)
             .Metadata;
 
-        var scopeProperty = movingEntry
-            .Property(value => value.Scope)
+        var scopeProperty = movingEntry.Property(value => value.Scope)
             .Metadata;
 
-        var idProperty = movingEntry
-            .Property(value => value.Id)
+        var idProperty = movingEntry.Property(value => value.Id)
             .Metadata;
 
         var rootCollection = root.Children;

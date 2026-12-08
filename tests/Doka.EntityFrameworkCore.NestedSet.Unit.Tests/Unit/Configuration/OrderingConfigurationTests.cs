@@ -112,8 +112,8 @@ public sealed partial class OrderingConfigurationTests
         var annotations = SnapshotAnnotations(entity);
 
         // Act
-        var exception = Record.Exception(() => entity.HasNestedSet(builder =>
-            builder.ThenByDescending(node => node.Name)));
+        var exception =
+            Record.Exception(() => entity.HasNestedSet(builder => builder.ThenByDescending(node => node.Name)));
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -160,8 +160,8 @@ public sealed partial class OrderingConfigurationTests
         var annotations = SnapshotAnnotations(entity);
 
         // Act
-        var exception = Record.Exception(() => entity.HasNestedSet(builder =>
-            builder.HasOrderMode(NestedSetOrderMode.AllowManualPlacement)));
+        var exception = Record.Exception(()
+            => entity.HasNestedSet(builder => builder.HasOrderMode(NestedSetOrderMode.AllowManualPlacement)));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception, exactMatch: false);
@@ -183,8 +183,8 @@ public sealed partial class OrderingConfigurationTests
         var annotations = SnapshotAnnotations(entity);
 
         // Act
-        var exception = Record.Exception(() => entity.HasNestedSet(builder =>
-            builder.HasOrderMode((NestedSetOrderMode)mode)));
+        var exception = Record.Exception(()
+            => entity.HasNestedSet(builder => builder.HasOrderMode((NestedSetOrderMode)mode)));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);

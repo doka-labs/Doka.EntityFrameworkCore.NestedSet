@@ -3,9 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed partial class TrackedIdentityCaptureTests
 {
     /// <summary>Provides a converted identity whose provider work is observable without database commands.</summary>
-    private readonly record struct CountedIdentity(
-        int Value
-    );
+    private readonly record struct CountedIdentity(int Value);
 
     /// <summary>Maps two converted identity roles to ordinary scalar integer columns.</summary>
     private sealed class CountedContext : DbContext
@@ -105,36 +103,36 @@ public sealed partial class TrackedIdentityCaptureTests
     /// <summary>Separates counted provider roles from the native integer node key.</summary>
     private sealed class CountedNode : IScopedNestedSetNode<int, CountedIdentity, CountedIdentity>
     {
-        /// <summary>Gets or sets the optional direct parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional direct parent key.</summary>
+        public int? ParentId { get; init; }
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public CountedIdentity Scope { get; set; }
+        public CountedIdentity Scope { get; init; }
 
         /// <inheritdoc />
-        public CountedIdentity TreeId { get; set; }
+        public CountedIdentity TreeId { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 
     /// <summary>Exposes independently mutable binary roles for late verification.</summary>
     private sealed class BinaryNode : IScopedNestedSetNode<byte[], byte[], byte[]>
     {
-        /// <summary>Gets or sets the optional direct parent key.</summary>
-        public byte[]? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional direct parent key.</summary>
+        public byte[]? ParentId { get; init; }
 
         /// <inheritdoc />
         public byte[] Id { get; set; } = [];
@@ -146,15 +144,15 @@ public sealed partial class TrackedIdentityCaptureTests
         public byte[] TreeId { get; set; } = [];
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 }

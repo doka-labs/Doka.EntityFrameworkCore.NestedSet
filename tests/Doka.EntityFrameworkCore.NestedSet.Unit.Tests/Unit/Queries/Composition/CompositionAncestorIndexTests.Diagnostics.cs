@@ -107,9 +107,7 @@ public sealed partial class CompositionAncestorIndexTests
                 "MariaDb",
                 "Server=127.0.0.1;Database=diagnostic_cache;User ID=unused;Pooling=false"))
         .AddInterceptors(boundary, boundary.Commands)
-        .LogTo(
-            (eventId, _) => eventId.Id is >= 70_001 and <= 70_004,
-            events.Add)
+        .LogTo((eventId, _) => eventId.Id is >= 70_001 and <= 70_004, events.Add)
         .Options;
 
     /// <summary>

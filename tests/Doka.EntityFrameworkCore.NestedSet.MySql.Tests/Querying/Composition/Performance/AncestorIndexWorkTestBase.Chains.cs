@@ -133,8 +133,8 @@ public abstract partial class AncestorIndexWorkTestBase
             - traversalsBefore;
 
         var completedRead = $"CompletedRows={count}; expectedRows={expected}; commands={commandCount}; "
-        + $"sourceBinding={hasBinding}; orderedJoin={hasOrderedJoin}; optimized={hasOptimizedPath}; "
-        + $"indexAttempts={indexAttempts}; traversals={traversals}.";
+            + $"sourceBinding={hasBinding}; orderedJoin={hasOrderedJoin}; optimized={hasOptimizedPath}; "
+            + $"indexAttempts={indexAttempts}; traversals={traversals}.";
 
         // WHY: Instrumented EXPLAIN executes the statement again and can fail independently after
         // a fully drained read. Persist that boundary before requesting the separate actual plan.

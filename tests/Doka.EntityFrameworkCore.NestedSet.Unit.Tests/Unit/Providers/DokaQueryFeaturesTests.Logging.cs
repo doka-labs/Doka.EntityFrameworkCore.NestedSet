@@ -13,6 +13,10 @@ public sealed partial class DokaQueryFeaturesTests
         // Arrange
         List<EventData> events = [];
         using var sink = new FallbackLoggerProvider();
+
+        // WHY: LoggerFactory.Create runs the configure callback before it returns; the sink outlives the factory
+        // because it is declared first and therefore disposed last.
+        // ReSharper disable once AccessToDisposedClosure
         using var factory = LoggerFactory.Create(builder => builder.AddProvider(sink));
         var options = DiagnosticOptions(events);
         using var provider = NestedSetTestAdapters.BuildServices(options, services => services.AddSingleton(factory));
@@ -43,6 +47,10 @@ public sealed partial class DokaQueryFeaturesTests
         // Arrange
         List<EventData> events = [];
         using var sink = new FallbackLoggerProvider();
+
+        // WHY: LoggerFactory.Create runs the configure callback before it returns; the sink outlives the factory
+        // because it is declared first and therefore disposed last.
+        // ReSharper disable once AccessToDisposedClosure
         using var factory = LoggerFactory.Create(builder => builder.AddProvider(sink));
         var options = new DbContextOptionsBuilder<CompositionGuardContext>(DiagnosticOptions(events))
             .ConfigureWarnings(warnings => warnings.Log((new EventId(70_004), LogLevel.Warning)))
@@ -71,8 +79,7 @@ public sealed partial class DokaQueryFeaturesTests
         internal List<(string Category, LogLevel Level, EventId Event, string Message, string? Template)> Events
         {
             get;
-        }
-            = [];
+        } = [];
 
         /// <inheritdoc />
         public ILogger CreateLogger(
@@ -85,8 +92,8 @@ public sealed partial class DokaQueryFeaturesTests
         /// <summary>Observes ordinary ILogger dispatch without replacing EF services or warning behavior.</summary>
         private sealed class FallbackLogger : ILogger
         {
-            private readonly FallbackLoggerProvider _owner;
             private readonly string _category;
+            private readonly FallbackLoggerProvider _owner;
 
             /// <summary>Initializes the test probe with its explicit dependencies.</summary>
             public FallbackLogger(

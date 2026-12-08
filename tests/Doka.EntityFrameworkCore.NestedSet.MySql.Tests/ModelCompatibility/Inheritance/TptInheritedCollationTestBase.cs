@@ -23,6 +23,8 @@ public abstract partial class TptInheritedCollationTestBase : ProviderTest
             ModelCompatibilityDatabase.Options<ConflictingTptCollationContext>(Engine));
 
         // Act
+        // WHY: Record.Exception runs the read before it returns, while the context is still undisposed.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => _ = context.Model);
 
         // Assert

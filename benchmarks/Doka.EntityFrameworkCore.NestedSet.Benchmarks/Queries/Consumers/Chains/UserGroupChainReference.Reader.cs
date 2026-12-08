@@ -157,16 +157,16 @@ internal static partial class UserGroupChainReference
                             && Enumerable.Contains(types, value.Id))
                         == types.Length)
                     && (userFields.Length == 0
-                        || context.UserMetadataDefinitions.LongCount(value =>
-                            value.TenantId == tenantId
+                        || context.UserMetadataDefinitions.LongCount(value
+                            => value.TenantId == tenantId
                             && Enumerable.Contains(userFields, value.FieldCode)
                             && value.ValueKind == "Text")
                         == userFields.Length)
                     && (memberFields.Length == 0
                         || context
                             .MembershipMetadataDefinitions
-                            .Where(value =>
-                                value.TenantId == tenantId
+                            .Where(value
+                                => value.TenantId == tenantId
                                 && Enumerable.Contains(memberFields, value.FieldCode)
                                 && value.ValueKind == "Text")
                             .Select(value => value.FieldCode)
@@ -179,8 +179,8 @@ internal static partial class UserGroupChainReference
                     && (groupFields.Length == 0
                         || context
                             .GroupMetadataDefinitions
-                            .Where(value =>
-                                value.TenantId == tenantId
+                            .Where(value
+                                => value.TenantId == tenantId
                                 && Enumerable.Contains(groupFields, value.FieldCode)
                                 && value.ValueKind == "Text")
                             .Select(value => value.FieldCode)
@@ -207,8 +207,16 @@ internal static partial class UserGroupChainReference
             ? candidates
             : candidates.Join(
                 people.Where(person => person.Count == 1),
-                row => new { row.StartGroupId, row.CandidateUserId },
-                person => new { person.StartGroupId, CandidateUserId = person.PersonId },
+                row => new
+                {
+                    row.StartGroupId,
+                    row.CandidateUserId,
+                },
+                person => new
+                {
+                    person.StartGroupId,
+                    CandidateUserId = person.PersonId,
+                },
                 (row, person) => row);
 
         var evidence = selected.Select(row => new ReferenceRow
@@ -252,9 +260,9 @@ internal static partial class UserGroupChainReference
 
         var number = selection.Number!.Value;
 
-        return people.Where(row =>
-            people.LongCount(other =>
-                other.StartGroupId == row.StartGroupId
+        return people.Where(row
+            => people.LongCount(other
+                => other.StartGroupId == row.StartGroupId
                 && (other.Distance < row.Distance
                     || (other.Distance == row.Distance && other.LeadershipPriority < row.LeadershipPriority)))
             < number

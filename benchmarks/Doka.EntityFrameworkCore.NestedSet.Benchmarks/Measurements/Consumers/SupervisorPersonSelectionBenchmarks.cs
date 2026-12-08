@@ -6,11 +6,14 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 public class SupervisorPersonSelectionBenchmarks
 {
     private SupervisorCandidate[]? _candidates;
-    private SupervisorSelection? _selection;
     private SupervisorResolution? _result;
+    private SupervisorSelection? _selection;
 
     /// <summary>Gets or sets the original complete-owned-bag or high-fan-in rank workload.</summary>
     [Params("OwnedUnique", "OwnedPriority", "Rank")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public string Shape { get; set; } = "OwnedUnique";
 
     /// <summary>Prepares the original 131072-occurrence workload without measured transport allocation.</summary>
@@ -19,8 +22,16 @@ public class SupervisorPersonSelectionBenchmarks
     {
         _candidates = Shape switch
         {
-            "OwnedUnique" or "OwnedPriority" => Enumerable.Range(0, 131_072)
-                .Select(index => Candidate(21, index == 0 ? 1 : 2, index == 0 ? 10 : 1))
+            "OwnedUnique" or "OwnedPriority" => Enumerable
+                .Range(0, 131_072)
+                .Select(index => Candidate(
+                    21,
+                    index == 0
+                        ? 1
+                        : 2,
+                    index == 0
+                        ? 10
+                        : 1))
                 .ToArray(),
             "Rank" => CreateRankedEvidence(),
             _ => throw new ArgumentOutOfRangeException(nameof(Shape)),
@@ -60,12 +71,21 @@ public class SupervisorPersonSelectionBenchmarks
         var ranked = Shape == "Rank";
         var expectedContinuation = ranked
             ? candidates[(512 - 1) * 128 + 1]
-            : candidates[Shape == "OwnedPriority" ? 1 : 0];
+            : candidates[Shape == "OwnedPriority"
+                ? 1
+                : 0];
+
         BenchmarkFixture.Require(
             result.Status == SupervisorResolutionStatus.Found
-                && result.Evidence.Count == (ranked ? 128 : 131_072)
-                && result.Continuation?.CandidateUserId == (ranked ? 512 : 21)
-                && ReferenceEquals(result.Continuation, expectedContinuation),
+            && result.Evidence.Count
+            == (ranked
+                ? 128
+                : 131_072)
+            && result.Continuation?.CandidateUserId
+            == (ranked
+                ? 512
+                : 21)
+            && ReferenceEquals(result.Continuation, expectedContinuation),
             "Person selection changed complete evidence or its independent canonical cursor.");
     }
 
@@ -91,7 +111,9 @@ public class SupervisorPersonSelectionBenchmarks
             // ReSharper disable once LoopCanBeConvertedToQuery
             for (var occurrence = 0; occurrence < occurrences; occurrence++)
             {
-                result[offset + occurrence] = occurrence == 0 ? farther : nearest;
+                result[offset + occurrence] = occurrence == 0
+                    ? farther
+                    : nearest;
             }
         }
 

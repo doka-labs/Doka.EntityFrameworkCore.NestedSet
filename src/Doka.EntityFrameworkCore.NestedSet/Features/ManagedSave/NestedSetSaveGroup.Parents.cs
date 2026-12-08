@@ -66,8 +66,7 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
 
             foreach (var batch in keys.Chunk(NestedSetBatch.MaximumRows))
             {
-                var matched =
-                    _map.HasNativeKeyEquality
+                var matched = _map.HasNativeKeyEquality
                     && batch.Length > 1
                     && capabilities.SupportsTrackedKeyCollection(_map.KeyProperty)
                         ? capabilities.MatchTrackedKeyCollection(source, _map.KeyProperty, batch)

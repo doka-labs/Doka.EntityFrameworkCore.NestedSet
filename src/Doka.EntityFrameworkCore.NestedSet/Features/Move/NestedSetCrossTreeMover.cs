@@ -235,8 +235,8 @@ internal sealed class NestedSetCrossTreeMover<TEntity, TKey, TTreeId, TScope>
         CancellationToken cancellationToken
     )
     {
-        var subtree = sourceStore.Nodes.Where(node =>
-            EF.Property<long>(node, sourceStore.Map.Left) >= source.Left
+        var subtree = sourceStore.Nodes.Where(node
+            => EF.Property<long>(node, sourceStore.Map.Left) >= source.Left
             && EF.Property<long>(node, sourceStore.Map.Right) <= source.Right);
 
         await NestedSetTelemetry

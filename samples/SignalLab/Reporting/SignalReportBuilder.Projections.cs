@@ -11,8 +11,8 @@ internal static partial class SignalReportBuilder
         // repeated lambda/member discovery while every query root and request predicate stays privately bound.
 
         /// <summary>Retains the scalar grain that shares one day-specific path decision across facts.</summary>
-        internal static readonly Expression<Func<MeasurementRow, MeasurementDay>> MeasurementDay = value =>
-            new MeasurementDay
+        internal static readonly Expression<Func<MeasurementRow, ReportDay>> MeasurementDay = value
+            => new ReportDay
             {
                 TenantId = value.TenantId,
                 NodeId = value.NodeId,
@@ -20,22 +20,21 @@ internal static partial class SignalReportBuilder
             };
 
         /// <summary>Retains mapped endpoint aliases before adding the scalar measurement day.</summary>
-        internal static readonly Expression<Func<SignalNode, SignalNode, int, ReportEndpoints>> Endpoints = (node,
-            anchor,
-            distance) => new ReportEndpoints
-        {
-            Anchor = anchor,
-            Node = node,
-        };
+        internal static readonly Expression<Func<SignalNode, SignalNode, int, ReportEndpoints>> Endpoints =
+            (node, anchor, distance) => new ReportEndpoints
+            {
+                Anchor = anchor,
+                Node = node,
+            };
 
         /// <summary>Binds one endpoint pair to one distinct measurement day without copying a physical fact.</summary>
-        internal static readonly Expression<Func<ReportEndpoints, MeasurementDay, ReportPath>> Path = (pair,
-            day) => new ReportPath
-        {
-            Anchor = pair.Anchor,
-            Node = pair.Node,
-            Day = day.Day,
-        };
+        internal static readonly Expression<Func<ReportEndpoints, ReportDay, ReportPath>> Path = (pair, day)
+            => new ReportPath
+            {
+                Anchor = pair.Anchor,
+                Node = pair.Node,
+                Day = day.Day,
+            };
 
         /// <summary>Selects the mapped lower endpoint for metadata and exact direct-path decisions.</summary>
         internal static readonly Expression<Func<ReportPath, SignalNode>> Node = row => row.Node;
@@ -44,8 +43,8 @@ internal static partial class SignalReportBuilder
         internal static readonly Expression<Func<ReportPath, SignalNode>> Anchor = row => row.Anchor;
 
         /// <summary>Removes mapped entities before the distinct day-specific path boundary.</summary>
-        internal static readonly Expression<Func<ReportPath, QualifiedReportPath>> QualifiedPath = row =>
-            new QualifiedReportPath
+        internal static readonly Expression<Func<ReportPath, QualifiedReportPath>> QualifiedPath = row
+            => new QualifiedReportPath
             {
                 AnchorId = row.Anchor.Id,
                 TenantId = row.Node.TenantId,
@@ -56,8 +55,7 @@ internal static partial class SignalReportBuilder
 
         /// <summary>Restores every physical fact after the unique scalar path has been qualified.</summary>
         internal static readonly Expression<Func<QualifiedReportPath, MeasurementRow, MeasuredContribution>>
-            Measurement = (path,
-                measurement) => new MeasuredContribution
+            Measurement = (path, measurement) => new MeasuredContribution
             {
                 AnchorId = path.AnchorId,
                 NodeTypeId = path.NodeTypeId,
@@ -66,14 +64,13 @@ internal static partial class SignalReportBuilder
 
         /// <summary>Adds only the channel classification needed to exclude stored intermediate aggregates.</summary>
         internal static readonly Expression<Func<MeasuredContribution, SignalChannel, DefinedContribution>> Definition =
-        (row,
-            definition) => new DefinedContribution
-        {
-            AnchorId = row.AnchorId,
-            NodeTypeId = row.NodeTypeId,
-            Measurement = row.Measurement,
-            MeasurementTypeId = definition.MeasurementTypeId,
-        };
+            (row, definition) => new DefinedContribution
+            {
+                AnchorId = row.AnchorId,
+                NodeTypeId = row.NodeTypeId,
+                Measurement = row.Measurement,
+                MeasurementTypeId = definition.MeasurementTypeId,
+            };
 
         /// <summary>Limits additive measurements to their explicitly configured hierarchy classification.</summary>
         internal static readonly Expression<Func<DefinedContribution, bool>> MatchingMeasurementType =
@@ -81,7 +78,7 @@ internal static partial class SignalReportBuilder
     }
 
     /// <summary>Identifies one tenant/node/day independently of channel, value and physical source.</summary>
-    private sealed class MeasurementDay
+    private sealed class ReportDay
     {
         /// <summary>Gets the tenant of the measurement owner.</summary>
         public Guid TenantId { get; init; }

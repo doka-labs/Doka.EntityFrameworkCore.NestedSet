@@ -114,10 +114,9 @@ public sealed partial class UnicodeIdentityLengthTests
 
         Assert.IsType<StringTypeMapping>(
             entityType.FindProperty(
-                    scopeRole
-                        ? "Scope"
-                        : "TreeId")!
-                .GetRelationalTypeMapping());
+                scopeRole
+                    ? "Scope"
+                    : "TreeId")!.GetRelationalTypeMapping());
 
         Assert.False(
             NestedSetTreeRegistryMapping.For(entityType)
@@ -200,11 +199,10 @@ public sealed partial class UnicodeIdentityLengthTests
         generator.Emit(OpCodes.Newobj, typeof(int?).GetConstructor([typeof(int)])!);
         generator.Emit(
             OpCodes.Call,
-            typeof(StringTypeMapping).GetConstructor(
-                [typeof(string), typeof(DbType?), typeof(bool), typeof(int?)])!);
+            typeof(StringTypeMapping).GetConstructor([typeof(string), typeof(DbType?), typeof(bool), typeof(int?)])!);
 
         generator.Emit(OpCodes.Ret);
-        var mapping = (RelationalTypeMapping)Activator.CreateInstance(type.CreateType()!)!;
+        var mapping = (RelationalTypeMapping)Activator.CreateInstance(type.CreateType())!;
 
         // Act
         var scalarLength = NestedSetProviderCapabilities

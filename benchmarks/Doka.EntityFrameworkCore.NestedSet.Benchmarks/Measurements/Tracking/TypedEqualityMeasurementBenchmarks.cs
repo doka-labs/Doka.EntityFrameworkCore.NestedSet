@@ -11,8 +11,21 @@ public class TypedEqualityMeasurementBenchmarks
     private ConstructionCase _case = null!;
 
     /// <summary>Gets or sets the exact expression-key representation.</summary>
-    [Params("Guid", "NullableGuid", "String", "Int", "NullableInt", "Long", "NullableLong",
-        "Typed", "NullableTyped", "Object", "NullableObject")]
+    [Params(
+        "Guid",
+        "NullableGuid",
+        "String",
+        "Int",
+        "NullableInt",
+        "Long",
+        "NullableLong",
+        "Typed",
+        "NullableTyped",
+        "Object",
+        "NullableObject")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public string ShapeName { get; set; } = "Guid";
 
     /// <summary>Prepares both reference and production expression factories before native measurement.</summary>
@@ -111,7 +124,6 @@ public class TypedEqualityMeasurementBenchmarks
         return new ConstructionCase(reference, () => NestedSetTypedEquality<T>.Equal(left, right));
     }
 
-
     /// <summary>Keeps both prepared construction delegates outside measured operations.</summary>
     /// <param name="Reference">The original framework-backed construction factory.</param>
     /// <param name="Current">The current cached construction factory.</param>
@@ -121,55 +133,33 @@ public class TypedEqualityMeasurementBenchmarks
     );
 
     /// <summary>Provides exact typed equality without declaring an equality operator.</summary>
+    /// <remarks>Only the construction of equality expressions is measured; no instance is ever compared.</remarks>
     private readonly struct TypedIdentity : IEquatable<TypedIdentity>
     {
-        /// <summary>Initializes the benchmark fixture with its explicit dependencies.</summary>
-        public TypedIdentity(
-            int value
-        )
-        {
-            Value = value;
-        }
-
-        /// <summary>Gets the model identity before its normalized equality comparison.</summary>
-        private int Value { get; }
-
         /// <inheritdoc />
         public bool Equals(
             TypedIdentity other
-        ) => Value % 10 == other.Value % 10;
+        ) => true;
 
         /// <inheritdoc />
         public override bool Equals(
             object? obj
-        ) => obj is TypedIdentity other && Equals(other);
+        ) => obj is TypedIdentity;
 
         /// <inheritdoc />
-        public override int GetHashCode() => Value % 10;
+        public override int GetHashCode() => 0;
     }
 
     /// <summary>Provides only object equality for the explicit object marker fallback.</summary>
+    /// <remarks>Only the construction of equality expressions is measured; no instance is ever compared.</remarks>
     private readonly struct ObjectIdentity
     {
-        /// <summary>Initializes the benchmark fixture with its explicit dependencies.</summary>
-        public ObjectIdentity(
-            int value
-        )
-        {
-            Value = value;
-        }
-
-        /// <summary>Gets the model identity before its normalized equality comparison.</summary>
-        private int Value { get; }
-
         /// <inheritdoc />
         public override bool Equals(
             object? obj
-        ) => obj is ObjectIdentity other && Value % 10 == other.Value % 10;
+        ) => obj is ObjectIdentity;
 
         /// <inheritdoc />
-        public override int GetHashCode() => Value % 10;
+        public override int GetHashCode() => 0;
     }
-
-
 }

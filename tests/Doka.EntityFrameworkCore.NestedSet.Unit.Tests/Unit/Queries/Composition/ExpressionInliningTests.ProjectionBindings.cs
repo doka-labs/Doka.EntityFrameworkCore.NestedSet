@@ -20,7 +20,8 @@ public sealed partial class ExpressionInliningTests
 
         Expression<Func<ProjectionMembers, int>> selector = row => row.Last;
         var initializer = Assert.IsType<MemberInitExpression>(projection.Body);
-        var expected = Assert.IsType<MemberAssignment>(initializer.Bindings[2]).Expression;
+        var expected = Assert.IsType<MemberAssignment>(initializer.Bindings[2])
+            .Expression;
 
         // Act
         var actual = NestedSetQueryExpressions.Inline(selector, projection.Body);
@@ -43,7 +44,10 @@ public sealed partial class ExpressionInliningTests
         // Arrange
         var parameters = Parameters(arity);
         var expression = Expression.Lambda(parameters[^1], parameters);
-        var arguments = Enumerable.Range(1, arity).Select(value => (Expression)Expression.Constant(value)).ToArray();
+        var arguments = Enumerable
+            .Range(1, arity)
+            .Select(value => (Expression)Expression.Constant(value))
+            .ToArray();
 
         // Act
         var general = NestedSetQueryExpressions.Inline(expression, arguments);

@@ -203,7 +203,7 @@ public abstract partial class AncestorIndexWorkTestBase
             - traversalsBefore;
 
         var completed = $"CompletedRows={count}; expected={expected}; commands={commandCount}; "
-        + $"sourceBinding={hasBinding}; indexAttempts={indexAttempts}; traversals={traversals}.";
+            + $"sourceBinding={hasBinding}; indexAttempts={indexAttempts}; traversals={traversals}.";
 
         // WHY: Actual-plan replay is a separate execution. Preserve the fully drained result
         // before instrumentation can fail independently or expose only a partial replay.
@@ -250,7 +250,7 @@ public abstract partial class AncestorIndexWorkTestBase
         Assert.True(hasBinding);
         Assert.Equal(expected, owners.Sum(ancestors => (long)ancestors.Length));
         Assert.Equal(expected, count);
-        Assert.All(seen, occurrences => Assert.All(occurrences.Cast<bool>(), occurrence => Assert.True(occurrence)));
+        Assert.All(seen, occurrences => Assert.All(occurrences.Cast<bool>(), Assert.True));
         Assert.Equal(1, commandCount);
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.True(work.ExecutedOperators > 0);

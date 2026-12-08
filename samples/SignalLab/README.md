@@ -16,21 +16,22 @@ use the same public hierarchy API and retain readable before/after output.
 
 ## Run from the repository root
 
-The default provider is Doka with MariaDB 11.8:
+The default provider is Doka with MariaDB. With Docker running, the sample
+starts its own server container and removes it when the run ends:
 
 ```sh
-docker compose -f docker/compose.yml --profile mariadb up --build --wait --wait-timeout 180
-docker compose -f docker/compose.yml exec -T mariadb bash -s < docker/provision-samples.sh
 dotnet run --project samples/SignalLab -- --scenario aggregate
 ```
 
-For MySQL, select its existing developer service and the same Doka migration set:
+For MySQL, select the same Doka migration set:
 
 ```sh
-docker compose -f docker/compose.yml --profile mysql up --build --wait --wait-timeout 180
-docker compose -f docker/compose.yml exec -T mysql bash -s < docker/provision-samples.sh
 dotnet run --project samples/SignalLab -- --provider mysql --scenario report
 ```
+
+To keep the results for inspection, run it against a server of
+`docker/compose.yml` as the [shared sample setup](../README.md#prerequisites)
+shows.
 
 SQLite requires no container:
 
@@ -40,7 +41,7 @@ dotnet run --project samples/SignalLab -- --provider sqlite --scenario report
 
 The owned database is `nestedset_sample_signal_lab`; the SQLite filename is
 `nestedset_sample_signal_lab.sqlite` under `artifacts/samples` by default.
-`NESTEDSET_SAMPLE_CONNECTION_STRING` selects another MySQL/MariaDB endpoint, but
+`NESTEDSET_SAMPLE_CONNECTION_STRING` selects an existing MySQL/MariaDB server, but
 its database must be omitted or exactly this owned name. Other database names
 are rejected before access or reset. `NESTEDSET_SAMPLE_SQLITE_DIRECTORY` changes
 the local directory while retaining the fixed filename. Connection strings and
@@ -109,6 +110,8 @@ Applications without partitions can omit scope configuration, as in the
 
 ```mermaid
 flowchart TD
+    accTitle: Instrument tree
+    accDescr: A station holds a receiver array with an optical module and two sensors, and a calibration array with a reference probe.
     S[Station] --> R[Receiver array]
     S --> C[Calibration array]
     R --> O[Optical module]
@@ -159,6 +162,8 @@ cross-laboratory channel or instrument references.
 
 ```mermaid
 flowchart LR
+    accTitle: Acquisition aggregation
+    accDescr: Pulse, sweep and burst events become scalar projections in one observation bag; distinct path requests check tags and link availability, every observation is rejoined and grouped by anchor, channel and port.
     P[Pulse events] --> N[Explicit scalar projections]
     W[Sweep windows] --> N
     B[Burst events] --> N
@@ -204,6 +209,8 @@ The incoming link of the selected anchor is outside its own checked path.
 
 ```mermaid
 flowchart TD
+    accTitle: Link availability
+    accDescr: A station holds a narrow-band array with a receiver module and two sensors; the link to sensor B is available through 10 March 2042.
     S[Station] --> A[Narrow-band array]
     A --> M[Receiver module]
     M --> P[Sensor A: 10 then 20]
@@ -275,8 +282,6 @@ Benchmarks measure the real sample builders and an independently composed LINQ
 reference on identical prepared data. Generated SQL work, broad/deep trees and
 materialization controls retain separate evidence boundaries.
 
-See the [test guide](../../docs/testing.md),
-[performance guide](../../docs/performance.md) and
-[measurement qualification](../../docs/qualification/query-performance.md) for
-source references and the exact scope of measured evidence. Historical figures
-are not measurements of this redesigned model unless explicitly requalified.
+See [Test ownership](../../docs/support-and-qualification.md#test-ownership)
+and the [performance guide](../../docs/performance.md) for the projects and the
+scope of measured evidence.

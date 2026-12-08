@@ -286,8 +286,8 @@ public abstract partial class AncestorIndexWorkTestBase : ProviderTest
                 "The executed MySQL plan did not expose its materialization operators.");
         }
 
-        return checked((long)matches.Sum(match =>
-            double.Parse(match.Groups["rows"].Value, CultureInfo.InvariantCulture)
+        return checked((long)matches.Sum(match
+            => double.Parse(match.Groups["rows"].Value, CultureInfo.InvariantCulture)
             * double.Parse(match.Groups["loops"].Value, CultureInfo.InvariantCulture)));
     }
 

@@ -6,7 +6,6 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
     where TTreeId : notnull
     where TScope : notnull
 {
-
     /// <summary>
     ///     Restores caller-owned structure after rollback and leaves application payload under application ownership.
     /// </summary>
@@ -121,11 +120,9 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
             // ReSharper disable once ForCanBeConvertedToForeach
             // ReSharper disable once LoopCanBeConvertedToQuery
-            for (
-                int snapshotIndex = 0, snapshotCount = ownedValues.Count;
+            for (int snapshotIndex = 0, snapshotCount = ownedValues.Count;
                 snapshotIndex < snapshotCount;
-                snapshotIndex++
-            )
+                snapshotIndex++)
             {
                 var snapshot = ownedValues[snapshotIndex];
 

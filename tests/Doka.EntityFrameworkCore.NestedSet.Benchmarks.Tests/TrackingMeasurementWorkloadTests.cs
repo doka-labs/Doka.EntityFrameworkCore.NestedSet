@@ -152,7 +152,12 @@ public sealed class TrackingMeasurementWorkloadTests
     )
     {
         // Arrange
-        var benchmark = new BinaryProviderMeasurementBenchmarks { Shape = shape, Length = length };
+        var benchmark = new BinaryProviderMeasurementBenchmarks
+        {
+            Shape = shape,
+            Length = length,
+        };
+
         benchmark.Setup();
         try
         {

@@ -5,6 +5,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Providers;
 internal static class NestedSetNativeScopeEquality<TScope>
     where TScope : notnull
 {
+    // WHY: The marker method is closed over TScope; the generic static class is the per-type cache.
+    // ReSharper disable once StaticMemberInGenericType
     private static readonly MethodInfo s_equal = ResolveMethod();
 
     /// <summary>Builds a translated comparison without repeated generic reflection or erased Scope values.</summary>
@@ -21,7 +23,12 @@ internal static class NestedSetNativeScopeEquality<TScope>
     /// <param name="right">The typed candidate Scope operand.</param>
     /// <returns>The database-native comparison result after SQL translation.</returns>
     internal static bool Equal(
+
+        // WHY: The relational plugin translates this marker from its call; the operands exist only in SQL.
+        // ReSharper disable once UnusedParameter.Global
         TScope left,
+
+        // ReSharper disable once UnusedParameter.Global
         TScope right
     ) => throw new InvalidOperationException("Native Scope equality is supported only in translated queries.");
 

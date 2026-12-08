@@ -111,8 +111,8 @@ public sealed partial class InputNavigationRollbackTests
 
         payload.Root = input;
         var originalOwnerId = payload.OwnerId;
-        var payloadProperty = context.Model.FindEntityType(typeof(RollbackPayload))!
-            .FindProperty(nameof(RollbackPayload.Value));
+        var payloadProperty =
+            context.Model.FindEntityType(typeof(RollbackPayload))!.FindProperty(nameof(RollbackPayload.Value));
 
         var store = new NestedSetStore<RollbackNode, int, Guid, NestedSetNoScope>(
             context,
@@ -168,7 +168,12 @@ public sealed partial class InputNavigationRollbackTests
         Assert.NotNull(payloadProperty);
         Assert.False(payloadProperty.IsShadowProperty());
         Assert.NotNull(payloadProperty.PropertyInfo!.SetMethod);
-        Assert.Equal(changePayload ? "Application edit" : "Caller payload", payload.Value);
+        Assert.Equal(
+            changePayload
+                ? "Application edit"
+                : "Caller payload",
+            payload.Value);
+
         Assert.Equal(
             EntityState.Detached,
             context.Entry(input)

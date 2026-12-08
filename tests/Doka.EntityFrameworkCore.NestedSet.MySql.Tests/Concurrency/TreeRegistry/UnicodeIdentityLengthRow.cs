@@ -3,6 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 /// <summary>
 /// Captures actual stored values and native length functions independently of EF identity comparison.
 /// </summary>
+[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class UnicodeIdentityLengthRow
 {
     /// <summary>Gets or sets the exact stored partition decoded using the table's UTF-8 representation.</summary>

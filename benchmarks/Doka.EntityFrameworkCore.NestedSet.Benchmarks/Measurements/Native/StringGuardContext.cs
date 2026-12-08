@@ -4,5 +4,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 internal sealed class StringGuardContext : NativeGuardContext
 {
     /// <summary>Uses the provider and catalog owned by the current benchmark iteration.</summary>
-    internal StringGuardContext(DbContextOptions options) : base(options) { }
+    internal StringGuardContext(
+        DbContextOptions options
+    ) : base(options) { }
 }

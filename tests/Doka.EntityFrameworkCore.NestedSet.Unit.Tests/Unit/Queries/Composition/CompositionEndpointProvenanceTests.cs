@@ -136,12 +136,7 @@ public sealed partial class CompositionEndpointProvenanceTests
         var entityType = context.Model.FindEntityType(CompositionGuardContext.ScopedMapping)!;
 
         // Act
-        var actual = NestedSetQueryEndpoint.Require(
-            source,
-            row => row.Lower,
-            entityType,
-            BoundSource(nodes),
-            "node");
+        var actual = NestedSetQueryEndpoint.Require(source, row => row.Lower, entityType, BoundSource(nodes), "node");
 
         // Assert
         Assert.Same(entityType, actual.EntityType);

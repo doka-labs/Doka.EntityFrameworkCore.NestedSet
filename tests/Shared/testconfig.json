@@ -1,0 +1,9 @@
+{
+  "platformOptions": {
+    "Coverlet": {
+      "include": "[Doka.NestedSet]*,[Doka.EntityFrameworkCore.NestedSet]*,[Doka.EntityFrameworkCore.NestedSet.MySql]*,[Doka.EntityFrameworkCore.NestedSet.Postgres]*,[Doka.EntityFrameworkCore.NestedSet.Sqlite]*,[Doka.EntityFrameworkCore.NestedSet.SqlServer]*",
+      "excludeByAttribute": "ExcludeFromCodeCoverage,ExcludeFromCodeCoverageAttribute,GeneratedCodeAttribute,CompilerGeneratedAttribute",
+      "format": "cobertura"
+    }
+  }
+}

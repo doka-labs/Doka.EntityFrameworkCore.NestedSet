@@ -272,8 +272,7 @@ public sealed partial class ComplexRecoveryCompositionTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -292,11 +291,9 @@ public sealed partial class ComplexRecoveryCompositionTests
                     rows.ToJson("Rows");
                     rows.ComplexCollection(
                         value => value.Branches,
-                        branches =>
-                            branches.ComplexCollection(
-                                value => value.Segments,
-                                segments =>
-                                    segments.ComplexCollection(value => value.Leaves)));
+                        branches => branches.ComplexCollection(
+                            value => value.Segments,
+                            segments => segments.ComplexCollection(value => value.Leaves)));
                 });
         }
     }
@@ -304,8 +301,8 @@ public sealed partial class ComplexRecoveryCompositionTests
     /// <summary>Provides independent pending payload above a nullable callback-only complex collection.</summary>
     private sealed class CallbackOnlyPayload
     {
-        /// <summary>Gets or sets the fixed root identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed root identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets independent scalar write intent.</summary>
         public string Marker { get; set; } = "Stored deep-root marker";
@@ -315,36 +312,40 @@ public sealed partial class ComplexRecoveryCompositionTests
     }
 
     /// <summary>Provides the first callback-only native owner.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CallbackOnlyLevel
     {
         /// <summary>Gets or sets observable first-level scalar payload.</summary>
         public string Text { get; set; } = "Callback outer";
 
-        /// <summary>Gets or sets the second nested complex level.</summary>
-        public List<CallbackOnlyMiddle> Branches { get; set; } = [];
+        /// <summary>Gets or initializes the second nested complex level.</summary>
+        public List<CallbackOnlyMiddle> Branches { get; init; } = [];
     }
 
     /// <summary>Provides the second callback-only native owner.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CallbackOnlyMiddle
     {
         /// <summary>Gets or sets observable second-level scalar payload.</summary>
         public string Text { get; set; } = "Callback middle";
 
-        /// <summary>Gets or sets the third nested complex level.</summary>
-        public List<CallbackOnlyTip> Segments { get; set; } = [];
+        /// <summary>Gets or initializes the third nested complex level.</summary>
+        public List<CallbackOnlyTip> Segments { get; init; } = [];
     }
 
     /// <summary>Provides the third callback-only native owner.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CallbackOnlyTip
     {
         /// <summary>Gets or sets observable third-level scalar payload.</summary>
         public string Text { get; set; } = "Callback tip";
 
-        /// <summary>Gets or sets the fourth nested complex level.</summary>
-        public List<CallbackOnlyLeaf> Leaves { get; set; } = [];
+        /// <summary>Gets or initializes the fourth nested complex level.</summary>
+        public List<CallbackOnlyLeaf> Leaves { get; init; } = [];
     }
 
     /// <summary>Provides a terminal fourth-level native entry retained after its current CLR path disappears.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class CallbackOnlyLeaf
     {
         /// <summary>Gets or sets observable terminal scalar payload.</summary>

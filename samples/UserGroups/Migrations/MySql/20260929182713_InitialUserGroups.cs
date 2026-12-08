@@ -3,6 +3,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups.Migrations.MySql;
 
 /// <summary>Creates the complete tenant-scoped user and group model.</summary>
+[UsedImplicitly]
 public partial class InitialUserGroups : Migration
 {
     /// <inheritdoc />
@@ -10,8 +11,7 @@ public partial class InitialUserGroups : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.AlterDatabase(
-            collation: "utf8mb4_bin");
+        migrationBuilder.AlterDatabase(collation: "utf8mb4_bin");
 
         migrationBuilder.CreateTable(
             name: "DokaNestedSetTrees_15640E0F343786E5",
@@ -444,31 +444,22 @@ public partial class InitialUserGroups : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.DropTable(
-            name: "DokaNestedSetTrees_15640E0F343786E5");
+        migrationBuilder.DropTable(name: "DokaNestedSetTrees_15640E0F343786E5");
 
-        migrationBuilder.DropTable(
-            name: "DokaNestedSetTrees_CD53048DAAB2A93A");
+        migrationBuilder.DropTable(name: "DokaNestedSetTrees_CD53048DAAB2A93A");
 
-        migrationBuilder.DropTable(
-            name: "RolePrivileges");
+        migrationBuilder.DropTable(name: "RolePrivileges");
 
-        migrationBuilder.DropTable(
-            name: "UserGroupMemberships");
+        migrationBuilder.DropTable(name: "UserGroupMemberships");
 
-        migrationBuilder.DropTable(
-            name: "UserGroupRoles");
+        migrationBuilder.DropTable(name: "UserGroupRoles");
 
-        migrationBuilder.DropTable(
-            name: "Privileges");
+        migrationBuilder.DropTable(name: "Privileges");
 
-        migrationBuilder.DropTable(
-            name: "Users");
+        migrationBuilder.DropTable(name: "Users");
 
-        migrationBuilder.DropTable(
-            name: "Roles");
+        migrationBuilder.DropTable(name: "Roles");
 
-        migrationBuilder.DropTable(
-            name: "UserGroups");
+        migrationBuilder.DropTable(name: "UserGroups");
     }
 }

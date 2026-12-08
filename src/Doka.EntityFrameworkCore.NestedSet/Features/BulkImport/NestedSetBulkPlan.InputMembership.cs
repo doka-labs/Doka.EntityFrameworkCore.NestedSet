@@ -6,7 +6,6 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
     where TTreeId : notnull
     where TScope : notnull
 {
-    private static readonly ConditionalWeakTable<IProperty, MemberInfo> s_principalMembers = new();
     private int _destinationDepth;
     private NestedSetParent<TKey> _destinationParent;
     private bool _hasDestination;
@@ -177,7 +176,7 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
         // WHY: Repeating EF's member-access resolution allocated 336 bytes per future-input proof. Cache only
         // immutable getter metadata; current principal values and configured equality remain live on every call.
         var typed = property.IsShadowProperty()
-            || s_principalMembers.GetValue(property, static metadata => metadata.GetMemberInfo(false, false)) switch
+            || NestedSetPrincipalMembers.Get(property) switch
             {
                 FieldInfo field => field.FieldType == typeof(TValue),
                 PropertyInfo member => member.PropertyType == typeof(TValue),

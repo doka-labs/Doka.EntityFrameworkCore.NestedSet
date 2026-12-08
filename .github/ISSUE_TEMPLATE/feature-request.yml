@@ -1,15 +1,16 @@
 name: Feature request
-description: Propose a NestedSet capability or compatibility improvement.
+description: Propose a NestedSet capability, compatibility, or documentation improvement.
 title: "feature: "
-labels: []
-assignees: []
+labels:
+  - enhancement
 body:
   - type: markdown
     attributes:
       value: |
         Describe the consumer problem before choosing an API or algorithm.
-        Requests are evaluated against the shared hierarchy contracts and provider boundaries, tree
-        invariants, supported providers, maintainability, and runtime cost.
+        Requests are evaluated against the shared hierarchy contracts and
+        provider boundaries, tree invariants, supported providers,
+        maintainability, runtime cost, and the cost of a new public contract.
 
         Use the private [security process](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/security/policy)
         if the request would disclose a vulnerability.
@@ -17,16 +18,15 @@ body:
   - type: textarea
     id: problem
     attributes:
-      label: Consumer problem
-      description: Explain the concrete hierarchy use case, current limitation, and impact.
-      placeholder: What can an application not express or operate safely today?
+      label: Problem
+      description: Explain the concrete hierarchy use case, what you cannot express or operate safely today, and why it matters.
     validations:
       required: true
 
   - type: dropdown
     id: surface
     attributes:
-      label: Primary affected area
+      label: Affected surface
       options:
         - EF-independent Core model and predicates
         - Entity mapping and indexes
@@ -42,49 +42,68 @@ body:
     validations:
       required: true
 
-  - type: textarea
-    id: desired-behavior
+  - type: dropdown
+    id: engine-scope
     attributes:
-      label: Desired observable behavior
-      description: Describe the result and any failure behavior the library should provide.
+      label: Database scope
+      multiple: true
+      options:
+        - No database (Doka.NestedSet)
+        - MySQL
+        - MariaDB
+        - PostgreSQL
+        - SQLite
+        - SQL Server
+        - All supported providers
+        - Not yet determined
     validations:
       required: true
 
   - type: textarea
-    id: scope-and-compatibility
+    id: proposal
     attributes:
-      label: Package, provider, and compatibility scope
+      label: Proposed behavior
+      description: Describe the observable result and any failure behavior the library should provide.
+    validations:
+      required: true
+
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility
       description: >-
-        Identify Core or EF integration, relevant database families, and any
-        known API, schema, migration, transaction, or performance impact.
-        State not applicable or unknown where appropriate.
+        Identify the affected packages and any known API, schema, migration,
+        transaction, or performance impact, and whether the change breaks
+        existing users. State not applicable or unknown where appropriate.
     validations:
       required: true
 
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
+      label: Alternatives
       description: Describe current workarounds or simpler contracts and their limitations.
+    validations:
+      required: true
 
   - type: textarea
     id: evidence
     attributes:
-      label: Supporting evidence
-      description: Link minimal code, relevant EF/provider primary sources, tests, or measured workload evidence.
+      label: Evidence
+      description: Link minimal code, relevant EF Core or provider primary sources, tests, or measured workload evidence.
 
   - type: checkboxes
     id: readiness
     attributes:
-      label: Submission checklist
+      label: Readiness
       options:
-        - label: I searched the documentation and existing issues for this capability.
+        - label: I searched the existing issues and read the support policy.
+          required: true
+        - label: This request contains no credentials or confidential data.
           required: true
         - label: This request describes library behavior rather than application-specific authorization or business rules.
           required: true
-        - label: This public request contains no vulnerability details or sensitive data.
-          required: true
         - label: >-
             I agree to follow the
-            [Code of Conduct](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/blob/main/CODE_OF_CONDUCT.md).
+            [Code of Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
           required: true

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies live typed reads for nullable parents, structural roles and EF sidecars.</summary>
-
 public sealed partial class TypedPropertyReadTests
 {
     /// <summary>A present zero-valued parent remains distinct from an absent integer parent.</summary>

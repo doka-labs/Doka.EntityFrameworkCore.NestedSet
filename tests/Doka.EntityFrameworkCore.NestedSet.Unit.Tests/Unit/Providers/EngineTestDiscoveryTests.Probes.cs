@@ -5,7 +5,7 @@ public sealed partial class EngineTestDiscoveryTests
     /// <summary>Supplies two registrations while the concrete constructor selects its own engine.</summary>
     public sealed class MultiEngineCollectionDefinition :
         ICollectionFixture<ProviderFixture<HarmlessResource, MySqlEngine>>,
-        ICollectionFixture<ProviderFixture<HarmlessResource, MariaDbEngine>> { }
+        ICollectionFixture<ProviderFixture<HarmlessResource, MariaDbEngine>>;
 
     /// <summary>Exercises resource lifetimes without creating a database or container.</summary>
     public sealed class HarmlessResource : IAsyncLifetime
@@ -51,6 +51,7 @@ public sealed partial class EngineTestDiscoveryTests
     }
 
     /// <summary>Keeps deliberately failing metadata controls abstract and outside normal Unit discovery.</summary>
+
     // WHY: These literal method names are discovery input data, not executable regression-test names.
     public abstract partial class DiscoveryProbe
     {
@@ -66,10 +67,7 @@ public sealed partial class EngineTestDiscoveryTests
         /// <summary>Provides one default variant and two independently excluded variants.</summary>
         public static IEnumerable<ITheoryDataRow> Rows =>
         [
-            new EngineTheoryDataRow(
-                [17],
-                ["Sqlite"],
-                "SQLite has no server-backed variant in this metadata control."),
+            new EngineTheoryDataRow([17], ["Sqlite"], "SQLite has no server-backed variant in this metadata control."),
             new EngineTheoryDataRow(
                 [29],
                 ["PostgreSql"],
@@ -78,8 +76,8 @@ public sealed partial class EngineTestDiscoveryTests
         ];
 
         /// <summary>Provides a source that must never run for its explicitly excluded method.</summary>
-        public static IEnumerable<ITheoryDataRow> FaultyRows =>
-            throw new InvalidOperationException("An excluded method enumerated its member-data factory.");
+        public static IEnumerable<ITheoryDataRow> FaultyRows
+            => throw new InvalidOperationException("An excluded method enumerated its member-data factory.");
 
         /// <summary>Provides truly empty data as a visible failure control.</summary>
         public static IEnumerable<ITheoryDataRow> EmptyRows => [];

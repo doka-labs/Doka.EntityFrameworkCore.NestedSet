@@ -75,7 +75,7 @@ internal static class NestedSetConstraints
                 $"Nested-set check constraint '{name}' conflicts with application SQL '{conflicting.Sql}'.");
         }
 
-        var configured = entity.Builder.HasCheckConstraint(name, expression)
+        _ = entity.Builder.HasCheckConstraint(name, expression)
             ?? throw new InvalidOperationException(
                 $"Nested-set entity '{entity.Name}' rejected required check constraint '{name}'.");
     }

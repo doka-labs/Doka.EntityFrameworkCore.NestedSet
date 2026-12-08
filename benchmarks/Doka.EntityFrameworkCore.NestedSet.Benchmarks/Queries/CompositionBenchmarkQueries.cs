@@ -35,10 +35,7 @@ internal static class CompositionBenchmarkQueries
             row => row.Node,
             (_, parent, child) => child.Name != "blocked-edge");
 
-        var any = tree.WhereAnyAncestorOrSelf(
-            paths,
-            row => row.Node,
-            (_, owner) => owner.Payload != "blocked");
+        var any = tree.WhereAnyAncestorOrSelf(paths, row => row.Node, (_, owner) => owner.Payload != "blocked");
 
         var nearest = tree.WhereNearestAncestorOrSelf(
             any,
@@ -80,8 +77,8 @@ internal static class CompositionBenchmarkQueries
         var pairs = nodes
             .Where(anchor => anchor.Id == 1 || anchor.Id >= firstAnchor)
             .SelectMany(
-                anchor => nodes.Where(node =>
-                    node.Id >= firstPayload
+                anchor => nodes.Where(node
+                    => node.Id >= firstPayload
                     && node.Left >= anchor.Left
                     && node.Right <= anchor.Right
                     && node.Left < anchor.Right

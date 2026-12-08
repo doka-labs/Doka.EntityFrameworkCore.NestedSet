@@ -1,3 +1,5 @@
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class ComplexTopologyRollbackTests
@@ -68,20 +70,18 @@ public sealed partial class ComplexTopologyRollbackTests
     private static DetailsObservation ObserveDetails(
         ComplexPropertyEntry entry,
         TopologyDetails? instance
-    )
-        => new(
-            instance,
-            instance?.Text,
-            instance?.Code,
-            entry.IsModified,
-            ObserveScalar(entry.Property(nameof(TopologyDetails.Text))),
-            ObserveScalar(entry.Property(nameof(TopologyDetails.Code))));
+    ) => new(
+        instance,
+        instance?.Text,
+        instance?.Code,
+        entry.IsModified,
+        ObserveScalar(entry.Property(nameof(TopologyDetails.Text))),
+        ObserveScalar(entry.Property(nameof(TopologyDetails.Code))));
 
     /// <summary>Reads public native values without detecting or accepting any pending changes.</summary>
     private static ScalarObservation ObserveScalar(
         PropertyEntry property
-    )
-        => new(property.CurrentValue, property.OriginalValue, property.IsModified);
+    ) => new(property.CurrentValue, property.OriginalValue, property.IsModified);
 
     /// <summary>Checks the complete preimage directly after rollback, without a repairing DetectChanges call.</summary>
     private static void AssertGraph(
@@ -160,6 +160,9 @@ public sealed partial class ComplexTopologyRollbackTests
     /// <summary>Checks optional-reference identity separately from native original slots.</summary>
     private static void AssertDetails(
         ComplexPropertyEntry entry,
+
+        // WHY: This Assert helper reads the parameter only inside assertions, which is its whole purpose.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         TopologyDetails? instance,
         DetailsObservation before
     )

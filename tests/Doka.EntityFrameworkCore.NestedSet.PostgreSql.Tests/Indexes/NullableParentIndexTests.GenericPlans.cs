@@ -18,7 +18,7 @@ public sealed partial class NullableParentIndexTests
         // Arrange
         var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
         await using var context = database.CreateContext();
-        var columns = Columns(context, Entity(context, scoped), scoped);
+        var columns = ResolveColumns(context, Entity(context, scoped), scoped);
         var dependent = DesignIndexes(context, scoped)
             .Single(index => index.GetFilter() == columns.Parent + " IS NOT NULL");
 
@@ -36,9 +36,22 @@ public sealed partial class NullableParentIndexTests
 
         // Act
         var ordinary = await ExplainGenericAsync(
-            context, name, query, scoped, "1", false, TestContext.Current.CancellationToken);
+            context,
+            name,
+            query,
+            scoped,
+            "1",
+            false,
+            TestContext.Current.CancellationToken);
+
         var result = await ExplainGenericAsync(
-            context, PreparedName(), query, scoped, "1", true, TestContext.Current.CancellationToken);
+            context,
+            PreparedName(),
+            query,
+            scoped,
+            "1",
+            true,
+            TestContext.Current.CancellationToken);
 
         // Assert
         AssertGenericPlan(ordinary, 19);
@@ -58,7 +71,7 @@ public sealed partial class NullableParentIndexTests
         // Arrange
         var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
         await using var context = database.CreateContext();
-        var columns = Columns(context, Entity(context, scoped), scoped);
+        var columns = ResolveColumns(context, Entity(context, scoped), scoped);
         var roots = DesignIndexes(context, scoped)
             .Single(index => index.GetFilter() == columns.Parent + " IS NULL");
 
@@ -73,13 +86,26 @@ public sealed partial class NullableParentIndexTests
             : "$1";
 
         var query = $"SELECT x.{columns.Key} FROM {columns.Table} x "
-        + $"WHERE {scope}x.{columns.Key} >= {key} AND x.{columns.Parent} IS NULL";
+            + $"WHERE {scope}x.{columns.Key} >= {key} AND x.{columns.Parent} IS NULL";
 
         // Act
         var ordinary = await ExplainGenericAsync(
-            context, name, query, scoped, "1", false, TestContext.Current.CancellationToken);
+            context,
+            name,
+            query,
+            scoped,
+            "1",
+            false,
+            TestContext.Current.CancellationToken);
+
         var result = await ExplainGenericAsync(
-            context, PreparedName(), query, scoped, "1", true, TestContext.Current.CancellationToken);
+            context,
+            PreparedName(),
+            query,
+            scoped,
+            "1",
+            true,
+            TestContext.Current.CancellationToken);
 
         // Assert
         AssertGenericPlan(ordinary, 1000);
@@ -99,7 +125,7 @@ public sealed partial class NullableParentIndexTests
         // Arrange
         var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
         await using var context = database.CreateContext();
-        var columns = Columns(context, Entity(context, scoped), scoped);
+        var columns = ResolveColumns(context, Entity(context, scoped), scoped);
         var indexes = DesignIndexes(context, scoped);
         await SeedAsync(context, columns, scoped, cancellationToken: TestContext.Current.CancellationToken);
         var name = PreparedName();
@@ -112,13 +138,26 @@ public sealed partial class NullableParentIndexTests
             : "$1";
 
         var query = $"SELECT 1 FROM ONLY {columns.Table} x "
-        + $"WHERE {scope}x.{columns.Key} = {key} FOR KEY SHARE OF x";
+            + $"WHERE {scope}x.{columns.Key} = {key} FOR KEY SHARE OF x";
 
         // Act
         var ordinary = await ExplainGenericAsync(
-            context, name, query, scoped, "1", false, TestContext.Current.CancellationToken);
+            context,
+            name,
+            query,
+            scoped,
+            "1",
+            false,
+            TestContext.Current.CancellationToken);
+
         var result = await ExplainGenericAsync(
-            context, PreparedName(), query, scoped, "1", true, TestContext.Current.CancellationToken);
+            context,
+            PreparedName(),
+            query,
+            scoped,
+            "1",
+            true,
+            TestContext.Current.CancellationToken);
 
         // Assert
         AssertGenericPlan(ordinary, 1);
@@ -271,13 +310,24 @@ public sealed partial class NullableParentIndexTests
         {
             // Act
             var exception = await Record.ExceptionAsync(() => ExplainGenericAsync(
-                context, name, "SELECT $1", false, "99", false, runnerToken));
+                context,
+                name,
+                "SELECT $1",
+                false,
+                "99",
+                false,
+                runnerToken));
+
             var after = await PreparedSessionAsync(context, name, runnerToken);
             int? retainedValue = null;
 
             if (after.Count != 0)
             {
-                await using var command = context.Database.GetDbConnection().CreateCommand();
+                await using var command = context
+                    .Database
+                    .GetDbConnection()
+                    .CreateCommand();
+
                 command.CommandText = $"EXECUTE {name}";
                 retainedValue = (int)(await command.ExecuteScalarAsync(runnerToken))!;
             }

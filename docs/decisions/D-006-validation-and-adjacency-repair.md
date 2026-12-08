@@ -1,7 +1,7 @@
 ---
 id: D-006
 status: implemented
-date: 2026-11-19
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -110,6 +110,7 @@ must differ from the physical outer table name under SQLite identifier equality.
 - 2026-10-03: Real million-row qualification exposed a SQLite complete-tree scan per repair batch. Separated unique-key access from statement-local membership checks and added plan/isolation regressions without manual statistics.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -118,9 +119,9 @@ must differ from the physical outer table name under SQLite identifier equality.
 - [Repair writer](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Maintenance/NestedSetRepairWriter.cs)
 - [Shared batch limit](../../src/Doka.EntityFrameworkCore.NestedSet/Storage/NestedSetBatch.cs)
 - [Inspector tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Validation)
-- [Rebuild tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Hierarchy/Maintenance/RelationalTests.Rebuild.cs)
+- [Rebuild tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Hierarchy/Maintenance/RelationalTests.Rebuild.cs)
 - [SQLite keyed write plans and isolation](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/Indexes/SqliteQueryPlanTests.cs)
-- [Real repair capacity and late rollback](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Capacity/CapacityTests.cs)
+- [Real repair capacity and late rollback](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Capacity/CapacityTests.cs)
 - [Implementation design](D-020-provider-owned-runtime-packages.md)
 
 ### Sources

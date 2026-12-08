@@ -76,8 +76,9 @@ public sealed partial class CoordinatedGroupIterationTests
     {
         /// <summary>Creates an isolated connection whose lifetime matches this one test context.</summary>
         internal GroupContext() : base(
-            new DbContextOptionsBuilder<GroupContext>()
-                .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+            new DbContextOptionsBuilder<GroupContext>().UseSqlite(
+                    "Data Source=:memory:",
+                    provider => provider.UseNestedSets())
                 .Options) { }
 
         /// <summary>Gets or sets whether the underlying payload save fails after writing both owner rows.</summary>
@@ -96,10 +97,7 @@ public sealed partial class CoordinatedGroupIterationTests
         public override Task<int> SaveChangesAsync(
             bool acceptAllChangesOnSuccess,
             CancellationToken cancellationToken = default
-        ) => this.SaveNestedSetChangesAsync(
-            acceptAllChangesOnSuccess,
-            SavePayloadAsync,
-            cancellationToken);
+        ) => this.SaveNestedSetChangesAsync(acceptAllChangesOnSuccess, SavePayloadAsync, cancellationToken);
 
         /// <summary>Fails after payload SQL so the coordinator's finally and transaction cleanup execute.</summary>
         private async Task<int> SavePayloadAsync(
@@ -139,16 +137,29 @@ public sealed partial class CoordinatedGroupIterationTests
     }
 
     /// <summary>Identifies the first independently mapped hierarchy owner.</summary>
+
+    // WHY: The marker is only a type argument that gives GroupNode<FirstOwner> its own EF entity type.
+    // ReSharper disable once ClassNeverInstantiated.Local
     private sealed class FirstOwner;
 
     /// <summary>Identifies the second independently mapped hierarchy owner.</summary>
+
+    // WHY: The marker is only a type argument that gives GroupNode<SecondOwner> its own EF entity type.
+    // ReSharper disable once ClassNeverInstantiated.Local
     private sealed class SecondOwner;
 
     /// <summary>Distinguishes an injected payload failure from a database or hierarchy rejection.</summary>
     private sealed class PayloadFailureException : Exception;
 
     /// <summary>Provides the same scalar shape as two unrelated hierarchy entity types.</summary>
+    /// <typeparam name="TOwner">The marker identifying this independent hierarchy owner.</typeparam>
+
+    // WHY: TOwner carries no data; SeedAsync, Configure and AssertMovedTreeAsync bind it to give each owner
+    // its own EF entity type with the same scalar layout.
+    // ReSharper disable UnusedTypeParameter
     private sealed class GroupNode<TOwner> : IScopedNestedSetNode<int, Guid, int>
+
+    // ReSharper restore UnusedTypeParameter
     {
         /// <summary>Gets or sets this owner's optional direct parent key.</summary>
         public int? ParentId { get; set; }
@@ -157,24 +168,24 @@ public sealed partial class CoordinatedGroupIterationTests
         public string Name { get; set; } = string.Empty;
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public Guid TreeId { get; set; }
+        public Guid TreeId { get; init; }
 
         /// <inheritdoc />
-        public int Scope { get; set; }
+        public int Scope { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 }

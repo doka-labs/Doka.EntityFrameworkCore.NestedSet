@@ -3,16 +3,14 @@ namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 internal sealed partial class NestedSetInsertionContract
 {
     /// <summary>Closes the exact native TrackingLifecycle contract before insertion registration completes.</summary>
-    private (
-        Action<object, IUpdateEntry, EntityState> StopTracking,
-        Action<object, IUpdateEntry, EntityState, EntityState?> UpdateReferences
-    ) BindTrackingLifecycle(
-        Type managerType,
-        ParameterExpression update,
-        ParameterExpression manager,
-        UnaryExpression nativeEntry,
-        UnaryExpression nativeManager
-    )
+    private ( Action<object, IUpdateEntry, EntityState> StopTracking,
+        Action<object, IUpdateEntry, EntityState, EntityState?> UpdateReferences ) BindTrackingLifecycle(
+            Type managerType,
+            ParameterExpression update,
+            ParameterExpression manager,
+            UnaryExpression nativeEntry,
+            UnaryExpression nativeManager
+        )
     {
         var state = Expression.Parameter(typeof(EntityState), "state");
         var oldState = Expression.Parameter(typeof(EntityState?), "oldState");

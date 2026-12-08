@@ -14,8 +14,7 @@ public sealed partial class ComplexTopologyRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -41,8 +40,8 @@ public sealed partial class ComplexTopologyRollbackTests
     /// <summary>Contains independent scalar payload and optional JSON graph storage.</summary>
     private sealed class OptionalCollectionPayload
     {
-        /// <summary>Gets or sets the fixed tracked identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed tracked identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets payload whose raw value and original are independent of the document.</summary>
         public string Marker { get; set; } = "Stored optional marker";
@@ -57,8 +56,8 @@ public sealed partial class ComplexTopologyRollbackTests
         /// <summary>Gets or sets the existence-determining scalar within the optional reference.</summary>
         public string Title { get; set; } = "";
 
-        /// <summary>Gets or sets the exact child list retained across recovery.</summary>
-        public List<OptionalChild>? Children { get; set; }
+        /// <summary>Gets or initializes the exact child list retained across recovery.</summary>
+        public List<OptionalChild>? Children { get; init; }
     }
 
     /// <summary>Provides one observable nested complex scalar and native element state.</summary>

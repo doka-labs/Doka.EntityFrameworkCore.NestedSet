@@ -126,7 +126,12 @@ public sealed partial class SampleReadSnapshotTests
             context,
             async callbackCancellationToken =>
             {
+                // WHY: SampleReadSnapshot.RunAsync awaits the callback before it returns, and the captured
+                // disposable is disposed only after Record.ExceptionAsync has returned.
+                // ReSharper disable once AccessToDisposedClosure
                 native = (SqliteTransaction)context.Database.CurrentTransaction!.GetDbTransaction();
+
+                // ReSharper disable once AccessToDisposedClosure
                 _ = await context
                     .Sentinels
                     .AsNoTracking()
@@ -137,6 +142,8 @@ public sealed partial class SampleReadSnapshotTests
 
                 if (cancel)
                 {
+                    // WHY: The callback runs before RunAsync returns, so stop is still alive here.
+                    // ReSharper disable once AccessToDisposedClosure
                     await stop.CancelAsync();
                     callbackCancellationToken.ThrowIfCancellationRequested();
                 }

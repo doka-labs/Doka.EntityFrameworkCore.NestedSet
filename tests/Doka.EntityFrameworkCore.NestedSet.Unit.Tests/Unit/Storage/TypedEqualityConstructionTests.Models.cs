@@ -66,41 +66,29 @@ public sealed partial class TypedEqualityConstructionTests
     /// <summary>Throws if expression construction accidentally executes the discovered CLR operator.</summary>
     private readonly struct OperatorProbe
     {
-        /// <summary>Initializes the test probe with its explicit dependencies.</summary>
-        public OperatorProbe(
-            int value
-        )
-        {
-            Value = value;
-        }
-
-        /// <summary>Gets the probe value used only by ordinary object equality.</summary>
-        private int Value { get; }
+        // WHY: Operator signatures require both operands; these operators reject any invocation without reading them.
+        // ReSharper disable UnusedParameter.Local
 
         /// <summary>Rejects executing operator equality while its expression node is being built.</summary>
-        public static bool operator==(
+        public static bool operator ==(
             OperatorProbe left,
             OperatorProbe right
-        )
-        {
-            throw new InvalidOperationException("Construction must not invoke CLR equality.");
-        }
+        ) => throw new InvalidOperationException("Construction must not invoke CLR equality.");
 
         /// <summary>Rejects executing operator inequality while its expression node is being built.</summary>
-        public static bool operator!=(
+        public static bool operator !=(
             OperatorProbe left,
             OperatorProbe right
-        )
-        {
-            throw new InvalidOperationException("Construction must not invoke CLR inequality.");
-        }
+        ) => throw new InvalidOperationException("Construction must not invoke CLR inequality.");
+
+        // ReSharper restore UnusedParameter.Local
 
         /// <inheritdoc />
         public override bool Equals(
             object? obj
-        ) => obj is OperatorProbe other && Value == other.Value;
+        ) => obj is OperatorProbe;
 
         /// <inheritdoc />
-        public override int GetHashCode() => Value;
+        public override int GetHashCode() => 0;
     }
 }

@@ -13,6 +13,8 @@ converter, facets, and collation.
 
 ```mermaid
 flowchart LR
+    accTitle: Registry locks
+    accDescr: Two writers of Scope A tree 1 wait for the same registry row, while writers of other trees lock their own rows independently.
     A1[Writer: Scope A / Tree 1] --> L1[Registry row A / 1]
     A2[Second writer: Scope A / Tree 1] -. waits .-> L1
     B1[Writer: Scope A / Tree 2] --> L2[Registry row A / 2]
@@ -66,7 +68,7 @@ many registry rows. No particular production count or distribution is establishe
 by this guide, and these diagnostics authorize no data cleanup or naming change.
 
 The following MariaDB statements are read-only. A hierarchy configured with
-[`HasTreeRegistryTable`](migrations.md#explicit-registry-table-name) uses that
+[`HasTreeRegistryTable`](guides/migrations.md#explicit-registry-table-name) uses that
 name instead of the generated one. Otherwise, first locate the registry table
 in the selected database and confirm its primary key from model/migration
 metadata. `TABLE_ROWS` is an estimate for InnoDB; the later queries count actual
@@ -265,8 +267,8 @@ database owner enables snapshot isolation in advance; the helper never changes
 server settings. A retry replays the complete read workflow in a new snapshot,
 including catalog validation and every frontier; it cannot reuse earlier hops.
 These are consumer orchestration rules, not implicit behavior of the generic
-query API. The [execution matrix](testing.md#evidence-limits)
-records their actual provider qualification.
+query API; the sample tests run them on every provider, see
+[Test ownership](support-and-qualification.md#test-ownership).
 
 ## Retrying execution strategies
 
@@ -484,7 +486,7 @@ Managed inserts also capture the exact unchanged sharing peers of callback
 writes before provider preparation, without capturing unrelated tracked rows.
 The [framework-boundary decision](decisions/D-004-atomic-mutations-and-locks.md)
 explains native ownership and the validated framework seam. The
-[test-selection guide](testing.md#choose-the-right-check) routes the relevant
+[test ownership](support-and-qualification.md#test-ownership) names the projects of the relevant
 callback, topology, sharing-peer, and retry checks; source references do not
 establish a fresh run on every permitted EF patch or engine.
 

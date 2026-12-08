@@ -5,7 +5,8 @@
 [assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests")]
 [assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests")]
 [assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests")]
-[assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.NestedSet.Specification.Tests")]
+[assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.NestedSet.Specification")]
+
 // WHY: Optional benchmarks measure the real internal paths without widening the shipping public API.
 [assembly: InternalsVisibleTo("Doka.EntityFrameworkCore.NestedSet.Benchmarks")]
 

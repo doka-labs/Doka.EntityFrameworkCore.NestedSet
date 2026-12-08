@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.UnchangedForeignKeyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -84,27 +85,53 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         bool allEntries
     )
     {
-        var update = Update(context, graph.Node);
-        var originalUpdate = Update(context, graph.Original);
-        var transientUpdate = Update(context, graph.Transient);
-        var updates = context.GetService<IUpdateAdapterFactory>().Create();
+        var update = FindUpdate(context, graph.Node);
+        var originalUpdate = FindUpdate(context, graph.Original);
+        var transientUpdate = FindUpdate(context, graph.Transient);
+        var updates = context
+            .GetService<IUpdateAdapterFactory>()
+            .Create();
+
         var reference = graph.Entry.Metadata.FindNavigation(nameof(RollbackNode.Owner))!;
         var key = reference.ForeignKey;
         var inverse = key.PrincipalToDependent!;
         var values = new ForeignKeyValues(
-            Installed(update, key),
-            key.Properties.Select(update.GetCurrentValue).ToArray(),
-            key.Properties.Select(update.IsModified).ToArray(),
-            key.Properties.Select(update.GetOriginalValue).ToArray());
+            ReadInstalled(update, key),
+            key
+                .Properties
+                .Select(update.GetCurrentValue)
+                .ToArray(),
+            key
+                .Properties
+                .Select(update.IsModified)
+                .ToArray(),
+            key
+                .Properties
+                .Select(update.GetOriginalValue)
+                .ToArray());
 
         var membership = CaptureForeignKeyMembership(
-            graph, update, originalUpdate, transientUpdate, reference, inverse);
+            graph,
+            update,
+            originalUpdate,
+            transientUpdate,
+            reference,
+            inverse);
+
         var snapshot = allEntries
             ? NestedSetTrackerSnapshot.Capture(context)
             : NestedSetTrackerSnapshot.Capture(context, [update]);
 
-        return new ForeignKeyFrame(update, originalUpdate, transientUpdate, updates, reference, inverse,
-            values, membership, snapshot);
+        return new ForeignKeyFrame(
+            update,
+            originalUpdate,
+            transientUpdate,
+            updates,
+            reference,
+            inverse,
+            values,
+            membership,
+            snapshot);
     }
 
     /// <summary>Retains original collection instances, raw ordering and native sets as separate observations.</summary>
@@ -155,8 +182,9 @@ public sealed partial class UnchangedForeignKeyRollbackTests
                 .IsModified = marked;
         }
 
-        var hiddenInstalled = Installed(frame.Update, frame.Reference.ForeignKey);
-        var hiddenBucket = frame.Updates
+        var hiddenInstalled = ReadInstalled(frame.Update, frame.Reference.ForeignKey);
+        var hiddenBucket = frame
+            .Updates
             .GetDependents(frame.TransientUpdate, frame.Reference.ForeignKey)
             .Contains(frame.Update);
 

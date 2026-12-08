@@ -129,7 +129,7 @@ internal static class NestedSetKeyFilter<TEntity>
     /// <param name="property">The exact mapped scalar property name.</param>
     /// <param name="value">The captured scalar value compared in the database.</param>
     /// <returns>A parameterized scalar comparison body.</returns>
-    internal static Expression Equal<TValue>(
+    private static Expression Equal<TValue>(
         Expression entity,
         string property,
         TValue value

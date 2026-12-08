@@ -9,7 +9,9 @@ public static class NestedSetEntityTypeBuilderExtensions
     /// </summary>
     /// <typeparam name="TEntity">The mapped entity type.</typeparam>
     /// <param name="builder">The entity builder to configure.</param>
-    extension<TEntity>(EntityTypeBuilder<TEntity> builder)
+    extension<TEntity>(
+        EntityTypeBuilder<TEntity> builder
+    )
         where TEntity : class
     {
         /// <summary>Maps nested-set properties and ensures supporting query indexes.</summary>

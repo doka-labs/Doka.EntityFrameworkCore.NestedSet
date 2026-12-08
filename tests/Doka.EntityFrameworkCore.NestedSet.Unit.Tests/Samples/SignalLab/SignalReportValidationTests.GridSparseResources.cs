@@ -37,7 +37,6 @@ public sealed partial class SignalReportValidationTests
             rows,
             CancellationToken.None));
 
-
         // Assert
         Assert.Same(failure, error);
         Assert.True(rows.Disposed);
@@ -48,7 +47,9 @@ public sealed partial class SignalReportValidationTests
     /// </summary>
     private sealed class SparseFailureReader : IAsyncEnumerable<SignalReportTotal>, IAsyncEnumerator<SignalReportTotal>
     {
+        private readonly Task<bool> _failure;
         private readonly SignalReportTotal[] _rows;
+        private int _index = -1;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public SparseFailureReader(
@@ -59,9 +60,6 @@ public sealed partial class SignalReportValidationTests
             _rows = rows;
             _failure = Task.FromException<bool>(failure);
         }
-
-        private readonly Task<bool> _failure;
-        private int _index = -1;
 
         /// <summary>Gets whether the failed reader was asynchronously disposed.</summary>
         internal bool Disposed { get; private set; }

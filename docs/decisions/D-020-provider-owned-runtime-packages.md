@@ -1,7 +1,7 @@
 ---
 id: D-020
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -241,6 +241,7 @@ version, source mapping, fresh cache and archive-byte checks.
 - 2026-11-21: Updated the qualification-only PKCS baseline to 10.0.15 while retaining the shipping 9.0.21 minimum and original advisory/source evidence. Provider package ownership is unchanged.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -263,12 +264,12 @@ version, source mapping, fresh cache and archive-byte checks.
 - [Selected-adapter functional controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers)
 - [Typed source composition](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/DokaSourceBindingTests.cs)
 - [Typed ordered joins and failure behavior](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/DokaStraightJoinTests.cs)
-- [Package consumers](../../eng/verify-package-consumer.sh)
-- [Checked-in consumer sources and project templates](../../eng/consumers)
+- Package consumers (`eng/verify-package-consumer.sh`, removed under D-024)
+- [Checked-in consumer sources](../../eng/package-consumer)
 - [Exact private kernel package edge](../../src/Directory.Build.targets)
 - [SDK baseline configuration](../../src/Directory.Build.props)
-- [Upgrade guide](../../docs/upgrading-provider-packages.md)
-- [Support and executed qualification](../../docs/support-and-qualification.md)
+- [Upgrade guide](../guides/upgrading.md)
+- [Support and executed qualification](../support-and-qualification.md)
 
 ### Sources
 

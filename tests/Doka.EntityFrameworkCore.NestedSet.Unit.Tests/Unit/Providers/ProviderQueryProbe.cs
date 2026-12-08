@@ -16,8 +16,7 @@ internal sealed class ProviderQueryProbe : IAsyncQueryProvider
     /// <inheritdoc />
     public IQueryable CreateQuery(
         ExpressionFactory expression
-    )
-        => throw new InvalidOperationException("The typed provider contract must retain generic query construction.");
+    ) => throw new InvalidOperationException("The typed provider contract must retain generic query construction.");
 
     /// <inheritdoc />
     public IQueryable<TElement> CreateQuery<TElement>(
@@ -33,7 +32,7 @@ internal sealed class ProviderQueryProbe : IAsyncQueryProvider
     }
 
     /// <inheritdoc />
-    public object? Execute(
+    public object Execute(
         ExpressionFactory expression
     ) => throw Execution();
 
@@ -46,8 +45,7 @@ internal sealed class ProviderQueryProbe : IAsyncQueryProvider
     public TResult ExecuteAsync<TResult>(
         ExpressionFactory expression,
         CancellationToken cancellationToken = default
-    )
-        => throw Execution();
+    ) => throw Execution();
 
     /// <summary>Creates an unexecuted root whose expression remains owned by this probe.</summary>
     internal IQueryable<T> Source<T>() => new Query<T>(this);

@@ -15,7 +15,7 @@ public sealed class IndexMappingContext : DbContext, ITestModelVariant
     }
 
     /// <summary>Gets the model variant included in the cache key.</summary>
-    public string Variant { get; }
+    private string Variant { get; }
 
     /// <inheritdoc />
     object ITestModelVariant.ModelVariant => Variant;

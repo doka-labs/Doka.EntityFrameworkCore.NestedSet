@@ -27,7 +27,7 @@ internal sealed partial class SqlServerNestedSetProvider
     {
         "SqlServer:Include" => annotation.Value is string[],
         "SqlServer:Clustered" or "SqlServer:Online" => annotation.Value is bool,
-        "SqlServer:FillFactor" => annotation.Value is int and >= 1 and <= 100,
+        "SqlServer:FillFactor" => annotation.Value is >= 1 and <= 100,
         "SqlServer:SortInTempDb" => annotation.Value is bool,
         _ => false,
     };

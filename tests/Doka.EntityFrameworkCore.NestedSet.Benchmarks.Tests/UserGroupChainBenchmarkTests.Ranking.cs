@@ -1,4 +1,3 @@
-using System.Data;
 using Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests;
@@ -34,8 +33,7 @@ public sealed partial class UserGroupChainBenchmarkTests
         Assert.Equal(expected, benchmark.Result.Branches.Count);
         Assert.All(
             benchmark.Result.Branches,
-            branch =>
-                Assert.Equal(SupervisorChainStatus.ReachedRequestedHop, branch.Status));
+            branch => Assert.Equal(SupervisorChainStatus.ReachedRequestedHop, branch.Status));
 
         Assert.Equal(
             fanout,

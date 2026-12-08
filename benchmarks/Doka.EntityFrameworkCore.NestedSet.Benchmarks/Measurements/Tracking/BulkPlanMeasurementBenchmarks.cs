@@ -4,11 +4,29 @@ using Doka.EntityFrameworkCore.NestedSet.Storage;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Observes wide detached plans with sentinel and fully prefilled rollback input values.</summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class BulkPlanMeasurementBenchmarks : IDisposable
 {
     private TrackingHierarchy.Context _context = null!;
-    private NestedSetStore<TrackingHierarchy.Node, int, Guid, int> _store = null!;
     private NestedSetBranch<TrackingHierarchy.Node> _root = null!;
+    private NestedSetStore<TrackingHierarchy.Node, int, Guid, int> _store = null!;
+
+    /// <summary>Gets or sets the complete original wide-plan population.</summary>
+    [Params(20_000)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter; it rejects other accessor forms.
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global
+    // ReSharper disable once MemberCanBePrivate.Global
+    public int Nodes { get; set; } = 20_000;
+
+    /// <summary>Gets or sets whether every child starts with caller-owned non-sentinel structure.</summary>
+    [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
+    public bool Prefilled { get; set; }
 
     /// <summary>Releases owned fixture resources independently of semantic verification.</summary>
     public void Dispose()
@@ -36,16 +54,11 @@ public class BulkPlanMeasurementBenchmarks : IDisposable
 
         var context = _context;
         _context = null!;
+
+        // WHY: Dispose also runs after a failed or skipped GlobalSetup, before its field is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         context?.Dispose();
     }
-
-    /// <summary>Gets or sets the complete original wide-plan population.</summary>
-    [Params(20_000)]
-    public int Nodes { get; set; } = 20_000;
-
-    /// <summary>Gets or sets whether every child starts with caller-owned non-sentinel structure.</summary>
-    [Params(false, true)]
-    public bool Prefilled { get; set; }
 
     /// <summary>Constructs detached topology and mapped store outside native measurement.</summary>
     [GlobalSetup]
@@ -53,19 +66,41 @@ public class BulkPlanMeasurementBenchmarks : IDisposable
     {
         _context = new TrackingHierarchy.Context();
         _store = new NestedSetStore<TrackingHierarchy.Node, int, Guid, int>(
-            _context, _context.Model.FindEntityType(typeof(TrackingHierarchy.Node))!, 1, Guid.Empty);
-        var children = Enumerable.Range(2, Nodes - 1)
-            .Select(id => new NestedSetBranch<TrackingHierarchy.Node>(new TrackingHierarchy.Node
-            {
-                NodeId = id,
-                Tree = Prefilled ? 7 : 0,
-                TreeId = Prefilled ? new Guid("11111111-1111-1111-1111-111111111111") : Guid.Empty,
-                Parent = Prefilled ? 999 : null,
-                Start = Prefilled ? 17 : 0,
-                End = Prefilled ? 18 : 0,
-                Depth = Prefilled ? 9 : 0,
-                Position = Prefilled ? 11 : 0,
-            })).ToArray();
+            _context,
+            _context.Model.FindEntityType(typeof(TrackingHierarchy.Node))!,
+            1,
+            Guid.Empty);
+
+        var children = Enumerable
+            .Range(2, Nodes - 1)
+            .Select(id => new NestedSetBranch<TrackingHierarchy.Node>(
+                new TrackingHierarchy.Node
+                {
+                    NodeId = id,
+                    Tree = Prefilled
+                        ? 7
+                        : 0,
+                    TreeId = Prefilled
+                        ? new Guid("11111111-1111-1111-1111-111111111111")
+                        : Guid.Empty,
+                    Parent = Prefilled
+                        ? 999
+                        : null,
+                    Start = Prefilled
+                        ? 17
+                        : 0,
+                    End = Prefilled
+                        ? 18
+                        : 0,
+                    Depth = Prefilled
+                        ? 9
+                        : 0,
+                    Position = Prefilled
+                        ? 11
+                        : 0,
+                }))
+            .ToArray();
+
         _root = new NestedSetBranch<TrackingHierarchy.Node>(new TrackingHierarchy.Node { NodeId = 1 }, children);
         VerifyWorkload();
     }
@@ -79,8 +114,15 @@ public class BulkPlanMeasurementBenchmarks : IDisposable
     public void VerifyWorkload()
     {
         var plan = CreatePlan();
-        if (plan.Nodes.Count != Nodes || _context.ChangeTracker.Entries().Any()
-            || _root.Children.Any(child => child.Entity.Start != (Prefilled ? 17 : 0)))
+        if (plan.Nodes.Count != Nodes
+            || _context
+                .ChangeTracker
+                .Entries()
+                .Any()
+            || _root.Children.Any(child => child.Entity.Start
+                != (Prefilled
+                    ? 17
+                    : 0)))
         {
             throw new InvalidOperationException("The wide bulk-plan workload changed detached input semantics.");
         }
@@ -101,10 +143,9 @@ public class BulkPlanMeasurementBenchmarks : IDisposable
     }
 
     /// <summary>Retains the actual constructor's input indexes and rollback capture in the observation.</summary>
-    private NestedSetBulkPlan<TrackingHierarchy.Node, int, Guid, int> CreatePlan()
-        => new(
-            _store,
-            [_root],
-            new HashSet<TrackingHierarchy.Node>(ReferenceEqualityComparer.Instance),
-            CancellationToken.None);
+    private NestedSetBulkPlan<TrackingHierarchy.Node, int, Guid, int> CreatePlan() => new(
+        _store,
+        [_root],
+        new HashSet<TrackingHierarchy.Node>(ReferenceEqualityComparer.Instance),
+        CancellationToken.None);
 }

@@ -59,11 +59,7 @@ public abstract partial class TptInheritedCollationTestBase
         Assert.Equal((1L, 4L, 0, 0L), (parent.Left, parent.Right, parent.Depth, parent.Position));
         Assert.Equal(
             before,
-            await TreeSnapshotsAsync(
-                context,
-                scope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await TreeSnapshotsAsync(context, scope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         var leafType = context.Model.FindEntityType(typeof(TptInheritedCollationLeaf))!;
         Assert.Equal(
@@ -151,11 +147,7 @@ public abstract partial class TptInheritedCollationTestBase
 
         Assert.Equal(
             before,
-            await TreeSnapshotsAsync(
-                context,
-                scope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await TreeSnapshotsAsync(context, scope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.True(
             (await hierarchy

@@ -55,7 +55,6 @@ public sealed class SupervisorContinuationTests
                 completed);
         }
 
-
         // Assert
         Assert.True(admitted);
         Assert.Equal(paths, next.Count);

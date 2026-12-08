@@ -26,10 +26,9 @@ public sealed class IndependentAncestorEnvelopeTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>(
-                    engine,
-                    "Server=127.0.0.1;Database=unindexed_envelope;User ID=unused;Pooling=false"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>(
+                engine,
+                "Server=127.0.0.1;Database=unindexed_envelope;User ID=unused;Pooling=false")).AddInterceptors(boundary);
 
         var services = new ServiceCollection();
 
@@ -40,8 +39,7 @@ public sealed class IndependentAncestorEnvelopeTests
 
         await using var provider = services.BuildServiceProvider();
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -186,6 +184,9 @@ public sealed class IndependentAncestorEnvelopeTests
         var options = ModelCompatibilityDatabase.Options<CompositionContext>(engine);
         await using var context = new CompositionContext(options);
         Expression<Func<CompositionNode, bool>> selected = queryBearing
+
+            // WHY: The query expression is translated in this test before the captured context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? node => context
                 .Set<CompositionNode>()
                 .Any(other => other.Id == node.Id && SelectNode(other.Id))
@@ -273,10 +274,9 @@ public sealed class IndependentAncestorEnvelopeTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>(
-                    engine,
-                    "Server=127.0.0.1;Database=unindexed_facts;User ID=unused;Pooling=false"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>(
+                engine,
+                "Server=127.0.0.1;Database=unindexed_facts;User ID=unused;Pooling=false")).AddInterceptors(boundary);
 
         var services = new ServiceCollection();
 
@@ -287,8 +287,7 @@ public sealed class IndependentAncestorEnvelopeTests
 
         await using var provider = services.BuildServiceProvider();
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var facts = context
@@ -297,12 +296,13 @@ public sealed class IndependentAncestorEnvelopeTests
 
         var selection = shape switch
         {
-            "embedded" => FactSelection(
-                facts,
-                (node, fact) => fact.Scope == node.Scope && fact.NodeId == node.Id),
+            "embedded" => FactSelection(facts, (node, fact) => fact.Scope == node.Scope && fact.NodeId == node.Id),
             "captured" => node => facts.Any(fact => fact.Scope == node.Scope && fact.NodeId == node.Id),
             "hierarchy" => node => facts.Any(fact => fact.Scope == node.Scope
                 && fact.NodeId == node.Id
+
+                // WHY: The query expression is translated in this test before the captured context is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 && context
                     .Set<CompositionNode>()
                     .Any(hidden => hidden.Id == fact.NodeId)),
@@ -366,8 +366,7 @@ public sealed class IndependentAncestorEnvelopeTests
     /// <summary>Marks deferred application code that construction must never execute.</summary>
     private static bool SelectNode(
         int key
-    )
-        => throw new InvalidOperationException($"Selection for {key} must remain deferred.");
+    ) => throw new InvalidOperationException($"Selection for {key} must remain deferred.");
 
     /// <summary>Counts the exact caller marker rather than unrelated provider operations.</summary>
     private sealed class SelectionCounter : ExpressionVisitor

@@ -10,6 +10,7 @@ public sealed partial class DerivedRowVersionTests
         await using var context = await _fixture.ResetAsync(
             cancellationToken: TestContext.Current.CancellationToken,
             interceptor: null);
+
         var tracked = await SeedAsync(context, cancellationToken: TestContext.Current.CancellationToken);
         var tokens = tracked
             .OfType<DerivedVersionTokenNode>()
@@ -21,8 +22,8 @@ public sealed partial class DerivedRowVersionTests
             .ForScope(1);
 
         // Act
-        var rejection = await Assert.ThrowsAsync<NestedSetException>(() =>
-            hierarchy.MoveToAsync(2, 5, CancellationToken.None));
+        var rejection =
+            await Assert.ThrowsAsync<NestedSetException>(() => hierarchy.MoveToAsync(2, 5, CancellationToken.None));
 
         // Assert
         Assert.Equal(NestedSetErrorCode.InvalidContext, rejection.Code);

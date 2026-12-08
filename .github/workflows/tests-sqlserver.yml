@@ -1,0 +1,39 @@
+name: SQL Server tests
+
+# Runs the tests of the SQL Server adapter once per pinned server of
+# docker/compose.yml. CI, the release candidate and the weekly maintenance run
+# call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    # WHY: SQL Server publishes its Linux images for amd64 only; the GitHub-hosted Ubuntu runner is amd64.
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the job also runs the capacity and scale scenarios and took 49 minutes in the
+    # previous CI, which bounded it at 130 minutes.
+    timeout-minutes: 130
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        include:
+          - name: SQL Server 2022
+            target: sqlserver2022
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          target: ${{ matrix.target }}
+          artifact: ${{ matrix.target }}

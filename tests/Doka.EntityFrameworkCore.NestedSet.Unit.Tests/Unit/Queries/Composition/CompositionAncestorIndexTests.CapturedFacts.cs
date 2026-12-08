@@ -44,8 +44,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options, capture);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -106,8 +105,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -121,9 +119,17 @@ public sealed partial class CompositionAncestorIndexTests
 
         var query = includeSelf
             ? hierarchy.SelectAncestorsOrSelf(
+
+                // WHY: The test reassigns the captured fact source so each translation must read the live closure
+                // value.
+                // ReSharper disable once AccessToModifiedClosure
                 node => facts.Any(fact => fact.NodeId == node.Id),
                 (node, owner, distance) => owner.Id)
             : hierarchy.SelectAncestors(
+
+                // WHY: The test reassigns the captured fact source so each translation must read the live closure
+                // value.
+                // ReSharper disable once AccessToModifiedClosure
                 node => facts.Any(fact => fact.NodeId == node.Id),
                 (node, owner, distance) => owner.Id);
 
@@ -142,6 +148,9 @@ public sealed partial class CompositionAncestorIndexTests
         var second = query.ToQueryString();
         facts = context
             .Set<SelectionFact>()
+
+            // WHY: The query expression is translated in this test before the captured context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             .Where(fact => context
                 .Set<CompositionNode>()
                 .Any(hiddenHierarchy => hiddenHierarchy.Id == fact.NodeId));
@@ -183,8 +192,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -218,10 +226,7 @@ public sealed partial class CompositionAncestorIndexTests
                 row => row.Owner,
                 row => row.Node,
                 (row, parent, child) => child.Id > 0),
-            "any" => hierarchy.WhereAnyAncestorOrSelf(
-                pairs,
-                row => row.Node,
-                (row, owner) => owner.Id > 0),
+            "any" => hierarchy.WhereAnyAncestorOrSelf(pairs, row => row.Node, (row, owner) => owner.Id > 0),
             "nearest" => hierarchy.WhereNearestAncestorOrSelf(
                 pairs,
                 row => row.Node,
@@ -254,8 +259,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         context.ThrowFactGetter = true;
@@ -265,13 +269,16 @@ public sealed partial class CompositionAncestorIndexTests
             .InTree(Guid.Empty);
 
         var query = hierarchy.SelectAncestorsOrSelf(
+
+            // WHY: The query expression is translated in this test before the captured context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             node => context.Facts.Any(fact => fact.NodeId == node.Id),
             (node, owner, distance) => owner.Id);
 
         var callsAfterConstruction = context.FactGetterCalls;
 
         // Act
-        var failure = Record.Exception(() => query.ToQueryString());
+        var failure = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.Equal(0, callsAfterConstruction);
@@ -302,13 +309,17 @@ public sealed partial class CompositionAncestorIndexTests
             .ForScope(Guid.Empty)
             .InTree(Guid.Empty)
             .SelectAncestorsOrSelf(
+
+                // WHY: The test reassigns the captured fact source so each translation must read the live closure
+                // value.
+                // ReSharper disable once AccessToModifiedClosure
                 node => facts.Any(fact => fact.NodeId == node.Id),
                 (node, owner, distance) => owner.Id);
 
         // Act
         var owned = query.ToQueryString();
         facts = foreign.Set<SelectionFact>();
-        var failure = Record.Exception(() => query.ToQueryString());
+        var failure = Record.Exception(query.ToQueryString);
 
         // Assert
         Assert.NotEmpty(owned);
@@ -335,19 +346,19 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var facts = context.Set<CompositionGuardNode>(CompositionGuardContext.FirstMapping);
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => context
             .NestedSet<CompositionGuardNode>(CompositionGuardContext.FirstMapping)
             .InTree(Guid.Empty)
-            .SelectAncestorsOrSelf(
-                node => facts.Any(fact => fact.Id == node.Id),
-                (node, owner, distance) => owner.Id));
+            .SelectAncestorsOrSelf(node => facts.Any(fact => fact.Id == node.Id), (node, owner, distance) => owner.Id));
 
         // Assert
         var rejected = Assert.IsType<InvalidOperationException>(failure);
@@ -384,10 +395,9 @@ public sealed partial class CompositionAncestorIndexTests
     private static bool HasIndexedFactCapabilities(
         DbContext context,
         bool includeSelf
-    )
-        => NestedSetProviderCapabilities.Resolve(context)
-                .CompletedSourceMethod is not null
-            && (!includeSelf
-                || NestedSetProviderCapabilities.Resolve(context)
-                    .OrderedJoinMethod is not null);
+    ) => NestedSetProviderCapabilities.Resolve(context)
+            .CompletedSourceMethod is not null
+        && (!includeSelf
+            || NestedSetProviderCapabilities.Resolve(context)
+                .OrderedJoinMethod is not null);
 }

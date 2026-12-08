@@ -1,3 +1,4 @@
+using System.Data;
 using System.Runtime.ExceptionServices;
 using GroupApp = Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 using SignalApp = Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
@@ -10,21 +11,29 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// </remarks>
 public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
 {
-    private NativeCapacitySignalContext? _signals;
-    private NativeCapacityGroupContext? _groups;
-    private SignalApp.ValidatedSignalReport? _signalRequest;
-    private GroupApp.SupervisorRequest? _groupRequest;
-
     private static readonly string[] s_signalFields = ["Band", "ModuleClass", "Cooling", "RackCode"];
+
     private static readonly string[] s_groupFields =
     [
         "Route", "ChannelClass", "ManagerRoute", "RoutingZone", "Lane", "Cluster", "Protocol", "Mode",
         "Profile", "Phase", "Zone", "Port", "Rack", "Batch", "Firmware", "DeviceProfile",
     ];
 
+    private GroupApp.SupervisorRequest? _groupRequest;
+    private NativeCapacityGroupContext? _groups;
+    private SignalApp.ValidatedSignalReport? _signalRequest;
+    private NativeCapacitySignalContext? _signals;
+
     /// <summary>Gets or sets the provider whose real adapted scalar mappings supply expression binding.</summary>
-    [Params(BenchmarkEngine.MySql, BenchmarkEngine.MariaDb, BenchmarkEngine.PostgreSql,
-        BenchmarkEngine.SqlServer, BenchmarkEngine.SqliteMemory)]
+    [Params(
+        BenchmarkEngine.MySql,
+        BenchmarkEngine.MariaDb,
+        BenchmarkEngine.PostgreSql,
+        BenchmarkEngine.SqlServer,
+        BenchmarkEngine.SqliteMemory)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkEngine Engine { get; set; }
 
     /// <summary>Gets or sets a complete original capacity-only construction request.</summary>
@@ -38,21 +47,103 @@ public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
         {
             foreach (var nodes in new[] { 1_000_000, 1_000_001, 10_000_000, 100_001 })
             {
-                yield return new("Signal", nodes, 1, 1, false);
-                yield return new("Signal", nodes, 4, 4, false);
-                yield return new("Signal", nodes, 16, 4, true);
+                yield return new CapacityConsumerCase("Signal", nodes, 1, 1, false);
+                yield return new CapacityConsumerCase("Signal", nodes, 4, 4, false);
+                yield return new CapacityConsumerCase("Signal", nodes, 16, 4, true);
 
                 foreach (var origins in new[] { 1, 16, 100, 1_000 })
                 {
-                    yield return new("Groups", nodes, origins, origins == 1 ? 1 : origins == 16 ? 4 : 16, false);
+                    yield return new CapacityConsumerCase(
+                        "Groups",
+                        nodes,
+                        origins,
+                        origins == 1
+                            ? 1
+                            : origins == 16
+                                ? 4
+                                : 16,
+                        false);
                 }
             }
 
             // WHY: The prior chain counter measured its actual first query, not construction of later-hop state.
-            yield return new("ChainInitial", 100_001, 1, 0, false);
-            yield return new("TypeLastPresent", 100_001, 1, 1, false);
-            yield return new("TypeAfterLastAbsent", 100_001, 1, 1, false);
-            yield return new("EligibleSecondAbsent", 100_001, 1, 1, false);
+            yield return new CapacityConsumerCase("ChainInitial", 100_001, 1, 0, false);
+            yield return new CapacityConsumerCase("TypeLastPresent", 100_001, 1, 1, false);
+            yield return new CapacityConsumerCase("TypeAfterLastAbsent", 100_001, 1, 1, false);
+            yield return new CapacityConsumerCase("EligibleSecondAbsent", 100_001, 1, 1, false);
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            var signals = _signals;
+            var groups = _groups;
+            _signals = null;
+            _groups = null;
+
+            Exception? signalFailure = null;
+
+            if (signals is not null)
+            {
+                try
+                {
+                    try
+                    {
+                        BenchmarkFixture.Require(
+                            signals.Database.GetDbConnection()
+                                .State
+                            == ConnectionState.Closed,
+                            "Capacity signal construction opened a database connection.");
+                    }
+                    finally
+                    {
+                        await signals.DisposeAsync();
+                    }
+                }
+                catch (Exception exception)
+                {
+                    signalFailure = exception;
+                }
+            }
+
+            try
+            {
+                if (groups is not null)
+                {
+                    try
+                    {
+                        BenchmarkFixture.Require(
+                            groups.Database.GetDbConnection()
+                                .State
+                            == ConnectionState.Closed,
+                            "Capacity group construction opened a database connection.");
+                    }
+                    finally
+                    {
+                        await groups.DisposeAsync();
+                    }
+                }
+            }
+            catch (Exception groupFailure) when (signalFailure is not null)
+            {
+                // WHY: Both independent contexts must close; a later cleanup failure must not erase the first one.
+                throw new AggregateException(signalFailure, groupFailure);
+            }
+
+            if (signalFailure is not null)
+            {
+                ExceptionDispatchInfo
+                    .Capture(signalFailure)
+                    .Throw();
+            }
+        }
+        finally
+        {
+            // WHY: Finalization suppression belongs to the owned lifecycle even when cleanup fails.
+            GC.SuppressFinalize(this);
         }
     }
 
@@ -70,6 +161,7 @@ public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
                 + "TrustServerCertificate=True",
             _ => "Server=127.0.0.1;Database=Construction;User=unused;Password=unused",
         };
+
         BenchmarkEnvironment.ConfigureProvider(signalOptions, Engine, connection);
         BenchmarkEnvironment.ConfigureProvider(groupOptions, Engine, connection);
         _signals = new NativeCapacitySignalContext(signalOptions.Options);
@@ -103,16 +195,44 @@ public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
             var request = new SignalApp.SignalReportRequest(
                 NativeCapacityConsumerModel.Tenant,
                 NativeCapacityConsumerModel.Tree,
-                Enumerable.Range(Case.Nodes - Case.Origins + 2, Case.Origins - 1).Prepend(1)
-                    .Select(NativeCapacityConsumerModel.Identity).ToArray(),
-                Enumerable.Range(101, broad ? 2 : 1).Select(NativeCapacityConsumerModel.Identity).ToArray(),
-                Enumerable.Range(0, broad ? 3 : 1).Select(source => (SignalApp.CapturePort)source).ToArray(),
+                Enumerable
+                    .Range(Case.Nodes - Case.Origins + 2, Case.Origins - 1)
+                    .Prepend(1)
+                    .Select(NativeCapacityConsumerModel.Identity)
+                    .ToArray(),
+                Enumerable
+                    .Range(
+                        101,
+                        broad
+                            ? 2
+                            : 1)
+                    .Select(NativeCapacityConsumerModel.Identity)
+                    .ToArray(),
+                Enumerable
+                    .Range(
+                        0,
+                        broad
+                            ? 3
+                            : 1)
+                    .Select(source => (SignalApp.CapturePort)source)
+                    .ToArray(),
                 NativeCapacityConsumerModel.FirstDay,
-                NativeCapacityConsumerModel.FirstDay.AddDays(broad ? 2 : 1),
+                NativeCapacityConsumerModel.FirstDay.AddDays(
+                    broad
+                        ? 2
+                        : 1),
                 SignalApp.MeasurementGranularity.Daily,
-                s_signalFields.Take(Case.Fields).Select(field => new SignalApp.TagCriterion(
-                    NativeCapacityConsumerModel.Identity(1), field, "yes",
-                    Case.Nearest ? SignalApp.TagOwnerMode.Nearest : SignalApp.TagOwnerMode.Any)).ToArray());
+                s_signalFields
+                    .Take(Case.Fields)
+                    .Select(field => new SignalApp.TagCriterion(
+                        NativeCapacityConsumerModel.Identity(1),
+                        field,
+                        "yes",
+                        Case.Nearest
+                            ? SignalApp.TagOwnerMode.Nearest
+                            : SignalApp.TagOwnerMode.Any))
+                    .ToArray());
+
             _signalRequest = SignalApp.SignalReportValidation.Snapshot(request);
 
             return;
@@ -124,8 +244,14 @@ public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
             SearchStart = GroupApp.SearchStart.ParentsOnly,
             Roles = new GroupApp.EitherRole(NativeCapacityConsumerModel.Identity(10)),
             Groups = new GroupApp.AllEligibleGroups(1),
-            Matches = s_groupFields.Take(Case.Fields).Select(field => new GroupApp.MetadataMatch(
-                GroupApp.MetadataOwner.SourceUser, field, GroupApp.MetadataOwner.CandidateMembership, field)).ToArray(),
+            Matches = s_groupFields
+                .Take(Case.Fields)
+                .Select(field => new GroupApp.MetadataMatch(
+                    GroupApp.MetadataOwner.SourceUser,
+                    field,
+                    GroupApp.MetadataOwner.CandidateMembership,
+                    field))
+                .ToArray(),
         };
 
         _groupRequest = Case.Profile switch
@@ -151,7 +277,9 @@ public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
     }
 
     /// <summary>Reproduces the capacity dataset's disjoint source membership identities.</summary>
-    private static int SourceUser(int origins) => origins switch
+    private static int SourceUser(
+        int origins
+    ) => origins switch
     {
         1 => 100_001,
         16 => 100_016,
@@ -163,71 +291,4 @@ public class CapacityConsumerConstructionBenchmarks : IAsyncDisposable
     /// <summary>Checks no-I/O ownership before releasing the independently owned adapted contexts.</summary>
     [GlobalCleanup]
     public async Task CleanupAsync() => await DisposeAsync();
-
-    /// <inheritdoc />
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            var signals = _signals;
-            var groups = _groups;
-            _signals = null;
-            _groups = null;
-
-            Exception? signalFailure = null;
-
-            if (signals is not null)
-            {
-                try
-                {
-                    try
-                    {
-                        BenchmarkFixture.Require(
-                            signals.Database.GetDbConnection().State == System.Data.ConnectionState.Closed,
-                            "Capacity signal construction opened a database connection.");
-                    }
-                    finally
-                    {
-                        await signals.DisposeAsync();
-                    }
-                }
-                catch (Exception exception)
-                {
-                    signalFailure = exception;
-                }
-            }
-
-            try
-            {
-                if (groups is not null)
-                {
-                    try
-                    {
-                        BenchmarkFixture.Require(
-                            groups.Database.GetDbConnection().State == System.Data.ConnectionState.Closed,
-                            "Capacity group construction opened a database connection.");
-                    }
-                    finally
-                    {
-                        await groups.DisposeAsync();
-                    }
-                }
-            }
-            catch (Exception groupFailure) when (signalFailure is not null)
-            {
-                // WHY: Both independent contexts must close; a later cleanup failure must not erase the first one.
-                throw new AggregateException(signalFailure, groupFailure);
-            }
-
-            if (signalFailure is not null)
-            {
-                ExceptionDispatchInfo.Capture(signalFailure).Throw();
-            }
-        }
-        finally
-        {
-            // WHY: Finalization suppression belongs to the owned lifecycle even when cleanup fails.
-            GC.SuppressFinalize(this);
-        }
-    }
 }

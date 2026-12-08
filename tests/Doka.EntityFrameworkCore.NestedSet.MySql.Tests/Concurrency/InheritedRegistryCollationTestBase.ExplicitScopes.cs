@@ -36,26 +36,15 @@ public abstract partial class InheritedRegistryCollationTestBase
         Assert.Equal(new[] { scope.Value }, LockScopes(probe));
         Assert.Equal(
             before,
-            await ReadRootAsync(
-                context,
-                scope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await ReadRootAsync(context, scope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             before,
-            await ReadRootAsync(
-                context,
-                alias,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await ReadRootAsync(context, alias, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             1,
-            await RegistryCountAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistryCountAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.Null(context.Database.CurrentTransaction);
@@ -111,26 +100,15 @@ public abstract partial class InheritedRegistryCollationTestBase
 
         Assert.Equal(
             before,
-            await ReadRootAsync(
-                context,
-                scope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await ReadRootAsync(context, scope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             before,
-            await ReadRootAsync(
-                context,
-                alias,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await ReadRootAsync(context, alias, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             1,
-            await RegistryCountAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistryCountAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.Null(context.Database.CurrentTransaction);
@@ -179,10 +157,7 @@ public abstract partial class InheritedRegistryCollationTestBase
 
         Assert.Equal(
             0,
-            await RegistryCountAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistryCountAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.Null(context.Database.CurrentTransaction);

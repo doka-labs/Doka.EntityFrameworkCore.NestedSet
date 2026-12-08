@@ -25,8 +25,8 @@ internal static class NestedSetRefreshProperties
         return structure
             .Concat(
                 Generated(owner)
-                    .Where(property =>
-                        property.IsConcurrencyToken && (property.ValueGenerated & ValueGenerated.OnUpdate) != 0))
+                    .Where(property
+                        => property.IsConcurrencyToken && (property.ValueGenerated & ValueGenerated.OnUpdate) != 0))
             .Distinct()
             .ToArray();
     }

@@ -64,8 +64,7 @@ public sealed class SelectedAdapterResolutionTests
     {
         "MySql" or "MariaDb" => "Server=127.0.0.1;Database=adapter_allocation;User ID=unused;Pooling=false",
         "PostgreSql" => "Host=127.0.0.1;Database=adapter_allocation;Username=unused;Pooling=false",
-        "SqlServer" =>
-            "Server=127.0.0.1;Database=adapter_allocation;User ID=unused;Password=unused;"
+        "SqlServer" => "Server=127.0.0.1;Database=adapter_allocation;User ID=unused;Password=unused;"
             + "TrustServerCertificate=true;Pooling=false",
         "Sqlite" => "Data Source=:memory:",
         _ => throw new ArgumentOutOfRangeException(nameof(engine)),

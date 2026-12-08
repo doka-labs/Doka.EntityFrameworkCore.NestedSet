@@ -12,7 +12,11 @@ internal static partial class UserGroupChainReference
         .Select(group => new ReferencePersonCount
         {
             StartGroupId = group.Key,
-            Count = group.Select(person => person.CandidateUserId).Distinct().LongCount(),
+            Count = group
+                .Select(person => person.CandidateUserId)
+                .Distinct()
+                .LongCount(),
+
             // WHY: Only Count == 1 admits this identity; MIN never chooses a winner among different people.
             PersonId = group.Min(person => person.CandidateUserId),
         });
@@ -52,7 +56,11 @@ internal static partial class UserGroupChainReference
                 people,
                 origin => origin.StartGroupId,
                 person => person.StartGroupId,
-                (origin, matching) => new { origin, matching })
+                (origin, matching) => new
+                {
+                    origin,
+                    matching,
+                })
             .SelectMany(
                 row => row.matching.DefaultIfEmpty(),
                 (row, person) => new ReferenceRow
@@ -61,6 +69,9 @@ internal static partial class UserGroupChainReference
                     CatalogValid = false,
                     StartGroupId = row.origin.StartGroupId,
                     StartTreeId = row.origin.StartTreeId,
+
+                    // WHY: The translated left join yields SQL NULL for a missing person; zero replaces it.
+                    // ReSharper disable once ConstantNullCoalescingCondition
                     Count = (long?)person!.Count ?? 0L,
                     FoundGroupId = 0,
                     CandidateUserId = 0,

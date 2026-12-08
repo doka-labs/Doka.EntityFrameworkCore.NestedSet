@@ -1,20 +1,19 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Maps binary table identities over a CI model default without explicit identity-column facets.</summary>
-internal sealed class EntitySplitCollationContext
-    : DbContext
+internal sealed class EntitySplitCollationContext : DbContext
 {
-    /// <summary>Uses the configured model and database connection.</summary>
-    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
-    public EntitySplitCollationContext(
-        DbContextOptions<EntitySplitCollationContext> options
-    ) : base(options) { }
-
     /// <summary>Names the primary table containing application payload and the shared key.</summary>
     internal const string PayloadTable = "EntitySplitCollationPayload";
 
     /// <summary>Names the secondary fragment containing every hierarchy coordinate and identity.</summary>
     internal const string StructuralTable = "EntitySplitCollationStructure";
+
+    /// <summary>Uses the configured model and database connection.</summary>
+    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
+    public EntitySplitCollationContext(
+        DbContextOptions<EntitySplitCollationContext> options
+    ) : base(options) { }
 
     /// <inheritdoc />
     protected override void OnModelCreating(

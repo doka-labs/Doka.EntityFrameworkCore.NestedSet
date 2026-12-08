@@ -119,7 +119,14 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
                 ? store.Map.EntityType
                 : store.Context.Model.FindRuntimeEntityType(item.Branch.Entity.GetType()) ?? store.Map.EntityType;
 
-            RequireDetached(item.Branch.Entity, knownTracked, inputType);
+            if (knownTracked.Contains(item.Branch.Entity))
+            {
+                throw new NestedSetException(
+                    NestedSetErrorCode.InvalidImport,
+                    "Every imported entity must be detached.");
+            }
+
+            RequireNoPopulatedNavigations(item.Branch.Entity, inputType);
             var key = NestedSetTypedValue<TKey>.Read(item.Branch.Entity, keyProperty);
 
             var assignedKey = NestedSetInsertionValues.HasAssignedKey(keyProperty, item.Branch.Entity, key);

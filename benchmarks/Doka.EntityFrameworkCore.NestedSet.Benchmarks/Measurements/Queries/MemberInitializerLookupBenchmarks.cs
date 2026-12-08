@@ -6,20 +6,21 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <summary>Observes selection from a prepared initializer without visiting its unrelated assignments.</summary>
 public class MemberInitializerLookupBenchmarks
 {
-    private Expression<Func<InliningMeasurementInput.Projection, int>> _selector = null!;
-    private MemberInitExpression _projection = null!;
     private Expression _expected = null!;
+    private MemberInitExpression _projection = null!;
+    private Expression<Func<InliningMeasurementInput.Projection, int>> _selector = null!;
 
     /// <summary>Builds the actual three-assignment input outside measured invocations.</summary>
     [GlobalSetup]
     public void Setup()
     {
-        Expression<Func<InliningMeasurementInput.Projection>> projection = () => new InliningMeasurementInput.Projection
-        {
-            First = 11,
-            Ignored = 17,
-            Last = 29,
-        };
+        Expression<Func<InliningMeasurementInput.Projection>> projection = ()
+            => new InliningMeasurementInput.Projection
+            {
+                First = 11,
+                Ignored = 17,
+                Last = 29,
+            };
 
         _projection = (MemberInitExpression)projection.Body;
         _selector = row => row.Last;

@@ -4,7 +4,6 @@ internal sealed partial class NestedSetComplexSnapshot
 {
     private sealed partial class CollectionSnapshot
     {
-
         /// <summary>Builds an access graph for the ordinals EF will walk during the coming transitions.</summary>
         /// <param name="root">The containing entity whose CLR graph supplies the staged paths.</param>
         /// <param name="retiring">Whether callback entries still exist, so that live references need access.</param>
@@ -37,7 +36,10 @@ internal sealed partial class NestedSetComplexSnapshot
                 return;
             }
 
-            staging.Previous = _property.GetGetter().GetClrValue(parent);
+            staging.Previous = _property
+                .GetGetter()
+                .GetClrValue(parent);
+
             var previous = staging.Previous as IList;
             var count = StagingCount(previous);
             var addressed = Elements
@@ -54,7 +56,8 @@ internal sealed partial class NestedSetComplexSnapshot
 
             var staged = CreateStagingCollection(addressed, count);
 
-            if (previous is not null && HasSameItems(previous, staged))
+            if (previous is not null
+                && HasSameItems(previous, staged))
             {
                 // WHY: A copying mapped setter would replace otherwise valid caller-owned storage.
                 return;

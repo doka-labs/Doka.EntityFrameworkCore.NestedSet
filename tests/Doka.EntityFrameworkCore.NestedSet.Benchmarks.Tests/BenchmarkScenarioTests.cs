@@ -25,6 +25,7 @@ public sealed class BenchmarkScenarioTests
         Assert.Equal(3, forest.Imports.Length);
         var actualParents = ReadParents(forest);
         var offset = 0;
+
         // WHY: Tree ordinals independently determine root identities and the remainder partition.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery

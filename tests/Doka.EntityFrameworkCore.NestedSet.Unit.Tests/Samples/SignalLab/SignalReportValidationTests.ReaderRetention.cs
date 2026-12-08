@@ -37,8 +37,11 @@ public sealed partial class SignalReportValidationTests
     {
         // Arrange
         var snapshot = SignalReportValidation.Snapshot(Request());
-        var rows = new RetentionReader<SignalReportTotal>(index =>
-            Total(SignalReportDataset.Id(index + 1), snapshot.ChannelIds[0], CapturePort.Pulse, index));
+        var rows = new RetentionReader<SignalReportTotal>(index => Total(
+            SignalReportDataset.Id(index + 1),
+            snapshot.ChannelIds[0],
+            CapturePort.Pulse,
+            index));
 
         // Act
         var cells = await SignalReportValidation.CreateGridAsync(snapshot, rows, CancellationToken.None);
@@ -57,6 +60,9 @@ public sealed partial class SignalReportValidationTests
     {
         private readonly Func<int, T> _create;
 
+        private readonly WeakReference<T>[] _rows = new WeakReference<T>[256];
+        private int _index;
+
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public RetentionReader(
             Func<int, T> create
@@ -64,9 +70,6 @@ public sealed partial class SignalReportValidationTests
         {
             _create = create;
         }
-
-        private readonly WeakReference<T>[] _rows = new WeakReference<T>[256];
-        private int _index;
 
         /// <summary>Gets the number of earlier DTOs still reachable at EOF after a full collection.</summary>
         internal int AliveAtEof { get; private set; }

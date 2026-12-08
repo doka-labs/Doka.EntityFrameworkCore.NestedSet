@@ -5,7 +5,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.PostgreSql;
 
 public sealed partial class NullableParentIndexTests
 {
-
     /// <summary>Explains parameterized principal, dependent, or root reads with actual row counts.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
@@ -89,17 +88,20 @@ public sealed partial class NullableParentIndexTests
             .GetProperty("Actual Rows")
             .GetInt32();
     }
+
     /// <summary>Reads exact root identities independently of the active native access path.</summary>
     private static Task<int[]> ReadRootKeysAsync(
         DbContext context,
         bool scoped,
         CancellationToken cancellationToken
     ) => scoped
-        ? context.Set<TreeNode>()
+        ? context
+            .Set<TreeNode>()
             .Where(node => node.Tree == 1 && node.Parent == null)
             .Select(node => node.NodeId)
             .ToArrayAsync(cancellationToken)
-        : context.Set<UnscopedQueryNode>()
+        : context
+            .Set<UnscopedQueryNode>()
             .IgnoreQueryFilters()
             .Where(node => node.ParentId == null)
             .Select(node => node.Id)

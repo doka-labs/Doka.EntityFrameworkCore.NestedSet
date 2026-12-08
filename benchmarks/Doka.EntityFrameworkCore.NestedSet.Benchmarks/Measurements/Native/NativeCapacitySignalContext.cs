@@ -3,8 +3,7 @@ using SignalApp = Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Runs the actual signal builders against shared capacity views and bounded payload tables.</summary>
-internal sealed class NativeCapacitySignalContext
-    : SignalApp.SignalLabContext
+internal sealed class NativeCapacitySignalContext : SignalApp.SignalLabContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
     /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>

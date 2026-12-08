@@ -23,7 +23,10 @@ internal class GuidBinaryStorageContext : DbContext
         var node = modelBuilder.Entity<GuidBinaryStorageNode>();
 
         // WHY: The shared fixture retains tables for multiple context types in the same provider database.
-        node.ToTable(GetType().Name);
+        node.ToTable(
+            GetType()
+                .Name);
+
         node.HasKey(entity => entity.Id);
         node
             .Property(entity => entity.Id)

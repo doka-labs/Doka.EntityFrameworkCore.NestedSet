@@ -144,18 +144,17 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
         // WHY: Native membership is known before constructing the capture. Empty results avoid projection
         // allocations, and affected captures cannot expose partially initialized refresh state.
         var structure = new[]
-            {
-                map.TreeIdProperty,
-                map.ParentProperty,
-                map.LeftProperty,
-                map.RightProperty,
-                map.DepthProperty,
-                map.PositionProperty,
-            }
-            .Concat(
-                map.ScopeProperty is { } scopeProperty
-                    ? [scopeProperty]
-                    : []);
+        {
+            map.TreeIdProperty,
+            map.ParentProperty,
+            map.LeftProperty,
+            map.RightProperty,
+            map.DepthProperty,
+            map.PositionProperty,
+        }.Concat(
+            map.ScopeProperty is { } scopeProperty
+                ? [scopeProperty]
+                : []);
 
         var properties = NestedSetRefreshProperties.Collect(map.EntityType, structure);
 
@@ -312,7 +311,7 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
     )
     {
         var parameter = Expression.Parameter(typeof(NestedSetTrackedRowset<TEntity>.Row), "row");
-        var entity = Expression.Property(parameter, nameof(NestedSetTrackedRowset<TEntity>.Row.Entity));
+        var entity = Expression.Property(parameter, nameof(NestedSetTrackedRowset<>.Row.Entity));
 
         return Expression.Lambda<Func<NestedSetTrackedRowset<TEntity>.Row, bool>>(
             LockedTree(map, entity, requests),

@@ -91,8 +91,7 @@ internal static class NestedSetTreeRegistryState
             ? $"{revision} = {revision} + 1, {lifecycle} = {NestedSetTreeRegistryMetadata.Tombstoned}"
             : $"{revision} = {revision} + 1";
 
-        var statement =
-            $"UPDATE {table} SET {assignment} WHERE {predicate} "
+        var statement = $"UPDATE {table} SET {assignment} WHERE {predicate} "
             + $"AND {lifecycle} = {NestedSetTreeRegistryMetadata.Active}";
 
         var affected = await context

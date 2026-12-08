@@ -1,3 +1,6 @@
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionPlanAccess;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class HierarchyChangeDetectionTests
@@ -166,5 +169,4 @@ public sealed partial class HierarchyChangeDetectionTests
             entry.Property(value => value.Name)
                 .IsModified);
     }
-
 }

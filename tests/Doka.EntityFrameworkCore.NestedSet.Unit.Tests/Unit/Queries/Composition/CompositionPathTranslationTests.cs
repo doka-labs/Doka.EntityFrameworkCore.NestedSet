@@ -32,8 +32,7 @@ public sealed class CompositionPathTranslationTests
         // process-wide cache. Apply the actual options extensions so provider and NestedSet services stay complete.
         await using var provider = BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var scope = Guid.Parse("820bc0eb-7a3c-4dd9-9cbb-87d758889237");
@@ -133,8 +132,7 @@ public sealed class CompositionPathTranslationTests
 
         await using var provider = BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var scope = Guid.Parse("820bc0eb-7a3c-4dd9-9cbb-87d758889237");
@@ -163,6 +161,9 @@ public sealed class CompositionPathTranslationTests
                 rows,
                 row => row.Node,
                 (row, owner) => owner.Candidate
+
+                    // WHY: The query expression is translated in this test before the captured context is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     && context
                         .Set<CompositionNode>()
                         .Any(other => other.ParentId == owner.Id),
@@ -215,8 +216,7 @@ public sealed class CompositionPathTranslationTests
 
         await using var provider = BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context

@@ -47,6 +47,7 @@ public abstract partial class AncestorIndexWorkTestBase
             branching: false,
             balanced: false,
             nodes: Nodes);
+
         int[] selected = [20, 30];
         await SeedConsumerFactsAsync(
             context,

@@ -260,39 +260,28 @@ public abstract partial class AncestorIndexWorkTestBase
     /// <summary>Uses fixed foreign-key-valid statements rather than interpolating caller-supplied SQL.</summary>
     private static (int Table, string Change, string Restore) ConsumerProofMutation(
         string column
-    )
-        => column switch
-        {
-            "Id" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `Id`=9 WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `Id`=7 WHERE `Id`=9"),
-            "TreeId" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `TreeId`=CAST(REPEAT('c',16) AS BINARY(16)) WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `TreeId`=CAST(REPEAT('b',16) AS BINARY(16)) WHERE `Id`=7"),
-            "ParentId" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `ParentId`=2 WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `ParentId`=1 WHERE `Id`=7"),
-            "Bounds" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `Right`=14 WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `Right`=13 WHERE `Id`=7"),
-            "Depth" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `Depth`=2 WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `Depth`=1 WHERE `Id`=7"),
-            "Position" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `Position`=6 WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `Position`=5 WHERE `Id`=7"),
-            "Visible" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `Visible`=0 WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `Visible`=1 WHERE `Id`=7"),
-            "Caption" => (0,
-                "UPDATE `AncestorIndexQueryNodes` SET `Details_Caption`='changed|value' WHERE `Id`=7",
-                "UPDATE `AncestorIndexQueryNodes` SET `Details_Caption`='fixture' WHERE `Id`=7"),
-            "FactNode" => (1,
-                "UPDATE `AncestorIndexQueryItems` SET `NodeId`=3 WHERE `Id`=1",
-                "UPDATE `AncestorIndexQueryItems` SET `NodeId`=2 WHERE `Id`=1"),
-            "FactLabel" => (1,
-                "UPDATE `AncestorIndexQueryItems` SET `Label`='changed|value' WHERE `Id`=1",
-                "UPDATE `AncestorIndexQueryItems` SET `Label`='selected' WHERE `Id`=1"),
-            _ => throw new InvalidOperationException("The logical row proof requires a known mutation case."),
-        };
+    ) => column switch
+    {
+        "Id" => (0, "UPDATE `AncestorIndexQueryNodes` SET `Id`=9 WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `Id`=7 WHERE `Id`=9"),
+        "TreeId" => (0, "UPDATE `AncestorIndexQueryNodes` SET `TreeId`=CAST(REPEAT('c',16) AS BINARY(16)) WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `TreeId`=CAST(REPEAT('b',16) AS BINARY(16)) WHERE `Id`=7"),
+        "ParentId" => (0, "UPDATE `AncestorIndexQueryNodes` SET `ParentId`=2 WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `ParentId`=1 WHERE `Id`=7"),
+        "Bounds" => (0, "UPDATE `AncestorIndexQueryNodes` SET `Right`=14 WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `Right`=13 WHERE `Id`=7"),
+        "Depth" => (0, "UPDATE `AncestorIndexQueryNodes` SET `Depth`=2 WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `Depth`=1 WHERE `Id`=7"),
+        "Position" => (0, "UPDATE `AncestorIndexQueryNodes` SET `Position`=6 WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `Position`=5 WHERE `Id`=7"),
+        "Visible" => (0, "UPDATE `AncestorIndexQueryNodes` SET `Visible`=0 WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `Visible`=1 WHERE `Id`=7"),
+        "Caption" => (0, "UPDATE `AncestorIndexQueryNodes` SET `Details_Caption`='changed|value' WHERE `Id`=7",
+            "UPDATE `AncestorIndexQueryNodes` SET `Details_Caption`='fixture' WHERE `Id`=7"),
+        "FactNode" => (1, "UPDATE `AncestorIndexQueryItems` SET `NodeId`=3 WHERE `Id`=1",
+            "UPDATE `AncestorIndexQueryItems` SET `NodeId`=2 WHERE `Id`=1"),
+        "FactLabel" => (1, "UPDATE `AncestorIndexQueryItems` SET `Label`='changed|value' WHERE `Id`=1",
+            "UPDATE `AncestorIndexQueryItems` SET `Label`='selected' WHERE `Id`=1"),
+        _ => throw new InvalidOperationException("The logical row proof requires a known mutation case."),
+    };
 }

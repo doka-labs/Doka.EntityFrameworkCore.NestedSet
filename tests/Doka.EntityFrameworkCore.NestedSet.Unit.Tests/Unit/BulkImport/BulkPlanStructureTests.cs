@@ -15,8 +15,9 @@ public sealed class BulkPlanStructureTests
     )
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         await using var context = new TreeContext(options);
@@ -66,7 +67,10 @@ public sealed class BulkPlanStructureTests
             new HashSet<TreeNode>(ReferenceEqualityComparer.Instance),
             CancellationToken.None);
 
-        plan.PrepareGeometry(new(1, default, 0, 0), ranks: null, CancellationToken.None);
+        plan.PrepareGeometry(
+            new NestedSetPlacementResolver<TreeNode, int, Guid, int>.Destination(1, default, 0, 0),
+            ranks: null,
+            CancellationToken.None);
 
         foreach (var child in children)
         {
@@ -84,9 +88,10 @@ public sealed class BulkPlanStructureTests
         // Assert
         Assert.Equal(NodeCount, plan.Nodes.Count);
         Assert.Equal(NodeCount * 2L, plan.Width);
-        Assert.Equal((1L, NodeCount * 2L, 0, 0L),
-            (plan.Nodes[0].Geometry.Left, plan.Nodes[0].Geometry.Right,
-                plan.Nodes[0].Geometry.Depth, plan.Nodes[0].Geometry.Position));
+        Assert.Equal(
+            (1L, NodeCount * 2L, 0, 0L),
+            (plan.Nodes[0].Geometry.Left, plan.Nodes[0].Geometry.Right, plan.Nodes[0].Geometry.Depth,
+                plan.Nodes[0].Geometry.Position));
 
         // WHY: Each preorder index independently determines the wide tree's expected child interval and rank.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -95,20 +100,35 @@ public sealed class BulkPlanStructureTests
         {
             var node = plan.Nodes[index];
             Assert.Same(children[index - 1].Entity, node.Entity);
-            Assert.Equal((index * 2L, index * 2L + 1, 1, index - 1L),
+            Assert.Equal(
+                (index * 2L, index * 2L + 1, 1, index - 1L),
                 (node.Geometry.Left, node.Geometry.Right, node.Geometry.Depth, node.Geometry.Position));
+
             Assert.Equal(0, node.Parent);
             Assert.Equal(
-                (prefilled ? 7 : 0,
-                    prefilled ? new Guid("11111111-1111-1111-1111-111111111111") : Guid.Empty,
-                    prefilled ? (int?)999 : null,
-                    prefilled ? 17L : 0L, prefilled ? 18L : 0L,
-                    prefilled ? 9 : 0, prefilled ? 11L : 0L),
-                (node.Entity.Tree, node.Entity.TreeId, node.Entity.Parent,
-                    node.Entity.Start, node.Entity.End, node.Entity.Depth, node.Entity.Position));
+                (prefilled
+                    ? 7
+                    : 0, prefilled
+                    ? new Guid("11111111-1111-1111-1111-111111111111")
+                    : Guid.Empty, prefilled
+                    ? 999
+                    : null, prefilled
+                    ? 17L
+                    : 0L, prefilled
+                    ? 18L
+                    : 0L, prefilled
+                    ? 9
+                    : 0, prefilled
+                    ? 11L
+                    : 0L),
+                (node.Entity.Tree, node.Entity.TreeId, node.Entity.Parent, node.Entity.Start, node.Entity.End,
+                    node.Entity.Depth, node.Entity.Position));
         }
 
         Assert.Empty(context.ChangeTracker.Entries());
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 }

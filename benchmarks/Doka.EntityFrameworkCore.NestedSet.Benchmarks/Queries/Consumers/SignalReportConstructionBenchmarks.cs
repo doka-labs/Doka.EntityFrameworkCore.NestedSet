@@ -11,27 +11,39 @@ public class SignalReportConstructionBenchmarks : IAsyncDisposable
 
     /// <summary>Gets or sets the actual provider dialect used for disconnected expression construction.</summary>
     [Params("MySql", "MariaDb", "PostgreSql", "SqlServer", "Sqlite")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public string Engine { get; set; } = "Sqlite";
 
     /// <summary>Gets or sets the four-criterion baseline or one added same-owner criterion.</summary>
     [Params(4, 5)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Criteria { get; set; } = 4;
 
     /// <summary>Gets or sets the logical anchor-selection length; no persisted population is implied.</summary>
     [Params(1, 4, 16)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Anchors { get; set; }
 
     /// <summary>Gets or sets whether metadata selects the nearest typed owner or any matching owner.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool NearestMetadata { get; set; }
 
     /// <summary>Requires completion of ordinary native setup.</summary>
-    private SignalLabContext Context =>
-        _context ?? throw new InvalidOperationException("Initialize report metadata first.");
+    private SignalLabContext Context
+        => _context ?? throw new InvalidOperationException("Initialize report metadata first.");
 
     /// <summary>Requires an owned validated request before expression measurement.</summary>
-    private ValidatedSignalReport Request =>
-        _request ?? throw new InvalidOperationException("Initialize report criteria first.");
+    private ValidatedSignalReport Request
+        => _request ?? throw new InvalidOperationException("Initialize report criteria first.");
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -56,9 +68,12 @@ public class SignalReportConstructionBenchmarks : IAsyncDisposable
     [GlobalSetup]
     public void Initialize()
     {
-        if (Anchors < 1 || Criteria is not (4 or 5))
+        if (Anchors < 1
+            || Criteria is not (4 or 5))
         {
-            throw new ArgumentOutOfRangeException(nameof(Criteria), "Select positive anchors and four or five criteria.");
+            throw new ArgumentOutOfRangeException(
+                nameof(Criteria),
+                "Select positive anchors and four or five criteria.");
         }
 
         _services = ConsumerMetadataServices<SignalLabContext>.Create(Engine);

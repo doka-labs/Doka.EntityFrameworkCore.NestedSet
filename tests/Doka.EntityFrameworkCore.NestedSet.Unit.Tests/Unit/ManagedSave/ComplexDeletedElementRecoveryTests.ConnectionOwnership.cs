@@ -176,9 +176,10 @@ public sealed partial class ComplexDeletedElementRecoveryTests
     }
 
     /// <summary>Observes real disposal and can fail once after the provider releases the connection.</summary>
-    private sealed class ObservedConnection
-        : SqliteConnection
+    private sealed class ObservedConnection : SqliteConnection
     {
+        private Exception? _disposalFailure;
+
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public ObservedConnection(
             string connectionString,
@@ -187,8 +188,6 @@ public sealed partial class ComplexDeletedElementRecoveryTests
         {
             _disposalFailure = disposalFailure;
         }
-
-        private Exception? _disposalFailure;
 
         /// <summary>Gets whether asynchronous disposal has been requested.</summary>
         internal bool WasDisposed { get; private set; }

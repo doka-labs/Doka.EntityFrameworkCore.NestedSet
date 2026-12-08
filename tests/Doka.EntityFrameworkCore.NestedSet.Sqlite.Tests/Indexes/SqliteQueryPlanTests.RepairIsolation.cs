@@ -123,19 +123,12 @@ public sealed partial class SqliteQueryPlanTests
             default,
             treeId);
 
-        var writer =
-            new NestedSetRepairWriter<OrderedStrongIdNode, StrongNodeId, Guid,
-                NestedSetNoScope>(store);
+        var writer = new NestedSetRepairWriter<OrderedStrongIdNode, StrongNodeId, Guid, NestedSetNoScope>(store);
 
         var repairs = Enumerable
             .Range(1, 48)
             .Concat(Enumerable.Range(5_001, 16))
-            .Select(key => new NestedSetRepair<StrongNodeId>(
-                new StrongNodeId(key),
-                100_001,
-                100_002,
-                7,
-                9))
+            .Select(key => new NestedSetRepair<StrongNodeId>(new StrongNodeId(key), 100_001, 100_002, 7, 9))
             .ToArray();
 
         // Act

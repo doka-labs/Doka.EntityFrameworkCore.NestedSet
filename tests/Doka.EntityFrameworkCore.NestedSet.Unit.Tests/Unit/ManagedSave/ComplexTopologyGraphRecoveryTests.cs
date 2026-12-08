@@ -1,8 +1,11 @@
-using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyContext;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyGraphRecoveryFixture;
+using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
-/// <summary>Checks complete complex-graph capture and exceptional restoration against independent native/scalar preimages.</summary>
+/// <summary>
+/// Checks complete complex-graph capture and exceptional restoration against independent native/scalar preimages.
+/// </summary>
 public sealed partial class ComplexTopologyGraphRecoveryTests
 {
     /// <summary>A single wide complex graph restores its exact original topology and native flags.</summary>
@@ -45,9 +48,12 @@ public sealed partial class ComplexTopologyGraphRecoveryTests
         // Act
         var snapshot = NestedSetTrackerSnapshot.Capture(context);
 
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
         var failure = Record.Exception(
             (Action)(() =>
             {
+                // ReSharper disable once AccessToDisposedClosure
                 context.ChangeTracker.AcceptAllChanges();
                 payload.Optional!.Text = "Callback optional";
                 payload.Optional = null;

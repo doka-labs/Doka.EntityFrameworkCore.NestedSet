@@ -9,8 +9,7 @@ internal static partial class NestedSetSaveChanges
     /// <returns>Whether a tracked hierarchy has pending structural, ordering, or relevant navigation changes.</returns>
     internal static bool HasHierarchyChanges(
         DbContext context
-    )
-        => HasHierarchyChanges(context, null);
+    ) => HasHierarchyChanges(context, null);
 
     /// <summary>Observes every hierarchy while allowing only the exact authorized scalar plan.</summary>
     /// <param name="context">The context checked without modifying EF state.</param>
@@ -73,10 +72,7 @@ internal static partial class NestedSetSaveChanges
                     {
                         var property = structure[index];
 
-                        if (UnplannedPropertyChanged(
-                            entry,
-                            property,
-                            property == parent && entry.IsModified(property)))
+                        if (UnplannedPropertyChanged(entry, property, property == parent && entry.IsModified(property)))
                         {
                             return true;
                         }
@@ -134,8 +130,7 @@ internal static partial class NestedSetSaveChanges
         IUpdateEntry entry,
         IProperty property,
         bool authorized
-    )
-        => entry.IsConceptualNull(property) || (!authorized && NestedSetTrackedProperty.HasChanged(entry, property));
+    ) => entry.IsConceptualNull(property) || (!authorized && NestedSetTrackedProperty.HasChanged(entry, property));
 
     /// <summary>Retains navigations whose FK fixup can change hierarchy roles, order, or dependent lifecycle.</summary>
     private static NavigationProbe[] CreateHierarchyNavigations(

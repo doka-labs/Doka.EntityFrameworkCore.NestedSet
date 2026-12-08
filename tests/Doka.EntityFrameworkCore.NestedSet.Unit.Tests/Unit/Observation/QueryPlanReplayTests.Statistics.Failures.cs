@@ -13,11 +13,10 @@ public sealed partial class QueryPlanReplayTests
         await using var context = new StatisticsContext(services.Options);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
-                context,
-                "SqlServer",
-                cancellationToken: TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(() => QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
+            context,
+            "SqlServer",
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Same(failure, error);
@@ -45,11 +44,10 @@ public sealed partial class QueryPlanReplayTests
         await using var context = new StatisticsContext(services.Options);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
-                context,
-                "SqlServer",
-                cancellationToken: TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(() => QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
+            context,
+            "SqlServer",
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.IsType<InvalidOperationException>(error);
@@ -68,11 +66,10 @@ public sealed partial class QueryPlanReplayTests
         await using var context = new StatisticsContext(services.Options);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
-                context,
-                "SqlServer",
-                cancellationToken: TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(() => QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
+            context,
+            "SqlServer",
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.IsType<InvalidOperationException>(error);
@@ -100,11 +97,10 @@ public sealed partial class QueryPlanReplayTests
         await using var context = new StatisticsContext(services.Options);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
-                context,
-                "SqlServer",
-                cancellationToken: TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(() => QueryPlanTestSupport.RefreshStatisticsAsync<StatisticsNode>(
+            context,
+            "SqlServer",
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Same(failure, error);

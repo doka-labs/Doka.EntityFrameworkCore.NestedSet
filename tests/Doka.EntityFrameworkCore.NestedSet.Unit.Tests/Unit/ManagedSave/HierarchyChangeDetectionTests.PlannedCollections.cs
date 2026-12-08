@@ -1,5 +1,7 @@
 using System.Collections;
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionPlanAccess;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -65,8 +67,8 @@ public sealed partial class HierarchyChangeDetectionTests
 
         var parentBefore = child.Parent;
         var physicalBefore = child.ParentId;
-        var installedMembers = (targetUpdate.GetRelationshipSnapshotValue(inverse) as IEnumerable<object> ?? [])
-            .ToArray();
+        var installedMembers =
+            (targetUpdate.GetRelationshipSnapshotValue(inverse) as IEnumerable<object> ?? []).ToArray();
 
         // Act
         var changed = PlanHasChanges(context, plan);
@@ -102,9 +104,7 @@ public sealed partial class HierarchyChangeDetectionTests
         var candidate = ((IDictionary)plan)[update]!;
         var capture = candidate
             .GetType()
-            .GetMethod(
-                "CaptureSuppressedParent",
-                BindingFlags.Instance | BindingFlags.NonPublic)!;
+            .GetMethod("CaptureSuppressedParent", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
         capture.Invoke(candidate, BindingFlags.DoNotWrapExceptions, null, [update], null);
     }

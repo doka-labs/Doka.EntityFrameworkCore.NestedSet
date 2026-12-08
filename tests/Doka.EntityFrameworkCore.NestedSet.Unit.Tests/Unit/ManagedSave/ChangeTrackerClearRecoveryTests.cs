@@ -83,14 +83,14 @@ public sealed class ChangeTrackerClearRecoveryTests
     /// <summary>Provides a tracked dependent.</summary>
     private sealed class Item
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the optional principal key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional principal key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the principal.</summary>
-        public Item? Parent { get; set; }
+        /// <summary>Gets or initializes the principal.</summary>
+        public Item? Parent { get; init; }
 
         /// <summary>Gets or sets application payload.</summary>
         public string Name { get; set; } = string.Empty;

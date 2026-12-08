@@ -13,10 +13,10 @@ public sealed partial class InsertionReflectionContractTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
         var contract = NestedSetInsertionContract.Instance;
-        var first = contract.Entry(context.Attach(HierarchyChangeDetectionTests.CreateNode()));
-        var second = contract.Entry(context.Attach(HierarchyChangeDetectionTests.CreateNode(2)));
+        var first = contract.Entry(context.Attach(HierarchyChangeDetectionModel.CreateNode()));
+        var second = contract.Entry(context.Attach(HierarchyChangeDetectionModel.CreateNode(2)));
         var factory = NotificationFactory(contract, kind);
 
         // Act
@@ -45,7 +45,7 @@ public sealed partial class InsertionReflectionContractTests
     {
         // Arrange
         await using var context = new NotificationBindingContext();
-        var node = HierarchyChangeDetectionTests.CreateNode();
+        var node = HierarchyChangeDetectionModel.CreateNode();
         node.Payload = "initial";
         var contract = NestedSetInsertionContract.Instance;
         var tracked = context.Attach(node);
@@ -56,7 +56,7 @@ public sealed partial class InsertionReflectionContractTests
             .OriginalValue = "initial";
 
         var update = contract.Entry(tracked);
-        var property = update.EntityType.FindProperty(nameof(HierarchyChangeDetectionTests.ProbeNode.Payload))!;
+        var property = update.EntityType.FindProperty(nameof(HierarchyChangeDetectionModel.ProbeNode.Payload))!;
         var originalBefore = update.GetOriginalValue<string>(property);
         var modifiedBefore = update.IsModified(property);
         var changing = contract.PropertyChangingHandler(update);
@@ -100,8 +100,8 @@ public sealed partial class InsertionReflectionContractTests
     {
         // Arrange
         await using var context = new NotificationBindingContext();
-        var parent = HierarchyChangeDetectionTests.CreateNode();
-        var child = HierarchyChangeDetectionTests.CreateNode(2);
+        var parent = HierarchyChangeDetectionModel.CreateNode();
+        var child = HierarchyChangeDetectionModel.CreateNode(2);
         var contract = NestedSetInsertionContract.Instance;
         var update = contract.Entry(context.Attach(parent));
         var children = parent.Children!;

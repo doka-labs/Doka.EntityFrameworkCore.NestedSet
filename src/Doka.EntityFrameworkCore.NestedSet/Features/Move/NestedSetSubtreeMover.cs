@@ -136,8 +136,8 @@ internal sealed class NestedSetSubtreeMover<TEntity, TKey, TTreeId, TScope>
             .TrackRows(
                 _store
                     .Nodes
-                    .Where(node =>
-                        (EF.Property<long>(node, _store.Map.Left) >= minimumBoundary
+                    .Where(node
+                        => (EF.Property<long>(node, _store.Map.Left) >= minimumBoundary
                             && EF.Property<long>(node, _store.Map.Left) <= maximumBoundary)
                         || (EF.Property<long>(node, _store.Map.Right) >= minimumBoundary
                             && EF.Property<long>(node, _store.Map.Right) <= maximumBoundary))
@@ -145,8 +145,7 @@ internal sealed class NestedSetSubtreeMover<TEntity, TKey, TTreeId, TScope>
                         setters => setters
                             .SetProperty(
                                 _store.Property<int>(_store.Map.Depth),
-                                node =>
-                                    EF.Property<long>(node, _store.Map.Left) >= left
+                                node => EF.Property<long>(node, _store.Map.Left) >= left
                                     && EF.Property<long>(node, _store.Map.Right) <= right
                                         ? EF.Property<int>(node, _store.Map.Depth) + depthDelta
                                         : EF.Property<int>(node, _store.Map.Depth))

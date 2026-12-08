@@ -1,3 +1,9 @@
+// WHY: Every sample and the FileSystem package consumer link this file; only the reporting samples and their tests
+// use the snapshot, so usage and visibility hints of a single project do not apply to the shared file.
+// ReSharper disable UnusedType.Global
+// ReSharper disable UnusedMember.Global
+// ReSharper disable MemberCanBePrivate.Global
+
 using System.Data;
 using Microsoft.EntityFrameworkCore.Storage;
 using AmbientTransaction = System.Transactions.Transaction;

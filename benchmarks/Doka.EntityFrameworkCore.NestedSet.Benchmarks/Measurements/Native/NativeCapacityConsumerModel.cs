@@ -13,13 +13,13 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 internal static class NativeCapacityConsumerModel
 {
     /// <summary>Names the read-only signal projection over the shared structural table.</summary>
-    internal const string SignalNodes = "CCL_Nodes";
+    private const string SignalNodes = "CCL_Nodes";
 
     /// <summary>Names the exact-edge validity projection used only by capacity reads.</summary>
-    internal const string SignalPeriods = "CCL_Periods";
+    private const string SignalPeriods = "CCL_Periods";
 
     /// <summary>Names the read-only group projection over those same structural rows.</summary>
-    internal const string GroupNodes = "CCG_Nodes";
+    private const string GroupNodes = "CCG_Nodes";
 
     /// <summary>Gets the one authorized logical tenant, stored as the original scope integer.</summary>
     internal static readonly Guid Tenant = Identity(1);
@@ -138,5 +138,4 @@ internal static class NativeCapacityConsumerModel
                 .ValueGeneratedNever();
         }
     }
-
 }

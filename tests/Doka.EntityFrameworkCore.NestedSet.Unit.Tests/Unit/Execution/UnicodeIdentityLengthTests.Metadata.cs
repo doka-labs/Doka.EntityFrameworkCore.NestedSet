@@ -30,15 +30,11 @@ public sealed partial class UnicodeIdentityLengthTests
         // Assert
         Assert.Equal(
             expected,
-            Assert.IsType<bool>(
-                entity.FindAnnotation(
-                    NestedSetAnnotationNames.ScopeUnicodeScalarLength)!.Value));
+            Assert.IsType<bool>(entity.FindAnnotation(NestedSetAnnotationNames.ScopeUnicodeScalarLength)!.Value));
 
         Assert.Equal(
             expected,
-            Assert.IsType<bool>(
-                entity.FindAnnotation(
-                    NestedSetAnnotationNames.TreeIdUnicodeScalarLength)!.Value));
+            Assert.IsType<bool>(entity.FindAnnotation(NestedSetAnnotationNames.TreeIdUnicodeScalarLength)!.Value));
 
         Assert.Equal(expected, mapping.ScopeUsesUnicodeScalarLength);
         Assert.Equal(expected, mapping.TreeIdUsesUnicodeScalarLength);
@@ -63,8 +59,7 @@ public sealed partial class UnicodeIdentityLengthTests
     )
     {
         // Arrange
-        var entity = new ModelBuilder()
-            .Entity<UnicodePolicyMetadataProbe>()
+        var entity = new ModelBuilder().Entity<UnicodePolicyMetadataProbe>()
             .Metadata;
 
         var annotation = scopeRole
@@ -101,8 +96,7 @@ public sealed partial class UnicodeIdentityLengthTests
     )
     {
         // Arrange
-        var entity = new ModelBuilder()
-            .Entity<UnicodePolicyMetadataProbe>()
+        var entity = new ModelBuilder().Entity<UnicodePolicyMetadataProbe>()
             .Metadata;
 
         var annotation = scopeRole
@@ -209,7 +203,7 @@ public sealed partial class UnicodeIdentityLengthTests
                 .GetConstructor([typeof(string), typeof(NpgsqlDbType)])!);
 
         generator.Emit(OpCodes.Ret);
-        var mapping = (RelationalTypeMapping)Activator.CreateInstance(type.CreateType()!)!;
+        var mapping = (RelationalTypeMapping)Activator.CreateInstance(type.CreateType())!;
 
         // Act
         var authorized = NestedSetProviderCapabilities
@@ -232,8 +226,9 @@ public sealed partial class UnicodeIdentityLengthTests
         string typeName
     )
     {
-        var assembly =
-            AssemblyBuilder.DefineDynamicAssembly(new AssemblyName(assemblyName), AssemblyBuilderAccess.RunAndCollect);
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName(assemblyName),
+            AssemblyBuilderAccess.RunAndCollect);
 
         var type = assembly
             .DefineDynamicModule("MappingProbe")
@@ -252,18 +247,17 @@ public sealed partial class UnicodeIdentityLengthTests
         generator.Emit(OpCodes.Newobj, typeof(int?).GetConstructor([typeof(int)])!);
         generator.Emit(
             OpCodes.Call,
-            typeof(StringTypeMapping).GetConstructor(
-                [typeof(string), typeof(DbType?), typeof(bool), typeof(int?)])!);
+            typeof(StringTypeMapping).GetConstructor([typeof(string), typeof(DbType?), typeof(bool), typeof(int?)])!);
 
         generator.Emit(OpCodes.Ret);
 
-        return (RelationalTypeMapping)Activator.CreateInstance(type.CreateType()!)!;
+        return (RelationalTypeMapping)Activator.CreateInstance(type.CreateType())!;
     }
 
     /// <summary>Supplies isolated mutable metadata for captured-policy compatibility checks.</summary>
     private sealed class UnicodePolicyMetadataProbe
     {
-        /// <summary>Gets or sets the ordinary convention key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary convention key.</summary>
+        public int Id { get; init; }
     }
 }

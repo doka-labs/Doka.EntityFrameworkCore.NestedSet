@@ -81,37 +81,37 @@ public sealed partial class OptionsExtensionTests
     /// <summary>Supplies all structural properties used by the registered convention.</summary>
     private sealed class Node
     {
-        /// <summary>Gets or sets the scope-local record identity.</summary>
-        public int RecordId { get; set; }
+        /// <summary>Gets or initializes the scope-local record identity.</summary>
+        public int RecordId { get; init; }
 
-        /// <summary>Gets or sets the stable scalar hierarchy identity.</summary>
-        public Guid NodeKey { get; set; }
+        /// <summary>Gets or initializes the stable scalar hierarchy identity.</summary>
+        public Guid NodeKey { get; init; }
 
-        /// <summary>Gets or sets the optional application partition.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the optional application partition.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the parent node identity.</summary>
-        public Guid? ParentId { get; set; }
+        /// <summary>Gets or initializes the parent node identity.</summary>
+        public Guid? ParentId { get; init; }
 
-        /// <summary>Gets or sets the first sibling order value.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the first sibling order value.</summary>
+        public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the descending sibling order value.</summary>
-        public int Kind { get; set; }
+        /// <summary>Gets or initializes the descending sibling order value.</summary>
+        public int Kind { get; init; }
 
-        /// <summary>Gets or sets the inclusive left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the inclusive left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the inclusive right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the inclusive right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the persisted depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the persisted depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 }

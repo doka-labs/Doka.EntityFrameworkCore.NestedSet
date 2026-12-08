@@ -6,7 +6,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>Preserves native and converted equality while binding reflection once per mapped type.</summary>
 public sealed partial class TypedEqualityConstructionTests
 {
-
     /// <summary>Cached operator metadata retains the framework's native and nullable binary expression shape.</summary>
     /// <param name="shape">The native or operator-free mapped expression type.</param>
     [Theory]
@@ -212,7 +211,7 @@ public sealed partial class TypedEqualityConstructionTests
             right == 0
                 ? null
                 : right),
-        "String" => NativeValues<string?>(
+        "String" => NativeValues(
             left == 0
                 ? null
                 : left.ToString(CultureInfo.InvariantCulture),

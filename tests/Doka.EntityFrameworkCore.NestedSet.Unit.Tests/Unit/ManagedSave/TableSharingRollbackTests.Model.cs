@@ -10,6 +10,9 @@ public sealed partial class TableSharingRollbackTests
         /// <summary>Keeps raw current payload independent of original values and modification flags.</summary>
         internal SharingContext()
         {
+            // WHY: No context in this test overrides DbContext.ChangeTracker, so the call reaches EF's own
+            // implementation before any derived constructor runs.
+            // ReSharper disable once VirtualMemberCallInConstructor
             ChangeTracker.AutoDetectChangesEnabled = false;
         }
 
@@ -19,8 +22,7 @@ public sealed partial class TableSharingRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -103,21 +105,21 @@ public sealed partial class TableSharingRollbackTests
     /// <summary>Owns the shared row identity and an independently modified ordinary application column.</summary>
     private sealed class SharingRoot
     {
-        /// <summary>Gets or sets the shared fixed or generated row key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the shared fixed or generated row key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the root's ordinary payload column.</summary>
         public string Name { get; set; } = "Stored root";
 
-        /// <summary>Gets or sets the required row-sharing detail.</summary>
-        public SharingDetail? Detail { get; set; }
+        /// <summary>Gets or initializes the required row-sharing detail.</summary>
+        public SharingDetail? Detail { get; init; }
     }
 
     /// <summary>Separates unmarked current CLR payload from stored originals on the same physical row.</summary>
     private sealed class SharingDetail
     {
-        /// <summary>Gets or sets the shared PK/FK row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the shared PK/FK row identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the required principal reference.</summary>
         public SharingRoot? Root { get; set; }

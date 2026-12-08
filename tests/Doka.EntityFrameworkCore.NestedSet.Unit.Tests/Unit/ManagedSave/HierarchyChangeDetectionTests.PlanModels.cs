@@ -1,3 +1,5 @@
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class HierarchyChangeDetectionTests
@@ -63,8 +65,7 @@ public sealed partial class HierarchyChangeDetectionTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -78,9 +79,7 @@ public sealed partial class HierarchyChangeDetectionTests
 
             node
                 .Property(value => value.Rank)
-                .HasConversion(
-                    value => Convert.ToBase64String(value),
-                    value => Convert.FromBase64String(value))
+                .HasConversion(value => Convert.ToBase64String(value), value => Convert.FromBase64String(value))
                 .Metadata
                 .SetValueComparer(
                     new ValueComparer<byte[]>(
@@ -98,28 +97,28 @@ public sealed partial class HierarchyChangeDetectionTests
     /// <summary>Provides a mutable domain ordering value beside ordinary nested-set scalar roles.</summary>
     private sealed class MutablePlanNode : INestedSetNode<int, Guid>
     {
-        /// <summary>Gets or sets the optional direct parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional direct parent key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the domain criterion with a deep snapshot comparer.</summary>
-        public byte[] Rank { get; set; } = [];
-
-        /// <inheritdoc />
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the domain criterion with a deep snapshot comparer.</summary>
+        public byte[] Rank { get; init; } = [];
 
         /// <inheritdoc />
-        public Guid TreeId { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public Guid TreeId { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public int Depth { get; init; }
+
+        /// <inheritdoc />
+        public long Position { get; init; }
     }
 }

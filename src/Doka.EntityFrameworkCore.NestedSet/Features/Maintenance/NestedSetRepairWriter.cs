@@ -80,9 +80,7 @@ internal sealed class NestedSetRepairWriter<TEntity, TKey, TTreeId, TScope>
         AppendCoordinate(sql, key, _store.Map.Depth, "d", count);
         sql.Append(", ");
         AppendCoordinate(sql, key, _store.Map.Position, "p", count);
-        sql.Append(
-            CultureInfo.InvariantCulture,
-            $" WHERE {_batch.KeyBatchIdentityPredicate} AND {key} IN (");
+        sql.Append(CultureInfo.InvariantCulture, $" WHERE {_batch.KeyBatchIdentityPredicate} AND {key} IN (");
 
         for (var index = 0; index < count; index++)
         {

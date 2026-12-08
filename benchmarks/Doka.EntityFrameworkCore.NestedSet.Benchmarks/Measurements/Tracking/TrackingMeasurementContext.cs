@@ -49,8 +49,9 @@ internal abstract class TrackingMeasurementContext<TContext> : DbContext
     /// <summary>Creates one explicit provider owner for the context's actual extension registrations.</summary>
     private static (ServiceProvider Provider, DbContextOptions<TContext> Options) CreateServices()
     {
-        var options = new DbContextOptionsBuilder<TContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         var services = new ServiceCollection();
@@ -62,7 +63,8 @@ internal abstract class TrackingMeasurementContext<TContext> : DbContext
         }
 
         var provider = services.BuildServiceProvider();
-        var owned = new DbContextOptionsBuilder<TContext>(options).UseInternalServiceProvider(provider).Options;
+        var owned = new DbContextOptionsBuilder<TContext>(options).UseInternalServiceProvider(provider)
+            .Options;
 
         return (provider, owned);
     }

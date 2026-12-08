@@ -126,8 +126,8 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
                                 .ChangeLongAsync(
                                     _store
                                         .Siblings(destination.Parent)
-                                        .Where(node =>
-                                            EF.Property<long>(node, _store.Map.Position) >= destination.Position),
+                                        .Where(node => EF.Property<long>(node, _store.Map.Position)
+                                            >= destination.Position),
                                     _store.Map.Position,
                                     1,
                                     1,
@@ -200,11 +200,9 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
                                 // order.
                                 // ReSharper disable once ForCanBeConvertedToForeach
                                 // ReSharper disable once LoopCanBeConvertedToQuery
-                                for (
-                                    int candidateIndex = 0, candidateCount = insertionEntries.Count;
+                                for (int candidateIndex = 0, candidateCount = insertionEntries.Count;
                                     candidateIndex < candidateCount;
-                                    candidateIndex++
-                                )
+                                    candidateIndex++)
                                 {
                                     var candidate = insertionEntries[candidateIndex];
 

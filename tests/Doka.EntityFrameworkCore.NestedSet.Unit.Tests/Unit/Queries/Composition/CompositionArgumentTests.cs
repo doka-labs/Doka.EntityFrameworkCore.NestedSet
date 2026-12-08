@@ -82,15 +82,11 @@ public sealed class CompositionArgumentTests
         // Act
         var error = Record.Exception(() => operation switch
         {
-            "ancestors" => hierarchy.SelectAncestors(
-                node => true,
-                (node, ancestor, distance) => distance),
+            "ancestors" => hierarchy.SelectAncestors(node => true, (node, ancestor, distance) => distance),
             "ancestors-or-self" => hierarchy.SelectAncestorsOrSelf(
                 node => true,
                 (node, ancestor, distance) => distance),
-            "subtrees" => hierarchy.SelectSubtrees(
-                node => true,
-                (node, descendant, distance) => distance),
+            "subtrees" => hierarchy.SelectSubtrees(node => true, (node, descendant, distance) => distance),
             _ => CompositionEndpointTests.Filter(hierarchy, source, operation),
         });
 
@@ -107,42 +103,25 @@ public sealed class CompositionArgumentTests
         string argument
     ) => argument switch
     {
-        "ancestors.nodes" => hierarchy.SelectAncestors(
-            null!,
-            (node, ancestor, distance) => distance),
+        "ancestors.nodes" => hierarchy.SelectAncestors(null!, (node, ancestor, distance) => distance),
         "ancestors.projection" => hierarchy.SelectAncestors<int>(node => true, null!),
-        "ancestors-or-self.nodes" => hierarchy.SelectAncestorsOrSelf(
-            null!,
-            (node, ancestor, distance) => distance),
+        "ancestors-or-self.nodes" => hierarchy.SelectAncestorsOrSelf(null!, (node, ancestor, distance) => distance),
         "ancestors-or-self.projection" => hierarchy.SelectAncestorsOrSelf<int>(node => true, null!),
-        "subtrees.anchors" => hierarchy.SelectSubtrees(
-            null!,
-            (node, descendant, distance) => distance),
+        "subtrees.anchors" => hierarchy.SelectSubtrees(null!, (node, descendant, distance) => distance),
         "subtrees.projection" => hierarchy.SelectSubtrees<int>(node => true, null!),
         "path.source" => hierarchy.WherePathEdges<CompositionGuardRow>(
             null!,
             row => row.Upper,
             row => row.Lower,
             (row, parent, child) => true),
-        "path.anchor" => hierarchy.WherePathEdges(
-            source,
-            null!,
-            row => row.Lower,
-            (row, parent, child) => true),
-        "path.node" => hierarchy.WherePathEdges(
-            source,
-            row => row.Upper,
-            null!,
-            (row, parent, child) => true),
+        "path.anchor" => hierarchy.WherePathEdges(source, null!, row => row.Lower, (row, parent, child) => true),
+        "path.node" => hierarchy.WherePathEdges(source, row => row.Upper, null!, (row, parent, child) => true),
         "path.edgeAllowed" => hierarchy.WherePathEdges(source, row => row.Upper, row => row.Lower, null!),
         "any.source" => hierarchy.WhereAnyAncestorOrSelf<CompositionGuardRow>(
             null!,
             row => row.Lower,
             (row, owner) => true),
-        "any.node" => hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            null!,
-            (row, owner) => true),
+        "any.node" => hierarchy.WhereAnyAncestorOrSelf(source, null!, (row, owner) => true),
         "any.predicate" => hierarchy.WhereAnyAncestorOrSelf(source, row => row.Lower, null!),
         "nearest.source" => hierarchy.WhereNearestAncestorOrSelf<CompositionGuardRow>(
             null!,

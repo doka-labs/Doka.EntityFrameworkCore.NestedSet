@@ -1,7 +1,7 @@
 ---
 id: D-013
 status: implemented
-date: 2026-11-21
+date: 2026-12-08
 decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "EF Core test ownership, fixture-owned engines, referenced specifications
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [D-023]
+amended-by: [D-023, D-024]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -166,7 +166,7 @@ cancellation behavior.
 
 Read-only comparison and query-plan scenario rows use lazy class-owned seed
 resources. Resettable native-type and collection-mode rows cannot invalidate the
-comparison seed. The [current lifetime map](../testing.md#test-project-ownership)
+comparison seed. The [current lifetime map](../support-and-qualification.md#test-ownership)
 describes the separate comparison database and deterministic aggregate evidence;
 the existing assembly-owned containers remain shared.
 
@@ -391,7 +391,7 @@ The collector-specific alternatives are:
 This decision isolates the product measurement; it does not fix Code Coverage
 18.11.0 or qualify unloading in a collector-instrumented host. The collector
 remains qualification tooling, not a shipping runtime dependency. The
-[coverage boundary and control matrix](../performance.md#coverage-collector-18110-and-unloadability)
+[coverage boundary and control matrix](../performance.md#allocation-measurement-and-unicode-counting)
 record the observed strong event-root chain and the separate active thread
 frame. The local diagnosis covers macOS ARM64, .NET 10.0.14 and static
 instrumentation; it establishes neither a vendor confirmation nor equivalent
@@ -529,7 +529,7 @@ filtered run does not establish coverage for a provider introduced later.
 
 - Run `eng/validate-adrs.sh` and the local Markdown link check; neither may
   report stale project or source paths.
-- Run the [paired Unit commands](../performance.md#coverage-collector-18110-and-unloadability).
+- Run the [paired Unit commands](../performance.md#allocation-measurement-and-unicode-counting).
   Both partitions must pass; the released-adapter and deliberately live
   registration controls must retain their opposing weak-reference assertions.
   Run `Construct_RegistrationLifetime_ControlsRunWithoutCoverage`; actual xUnit metadata
@@ -659,41 +659,42 @@ optional SafeMigrations adapter retain their own existing test projects.
 - 2026-11-21: Updated Test SDK/Code Coverage to 18.12.0 within the authorized dependency refresh. Repeated independent plain, intentionally held, 18.10.1 and candidate-collector unloading controls on SDK 10.0.404/runtime 10.0.15, plus both current NestedSet lifetime controls. The observable unloading failure persists under 18.12.0; uninstrumented controls pass. Both Unit partitions and assertions remain mandatory. Preserved the original 18.11.0 root diagnosis; no identical-root, complete-suite or hosted qualification claim is made.
 
 - 2026-11-21: Following the owner's explicit measurement-separation instruction, renamed the mandatory uninstrumented Unit selection to CollectorSensitive and its report to lifetime.trx. Numerical allocation/heap observations move to optional BenchmarkDotNet workloads under D-015. Complete, disjoint, passing lifetime and coverage reports remain required; no collector root finding or historical execution result is changed.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
 
 ### Implementation References
 
-- [Coverage boundary, control matrix and paired Unit commands](../performance.md#coverage-collector-18110-and-unloadability)
+- [Coverage boundary, control matrix and paired Unit commands](../performance.md#allocation-measurement-and-unicode-counting)
 - [Registration identity and opposing GC-lifetime controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Configuration/AdapterRegistrationLifetimeTests.cs)
 - [Actual xUnit lifetime-partition metadata guards](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderFixtureIsolationTests.cs)
 - [CI complementary Unit executions](../../.github/workflows/ci.yml)
-- [RC partition execution and result validation](../../eng/release/qualification.py)
+- RC partition execution and result validation (`eng/release/qualification.py`, removed under D-024)
 - [Current central framework and adapter pins](../../Directory.Packages.props)
-- [Current test lifetime map](../testing.md#test-project-ownership)
-- [Independent key comparisons](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Indexes/KeyFilterComparisonTests.cs)
-- [Comparison seed isolation](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Indexes/KeyFilterComparisonTests.Seed.cs)
-- [Comparison fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Indexes/KeyFilterComparisonFixture.cs)
-- [Independent hierarchy and predecessor plans](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Indexes/ServerQueryPlanTests.cs)
-- [Query-plan fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Indexes/ServerQueryPlanFixture.cs)
-- [Shared SQL Server platform contract](../../tests/Shared/SqlServerTestPlatform.cs)
-- [Provider execution hook](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/ProviderDatabasePlatformAttribute.cs)
-- [Database-independent metadata markers](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/DatabaseIndependentAttribute.cs)
+- [Current test lifetime map](../support-and-qualification.md#test-ownership)
+- [Independent key comparisons](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/KeyFilterComparisonTests.cs)
+- [Comparison seed isolation](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/KeyFilterComparisonTests.Seed.cs)
+- [Comparison fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/KeyFilterComparisonFixture.cs)
+- [Independent hierarchy and predecessor plans](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/ServerQueryPlanTests.cs)
+- [Query-plan fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/ServerQueryPlanFixture.cs)
+- [Shared SQL Server platform contract](../../tests/Shared/Database/SqlServerTestPlatform.cs)
+- [Provider execution hook](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderDatabasePlatformAttribute.cs)
+- [Database-independent metadata markers](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/DatabaseIndependentAttribute.cs)
 - [Platform positive and negative regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/SqlServerTestPlatformTests.cs)
 - [Fixture and method applicability regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/EngineTestDiscoveryTests.Platform.cs)
-- [Migration execution hook](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Infrastructure/DatabasePlatformAttribute.cs)
-- [Migration row applicability regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Infrastructure/DatabasePlatformTests.cs)
-- [Engine and executable ownership](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/ProviderEngineOwnership.cs)
-- [Shared and local ownership guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/ProviderTestContract.cs)
+- Migration execution hook (`tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Infrastructure/DatabasePlatformAttribute.cs`, removed under D-024)
+- Migration row applicability regressions (`tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Infrastructure/DatabasePlatformTests.cs`, removed under D-024)
+- [Engine and executable ownership](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderEngineOwnership.cs)
+- [Shared and local ownership guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderTestContract.cs)
 - [Ownership guard regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderTestContractTests.cs)
 - [Suite applicability regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderSuiteApplicabilityTests.cs)
-- [Immutable provider fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/ProviderFixture.cs)
-- [Engine metadata selection](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/EngineTestSelection.cs)
-- [Engine exclusions and discovery](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/EngineTestAttributes.cs)
-- [Public constructor contract guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/ProviderFixtureContract.cs)
+- [Immutable provider fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderFixture.cs)
+- [Engine metadata selection](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/EngineTestSelection.cs)
+- [Engine exclusions and discovery](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/EngineTestAttributes.cs)
+- [Public constructor contract guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderFixtureContract.cs)
 - [Constructor contract regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderFixtureContractTests.cs)
-- [Complete collection registration guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Providers/ProviderCollectionFixtureContract.cs)
+- [Complete collection registration guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderCollectionFixtureContract.cs)
 - [Collection registration regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderCollectionFixtureContractTests.cs)
-- [Specification library](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests.csproj)
-- [Common abstract suites](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration)
+- [Specification library](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Doka.EntityFrameworkCore.NestedSet.Specification.csproj)
+- [Common abstract suites](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration)
 - [EF unit project](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests.csproj)
 - [MySQL and MariaDB project](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests.csproj)
 - [PostgreSQL project](../../tests/Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests/Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests.csproj)
@@ -711,15 +712,15 @@ optional SafeMigrations adapter retain their own existing test projects.
 - [SQL Server wide registry rowsets](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Concurrency/TreeRegistry/WideRowsetLockTests.cs)
 - [SQL Server Scope validation](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Concurrency/TreeRegistry/ScopeValidationTests.cs)
 - [SQL Server row-version tests](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Ordering/Tracking/RowVersion/RowVersionTests.cs)
-- [Shared query-plan evidence](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Indexes/QueryPlanTestSupport.cs)
+- [Shared query-plan evidence](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/QueryPlanTestSupport.cs)
 - [Provider assembly registration](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Infrastructure/TestAssembly.cs)
 - [Provider collection definitions](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Infrastructure/TestCollections.cs)
-- [Assembly server lifetime](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Infrastructure/Database/TestDatabaseServers.cs)
+- [Assembly server lifetime](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Database/TestDatabaseServers.cs)
 - [Engine ownership tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderEngineOwnershipTests.cs)
-- [Shared native guard probe](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Concurrency/NativeGuardProbe.cs)
-- [Shared refresh and query-shape probe](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Ordering/Tracking/ScaleProbe.cs)
-- [Shared command observation](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Ordering/Tracking/ScaleCommand.cs)
-- [Shared annotation guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Providers/ProviderAnnotationTests.cs)
+- [Shared native guard probe](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/NativeGuardProbe.cs)
+- [Shared refresh and query-shape probe](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Ordering/Tracking/ScaleProbe.cs)
+- [Shared command observation](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Ordering/Tracking/ScaleCommand.cs)
+- [Shared annotation guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Providers/ProviderAnnotationTests.cs)
 
 ### Sources
 

@@ -35,13 +35,12 @@ internal sealed record DensePathWorkScenario(
         : Nodes;
 
     /// <summary>Gets the last eligible chain candidate, or null when no dense candidate search is requested.</summary>
-    internal int? CandidateCutoff =>
-        Name switch
-        {
-            "DenseCandidatesAccept" or "DenseCandidatesReject" => Nodes - 10,
-            "DenseCandidatesPriorAccept" or "DenseCandidatesPriorReject" => Nodes - 1_000,
-            _ => null,
-        };
+    internal int? CandidateCutoff => Name switch
+    {
+        "DenseCandidatesAccept" or "DenseCandidatesReject" => Nodes - 10,
+        "DenseCandidatesPriorAccept" or "DenseCandidatesPriorReject" => Nodes - 1_000,
+        _ => null,
+    };
 
     /// <summary>Retains the original three chain placements and the independently rejecting fringe controls.</summary>
     internal static DensePathWorkScenario Chain(

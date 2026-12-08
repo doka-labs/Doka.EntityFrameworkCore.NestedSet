@@ -97,8 +97,9 @@ internal static partial class NestedSetInspector<TKey>
         {
             // WHY: Capture the existing snapshot, not this value context, in the shared sibling comparer.
             var nodes = _nodes;
-            var siblingComparer = Comparer<int>.Create((first, second) =>
-                nodes[first].Position.CompareTo(nodes[second].Position));
+            var siblingComparer = Comparer<int>.Create((first, second) => nodes[first]
+                .Position
+                .CompareTo(nodes[second].Position));
 
             if (!ordered)
             {

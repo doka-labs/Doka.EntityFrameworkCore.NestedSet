@@ -25,7 +25,7 @@ public sealed partial class PropertyBagRollbackTests
         await using var context = new BagContext();
         var entity = CreateBag(shape);
         var expected = entity
-            .OrderBy(pair => pair.Key)
+            .OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .ToArray();
 
         var snapshot = NestedSetInsertionValues.Capture(context.Model.FindEntityType(Mapping)!, entity)!;
@@ -35,7 +35,7 @@ public sealed partial class PropertyBagRollbackTests
         snapshot.Restore();
 
         // Assert
-        Assert.Equal(expected, entity.OrderBy(pair => pair.Key));
+        Assert.Equal(expected, entity.OrderBy(pair => pair.Key, StringComparer.Ordinal));
     }
 
     /// <summary>Tracked snapshots restore missing generated keys after EF has accepted other changed values.</summary>
@@ -57,7 +57,7 @@ public sealed partial class PropertyBagRollbackTests
             .Attach(entity);
 
         var expected = entity
-            .OrderBy(pair => pair.Key)
+            .OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .ToArray();
 
         var snapshot = NestedSetTrackerSnapshot.Capture(context);
@@ -70,7 +70,7 @@ public sealed partial class PropertyBagRollbackTests
         snapshot.Restore();
 
         // Assert
-        Assert.Equal(expected, entity.OrderBy(pair => pair.Key));
+        Assert.Equal(expected, entity.OrderBy(pair => pair.Key, StringComparer.Ordinal));
         Assert.Equal(
             EntityState.Unchanged,
             context

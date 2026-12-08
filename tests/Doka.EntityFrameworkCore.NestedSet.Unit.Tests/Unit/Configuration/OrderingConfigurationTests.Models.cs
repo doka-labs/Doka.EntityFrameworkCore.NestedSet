@@ -162,7 +162,7 @@ public sealed partial class OrderingConfigurationTests
         }
 
         /// <summary>Gets the test-owned model cache identity.</summary>
-        internal Guid Identity { get; }
+        private Guid Identity { get; }
 
         /// <inheritdoc />
         object ITestModelVariant.ModelVariant => Identity;
@@ -216,52 +216,56 @@ public sealed partial class OrderingConfigurationTests
     /// <summary>Separates hierarchy coordinates from payload fields used by ordering configuration.</summary>
     private sealed class ConfigurationNode
     {
-        /// <summary>Gets or sets the single primary key used to break ordering ties.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the single primary key used to break ordering ties.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the required hierarchy scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the required hierarchy scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity within the scope.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity within the scope.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the nullable parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the nullable parent key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left interval boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left interval boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right interval boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right interval boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the structural depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the structural depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the structural sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the structural sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets the text payload used by the first domain ordering criterion.</summary>
-        public string Name { get; set; } = "";
+        /// <summary>Gets or initializes the text payload used by the first domain ordering criterion.</summary>
+        public string Name { get; init; } = "";
 
-        /// <summary>Gets or sets a numeric payload independent of the structural coordinates.</summary>
-        public int Rank { get; set; }
+        /// <summary>Gets or initializes a numeric payload independent of the structural coordinates.</summary>
+        public int Rank { get; init; }
 
-        /// <summary>Gets or sets a nullable payload used to verify explicit null placement.</summary>
-        public string? OptionalCode { get; set; }
+        /// <summary>Gets or initializes a nullable payload used to verify explicit null placement.</summary>
+        public string? OptionalCode { get; init; }
 
-        /// <summary>Gets or sets a decimal criterion requiring a supported SQLite provider representation.</summary>
-        public decimal Price { get; set; }
+        /// <summary>
+        /// Gets or initializes a decimal criterion requiring a supported SQLite provider representation.
+        /// </summary>
+        public decimal Price { get; init; }
 
-        /// <summary>Gets or sets an offset-aware timestamp used by SQLite ordering rejection tests.</summary>
-        public DateTimeOffset Timestamp { get; set; }
+        /// <summary>Gets or initializes an offset-aware timestamp used by SQLite ordering rejection tests.</summary>
+        public DateTimeOffset Timestamp { get; init; }
 
-        /// <summary>Gets or sets a duration rejected as an unconverted SQLite ordering criterion.</summary>
-        public TimeSpan Duration { get; set; }
+        /// <summary>Gets or initializes a duration rejected as an unconverted SQLite ordering criterion.</summary>
+        public TimeSpan Duration { get; init; }
 
-        /// <summary>Gets or sets an unsigned integer rejected as an unconverted SQLite ordering criterion.</summary>
-        public ulong Sequence { get; set; }
+        /// <summary>
+        /// Gets or initializes an unsigned integer rejected as an unconverted SQLite ordering criterion.
+        /// </summary>
+        public ulong Sequence { get; init; }
 
-        /// <summary>Gets or sets the deliberately ignored property used by invalid-mapping tests.</summary>
-        public string Unmapped { get; set; } = "";
+        /// <summary>Gets or initializes the deliberately ignored property used by invalid-mapping tests.</summary>
+        public string Unmapped { get; init; } = "";
     }
 }

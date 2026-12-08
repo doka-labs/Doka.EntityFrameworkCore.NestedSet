@@ -17,11 +17,9 @@ internal static class NestedSetTreeRegistryTables
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
-        for (
-            int hierarchyIndex = 0, hierarchyCount = hierarchies.Count;
+        for (int hierarchyIndex = 0, hierarchyCount = hierarchies.Count;
             hierarchyIndex < hierarchyCount;
-            hierarchyIndex++
-        )
+            hierarchyIndex++)
         {
             var hierarchy = hierarchies[hierarchyIndex];
 

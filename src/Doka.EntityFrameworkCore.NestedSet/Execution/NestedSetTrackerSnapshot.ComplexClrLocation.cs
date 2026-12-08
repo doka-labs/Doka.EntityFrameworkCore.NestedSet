@@ -33,8 +33,7 @@ internal sealed partial class NestedSetTrackerSnapshot
         internal object Captured { get; }
 
         /// <summary>Whether this struct or a containing struct is mapped as a nullable value type.</summary>
-        internal bool HasNullableContainer =>
-            Nullable.GetUnderlyingType(_property.ClrType) is not null
+        internal bool HasNullableContainer => Nullable.GetUnderlyingType(_property.ClrType) is not null
             || _container is ComplexClrLocation { HasNullableContainer: true };
 
         /// <summary>Reads actual restored storage rather than the stale box retained at capture time.</summary>

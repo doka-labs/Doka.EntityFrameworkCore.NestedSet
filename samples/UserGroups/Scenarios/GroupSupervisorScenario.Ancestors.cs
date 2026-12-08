@@ -95,8 +95,8 @@ internal static partial class GroupSupervisorScenario
             .ToArrayAsync(cancellationToken);
 
         var secondRoleholder = await ancestors
-            .Where(row => context.UserRoles.Any(role =>
-                role.TenantId == data.TenantId && role.UserId == row.Id && role.RoleId == data.ManagerRoleId))
+            .Where(row => context.UserRoles.Any(role
+                => role.TenantId == data.TenantId && role.UserId == row.Id && role.RoleId == data.ManagerRoleId))
             .OrderBy(row => row.Distance)
             .Skip(1)
             .Take(1)

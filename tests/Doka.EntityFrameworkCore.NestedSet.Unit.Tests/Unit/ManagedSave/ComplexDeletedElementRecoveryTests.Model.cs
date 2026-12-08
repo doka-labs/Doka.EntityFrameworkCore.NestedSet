@@ -81,8 +81,7 @@ public sealed partial class ComplexDeletedElementRecoveryTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite(_connection);
+        ) => optionsBuilder.UseSqlite(_connection);
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -111,8 +110,8 @@ public sealed partial class ComplexDeletedElementRecoveryTests
     /// <summary>Contains the outermost complex collection and an independent scalar.</summary>
     private sealed class Payload
     {
-        /// <summary>Gets or sets the fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets independent application payload.</summary>
         public string Marker { get; set; } = string.Empty;
@@ -122,6 +121,7 @@ public sealed partial class ComplexDeletedElementRecoveryTests
     }
 
     /// <summary>Contains a value-type reference and the second complex collection level.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Outer
     {
         /// <summary>Gets or sets element payload.</summary>
@@ -130,21 +130,23 @@ public sealed partial class ComplexDeletedElementRecoveryTests
         /// <summary>Gets or sets a value-type reference without a tracked complex original.</summary>
         public Measure Data { get; set; }
 
-        /// <summary>Gets or sets the second complex collection level.</summary>
-        public List<Middle>? Middles { get; set; }
+        /// <summary>Gets or initializes the second complex collection level.</summary>
+        public List<Middle>? Middles { get; init; }
     }
 
     /// <summary>Contains the third complex collection level.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Middle
     {
-        /// <summary>Gets or sets element payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes element payload.</summary>
+        public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the third complex collection level.</summary>
-        public List<Tip>? Tips { get; set; }
+        /// <summary>Gets or initializes the third complex collection level.</summary>
+        public List<Tip>? Tips { get; init; }
     }
 
     /// <summary>Terminates the mapped complex collection depth.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class Tip
     {
         /// <summary>Gets or sets element payload.</summary>
@@ -152,6 +154,7 @@ public sealed partial class ComplexDeletedElementRecoveryTests
     }
 
     /// <summary>Provides a mapped struct reference inside collection elements.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private struct Measure
     {
         /// <summary>Gets or sets the mapped scalar.</summary>

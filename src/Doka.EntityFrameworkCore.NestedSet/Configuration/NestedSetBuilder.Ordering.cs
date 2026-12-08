@@ -211,11 +211,9 @@ public sealed partial class NestedSetBuilder<TEntity>
         }
 
         return names
-            .Select((name,
-                index) => (name, descending[index],
-                nullSort[index] == -1
-                    ? (NullSortOrder?)null
-                    : (NullSortOrder)nullSort[index]))
+            .Select((name, index) => (name, descending[index], nullSort[index] == -1
+                ? (NullSortOrder?)null
+                : (NullSortOrder)nullSort[index]))
             .ToList();
     }
 

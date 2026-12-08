@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Features.Facade;
 
-internal sealed partial class
-    NestedSetMutationInvoker<TEntity, TKey, TTreeId, TScope> : NestedSetMutationInvoker<TEntity>
+internal sealed partial class NestedSetMutationInvoker<TEntity, TKey, TTreeId, TScope>
     where TEntity : class
     where TKey : notnull
     where TTreeId : notnull
@@ -81,11 +80,7 @@ internal sealed partial class
     {
         var maintenance = Maintenance(binding, treeId);
 
-        return NestedSetTelemetry.ExecuteAsync(
-            binding.Context,
-            "rebuild",
-            maintenance.RebuildAsync,
-            cancellationToken);
+        return NestedSetTelemetry.ExecuteAsync(binding.Context, "rebuild", maintenance.RebuildAsync, cancellationToken);
     }
 
     /// <summary>Creates only the maintenance feature required by the selected tree operation.</summary>

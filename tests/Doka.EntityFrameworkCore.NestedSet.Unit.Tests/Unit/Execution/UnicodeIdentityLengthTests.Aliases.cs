@@ -149,28 +149,28 @@ public sealed partial class UnicodeIdentityLengthTests
     /// <summary>Provides explicit character identities while retaining ordinary integer parent links.</summary>
     private sealed class BpcharNode : INestedSetNode<int, string>
     {
-        /// <summary>Gets or sets the bounded Scope partition.</summary>
-        public string Scope { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the bounded Scope partition.</summary>
+        public string Scope { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the optional direct parent key.</summary>
-        public int? ParentId { get; set; }
-
-        /// <inheritdoc />
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the optional direct parent key.</summary>
+        public int? ParentId { get; init; }
 
         /// <inheritdoc />
-        public string TreeId { get; set; } = string.Empty;
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public string TreeId { get; init; } = string.Empty;
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public int Depth { get; init; }
+
+        /// <inheritdoc />
+        public long Position { get; init; }
     }
 }

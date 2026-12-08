@@ -3,6 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Samples;
 /// <summary>Creates one sentinel table through the public EF migration path used by the actual samples.</summary>
 [DbContext(typeof(SampleLifecycleContext))]
 [Migration("20260929000000_SampleLifecycleInitial")]
+[UsedImplicitly]
 public sealed class SampleLifecycleInitialMigration : Migration
 {
     /// <inheritdoc />

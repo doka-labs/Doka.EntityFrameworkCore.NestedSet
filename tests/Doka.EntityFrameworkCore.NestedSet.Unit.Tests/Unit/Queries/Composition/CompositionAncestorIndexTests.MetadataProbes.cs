@@ -108,7 +108,7 @@ public sealed partial class CompositionAncestorIndexTests
         ) => throw new InvalidOperationException("A source classifier must not invoke a constructor.");
 
         /// <inheritdoc />
-        public override object? Invoke(
+        public override object Invoke(
             object? obj,
             BindingFlags invokeAttr,
             Binder? binder,
@@ -120,8 +120,8 @@ public sealed partial class CompositionAncestorIndexTests
     /// <summary>Preserves List's ordinary indexer while controlling its declared property type.</summary>
     private sealed class IndexMetadataProbe : PropertyInfo
     {
-        private readonly PropertyInfo _property;
         private readonly MetadataReadProbe _probe;
+        private readonly PropertyInfo _property;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public IndexMetadataProbe(
@@ -198,7 +198,7 @@ public sealed partial class CompositionAncestorIndexTests
         ) => _property.IsDefined(attributeType, inherit);
 
         /// <inheritdoc />
-        public override object? GetValue(
+        public override object GetValue(
             object? obj,
             BindingFlags invokeAttr,
             Binder? binder,
@@ -243,8 +243,7 @@ public sealed partial class CompositionAncestorIndexTests
     }
 
     /// <summary>Detects dynamic reduction reaching CallSite.Create's virtual delegate-type validation.</summary>
-    private sealed class DynamicDelegateMetadataProbe
-        : TypeDelegator
+    private sealed class DynamicDelegateMetadataProbe : TypeDelegator
     {
         private readonly MetadataReadProbe _probe;
 

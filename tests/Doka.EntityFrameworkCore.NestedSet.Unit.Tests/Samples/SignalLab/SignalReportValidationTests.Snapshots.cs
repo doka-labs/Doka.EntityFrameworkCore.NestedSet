@@ -14,11 +14,7 @@ public sealed partial class SignalReportValidationTests
         var first = SignalReportDataset.Id(2);
         var second = SignalReportDataset.Id(1);
         var band = new TagCriterion(SignalReportDataset.ArrayKind, "Band", "Narrow");
-        var rackCode = new TagCriterion(
-            SignalReportDataset.SensorKind,
-            "RackCode",
-            "R9",
-            TagOwnerMode.Nearest);
+        var rackCode = new TagCriterion(SignalReportDataset.SensorKind, "RackCode", "R9", TagOwnerMode.Nearest);
 
         var carrier = band with
         {

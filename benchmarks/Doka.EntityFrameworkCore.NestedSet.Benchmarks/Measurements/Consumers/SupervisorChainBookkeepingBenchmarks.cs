@@ -6,16 +6,19 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 [Config(typeof(DatabaseBenchmarkConfiguration))]
 public class SupervisorChainBookkeepingBenchmarks
 {
-    private SupervisorQueries.ChainBudget? _budget;
-    private SupervisorResolution? _resolution;
-    private List<SupervisorQueries.ChainPath>? _paths;
     private readonly List<SupervisorChainBranch> _completed = [];
     private int _admitted;
+    private SupervisorQueries.ChainBudget? _budget;
+    private List<SupervisorQueries.ChainPath>? _paths;
     private bool _rejectedRead;
     private bool _rejectedVisit;
+    private SupervisorResolution? _resolution;
 
     /// <summary>Gets or sets the original independent admission or 1024-continuation workload.</summary>
     [Params("Admissions", "Continuations")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public string Shape { get; set; } = "Admissions";
 
     /// <summary>Restores exact operation-owned state outside each single measured iteration.</summary>
@@ -29,15 +32,16 @@ public class SupervisorChainBookkeepingBenchmarks
             _ => throw new ArgumentOutOfRangeException(nameof(Shape)),
         };
 
-        _budget = new SupervisorQueries.ChainBudget(new SupervisorChainRequest
-        {
-            SourceUserId = 42,
-            Steps = [],
-            RoutingOrigin = RoutingOrigin.InitialSubject,
-            MaxFrontierStates = count,
-            MaxVisitedStates = count,
-            MaxResultRows = count,
-        });
+        _budget = new SupervisorQueries.ChainBudget(
+            new SupervisorChainRequest
+            {
+                SourceUserId = 42,
+                Steps = [],
+                RoutingOrigin = RoutingOrigin.InitialSubject,
+                MaxFrontierStates = count,
+                MaxVisitedStates = count,
+                MaxResultRows = count,
+            });
 
         var candidate = new SupervisorCandidate
         {
@@ -62,7 +66,9 @@ public class SupervisorChainBookkeepingBenchmarks
     public int Advance()
     {
         var budget = _budget ?? throw new InvalidOperationException("Prepare the operation first.");
-        var count = Shape == "Admissions" ? 10_000 : 1024;
+        var count = Shape == "Admissions"
+            ? 10_000
+            : 1024;
 
         // WHY: This is the actual counter/path workload batch; BenchmarkDotNet owns timing and GC accounting.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -72,10 +78,21 @@ public class SupervisorChainBookkeepingBenchmarks
             var admitted = Shape == "Admissions"
                 ? budget.Read() && budget.Visit()
                 : SupervisorQueries.AdvanceBranch(
-                    _resolution!, null, 42, 42, 7, Guid.Empty, 1,
-                    SupervisorSelection.RequireUnique, budget, _paths!, _completed);
+                    _resolution!,
+                    null,
+                    42,
+                    42,
+                    7,
+                    Guid.Empty,
+                    1,
+                    SupervisorSelection.RequireUnique,
+                    budget,
+                    _paths!,
+                    _completed);
 
-            _admitted += admitted ? 1 : 0;
+            _admitted += admitted
+                ? 1
+                : 0;
         }
 
         if (Shape == "Admissions")
@@ -101,8 +118,10 @@ public class SupervisorChainBookkeepingBenchmarks
         }
 
         BenchmarkFixture.Require(
-            _admitted == 1024 && _paths!.Count == 1024 && _completed.Count == 0
-                && _paths.All(path => ReferenceEquals(path.Hop.Evidence, _resolution!.Continuation)),
+            _admitted == 1024
+            && _paths!.Count == 1024
+            && _completed.Count == 0
+            && _paths.All(path => ReferenceEquals(path.Hop.Evidence, _resolution!.Continuation)),
             "Continuation state lost frontier paths or original evidence identity.");
     }
 }

@@ -43,8 +43,7 @@ public sealed class SupervisorProjectionCacheTests
         // independent of unrelated model construction and process-global service-cache history.
         await using var provider = services.BuildServiceProvider();
         await using var context = new UserGroupContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var tenantId = Guid.Parse("a296dbcb-a9c1-4c70-9bbb-ff506af5d546");
@@ -168,8 +167,9 @@ public sealed class SupervisorProjectionCacheTests
     )
     {
         // Arrange
-        var selector = (LambdaExpression)typeof(SupervisorQueries)
-            .GetField(field, BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        var selector =
+            (LambdaExpression)typeof(SupervisorQueries).GetField(field, BindingFlags.NonPublic | BindingFlags.Static)!
+                .GetValue(null)!;
 
         var read = selector.Compile();
         var first = CreateProjectionInput(selector.Parameters[0].Type, 17, count);
@@ -203,8 +203,9 @@ public sealed class SupervisorProjectionCacheTests
     public void Compile_OriginOutcomeMarkers_ReadEachAuthorizedMembershipWithoutCapturingASource()
     {
         // Arrange
-        var selector = (LambdaExpression)typeof(SupervisorQueries)
-            .GetField("s_originOutcomeMarker", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        var selector = (LambdaExpression)typeof(SupervisorQueries).GetField(
+            "s_originOutcomeMarker",
+            BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
 
         var read = selector.Compile();
         var first = CreateProjectionInput(selector.Parameters[0].Type, 17, null);
@@ -270,11 +271,11 @@ public sealed class SupervisorProjectionCacheTests
             ConstantExpression node
         )
         {
-            if (node.Value is not null
-                && node.Value is not string
-                && !node.Type.IsPrimitive
-                && !node.Type.IsEnum
-                && node.Value is not decimal)
+            if (node is
+                {
+                    Value: not (null or string or decimal),
+                    Type: { IsPrimitive: false, IsEnum: false },
+                })
             {
                 CapturedNodes.Add(node);
             }
