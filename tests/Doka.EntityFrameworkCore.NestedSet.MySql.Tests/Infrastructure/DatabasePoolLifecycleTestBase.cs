@@ -187,7 +187,10 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
 
         // WHY: ClearPool sends COM_QUIT and closes the socket without waiting for the server to remove
         // its session. Await that acknowledgement using only the runner token; server load is not a contract.
-        while (sessions.ContainsKey(completedSession))
+        // In CI, performance_schema.processlist on MySQL 9.7 still reported the idle session's last
+        // command as Query right after the session returned to the pool; await its Sleep report the same way.
+        while (sessions.ContainsKey(completedSession)
+            || (sessions.TryGetValue(idleSession, out var idleCommand) && idleCommand == "Query"))
         {
             await Task.Delay(TimeSpan.FromMilliseconds(20), testCancellationToken);
             sessions = await ReadSessionsAsync(command, testCancellationToken);
