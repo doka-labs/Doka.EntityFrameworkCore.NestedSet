@@ -33,6 +33,67 @@ services:
       retries: 20
       start_period: 40s
 
+  mysql97:
+    image: mysql:9.7.4@sha256:b0007ee20ed1ad58819dda860ec0c5959bb649f2bcfaf5f772ba568a7b950afb
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MYSQL_DATABASE: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      MYSQL_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      MYSQL_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+      MYSQL_ROOT_PASSWORD: "${NESTEDSET_DEV_ROOT_PASSWORD:-nestedset-local-root}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_MYSQL97_PORT:-37097}:3306"
+    volumes:
+      - mysql97-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping --host=127.0.0.1 --user=root --password="$${MYSQL_ROOT_PASSWORD}" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mariadb1011:
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      MARIADB_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      MARIADB_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+      MARIADB_ROOT_PASSWORD: "${NESTEDSET_DEV_ROOT_PASSWORD:-nestedset-local-root}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_MARIADB1011_PORT:-37110}:3306"
+    volumes:
+      - mariadb1011-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mariadb114:
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      MARIADB_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      MARIADB_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+      MARIADB_ROOT_PASSWORD: "${NESTEDSET_DEV_ROOT_PASSWORD:-nestedset-local-root}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_MARIADB114_PORT:-37114}:3306"
+    volumes:
+      - mariadb114-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
   mariadb118:
     image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
     # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
@@ -75,8 +136,42 @@ services:
       retries: 20
       start_period: 40s
 
+  postgres15:
+    image: postgres:15.20-alpine3.25@sha256:0b143a25d00c8697032140fdbfed7a9bac94d031dde55beed92b113c3a1ce04c
+    environment:
+      POSTGRES_DB: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      POSTGRES_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      POSTGRES_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_POSTGRES15_PORT:-57415}:5432"
+    volumes:
+      - postgres15-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres16:
+    image: postgres:16.16-alpine3.25@sha256:8b1bbf3ac5d470303d7527c747efb286ceda32b3eded14a0af0f5be860c1f8c6
+    environment:
+      POSTGRES_DB: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      POSTGRES_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      POSTGRES_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_POSTGRES16_PORT:-57416}:5432"
+    volumes:
+      - postgres16-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
   postgres17:
-    image: postgres:17.12-alpine3.24@sha256:077a1443ef005d4b796aff69027438245e61d5eebc7901c1dd8cbad43b88438f
+    image: postgres:17.12-alpine3.25@sha256:6317944d81b1119052f9ebacec92ed738d545f44a543ab7898d083f9591db5e5
     environment:
       POSTGRES_DB: "${NESTEDSET_DEV_DATABASE:-nestedset}"
       POSTGRES_USER: "${NESTEDSET_DEV_USER:-nestedset}"
@@ -92,8 +187,64 @@ services:
       retries: 20
       start_period: 10s
 
+  postgres18:
+    image: postgres:18.7-alpine3.25@sha256:28d7b78a525431923d3d0131e6c35b0daea76c6f05d764fecfadc72f6203e607
+    environment:
+      POSTGRES_DB: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      POSTGRES_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      POSTGRES_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_POSTGRES18_PORT:-57418}:5432"
+    volumes:
+      # WHY: PostgreSQL 18 and later images keep their data in a versioned directory below /var/lib/postgresql.
+      # https://github.com/docker-library/postgres/pull/1259
+      - postgres18-data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres19:
+    image: postgres:19.0-alpine3.25@sha256:ccbaa9d38cdd48ded82d58c008539b7548dc854a5691aa1807f07f64d4104f54
+    environment:
+      POSTGRES_DB: "${NESTEDSET_DEV_DATABASE:-nestedset}"
+      POSTGRES_USER: "${NESTEDSET_DEV_USER:-nestedset}"
+      POSTGRES_PASSWORD: "${NESTEDSET_DEV_PASSWORD:-nestedset-local}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_POSTGRES19_PORT:-57419}:5432"
+    volumes:
+      # WHY: PostgreSQL 18 and later images keep their data in a versioned directory below /var/lib/postgresql.
+      # https://github.com/docker-library/postgres/pull/1259
+      - postgres19-data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  sqlserver2019:
+    image: mcr.microsoft.com/mssql/server:2019-CU32-GDR14-ubuntu-20.04@sha256:e3c2c8911e8f28802fc739927755be889bb28576442a639275f2cf6c4a3dce5e
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${NESTEDSET_DEV_SQLSERVER_PASSWORD:-NestedSet-local-1}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_SQLSERVER2019_PORT:-52419}:1433"
+    volumes:
+      - sqlserver2019-data:/var/opt/mssql
+    healthcheck:
+      test: [CMD-SHELL, '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" -b']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
   sqlserver2022:
-    image: mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
     platform: linux/amd64
     environment:
       ACCEPT_EULA: "Y"
@@ -110,9 +261,36 @@ services:
       retries: 20
       start_period: 60s
 
+  sqlserver2025:
+    image: mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${NESTEDSET_DEV_SQLSERVER_PASSWORD:-NestedSet-local-1}"
+    ports:
+      - "127.0.0.1:${NESTEDSET_DEV_SQLSERVER2025_PORT:-52425}:1433"
+    volumes:
+      - sqlserver2025-data:/var/opt/mssql
+    healthcheck:
+      test: [CMD-SHELL, '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" -b']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
 volumes:
   mysql84-data:
+  mysql97-data:
+  mariadb1011-data:
+  mariadb114-data:
   mariadb118-data:
   mariadb123-data:
+  postgres15-data:
+  postgres16-data:
   postgres17-data:
+  postgres18-data:
+  postgres19-data:
+  sqlserver2019-data:
   sqlserver2022-data:
+  sqlserver2025-data:

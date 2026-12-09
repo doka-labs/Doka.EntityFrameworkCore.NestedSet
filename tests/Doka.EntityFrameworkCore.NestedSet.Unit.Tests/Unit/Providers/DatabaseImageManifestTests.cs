@@ -8,10 +8,19 @@ public sealed class DatabaseImageManifestTests
     /// <param name="repository">The image repository and version prefix of the target's engine line.</param>
     [Theory]
     [InlineData("mysql84", "mysql:8.4.")]
+    [InlineData("mysql97", "mysql:9.7.")]
+    [InlineData("mariadb1011", "mariadb:10.11.")]
+    [InlineData("mariadb114", "mariadb:11.4.")]
     [InlineData("mariadb118", "mariadb:11.8.")]
     [InlineData("mariadb123", "mariadb:12.3.")]
+    [InlineData("postgres15", "postgres:15.")]
+    [InlineData("postgres16", "postgres:16.")]
     [InlineData("postgres17", "postgres:17.")]
+    [InlineData("postgres18", "postgres:18.")]
+    [InlineData("postgres19", "postgres:19.")]
+    [InlineData("sqlserver2019", "mcr.microsoft.com/mssql/server:2019-")]
     [InlineData("sqlserver2022", "mcr.microsoft.com/mssql/server:2022-")]
+    [InlineData("sqlserver2025", "mcr.microsoft.com/mssql/server:2025-")]
     public void GetImage_DeclaredTarget_ResolvesTaggedDigest(
         string target,
         string repository

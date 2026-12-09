@@ -114,10 +114,10 @@ dependency. SafeMigrations remains independently optional.
 
 | Database | NestedSet adapter | EF provider dependency | Tested lines |
 | --- | --- | --- | --- |
-| MySQL and MariaDB | `.MySql` | `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` | MySQL 8.4; MariaDB 11.8 and 12.3 |
-| PostgreSQL | `.Postgres` | `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` | PostgreSQL 17 |
+| MySQL and MariaDB | `.MySql` | `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
+| PostgreSQL | `.Postgres` | `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
 | SQLite | `.Sqlite` | `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.16,11.0.0)` | the default native bundle |
-| SQL Server | `.SqlServer` | `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.16,11.0.0)` | SQL Server 2022 |
+| SQL Server | `.SqlServer` | `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.16,11.0.0)` | SQL Server 2019, 2022 and 2025 |
 
 Adapter names in this table are suffixes of `Doka.EntityFrameworkCore.NestedSet`.
 Pomelo is not a supported provider. Ordinary EF migrations are the required

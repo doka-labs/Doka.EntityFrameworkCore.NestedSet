@@ -18,7 +18,7 @@ This package adds persistent, ordered nested-set hierarchies to ordinary Entity 
 | --- | --- | --- |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 |
 
-The databases come with the adapters: MySQL 8.4, MariaDB 11.8 and 12.3, PostgreSQL 17, SQLite and SQL Server 2022.
+The databases come with the adapters: MySQL 8.4 and 9.7, MariaDB 10.11, 11.4, 11.8 and 12.3, PostgreSQL 15 to 19, SQLite and SQL Server 2019, 2022 and 2025.
 
 `Doka.EntityFrameworkCore.NestedSet` does not support `PublishTrimmed` or `PublishAot`.
 

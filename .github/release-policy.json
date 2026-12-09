@@ -92,14 +92,26 @@
       "id": "maintenance",
       "workflow": ".github/workflows/maintenance.yml",
       "requiredJobs": [
+        "mysql / MariaDB 10.11",
+        "mysql / MariaDB 11.4",
         "mysql / MariaDB 11.8",
         "mysql / MariaDB 12.3",
         "mysql / MySQL 8.4",
+        "mysql / MySQL 9.7",
+        "mysql / MariaDB 10.11 scale",
+        "mysql / MariaDB 11.4 scale",
         "mysql / MariaDB 11.8 scale",
         "mysql / MariaDB 12.3 scale",
         "mysql / MySQL 8.4 scale",
+        "mysql / MySQL 9.7 scale",
+        "postgres / PostgreSQL 15",
+        "postgres / PostgreSQL 16",
         "postgres / PostgreSQL 17",
-        "sqlserver / SQL Server 2022"
+        "postgres / PostgreSQL 18",
+        "postgres / PostgreSQL 19",
+        "sqlserver / SQL Server 2019",
+        "sqlserver / SQL Server 2022",
+        "sqlserver / SQL Server 2025"
       ],
       "timeoutMinutes": 240
     }

@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - MariaDB 12.3 is a new supported database line, tested against MariaDB
   12.3.4.
+- MySQL 9.7, MariaDB 10.11 and 11.4, PostgreSQL 15, 16, 18 and 19, and SQL
+  Server 2019 and 2025 are new supported database lines, tested against
+  MySQL 9.7.4, MariaDB 10.11.20 and 11.4.14, PostgreSQL 15.20, 16.16, 18.7
+  and 19.0, and SQL Server 2019 CU32 GDR14 and 2025 CU11 GDR1.
 
 ### Changed
 
@@ -32,7 +36,7 @@ All notable changes to this project are documented in this file. The format foll
 - `Doka.EntityFrameworkCore.SafeMigrations` 10.7.4 and its four adapters are
   the versions the optional SafeMigrations integration is tested against.
 - The existing supported database lines are tested against MySQL 8.4.13,
-  MariaDB 11.8.10, PostgreSQL 17.12 and SQL Server 2022.
+  MariaDB 11.8.10, PostgreSQL 17.12 and SQL Server 2022 CU28 GDR1.
 - Each package shows its own README and icon on nuget.org, with its features,
   its compatibility, installation, a first hierarchy and examples, and its
   project link leads to the documentation site and its release notes to the

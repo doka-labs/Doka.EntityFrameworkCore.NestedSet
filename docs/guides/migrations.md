@@ -302,7 +302,7 @@ qualify the affected implicit multi-string model.
 | Provider | Generated value | Storage |
 | --- | --- | --- |
 | Doka MySQL/MariaDB | Delimited guarded nonleaf predicate below | Virtual |
-| PostgreSQL 17 | Delimited guarded nonleaf predicate below | Stored |
+| PostgreSQL | Delimited guarded nonleaf predicate below | Stored |
 | SQLite | Delimited guarded nonleaf predicate below | Virtual |
 | SQL Server | `CONVERT(bit, CASE WHEN predicate THEN 1 ELSE 0 END)`, using the guarded predicate below | Non-persisted |
 
@@ -322,8 +322,9 @@ classification of every signed Int64 pair, including Left at its maximum,
 without depending on the optimizer's evaluation order for Boolean AND. Normal
 invariant checks, validation, and repair remain separate contracts.
 
-These choices use each provider's computed-column support. PostgreSQL 17
-requires stored generated columns. SQLite permits adding a virtual generated
+These choices use each provider's computed-column support. PostgreSQL before 18
+supports only stored generated columns, so the adapter stores the value on
+every supported line. SQLite permits adding a virtual generated
 column to a populated table but does not permit adding a stored one with
 `ALTER TABLE ADD COLUMN`. MySQL and MariaDB can index virtual generated columns;
 SQL Server can index an eligible deterministic non-persisted expression. See

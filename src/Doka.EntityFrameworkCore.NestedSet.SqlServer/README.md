@@ -14,7 +14,7 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Microsoft.EntityFrameworkCore.SqlServer | Databases |
 | --- | --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.16,11.0.0)` | SQL Server 2022 |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.16,11.0.0)` | SQL Server 2019, 2022 and 2025 |
 
 `System.Security.Cryptography.Pkcs` is required from 10.0.16. A caller transaction must use `SET XACT_ABORT OFF` and a connection without Multiple Active Result Sets, because hierarchy writes use savepoints.
 

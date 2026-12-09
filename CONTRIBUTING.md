@@ -68,8 +68,9 @@ run against one pinned server of `docker/compose.yml`:
 Expected: a summary of the provider test project with `failed: 0`, and exit
 code 0.
 
-The targets are `mysql84`, `mariadb118`, `mariadb123`, `postgres17` and
-`sqlserver2022`. The optional third argument `functional` leaves out the
+The targets are the services of `docker/compose.yml`: `mysql84`, `mysql97`,
+`mariadb1011`, `mariadb114`, `mariadb118`, `mariadb123`, `postgres15` to
+`postgres19`, `sqlserver2019`, `sqlserver2022` and `sqlserver2025`. The optional third argument `functional` leaves out the
 capacity and scale cases (trait `Lane=Scale`), and `scale` runs only those;
 the default `all` runs both. The test assembly starts the server in a
 container on a dynamic port, gives every test class its own database and

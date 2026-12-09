@@ -3,16 +3,25 @@
 ## Images
 
 `compose.yml` pins every image by tag and by the digest of its
-multi-platform index; no other file holds a pin. The SQL Server image exists
+multi-platform index; no other file holds a pin. The SQL Server images exist
 for x64 only.
 
 | Service | Image | Used by |
 | --- | --- | --- |
 | `mysql84` | `mysql:8.4.13` | MySQL adapter tests and benchmarks |
+| `mysql97` | `mysql:9.7.4` | MySQL adapter tests and benchmarks |
+| `mariadb1011` | `mariadb:10.11.20` | MySQL adapter tests and benchmarks |
+| `mariadb114` | `mariadb:11.4.14` | MySQL adapter tests and benchmarks |
 | `mariadb118` | `mariadb:11.8.10` | MySQL adapter tests and benchmarks |
 | `mariadb123` | `mariadb:12.3.4` | MySQL adapter tests and benchmarks; the default MySQL target |
-| `postgres17` | `postgres:17.12-alpine3.24` | PostgreSQL adapter tests and benchmarks |
-| `sqlserver2022` | `mcr.microsoft.com/mssql/server:2022-CU27-GDR2-ubuntu-22.04` | SQL Server adapter tests and benchmarks |
+| `postgres15` | `postgres:15.20-alpine3.25` | PostgreSQL adapter tests |
+| `postgres16` | `postgres:16.16-alpine3.25` | PostgreSQL adapter tests |
+| `postgres17` | `postgres:17.12-alpine3.25` | PostgreSQL adapter tests and benchmarks |
+| `postgres18` | `postgres:18.7-alpine3.25` | PostgreSQL adapter tests |
+| `postgres19` | `postgres:19.0-alpine3.25` | PostgreSQL adapter tests |
+| `sqlserver2019` | `mcr.microsoft.com/mssql/server:2019-CU32-GDR14-ubuntu-20.04` | SQL Server adapter tests |
+| `sqlserver2022` | `mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04` | SQL Server adapter tests and benchmarks |
+| `sqlserver2025` | `mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04` | SQL Server adapter tests |
 
 MySQL and MariaDB run with `utf8mb4` and `utf8mb4_unicode_ci`, so Unicode
 identities and payload pass through unchanged.
@@ -55,10 +64,19 @@ by hand. A bare `docker compose up` starts every server.
 | Service | Host and port | Database | User | Password |
 | --- | --- | --- | --- | --- |
 | `mysql84` | `127.0.0.1:37084` | `nestedset` | `nestedset` | `nestedset-local` |
+| `mysql97` | `127.0.0.1:37097` | `nestedset` | `nestedset` | `nestedset-local` |
+| `mariadb1011` | `127.0.0.1:37110` | `nestedset` | `nestedset` | `nestedset-local` |
+| `mariadb114` | `127.0.0.1:37114` | `nestedset` | `nestedset` | `nestedset-local` |
 | `mariadb118` | `127.0.0.1:37118` | `nestedset` | `nestedset` | `nestedset-local` |
 | `mariadb123` | `127.0.0.1:37123` | `nestedset` | `nestedset` | `nestedset-local` |
+| `postgres15` | `127.0.0.1:57415` | `nestedset` | `nestedset` | `nestedset-local` |
+| `postgres16` | `127.0.0.1:57416` | `nestedset` | `nestedset` | `nestedset-local` |
 | `postgres17` | `127.0.0.1:57417` | `nestedset` | `nestedset` | `nestedset-local` |
+| `postgres18` | `127.0.0.1:57418` | `nestedset` | `nestedset` | `nestedset-local` |
+| `postgres19` | `127.0.0.1:57419` | `nestedset` | `nestedset` | `nestedset-local` |
+| `sqlserver2019` | `127.0.0.1:52419` | `master` | `sa` | `NestedSet-local-1` |
 | `sqlserver2022` | `127.0.0.1:52422` | `master` | `sa` | `NestedSet-local-1` |
+| `sqlserver2025` | `127.0.0.1:52425` | `master` | `sa` | `NestedSet-local-1` |
 
 The MySQL and MariaDB servers also accept the user `root` with the password
 `nestedset-local-root`. These are local defaults for development; the

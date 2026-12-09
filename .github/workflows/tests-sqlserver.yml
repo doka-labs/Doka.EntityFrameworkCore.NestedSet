@@ -23,8 +23,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: SQL Server 2019
+            target: sqlserver2019
           - name: SQL Server 2022
             target: sqlserver2022
+          - name: SQL Server 2025
+            target: sqlserver2025
 
     steps:
       - name: Check out the repository

@@ -14,7 +14,7 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Doka.EntityFrameworkCore.MySql | Databases |
 | --- | --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.7.1,10.8.0)` | MySQL 8.4; MariaDB 11.8 and 12.3 |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.7.1,10.8.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 
 Pomelo is not supported; MySQL and MariaDB work through `Doka.EntityFrameworkCore.MySql` only. Doka 10.7 limits EF Core Relational to `< 10.1.0`.
 

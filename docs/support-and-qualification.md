@@ -32,11 +32,11 @@ carries line 10.
 
 | Component | Supported | Tested in CI |
 | --- | --- | --- |
-| MySQL | 8.4 LTS, with `Doka.EntityFrameworkCore.MySql` | 8.4.13 |
-| MariaDB | 11.8 LTS, 12.3 LTS, with `Doka.EntityFrameworkCore.MySql` | 11.8.10, 12.3.4 |
-| PostgreSQL | 17 | 17.12 |
+| MySQL | 8.4 LTS and 9.7, with `Doka.EntityFrameworkCore.MySql` | 8.4.13, 9.7.4 |
+| MariaDB | 10.11 LTS, 11.4 LTS, 11.8 LTS and 12.3 LTS, with `Doka.EntityFrameworkCore.MySql` | 10.11.20, 11.4.14, 11.8.10, 12.3.4 |
+| PostgreSQL | 15, 16, 17, 18 and 19 | 15.20, 16.16, 17.12, 18.7, 19.0 |
 | SQLite | the native bundle of `Microsoft.EntityFrameworkCore.Sqlite` | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 10.0.16, in memory and with file databases |
-| SQL Server | 2022 | the image `2022-CU27-GDR2-ubuntu-22.04` at the digest of `docker/compose.yml` |
+| SQL Server | 2019, 2022 and 2025 | the images `2019-CU32-GDR14-ubuntu-20.04`, `2022-CU28-GDR1-ubuntu-22.04` and `2025-CU11-GDR1-ubuntu-24.04` at the digests of `docker/compose.yml` |
 | EF Core | 10.0.x from 10.0.16 | 10.0.16 |
 | Optional SafeMigrations integration | `Doka.EntityFrameworkCore.SafeMigrations` 10.x adapters for the four databases | 10.7.4 |
 | Operating system of the tests | not restricted by the packages | Ubuntu 26.04 on x64 runners |

@@ -123,8 +123,7 @@ generated `index.md` and `index.json` replace the hand-kept index of D-023.
   the same full commit, `c058ea5287aa5def6821c0a170a228fa7ad4de84` (v0.10.0).
 - `./eng/testing/test.sh` passes without the removed tools.
 - `./eng/testing/test-provider.sh` passes for every target of
-  `docker/compose.yml`: `mysql84`, `mariadb118`, `mariadb123`, `postgres17`
-  and `sqlserver2022`; the SQL Server target only on an x64 host.
+  `docker/compose.yml`; the SQL Server targets only on an x64 host.
 - `docker compose -f docker/compose.yml config --quiet` exits 0, and
   `grep -nE '^\s*(profiles|build):' docker/compose.yml` prints nothing.
   `DatabaseImageManifestTests` in `./eng/testing/test.sh unit` pass: every
