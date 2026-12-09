@@ -10,10 +10,7 @@ public class SignalGridConstructionBenchmarks
 
     /// <summary>Creates the exact 64-anchor, 32-channel, three-source grain outside measurement.</summary>
     [GlobalSetup]
-    public void Initialize()
-    {
-        _request = SignalGridMeasurementData.Request(64, 32);
-    }
+    public void Initialize() => _request = SignalGridMeasurementData.Request(64, 32);
 
     /// <summary>Creates every ordered missing cell through the actual sample materializer.</summary>
     /// <returns>The complete actual cell array, without a copied or wrapped result.</returns>
@@ -21,7 +18,8 @@ public class SignalGridConstructionBenchmarks
     public object CreateGrid()
     {
         _result = SignalReportValidation.CreateGrid(
-            _request ?? throw new InvalidOperationException("Prepare the requested grain first."), []);
+            _request ?? throw new InvalidOperationException("Prepare the requested grain first."),
+            []);
 
         return _result;
     }
@@ -31,8 +29,7 @@ public class SignalGridConstructionBenchmarks
     public void Verify()
     {
         // WHY: Missing cells carry an exact literal zero; this is not a tolerance rule for measured data.
-        // ReSharper disable once CompareOfFloatsByEqualityOperator
-        var missing = _result is { Length: 6144 } && _result.All(cell => !cell.HasData && cell.Value == 0);
+        var missing = _result is { Length: 6144 } && _result.All(cell => cell is { HasData: false, Value: 0 });
 
         BenchmarkFixture.Require(
             missing,

@@ -1,4 +1,5 @@
-using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyContext;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyGraphRecoveryFixture;
+using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -78,5 +79,4 @@ public sealed partial class ComplexTopologyGraphRecoveryTests
             context.Database.GetDbConnection()
                 .State);
     }
-
 }

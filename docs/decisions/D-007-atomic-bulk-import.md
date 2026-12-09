@@ -1,8 +1,8 @@
 ---
 id: D-007
 status: implemented
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Bulk insert atomicity, generated keys, payload compatibility, and write amplification"
@@ -228,6 +228,7 @@ configured comparer is still evaluated on each probe.
 - 2026-11-03: Consolidated prepared-import cost and measurement guidance in the performance guide while retaining this decision, its implementation references and unchanged import/recovery contracts.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -237,23 +238,23 @@ configured comparer is still evaluated on each probe.
 - [Bulk coordinator](../../src/Doka.EntityFrameworkCore.NestedSet/Features/BulkImport/NestedSetBulkInsert.cs)
 - [Bulk plan](../../src/Doka.EntityFrameworkCore.NestedSet/Features/BulkImport/NestedSetBulkPlan.cs)
 - [Mapped storage batches](../../src/Doka.EntityFrameworkCore.NestedSet/Storage)
-- [Bulk contract tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/BulkImport)
-- [Prepared-owner boundary contracts](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/SaveChanges/SaveChangesTests.PreparedOwnerImports.cs)
+- [Bulk contract tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/BulkImport)
+- [Prepared-owner boundary contracts](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges/SaveChangesTests.PreparedOwnerImports.cs)
 - [Detached CLR setter](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetDetachedValueSetter.cs)
 - [Shared insertion lifecycle](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetInsertionTracking.cs)
 - [Insertion framework binding contract](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetInsertionContract.cs)
-- [Insertion recovery decision](../../docs/decisions/D-004-atomic-mutations-and-locks.md)
+- [Insertion recovery decision](D-004-atomic-mutations-and-locks.md)
 - [Installed identity recovery regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/BulkImport/BulkIdentityRetentionTests.cs)
 - [Detached input retention regression](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/BulkImport/BulkDetachedRefreshTests.cs)
 - [Early staging retention regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/BulkImport/BulkStagingRetentionTests.cs)
 - [Owned generated values and relationship fixup rollback](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/BulkImport/BulkOwnedGeneratedTests.cs)
-- [Assigned-key callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/BulkImport/BulkStageGuardTests.AssignedKeys.cs)
+- [Assigned-key callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/BulkImport/BulkStageGuardTests.AssignedKeys.cs)
 - [Mapped setter shape regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/DetachedRefreshValueTests.cs)
 - [Compact coordinate snapshot regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/BulkOriginalStructureTests.cs)
-- [Interval refresh regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/BulkImport/BulkIntervalRefreshTests.cs)
-- [Real relational capacity and rollback cases](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Capacity/CapacityTests.cs)
-- [Heap and capacity qualification boundaries](../../docs/performance.md#real-relational-capacity-cases)
-- [Import guide](../../docs/bulk-import.md)
+- [Interval refresh regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/BulkImport/BulkIntervalRefreshTests.cs)
+- [Real relational capacity and rollback cases](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Capacity/CapacityTests.cs)
+- [Heap and capacity qualification boundaries](../performance.md#real-relational-capacity-cases)
+- [Import guide](../guides/bulk-import.md)
 
 ### Sources
 

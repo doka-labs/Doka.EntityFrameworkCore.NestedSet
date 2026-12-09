@@ -112,9 +112,9 @@ public sealed class UserGroupMembershipTests
         // Act
         var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlInterpolatedAsync(
             $"""
-             INSERT INTO "UserGroupMemberships" ("TenantId", "UserId", "UserGroupId")
-                 VALUES ({tenantId}, {user.Id}, {group.Id})
-             """,
+            INSERT INTO "UserGroupMemberships" ("TenantId", "UserId", "UserGroupId")
+                VALUES ({tenantId}, {user.Id}, {group.Id})
+            """,
             CancellationToken.None));
 
         var persistedCount = await context
@@ -352,8 +352,9 @@ public sealed class UserGroupMembershipTests
     /// <summary>Creates the sample context with the same nested-set extension as the console application.</summary>
     private static UserGroupSqliteContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<UserGroupSqliteContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<UserGroupSqliteContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         return new UserGroupSqliteContext(options);

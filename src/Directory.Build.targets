@@ -1,13 +1,21 @@
 <Project>
+
+  <!-- WHY: Adapters use the kernel's private ABI, so their packed dependency must match exactly. Change only the
+       SDK's pack items; project reference restore locks keep their SDK-defined ranges. The target changes the
+       SDK-private item _ProjectReferencesWithVersions: MSBuild documents names from its standard imports that begin
+       with an underscore as private, so an SDK update can rename or drop the item and the exact pin then no longer
+       applies; the package consumer contract tests check the packed exact range.
+       https://learn.microsoft.com/visualstudio/msbuild/msbuild-properties -->
+
   <Target Name="PinNestedSetKernelPackage"
           AfterTargets="_GetProjectReferenceVersions"
           Condition="'$(IsPackable)' == 'true'">
-    <!-- WHY: Adapters use the kernel's private ABI, so their packed dependency must match exactly.
-         Change only the SDK's pack items; ProjectReference restore locks retain their SDK-defined ranges. -->
     <ItemGroup>
-      <_ProjectReferencesWithVersions Condition="'%(_ProjectReferencesWithVersions.Filename)' == 'Doka.EntityFrameworkCore.NestedSet'">
+      <_ProjectReferencesWithVersions
+        Condition="'%(_ProjectReferencesWithVersions.Filename)' == 'Doka.EntityFrameworkCore.NestedSet'">
         <ProjectVersion>[%(_ProjectReferencesWithVersions.ProjectVersion)]</ProjectVersion>
       </_ProjectReferencesWithVersions>
     </ItemGroup>
   </Target>
+
 </Project>

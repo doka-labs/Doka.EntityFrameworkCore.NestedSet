@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Owns provider services and an exact shared fixture context outside measured operations.</summary>
-/// <typeparam name="TContext">The actual fixture model used by the former allocation check.</typeparam>
+/// <typeparam name="TContext">The fixture model whose context the measured operations use.</typeparam>
 internal sealed class ManagedSaveContextOwner<TContext> : IDisposable
     where TContext : DbContext
 {
@@ -21,6 +21,19 @@ internal sealed class ManagedSaveContextOwner<TContext> : IDisposable
 
     /// <summary>Gets the independently configured model and tracker used by the workload.</summary>
     internal TContext Context { get; }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        try
+        {
+            Context.Dispose();
+        }
+        finally
+        {
+            _services.Dispose();
+        }
+    }
 
     /// <summary>Builds the real SQLite services without populating EF's process-global provider cache.</summary>
     /// <param name="create">Constructs the exact fixture context from its owned options.</param>
@@ -57,26 +70,15 @@ internal sealed class ManagedSaveContextOwner<TContext> : IDisposable
         {
             return new ManagedSaveContextOwner<TContext>(
                 services,
-                create(builder.UseInternalServiceProvider(services).Options));
+                create(
+                    builder.UseInternalServiceProvider(services)
+                        .Options));
         }
         catch
         {
             services.Dispose();
 
             throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        try
-        {
-            Context.Dispose();
-        }
-        finally
-        {
-            _services.Dispose();
         }
     }
 }

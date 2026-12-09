@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 
 /// <summary>Represents a laboratory instrument without a NestedSet interface or entity base class.</summary>
+[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class Instrument
 {
     /// <summary>Gets the application-assigned instrument identity.</summary>
@@ -15,23 +16,23 @@ public sealed class Instrument
     public int? PulseCount { get; set; }
 
     /// <summary>Gets the application-owned laboratory partition maintained by the bound facade.</summary>
-    public Guid ProjectId { get; private set; }
+    public Guid ProjectId { get; }
 
     /// <summary>Gets the stable tree identity inside the project partition.</summary>
-    public Guid TreeId { get; private set; }
+    public Guid TreeId { get; }
 
     /// <summary>Gets the direct parent instrument, or null for a station root.</summary>
-    public Guid? ParentInstrumentId { get; private set; }
+    public Guid? ParentInstrumentId { get; }
 
     /// <summary>Gets the inclusive left boundary maintained by NestedSet.</summary>
-    public long Start { get; private set; }
+    public long Start { get; }
 
     /// <summary>Gets the inclusive right boundary maintained by NestedSet.</summary>
-    public long End { get; private set; }
+    public long End { get; }
 
     /// <summary>Gets the maintained depth, with zero for a root.</summary>
-    public int Level { get; private set; }
+    public int Level { get; }
 
     /// <summary>Gets the maintained zero-based position within the direct sibling group.</summary>
-    public long SiblingPosition { get; private set; }
+    public long SiblingPosition { get; }
 }

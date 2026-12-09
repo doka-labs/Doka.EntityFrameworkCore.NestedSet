@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 
 /// <summary>Provides construct-only design-time configuration for the Doka MySQL/MariaDB migration set.</summary>
+[UsedImplicitly]
 public sealed class SignalLabContextFactory : IDesignTimeDbContextFactory<SignalLabContext>
 {
     /// <summary>Creates a Doka context with MariaDB by default, or MySQL when explicitly selected.</summary>

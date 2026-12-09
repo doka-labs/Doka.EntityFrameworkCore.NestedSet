@@ -200,10 +200,15 @@ public sealed class SignalReadBenchmarkTests
         // Act
         var error = await Record.ExceptionAsync(benchmark.VerifyAndCleanupAsync);
 
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
+        var contextError = Record.Exception(() => benchmark.Context);
+
         // Assert
         Assert.Null(error);
         Assert.Equal(24, benchmark.Result.Count);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Context);
+        Assert.IsType<InvalidOperationException>(contextError);
     }
 
     /// <summary>Failed final verification still disposes the globally prepared context.</summary>
@@ -224,9 +229,14 @@ public sealed class SignalReadBenchmarkTests
         // Act
         var error = await Record.ExceptionAsync(benchmark.VerifyAndCleanupAsync);
 
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
+        var contextError = Record.Exception(() => benchmark.Context);
+
         // Assert
         Assert.IsType<InvalidOperationException>(error);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Context);
+        Assert.IsType<InvalidOperationException>(contextError);
     }
 
     /// <summary>Invalid catalog populations fail before a context or fixture is acquired.</summary>
@@ -242,10 +252,11 @@ public sealed class SignalReadBenchmarkTests
 
         // Act
         var error = Record.Exception(benchmark.Initialize);
+        var contextError = Record.Exception(() => benchmark.Context);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(error);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Context);
+        Assert.IsType<InvalidOperationException>(contextError);
     }
 
     /// <summary>Detects any persisted write on this SQLite connection without retaining entity histories.</summary>

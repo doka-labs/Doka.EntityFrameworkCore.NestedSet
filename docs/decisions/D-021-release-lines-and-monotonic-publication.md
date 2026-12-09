@@ -1,15 +1,15 @@
 ---
 id: D-021
 status: implemented
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Exact framework release lines, current publication authority and monotonic Latest"
 supersedes: []
 superseded-by: []
 amends: [D-016]
-amended-by: [D-022]
+amended-by: [D-022, D-024]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -107,17 +107,25 @@ Ordinary feature CI remains nonpublishing and independent of line activation.
 
 ### Confirmation
 
-- Run `python3 -m unittest discover -s eng/tests -p 'test_*.py'` and require
-  positive and rejection cases for exact line selection, toolchains, immutable
-  identity, current grants, qualifier isolation, retries, Latest, scheduling,
-  complete producer inventories and dependency boundaries.
+- Run `eng/pre-tag-check.sh <version>` on the release line; expect an OK line
+  for every check and exit status 0 for a version the line may release, and a
+  FAIL line with exit status 1 for a used version or a head that is not the
+  protected line head. In pull-request CI the `policy` job (the shared release
+  policy check at the pinned doka-labs/workflows commit) must accept
+  `.github/release-policy.json` and the toolchain of the line. The
+  release-candidate `preflight` job must accept only a dispatch on the current
+  head of a line that may release the version, and the release-lines workflow
+  dispatches each workload on every active line besides `main`.
 - Preserve the existing parallel workflow and full six-package contracts;
   verify all jobs still use exact producer artifacts and unchanged bytes.
 - Run applicable package-inspector/build and syntax checks without changing
   the current framework or introducing a dependency. A linter's older queue
   schema must not disable other workflow diagnostics.
-- Run `bash eng/validate-adrs.sh` separately as a documentation check; it does
-  not become a blocking CI or RC gate.
+- Run `docker run --rm --network none --volume "${PWD}:/work:ro"
+  ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854
+  validate --profile doka docs/decisions` from the repository root as a
+  documentation check and expect `0 finding(s)`; pull-request CI runs the same
+  check in its `decision-records` job.
 - Before activating a new line, observe its real preparation PR, branch-native
   qualification, hosted protections and dispatch. Before claiming publication,
   require signed-tag, environment, OIDC and public readback evidence. Local
@@ -174,24 +182,26 @@ always-Latest assumptions without replacing its parallel qualification contract.
 - 2026-11-03: Clarified 10.1.0 as the recorded adoption version and linked the maintained runbook while preparing stable 10.2.0. The original decision, approval history, branch eligibility and inactive additional lines are unchanged.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Updated the release-line and decision record checks in Confirmation to `eng/pre-tag-check.sh`, the shared workflow jobs and the pinned `madr-check` image after D-024 removed `eng/tests` and `eng/validate-adrs.sh`; the decision is unchanged.
 
 ### Implementation References
 
-- [Exact line policy](../../eng/release/lines-policy.json)
-- [Line and toolchain validation](../../eng/release/lines.py)
-- [Existing qualification](../../eng/release/qualification.py)
-- [Existing publication](../../eng/release/publication.py)
+- Exact line policy (`eng/release/lines-policy.json`, removed under D-024)
+- Line and toolchain validation (`eng/release/lines.py`, removed under D-024)
+- Existing qualification (`eng/release/qualification.py`, removed under D-024)
+- Existing publication (`eng/release/publication.py`, removed under D-024)
 - [Parallel release workflow](../../.github/workflows/release-candidate.yml)
-- [Branch-native maintenance](../../.github/workflows/release-line-maintenance.yml)
-- [Maintenance and dependency helpers](../../eng/release/maintenance.py)
+- Branch-native maintenance (`.github/workflows/release-line-maintenance.yml`, removed under D-024)
+- Maintenance and dependency helpers (`eng/release/maintenance.py`, removed under D-024)
 - [Existing CI](../../.github/workflows/ci.yml)
 - [Dependency Review](../../.github/workflows/dependency-review.yml)
-- [Policy and toolchain regressions](../../eng/tests/test_release_lines.py)
-- [Current publication and recovery regressions](../../eng/tests/test_release_line_publication.py)
-- [Branch-native qualification regressions](../../eng/tests/test_release_line_qualification.py)
-- [Monotonic Latest regressions](../../eng/tests/test_release_latest.py)
-- [Maintenance and audit regressions](../../eng/tests/test_release_maintenance.py)
-- [Dependency-target regressions](../../eng/tests/test_release_dependencies.py)
+- Policy and toolchain regressions (`eng/tests/test_release_lines.py`, removed under D-024)
+- Current publication and recovery regressions (`eng/tests/test_release_line_publication.py`, removed under D-024)
+- Branch-native qualification regressions (`eng/tests/test_release_line_qualification.py`, removed under D-024)
+- Monotonic Latest regressions (`eng/tests/test_release_latest.py`, removed under D-024)
+- Maintenance and audit regressions (`eng/tests/test_release_maintenance.py`, removed under D-024)
+- Dependency-target regressions (`eng/tests/test_release_dependencies.py`, removed under D-024)
 - [Release lines runbook](../operations/release-lines.md)
 
 ### Sources

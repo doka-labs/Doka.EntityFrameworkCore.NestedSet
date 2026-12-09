@@ -1,91 +1,65 @@
-# Project roadmap
+# Roadmap
 
-This roadmap describes direction from September 2026 through September 2027.
-It is not a delivery-date promise. Released packages, release notes, and the
-[support matrix](docs/support-and-qualification.md) define supported behavior.
+This roadmap describes intent, not a commitment. Items can change or be dropped; commitments are made only in [Support and qualification](docs/support-and-qualification.md).
+
+Last reviewed on 2026-12-08. The direction and the non-goals cover at least the twelve months after that date.
 
 ## Direction
 
-### Maintain the stable 10.x contract
+### Maintain the 10.x line
 
-- Preserve the published `10.0.0-rc.1` and its immutable release evidence.
-  Stable `10.0.0` incorporates the subsequent correctness,
-  memory-ownership, index, and capacity regressions.
-- Keep the stable six-package `10.3.0` API in the shipped baselines and review
-  every subsequent public API change for compatibility. Retain the historical
-  `10.0.0` contract in its release tag and SDK compatibility baseline. Each
-  release retains
-  its own qualified source, artifacts, and public readback.
-- Keep the EF-independent core limited to contracts useful without persistence.
-- Keep query composition generic and retain the explicitly approved historical
-  `10.1.0` provider-package/registration break in [D-020](docs/decisions/D-020-provider-owned-runtime-packages.md).
-  One shared EF engine serves the MySql, Postgres, Sqlite and SqlServer adapters.
-  SignalLab reporting, supervisor selection and finite chains remain consumer examples;
-  their business rules do not become structural library APIs.
-- Recheck hosted CI and security settings, then retain the stable candidate,
-  signed tag, NuGet trusted publishing, provenance, and public readback evidence.
-- Qualify ordinary migrations on every supported provider and optional
-  SafeMigrations integration independently.
-- Keep examples and operations documentation aligned with file systems, instrument networks,
-  organization/user groups, roles, and privileges.
+Keep Scope and TreeId isolation, atomic mutations, concurrent writers,
+rollback, ordering, validation and rebuild as the primary contract of all six
+packages, and fix defects of correctness, data integrity, security and
+resource use through the existing public contracts. Query composition stays
+generic; the business rules of the samples, such as reports, supervisor
+selection and chains, stay application code. Horizon: every 10.x version.
 
-### Preserve correctness at scale
+### Follow the supported dependencies and databases
 
-- Treat scope isolation, atomic mutations, concurrent writers, rollback,
-  commit ambiguity, ordering, validation, and rebuild as the primary contract.
-- Optimize query shape, write amplification, allocations, and memory only from
-  measured application or controlled local evidence.
-- Keep timing benchmarks outside CI and release authority; runner CPU and load
-  are not deterministic.
-- Extend stable structural command/row and provider-plan tests when a regression
-  demonstrates the need.
+Qualify new patches of EF Core 10, of `Doka.EntityFrameworkCore.MySql`, of the
+Npgsql provider and of the SQL Server and SQLite providers, and new patches of
+each supported database line, before a range or an image pin moves. Keep the
+optional SafeMigrations integration tested against its released packages. A
+new database line enters through a recorded decision with the full test
+matrix. Horizon: every 10.x version.
 
-### Maintain supported platforms
+### Measure before optimizing
 
-- Keep .NET 10, EF Core 10, Doka MySQL/MariaDB, Npgsql PostgreSQL, Microsoft
-  SQLite, and Microsoft SQL Server under dependency and vulnerability review.
-- Requalify exact engine/provider updates through runtime, concurrency,
-  migration, catalog, and package evidence.
-- Keep SafeMigrations optional and update its adapter matrix only after this
-  repository verifies the released packages.
-- Treat a future .NET/EF major as an explicit compatibility decision, not a
-  routine package update.
+Change query shapes, write amplification, allocations or memory only on the
+basis of a measured application workload or a BenchmarkDotNet comparison, and
+extend the command, row and plan assertions of the tests when a regression
+shows the need. Horizon: every 10.x version.
 
-### Maintain supply-chain evidence
+### Move to the next platform major
 
-- Keep actions, SDK, images, and dependencies pinned and reviewable.
-- Preserve exact packages, symbols, SBOMs, signed provenance, signed tags,
-  short-lived publishing credentials, immutable releases, and public readback.
-- Keep repository settings and OpenSSF claims honest about external and
-  organizational evidence.
-- Maintain [Passing evidence](docs/openssf-best-practices.md) for project 15143,
-  including actual analysis results, report history, and maintainer attestations.
+Release the six packages for .NET 11 and EF Core 11 as a new major version on
+`main`, with its own complete test matrix, while 10.x continues as a
+maintenance line. Horizon: 11.0.
 
 ## Explicit non-goals
 
-Through September 2027 the project does not intend to:
-
-- support Pomelo;
-- require SafeMigrations for ordinary runtime or migration support;
-- add another ORM adapter without a concrete maintained consumer and full
-  support decision;
-- implement authentication, group membership, role assignment, privilege
-  conflict rules, or application authorization in the shipping library;
-- represent graphs with multiple parents or cycles;
-- promise a universal maximum tree size, latency, or throughput;
-- make GitHub benchmark timing a release gate;
-- claim NativeAOT or trimming support without package/runtime evidence; or
-- add configuration switches for hypothetical future use.
+- Support for Pomelo: MySQL and MariaDB are supported through the Doka
+  provider only, which the adapter is built and tested against.
+- SafeMigrations as a requirement: ordinary EF migrations stay the complete
+  baseline for every provider.
+- Authentication, group membership, roles, privileges or other authorization
+  in the shipped packages: they are application rules and differ per
+  application.
+- Graphs with several parents or cycles: the nested-set model represents
+  trees only.
+- A universal maximum tree size, latency or throughput: these depend on the
+  data shape, the database and the hardware of the application.
+- Benchmarks as a release gate: timing depends on the machine and would fail
+  builds for reasons outside the code.
+- Trimming or NativeAOT support without package and runtime evidence: the
+  runtime model dispatch and composed EF queries are not qualified for it.
+- Another ORM adapter without a maintained consumer and a recorded decision.
 
 ## Review triggers
 
-The lead maintainer reviews this roadmap at least quarterly and when:
-
-- a public release completes;
-- a supported platform publishes a new major or LTS line;
-- a vulnerability or data-integrity issue changes priorities;
-- production evidence requires a new scalability contract; or
-- an accepted MADR changes package, provider, or release direction.
-
-Completed behavior belongs in [CHANGELOG.md](CHANGELOG.md). A roadmap change
-links the consumer evidence, issue, or decision that caused it.
+- A new major version of .NET or EF Core, or a new line of a supported
+  database.
+- A vulnerability or data-integrity defect that changes the priorities.
+- Production evidence that requires a new scalability contract.
+- A decision record that changes an item or a non-goal above.

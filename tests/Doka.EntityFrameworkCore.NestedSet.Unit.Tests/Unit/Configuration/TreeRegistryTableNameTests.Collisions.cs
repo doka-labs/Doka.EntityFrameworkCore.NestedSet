@@ -19,6 +19,9 @@ public sealed partial class TreeRegistryTableNameTests
         });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -40,6 +43,9 @@ public sealed partial class TreeRegistryTableNameTests
         });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -55,6 +61,9 @@ public sealed partial class TreeRegistryTableNameTests
         using var context = Create(modelBuilder => Map<FirstNode>(modelBuilder, "Firsts", "Firsts"));
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -107,6 +116,9 @@ public sealed partial class TreeRegistryTableNameTests
         });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -114,16 +126,13 @@ public sealed partial class TreeRegistryTableNameTests
         Assert.Contains("collides", failure.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>Compares schema names like table names, so case-only schema differences follow the provider.</summary>
+    /// <summary>A provider that treats case-only schema differences as one schema rejects the collision.</summary>
     /// <param name="provider">The provider under test.</param>
-    /// <param name="collides">Whether that provider can treat both schemas as one.</param>
     [Theory]
-    [InlineData("SqlServer", true)]
-    [InlineData("MySql", true)]
-    [InlineData("Postgres", false)]
-    public void FinalizeModel_SchemaCaseVariant_FollowsTheProvider(
-        string provider,
-        bool collides
+    [InlineData("SqlServer")]
+    [InlineData("MySql")]
+    public void FinalizeModel_SchemaCaseVariantOnCaseInsensitiveProvider_RejectsTheCollision(
+        string provider
     )
     {
         // Arrange
@@ -136,21 +145,44 @@ public sealed partial class TreeRegistryTableNameTests
             });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.GetService<IDesignTimeModel>()
             .Model);
 
         // Assert
-        if (collides)
-        {
-            Assert.Contains(
-                "collides",
-                Assert.IsType<InvalidOperationException>(error)
-                    .Message);
-        }
-        else
-        {
-            Assert.Null(error);
-        }
+        Assert.Contains(
+            "collides",
+            Assert.IsType<InvalidOperationException>(error)
+                .Message);
+    }
+
+    /// <summary>A provider with case-sensitive schema names keeps both case-only schema variants apart.</summary>
+    [Fact]
+    public void FinalizeModel_SchemaCaseVariantOnPostgres_KeepsBothRegistries()
+    {
+        // Arrange
+        using var context = CreateFor(
+            "Postgres",
+            modelBuilder =>
+            {
+                Map<FirstNode>(modelBuilder, "Firsts", "Trees", "Tenant");
+                Map<SecondNode>(modelBuilder, "Seconds", "Trees", "tenant");
+            });
+
+        // Act
+        var model = context.GetService<IDesignTimeModel>()
+            .Model;
+
+        // Assert
+        Assert.Equal(
+            ["Tenant", "tenant"],
+            model
+                .GetEntityTypes()
+                .Where(entity => entity.GetTableName() == "Trees")
+                .Select(entity => entity.GetSchema())
+                .Order(StringComparer.Ordinal));
     }
 
     /// <summary>Keeps names apart that SQLite itself keeps apart, because it folds only ASCII letters.</summary>
@@ -205,6 +237,9 @@ public sealed partial class TreeRegistryTableNameTests
         });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert

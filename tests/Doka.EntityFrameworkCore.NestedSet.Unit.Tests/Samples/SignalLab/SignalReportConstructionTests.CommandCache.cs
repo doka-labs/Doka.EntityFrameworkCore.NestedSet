@@ -23,16 +23,13 @@ public sealed partial class SignalReportConstructionTests
         List<string> compilations = [];
         var probe = new SignalReportProbe();
         var options = new DbContextOptionsBuilder<SignalLabContext>()
-            .UseSqlite(
-                connection,
-                provider => provider.UseNestedSets())
+            .UseSqlite(connection, provider => provider.UseNestedSets())
             .AddInterceptors(probe)
             .LogTo(compilations.Add, [CoreEventId.QueryCompilationStarting]);
 
         await using var provider = CreateCommandCacheProvider(options.Options, generated);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var data = await SignalReportDataset.CreateAsync(context, 5, false, Guid.NewGuid(), CancellationToken.None);
@@ -145,8 +142,7 @@ public sealed partial class SignalReportConstructionTests
 
         await using var provider = CreateCommandCacheProvider(options.Options, generated);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         Guid[][] selections =
@@ -159,17 +155,26 @@ public sealed partial class SignalReportConstructionTests
 
         var selected = selections[0];
         var scalar = selected[0];
-        Func<IQueryable<Guid>> query = collection
-            ? () => context
+
+        // WHY: The test reassigns the captured selection between translations, so each query reads it as a
+        // closure parameter of the one warmed command template instead of a constant.
+        Func<SignalLabContext, IQueryable<Guid>> query = collection
+            ? source => source
                 .Nodes
+
+                // WHY: The test reassigns the captured selection; each cached command reads the live value.
+                // ReSharper disable once AccessToModifiedClosure
                 .Where(node => Enumerable.Contains(selected, node.Id))
                 .Select(node => node.Id)
-            : () => context
+            : source => source
                 .Nodes
+
+                // WHY: The test reassigns the captured scalar so each cached command must read the live closure value.
+                // ReSharper disable once AccessToModifiedClosure
                 .Where(node => node.Id == scalar)
                 .Select(node => node.Id);
 
-        _ = query()
+        _ = query(context)
             .ToQueryString();
 
         generated.Reset();
@@ -185,7 +190,7 @@ public sealed partial class SignalReportConstructionTests
             selected = selection;
             scalar = selection.FirstOrDefault();
             statements.Add(
-                query()
+                query(context)
                     .ToQueryString());
         }
 
@@ -203,6 +208,45 @@ public sealed partial class SignalReportConstructionTests
         Assert.Equal(0, boundary.Commands.Created);
     }
 
+    /// <summary>
+    /// The command-cache graph reports materialized sample entities to the registered probe, so its zero-entity
+    /// checks can fail.
+    /// </summary>
+    [Fact]
+    public async Task CreateCommandCacheProvider_MaterializedSignalChannels_ReachTheContextProbe()
+    {
+        // Arrange
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync(CancellationToken.None);
+        await CreateSqliteReportSchemaAsync(connection, cancellationToken: TestContext.Current.CancellationToken);
+        var probe = new SignalReportProbe();
+        var options = new DbContextOptionsBuilder<SignalLabContext>()
+            .UseSqlite(connection, provider => provider.UseNestedSets())
+            .AddInterceptors(probe);
+
+        await using var provider = CreateCommandCacheProvider(options.Options, new SqlGeneratorCounter());
+        await using var context = new SignalLabContext(
+            options.UseInternalServiceProvider(provider)
+                .Options);
+
+        TestMaterializationObserver.Instance.Register(context, probe.Materialized);
+        var data = await SignalReportDataset.CreateAsync(context, 5, false, Guid.NewGuid(), CancellationToken.None);
+        context.ChangeTracker.Clear();
+        probe.Reset();
+
+        // Act
+        var channels = await context
+            .SignalChannels
+            .AsNoTracking()
+            .Where(channel => channel.TenantId == data.TenantId)
+            .ToArrayAsync(CancellationToken.None);
+
+        // Assert
+        Assert.NotEmpty(channels);
+        Assert.Equal(channels.Length, probe.Entities);
+        Assert.Single(probe.Readers);
+    }
+
     /// <summary>Wraps the installed public generator factory while preserving all actual provider services.</summary>
     private static ServiceProvider CreateCommandCacheProvider(
         DbContextOptions options,
@@ -216,8 +260,9 @@ public sealed partial class SignalReportConstructionTests
         }
 
         // WHY: The caller owns this internal provider. EF rejects option-level singleton interceptors
-        // with UseInternalServiceProvider, so register the shared observer in its actual service graph.
-        services.AddSingleton<IInterceptor>(TestMaterializationObserver.Instance);
+        // with UseInternalServiceProvider and applies materialization interceptors only from singleton
+        // interceptor services, so register the shared observer under that service type.
+        services.AddSingleton<ISingletonInterceptor>(TestMaterializationObserver.Instance);
         var original = Assert.Single(
             services,
             descriptor => descriptor.ServiceType == typeof(IQuerySqlGeneratorFactory));
@@ -265,11 +310,10 @@ public sealed partial class SignalReportConstructionTests
     }
 
     /// <summary>Observes the real provider's generator creation without substituting its SQL implementation.</summary>
-    private sealed class ObservedSqlGeneratorFactory
-        : IQuerySqlGeneratorFactory
+    private sealed class ObservedSqlGeneratorFactory : IQuerySqlGeneratorFactory
     {
-        private readonly IQuerySqlGeneratorFactory _original;
         private readonly SqlGeneratorCounter _counter;
+        private readonly IQuerySqlGeneratorFactory _original;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public ObservedSqlGeneratorFactory(

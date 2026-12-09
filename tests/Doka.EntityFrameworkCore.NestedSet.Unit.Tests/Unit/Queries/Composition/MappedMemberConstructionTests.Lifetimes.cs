@@ -23,8 +23,7 @@ public sealed partial class MappedMemberConstructionTests
 
         using var provider = services.BuildServiceProvider();
         using var context = new ModelContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var builder = new ModelBuilder(
@@ -80,5 +79,4 @@ public sealed partial class MappedMemberConstructionTests
             GC.Collect();
         }
     }
-
 }

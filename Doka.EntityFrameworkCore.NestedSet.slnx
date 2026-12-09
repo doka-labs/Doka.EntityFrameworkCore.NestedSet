@@ -7,6 +7,7 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="Doka.EntityFrameworkCore.NestedSet.sln.DotSettings" />
+    <File Path="dotnet-tools.json" />
     <File Path="global.json" />
     <File Path="NuGet.config" />
   </Folder>
@@ -17,9 +18,9 @@
   </Folder>
 
   <Folder Name="/config/tests/">
-    <File Path="eng/coverage.runsettings" />
     <File Path="tests/.editorconfig" />
     <File Path="tests/Directory.Build.props" />
+    <File Path="tests/Shared/testconfig.json" />
     <File Path="tests/Shared/xunit.runner.json" />
   </Folder>
 
@@ -32,57 +33,68 @@
   </Folder>
 
   <Folder Name="/config/docker/">
-    <File Path="docker/.dockerignore" />
     <File Path="docker/compose.yml" />
-    <File Path="docker/database-images.Dockerfile" />
   </Folder>
 
   <Folder Name="/config/eng/">
-    <File Path="eng/consumers/Directory.Build.props" />
-    <File Path="eng/consumers/Directory.Build.targets" />
-    <File Path="eng/consumers/Directory.Packages.props" />
-    <File Path="eng/release/lines-policy.json" />
-    <File Path="eng/tools/Directory.Build.props" />
+    <File Path="eng/Directory.Build.props" />
+    <File Path="eng/package-consumer/Directory.Build.props" />
+    <File Path="eng/pre-tag-check.sh" />
+    <File Path="eng/testing/test-provider.sh" />
+    <File Path="eng/testing/test.sh" />
   </Folder>
 
   <Folder Name="/config/github/">
+    <File Path=".github/actionlint.yaml" />
     <File Path=".github/allowed_signers" />
+    <File Path=".github/change-scope.json" />
+    <File Path=".github/coverage-policy.json" />
     <File Path=".github/dependabot-template.yml" />
     <File Path=".github/dependabot.yml" />
+    <File Path=".github/quality-dashboard.json" />
+    <File Path=".github/release-policy.json" />
+  </Folder>
+
+  <Folder Name="/config/github/actions/">
+    <File Path=".github/actions/run-tests/action.yml" />
   </Folder>
 
   <Folder Name="/config/github/workflows/">
+    <File Path=".github/workflows/api-reference.yml" />
     <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/dependency-audit.yml" />
     <File Path=".github/workflows/dependency-review.yml" />
-    <File Path=".github/workflows/quality-gates.yml" />
+    <File Path=".github/workflows/maintenance.yml" />
+    <File Path=".github/workflows/pack.yml" />
+    <File Path=".github/workflows/pull-request.yml" />
     <File Path=".github/workflows/release-candidate.yml" />
-    <File Path=".github/workflows/release-line-maintenance.yml" />
+    <File Path=".github/workflows/release-lines.yml" />
     <File Path=".github/workflows/scorecard.yml" />
+    <File Path=".github/workflows/tests-mysql.yml" />
+    <File Path=".github/workflows/tests-postgres.yml" />
+    <File Path=".github/workflows/tests-sqlite.yml" />
+    <File Path=".github/workflows/tests-sqlserver.yml" />
+    <File Path=".github/workflows/tests-unit.yml" />
   </Folder>
 
-  <Folder Name="/src/" />
-
-  <Folder Name="/src/Core/">
-    <Project Path="src/Doka.NestedSet/Doka.NestedSet.csproj" />
-  </Folder>
-
-  <Folder Name="/src/EntityFrameworkCore/">
+  <Folder Name="/src/">
+    <Project Path="src/Doka.EntityFrameworkCore.NestedSet/Doka.EntityFrameworkCore.NestedSet.csproj" />
     <Project Path="src/Doka.EntityFrameworkCore.NestedSet.MySql/Doka.EntityFrameworkCore.NestedSet.MySql.csproj" />
     <Project Path="src/Doka.EntityFrameworkCore.NestedSet.Postgres/Doka.EntityFrameworkCore.NestedSet.Postgres.csproj" />
     <Project Path="src/Doka.EntityFrameworkCore.NestedSet.Sqlite/Doka.EntityFrameworkCore.NestedSet.Sqlite.csproj" />
     <Project Path="src/Doka.EntityFrameworkCore.NestedSet.SqlServer/Doka.EntityFrameworkCore.NestedSet.SqlServer.csproj" />
-    <Project Path="src/Doka.EntityFrameworkCore.NestedSet/Doka.EntityFrameworkCore.NestedSet.csproj" />
+    <Project Path="src/Doka.NestedSet/Doka.NestedSet.csproj" />
   </Folder>
 
   <Folder Name="/tests/">
     <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests.csproj" />
     <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.PackageConsumer.Tests/Doka.EntityFrameworkCore.NestedSet.PackageConsumer.Tests.csproj" />
     <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests/Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.SafeMigrations.Tests/Doka.EntityFrameworkCore.NestedSet.SafeMigrations.Tests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests.csproj" />
-    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Samples.Tests/Doka.EntityFrameworkCore.NestedSet.Samples.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Specification/Doka.EntityFrameworkCore.NestedSet.Specification.csproj" />
     <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests.csproj" />
     <Project Path="tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests.csproj" />
     <Project Path="tests/Doka.NestedSet.Tests/Doka.NestedSet.Tests.csproj" />
   </Folder>
@@ -97,10 +109,14 @@
     <Project Path="benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks.csproj" />
   </Folder>
 
-  <Folder Name="/eng/" />
-
-  <Folder Name="/eng/PackageInspection/">
-    <Project Path="eng/tools/Doka.NestedSet.PackageInspection/Doka.NestedSet.PackageInspection.csproj" />
+  <Folder Name="/eng/package-consumer/">
+    <Project Path="eng/package-consumer/Core/Doka.NestedSet.PackageConsumer.csproj" />
+    <Project Path="eng/package-consumer/EntityFrameworkCore/Doka.EntityFrameworkCore.NestedSet.PackageConsumer.csproj" />
+    <Project Path="eng/package-consumer/FileSystem/Doka.EntityFrameworkCore.NestedSet.FileSystem.PackageConsumer.csproj" />
+    <Project Path="eng/package-consumer/MySql/Doka.EntityFrameworkCore.NestedSet.MySql.PackageConsumer.csproj" />
+    <Project Path="eng/package-consumer/Postgres/Doka.EntityFrameworkCore.NestedSet.Postgres.PackageConsumer.csproj" />
+    <Project Path="eng/package-consumer/SqlServer/Doka.EntityFrameworkCore.NestedSet.SqlServer.PackageConsumer.csproj" />
+    <Project Path="eng/package-consumer/Sqlite/Doka.EntityFrameworkCore.NestedSet.Sqlite.PackageConsumer.csproj" />
   </Folder>
 
 </Solution>

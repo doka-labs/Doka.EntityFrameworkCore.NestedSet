@@ -10,8 +10,9 @@ public sealed class BulkPlanWidthTests
     public async Task PrepareGeometry_MillionChildPlan_IsStackSafe()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         await using var context = new TreeContext(options);

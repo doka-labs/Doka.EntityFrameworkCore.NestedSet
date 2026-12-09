@@ -91,7 +91,7 @@ public sealed partial class CompositionAncestorIndexTests
                 .HasQueryFilter(
                     "Hierarchy",
                     value => Set<CompositionNode>()
-                        .Any(node => node.Id == value.NodeId));
+                        .Any(hierarchyNode => hierarchyNode.Id == value.NodeId));
 
             modelBuilder
                 .Entity<DerivedHierarchyFilteredFact>()

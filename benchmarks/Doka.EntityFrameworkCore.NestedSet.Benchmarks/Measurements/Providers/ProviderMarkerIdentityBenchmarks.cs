@@ -3,14 +3,27 @@ using Doka.EntityFrameworkCore.NestedSet.Providers;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Observes the actual Doka source-binding and ordered-join marker identities.</summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class ProviderMarkerIdentityBenchmarks : IDisposable
 {
-    private ProviderMeasurementContext _owner = null!;
     private NestedSetProviderCapabilities _adapter = null!;
+    private ProviderMeasurementContext _owner = null!;
 
     /// <summary>Gets or sets the configured engine using Doka's real adapter.</summary>
     [Params("MySql", "MariaDb")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public string Engine { get; set; } = "MySql";
+
+    /// <summary>Releases owned setup state independently of semantic cleanup validation.</summary>
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Initializes the exact selected adapter outside measured property reads.</summary>
     [GlobalSetup]
@@ -36,8 +49,10 @@ public class ProviderMarkerIdentityBenchmarks : IDisposable
     {
         var source = CompletedSource();
         var join = OrderedJoin();
-        if (source is null || join is null
-            || !ReferenceEquals(source, CompletedSource()) || !ReferenceEquals(join, OrderedJoin()))
+        if (source is null
+            || join is null
+            || !ReferenceEquals(source, CompletedSource())
+            || !ReferenceEquals(join, OrderedJoin()))
         {
             throw new InvalidOperationException("A provider marker identity changed.");
         }
@@ -57,13 +72,6 @@ public class ProviderMarkerIdentityBenchmarks : IDisposable
         }
     }
 
-    /// <summary>Releases owned setup state independently of semantic cleanup validation.</summary>
-    public void Dispose()
-    {
-        Dispose(disposing: true);
-        GC.SuppressFinalize(this);
-    }
-
     /// <summary>Releases managed setup resources when disposal was explicitly requested.</summary>
     /// <param name="disposing">Whether managed state can be released.</param>
     protected virtual void Dispose(
@@ -72,6 +80,8 @@ public class ProviderMarkerIdentityBenchmarks : IDisposable
     {
         if (disposing)
         {
+            // WHY: Dispose also runs after a failed or skipped GlobalSetup, before this field is assigned.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             _owner?.Dispose();
         }
     }

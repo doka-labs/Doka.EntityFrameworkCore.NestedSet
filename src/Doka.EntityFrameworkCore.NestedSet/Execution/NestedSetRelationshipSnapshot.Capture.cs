@@ -147,6 +147,7 @@ internal sealed partial class NestedSetRelationshipSnapshot
         object?[] values
     )
     {
+        // WHY: Scan the FK value array directly; a query would add a delegate and an enumerator per lookup.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var value in values)
         {

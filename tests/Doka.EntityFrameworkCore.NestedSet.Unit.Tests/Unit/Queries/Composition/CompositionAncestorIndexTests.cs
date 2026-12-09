@@ -30,10 +30,9 @@ public sealed partial class CompositionAncestorIndexTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<IndexCompositionContext>(
-                ModelCompatibilityDatabase.Options<IndexCompositionContext>(
-                    engine,
-                    "Server=127.0.0.1;Database=composition_index;User ID=unused;Pooling=false"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<IndexCompositionContext>(
+                engine,
+                "Server=127.0.0.1;Database=composition_index;User ID=unused;Pooling=false")).AddInterceptors(boundary);
 
         var services = new ServiceCollection();
 
@@ -44,8 +43,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = services.BuildServiceProvider();
         await using var context = new IndexCompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -108,9 +106,7 @@ public sealed partial class CompositionAncestorIndexTests
         // Assert
         Assert.Contains("SELECT", sql, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(hasBinding, sql.Contains("WITH RECURSIVE", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(
-            hasBinding && includeSelf,
-            sql.Contains("STRAIGHT_JOIN", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(hasBinding && includeSelf, sql.Contains("STRAIGHT_JOIN", StringComparison.OrdinalIgnoreCase));
 
         Assert.Contains("HasChildren", sql, StringComparison.Ordinal);
 
@@ -163,10 +159,9 @@ public sealed partial class CompositionAncestorIndexTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<IndexCompositionContext>(
-                ModelCompatibilityDatabase.Options<IndexCompositionContext>(
-                    engine,
-                    "Server=127.0.0.1;Database=composition_index;User ID=unused;Pooling=false"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<IndexCompositionContext>(
+                engine,
+                "Server=127.0.0.1;Database=composition_index;User ID=unused;Pooling=false")).AddInterceptors(boundary);
 
         var services = new ServiceCollection();
 
@@ -177,8 +172,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = services.BuildServiceProvider();
         await using var context = new IndexCompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -186,6 +180,9 @@ public sealed partial class CompositionAncestorIndexTests
             .ForScope(Guid.Parse("820bc0eb-7a3c-4dd9-9cbb-87d758889237"));
 
         Expression<Func<CompositionNode, bool>> selected = queryBearing
+
+            // WHY: The query expression is translated in this test before the captured context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
             ? node => context
                 .Set<CompositionNode>()
                 .Any(other => other.Id == node.Id && SelectedNode(other.Id))
@@ -223,8 +220,7 @@ public sealed partial class CompositionAncestorIndexTests
     /// <summary>Marks application code that must never execute during deferred construction.</summary>
     private static bool SelectedNode(
         int key
-    )
-        => throw new InvalidOperationException($"Selection for node {key} must remain deferred.");
+    ) => throw new InvalidOperationException($"Selection for node {key} must remain deferred.");
 
     /// <summary>Counts the caller's exact marker rather than matching unrelated query operators.</summary>
     private sealed class SelectionCounter : ExpressionVisitor

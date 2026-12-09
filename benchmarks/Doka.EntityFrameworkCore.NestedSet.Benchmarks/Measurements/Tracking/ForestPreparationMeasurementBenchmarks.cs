@@ -2,16 +2,27 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Observes public forest preparation and its complete pre-I/O rejection recovery as one operation.</summary>
 /// <remarks>
-/// BenchmarkDotNet measures the public operation including deliberate failure recovery. This is not the former
-/// thread-local pre-connection counter and its byte totals must not be compared as the same observation boundary.
+/// BenchmarkDotNet measures the public operation including deliberate failure recovery. Its byte totals cover
+/// that whole operation and are not comparable with counters that stop before a connection is opened.
 /// </remarks>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class ForestPreparationMeasurementBenchmarks : IDisposable
 {
     private ForestContext _context = null!;
-    private NestedSetBranch<TrackingHierarchy.Node> _root = null!;
-    private NestedSetTreeImport<TrackingHierarchy.Node, Guid>[] _imports = null!;
     private ScopedNestedSet<TrackingHierarchy.Node, int> _hierarchy = null!;
+    private NestedSetTreeImport<TrackingHierarchy.Node, Guid>[] _imports = null!;
     private bool _rejected;
+    private NestedSetBranch<TrackingHierarchy.Node> _root = null!;
+
+    /// <summary>Gets or sets the original detached single-tree preparation population.</summary>
+    [Params(20_000)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter; it rejects other accessor forms.
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global
+    // ReSharper disable once MemberCanBePrivate.Global
+    public int Nodes { get; set; } = 20_000;
 
     /// <summary>Releases owned fixture resources independently of semantic verification.</summary>
     public void Dispose()
@@ -39,22 +50,26 @@ public class ForestPreparationMeasurementBenchmarks : IDisposable
 
         var context = _context;
         _context = null!;
+
+        // WHY: Dispose also runs after a failed or skipped GlobalSetup, before its field is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         context?.Dispose();
     }
-
-    /// <summary>Gets or sets the original detached single-tree preparation population.</summary>
-    [Params(20_000)]
-    public int Nodes { get; set; } = 20_000;
 
     /// <summary>Creates fresh inputs and services outside every measured public preparation attempt.</summary>
     [IterationSetup]
     public void PrepareIteration()
     {
         _context = new ForestContext();
-        _hierarchy = _context.NestedSet<TrackingHierarchy.Node>().ForScope(1);
-        var children = Enumerable.Range(2, Nodes - 1)
+        _hierarchy = _context
+            .NestedSet<TrackingHierarchy.Node>()
+            .ForScope(1);
+
+        var children = Enumerable
+            .Range(2, Nodes - 1)
             .Select(id => new NestedSetBranch<TrackingHierarchy.Node>(new TrackingHierarchy.Node { NodeId = id }))
             .ToArray();
+
         _root = new NestedSetBranch<TrackingHierarchy.Node>(new TrackingHierarchy.Node { NodeId = 1 }, children);
         _imports = [new NestedSetTreeImport<TrackingHierarchy.Node, Guid>(Guid.Empty, _root)];
         _rejected = false;
@@ -82,8 +97,12 @@ public class ForestPreparationMeasurementBenchmarks : IDisposable
     /// <summary>Requires the complete detached-input, tracker and transaction restoration contract.</summary>
     public void VerifyWorkload()
     {
-        if (!_rejected || !_context.Boundary.Reached
-            || _context.ChangeTracker.Entries().Any()
+        if (!_rejected
+            || !_context.Boundary.Reached
+            || _context
+                .ChangeTracker
+                .Entries()
+                .Any()
             || _context.Database.CurrentTransaction is not null
             || _root.Children.Any(child => child.Entity.Start != 0 || child.Entity.End != 0))
         {

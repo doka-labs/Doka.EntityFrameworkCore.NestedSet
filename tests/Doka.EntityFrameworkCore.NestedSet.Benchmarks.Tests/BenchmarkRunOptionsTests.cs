@@ -1,6 +1,5 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests;
 
-
 /// <summary>Verifies explicit datasets, child-process settings and invalid command-line input.</summary>
 [Collection(BenchmarkEnvironmentOwnership.Name)]
 public sealed class BenchmarkRunOptionsTests

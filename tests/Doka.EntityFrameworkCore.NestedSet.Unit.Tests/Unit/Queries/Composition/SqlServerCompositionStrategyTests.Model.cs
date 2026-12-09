@@ -29,8 +29,7 @@ public sealed partial class SqlServerCompositionStrategyTests
     };
 
     /// <summary>Combines an operator-free converted key with database-native case-insensitive tree identity.</summary>
-    private sealed class CoordinateBoundsContext
-        : DbContext
+    private sealed class CoordinateBoundsContext : DbContext
     {
         private readonly bool _scoped;
 
@@ -117,23 +116,23 @@ public sealed partial class SqlServerCompositionStrategyTests
     /// <summary>Represents only the structural roles needed by adversarial key and path controls.</summary>
     private sealed class CoordinateBoundsNode
     {
-        /// <summary>Gets or sets the independently converted node key.</summary>
-        public BoundsKey Id { get; set; }
+        /// <summary>Gets or initializes the independently converted node key.</summary>
+        public BoundsKey Id { get; init; }
 
-        /// <summary>Gets or sets the application partition.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the application partition.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the database-collated tree identity.</summary>
-        public string TreeId { get; set; } = "a";
+        /// <summary>Gets or initializes the database-collated tree identity.</summary>
+        public string TreeId { get; init; } = "a";
 
         /// <summary>Gets or sets the optional directly enclosing key.</summary>
         public BoundsKey? ParentId { get; set; }
 
-        /// <summary>Gets or sets the opening bound.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the opening bound.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the closing bound.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the closing bound.</summary>
+        public long Right { get; init; }
 
         /// <summary>Gets or sets the structural depth.</summary>
         public int Depth { get; set; }

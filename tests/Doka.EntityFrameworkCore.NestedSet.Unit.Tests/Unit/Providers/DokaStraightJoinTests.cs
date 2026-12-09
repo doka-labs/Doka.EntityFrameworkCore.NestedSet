@@ -58,26 +58,20 @@ public sealed partial class DokaStraightJoinTests
 
         var firstOffset = 2;
         var secondOffset = 7;
+
+        // WHY: The test reassigns the captured offsets so each bound key must read the live closure value.
+        // ReSharper disable once AccessToModifiedClosure
         Expression<Func<int, int>> firstKey = value => value + firstOffset;
+
+        // WHY: The test reassigns the captured offset so the bound key must read the live closure value.
+        // ReSharper disable once AccessToModifiedClosure
         Expression<Func<int, int>> secondKey = value => value + secondOffset;
         var adapter = NestedSetTestAdapters.ForEngine("MySql");
 
         // Act
-        adapter.TryOrderedJoin(
-            outer,
-            inner,
-            firstKey,
-            firstKey,
-            (left, right) => left + right,
-            out var first);
+        adapter.TryOrderedJoin(outer, inner, firstKey, firstKey, (left, right) => left + right, out var first);
 
-        adapter.TryOrderedJoin(
-            outer,
-            inner,
-            secondKey,
-            secondKey,
-            (left, right) => left + right,
-            out var second);
+        adapter.TryOrderedJoin(outer, inner, secondKey, secondKey, (left, right) => left + right, out var second);
 
         firstOffset = 4;
         secondOffset = 8;
@@ -183,6 +177,5 @@ public sealed partial class DokaStraightJoinTests
     /// <summary>Reads the actual quoted outer-key selector without executing an ordered join.</summary>
     private static Expression<Func<int, int>> KeySelector(
         IQueryable<int> query
-    )
-        => (Expression<Func<int, int>>)((UnaryExpression)((MethodCallExpression)query.Expression).Arguments[2]).Operand;
+    ) => (Expression<Func<int, int>>)((UnaryExpression)((MethodCallExpression)query.Expression).Arguments[2]).Operand;
 }

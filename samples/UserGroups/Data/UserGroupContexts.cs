@@ -18,7 +18,9 @@ internal static class UserGroupContexts
         }
 
         var context = new UserGroupSqliteContext(configuration.CreateOptions<UserGroupSqliteContext>(readOnly));
-        var connection = new SqliteConnectionStringBuilder(context.Database.GetDbConnection().ConnectionString)
+        var connection = new SqliteConnectionStringBuilder(
+            context.Database.GetDbConnection()
+                .ConnectionString)
         {
             Pooling = false,
         };

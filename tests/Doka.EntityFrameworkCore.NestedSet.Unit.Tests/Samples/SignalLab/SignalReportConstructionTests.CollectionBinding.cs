@@ -21,8 +21,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var key = context.Model.FindEntityType(typeof(SignalNode))!.FindProperty(nameof(SignalNode.Id))!;
@@ -73,8 +72,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var request = Request(false);
@@ -94,9 +92,7 @@ public sealed partial class SignalReportConstructionTests
         Assert.All(probe.Memberships, call => Assert.Equal(typeof(Enumerable), call.Method.DeclaringType));
         Assert.All(
             probe.Memberships,
-            call => Assert.All(
-                call.Arguments,
-                argument => Assert.False(argument.Type.IsByRefLike)));
+            call => Assert.All(call.Arguments, argument => Assert.False(argument.Type.IsByRefLike)));
 
         Assert.Equal(engine == "Sqlite", probe.ParameterMarkers != 0);
         Assert.Equal(0, boundary.ConnectionStarts);
@@ -127,8 +123,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var candidate = new SignalNode { Id = SignalReportDataset.Id(1) };
@@ -182,8 +177,10 @@ public sealed partial class SignalReportConstructionTests
             Expression<T> node
         )
         {
-            if (node is Expression<Func<SignalNode, bool>> predicate
-                && predicate.Body is MethodCallExpression { Method.Name: nameof(Enumerable.Contains) })
+            if (node is Expression<Func<SignalNode, bool>>
+                {
+                    Body: MethodCallExpression { Method.Name: nameof(Enumerable.Contains) },
+                } predicate)
             {
                 AnchorPredicates.Add(predicate);
             }
@@ -198,9 +195,8 @@ public sealed partial class SignalReportConstructionTests
         /// <inheritdoc />
         protected override Expression VisitMethodCall(
             MethodCallExpression node
-        )
-            => node.Method.DeclaringType == typeof(EF) && node.Method.Name == nameof(EF.Parameter)
-                ? Visit(node.Arguments[0])
-                : base.VisitMethodCall(node);
+        ) => node.Method.DeclaringType == typeof(EF) && node.Method.Name == nameof(EF.Parameter)
+            ? Visit(node.Arguments[0])
+            : base.VisitMethodCall(node);
     }
 }

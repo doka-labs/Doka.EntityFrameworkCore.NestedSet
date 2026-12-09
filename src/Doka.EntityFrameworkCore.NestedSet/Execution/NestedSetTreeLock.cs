@@ -4,6 +4,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 internal sealed class NestedSetTreeLock
 {
     private readonly NestedSetProviderCapabilities _provider;
+    private readonly INestedSetTreeLockRequest _request;
 
     /// <summary>Builds provider SQL from finalized relational model metadata.</summary>
     /// <param name="context">The context whose current transaction owns the lock.</param>
@@ -17,7 +18,7 @@ internal sealed class NestedSetTreeLock
     {
         Context = context;
         _provider = provider;
-        Request = request;
+        _request = request;
 
         var mapping = request.Mapping;
         var sql = context.GetService<ISqlGenerationHelper>();
@@ -33,9 +34,6 @@ internal sealed class NestedSetTreeLock
 
     /// <summary>Gets the caller context used by the selected native registry implementation.</summary>
     internal DbContext Context { get; }
-
-    /// <summary>Gets the complete typed identity and lifecycle requirement.</summary>
-    internal INestedSetTreeLockRequest Request { get; }
 
     /// <summary>Gets the delimited registry table.</summary>
     internal string Table { get; }
@@ -68,7 +66,7 @@ internal sealed class NestedSetTreeLock
     {
         var created = false;
 
-        if (Request.Mode == NestedSetTreeLockMode.New)
+        if (_request.Mode == NestedSetTreeLockMode.New)
         {
             created = await _provider
                 .ReserveTreeAsync(this, cancellationToken)
@@ -86,7 +84,7 @@ internal sealed class NestedSetTreeLock
 
         if (rows.Count == 0)
         {
-            var code = Request.Mode is NestedSetTreeLockMode.Existing or NestedSetTreeLockMode.Tombstoned
+            var code = _request.Mode is NestedSetTreeLockMode.Existing or NestedSetTreeLockMode.Tombstoned
                 ? NestedSetErrorCode.TreeNotFound
                 : NestedSetErrorCode.LockAcquisitionFailed;
 
@@ -103,7 +101,7 @@ internal sealed class NestedSetTreeLock
 
         if (lifecycle == NestedSetTreeRegistryMetadata.Tombstoned)
         {
-            if (Request.Mode == NestedSetTreeLockMode.Tombstoned)
+            if (_request.Mode == NestedSetTreeLockMode.Tombstoned)
             {
                 return;
             }
@@ -120,14 +118,14 @@ internal sealed class NestedSetTreeLock
                 $"The selected tree has unsupported lifecycle value '{lifecycle}'.");
         }
 
-        if (Request.Mode == NestedSetTreeLockMode.Tombstoned)
+        if (_request.Mode == NestedSetTreeLockMode.Tombstoned)
         {
             throw new NestedSetException(
                 NestedSetErrorCode.TreeIdNotTombstoned,
                 "The selected TreeId is active and cannot be purged.");
         }
 
-        if (Request.Mode == NestedSetTreeLockMode.New
+        if (_request.Mode == NestedSetTreeLockMode.New
             && !created)
         {
             throw new NestedSetException(
@@ -196,7 +194,7 @@ internal sealed class NestedSetTreeLock
             .GetDbConnection()
             .CreateCommand();
 
-        var mapping = Request.Mapping;
+        var mapping = _request.Mapping;
 
         if (mapping.Scope is null)
         {
@@ -205,7 +203,7 @@ internal sealed class NestedSetTreeLock
                 mapping
                     .TreeId
                     .GetRelationalTypeMapping()
-                    .CreateParameter(command, "treeId", Request.TreeIdValue, nullable: false),
+                    .CreateParameter(command, "treeId", _request.TreeIdValue, nullable: false),
             ];
         }
 
@@ -214,11 +212,11 @@ internal sealed class NestedSetTreeLock
             mapping
                 .Scope
                 .GetRelationalTypeMapping()
-                .CreateParameter(command, "scope", Request.ScopeValue, nullable: false),
+                .CreateParameter(command, "scope", _request.ScopeValue, nullable: false),
             mapping
                 .TreeId
                 .GetRelationalTypeMapping()
-                .CreateParameter(command, "treeId", Request.TreeIdValue, nullable: false),
+                .CreateParameter(command, "treeId", _request.TreeIdValue, nullable: false),
         ];
     }
 }

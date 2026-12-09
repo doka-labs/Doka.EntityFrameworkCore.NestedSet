@@ -122,8 +122,7 @@ public sealed partial class ProviderCapabilitiesTests
 
         // Assert
         Assert.Equal(
-            "WITH \"RequestedTrees\" (\"TreeId\", \"Ordinal\", \"Create\") AS (VALUES "
-            + "({0}, 0, 1), ({1}, 1, 2)) ",
+            "WITH \"RequestedTrees\" (\"TreeId\", \"Ordinal\", \"Create\") AS (VALUES " + "({0}, 0, 1), ({1}, 1, 2)) ",
             sql);
 
         Assert.Equal(2, parameters.Count);

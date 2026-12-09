@@ -93,8 +93,7 @@ public sealed partial class DokaQueryFeaturesTests
     {
         "Sqlite" => "Data Source=:memory:",
         "PostgreSql" => "Host=127.0.0.1;Database=feature_contract;Username=unused;Pooling=false",
-        "SqlServer" =>
-            "Server=127.0.0.1;Database=feature_contract;User ID=unused;Password=unused;"
+        "SqlServer" => "Server=127.0.0.1;Database=feature_contract;User ID=unused;Password=unused;"
             + "TrustServerCertificate=true;Pooling=false",
         _ => throw new ArgumentOutOfRangeException(nameof(engine)),
     };

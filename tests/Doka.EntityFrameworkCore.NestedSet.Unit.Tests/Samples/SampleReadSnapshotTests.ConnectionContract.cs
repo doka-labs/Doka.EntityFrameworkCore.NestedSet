@@ -30,6 +30,10 @@ public sealed partial class SampleReadSnapshotTests
         // WHY: A RelationalConnection subclass always implements the missing interface. An interface-only
         // proxy represents the supported service-replacement seam without accidentally providing that contract.
         var replacement = DispatchProxy.Create<IRelationalConnection, SnapshotInterfaceConnection>();
+
+        // WHY: DispatchProxy generates a runtime type that derives from SnapshotInterfaceConnection and
+        // implements IRelationalConnection, so no declared type needs to inherit both.
+        // ReSharper disable once SuspiciousTypeConversion.Global
         var probe = (SnapshotInterfaceConnection)replacement;
         probe.Connection = connection;
         var options = new DbContextOptionsBuilder<SampleLifecycleContext>().UseSqlite(connection);
@@ -43,8 +47,7 @@ public sealed partial class SampleReadSnapshotTests
         services.AddScoped(_ => replacement);
         await using var provider = services.BuildServiceProvider();
         await using var context = new SampleLifecycleContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var reads = 0;

@@ -90,9 +90,7 @@ public sealed class CompositionPathPartitionTests
         var maximum = Expression.Parameter(typeof(long), "maximum");
 
         return Expression
-            .Lambda<Func<long, long>>(
-                NestedSetQuery<CompositionNode>.CoordinateBlockWidth(maximum),
-                maximum)
+            .Lambda<Func<long, long>>(NestedSetQuery<CompositionNode>.CoordinateBlockWidth(maximum), maximum)
             .Compile();
     }
 

@@ -45,6 +45,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             .Select(block => block.Block > upperBlock && block.Block < lowerBlock
                 ? (long?)block.Right
                 : null);
+
     private static readonly
         Expression<Func<IQueryable<TEntity>, IQueryable<TEntity>, long, long, long, string, string, string,
             IQueryable<long?>>> s_unscopedInteriorFailureRights = (endpoints,
@@ -74,6 +75,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             .Select(block => block.Block > upperBlock && block.Block < lowerBlock
                 ? (long?)block.Right
                 : null);
+
     private static readonly
         Expression<Func<IQueryable<TEntity>, IQueryable<TEntity>, long, long, long, string, string, string, string,
             IQueryable<long?>>> s_scopedFringeFailureRights = (endpoints,
@@ -112,6 +114,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             .Select(point => point.Left > upperLeft && point.Left <= lowerLeft
                 ? (long?)point.Right
                 : null);
+
     private static readonly
         Expression<Func<IQueryable<TEntity>, IQueryable<TEntity>, long, long, long, string, string, string,
             IQueryable<long?>>> s_unscopedFringeFailureRights = (endpoints,

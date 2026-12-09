@@ -6,7 +6,7 @@ public abstract class MalformedSubtreeTestBase : ProviderTest
     private readonly ModelCompatibilityDatabase _fixture;
 
     /// <summary>Uses the exact provider fixture owning this suite's cached model database.</summary>
-    /// <param name="fixture">The collection-owned MySQL or MariaDB model fixture.</param>
+    /// <param name="fixture">The class-owned MySQL or MariaDB model fixture.</param>
     protected MalformedSubtreeTestBase(
         IProviderFixture<ModelCompatibilityDatabase> fixture
     ) : base(fixture)

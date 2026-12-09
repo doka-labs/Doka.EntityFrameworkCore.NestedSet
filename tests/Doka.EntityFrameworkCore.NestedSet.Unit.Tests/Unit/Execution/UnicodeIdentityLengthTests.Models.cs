@@ -7,9 +7,7 @@ public sealed partial class UnicodeIdentityLengthTests
 {
     /// <summary>Represents an application identity whose stored string includes a converter-owned prefix.</summary>
     /// <param name="Value">The exact application identity contents.</param>
-    private readonly record struct ConvertedIdentity(
-        string Value
-    );
+    private readonly record struct ConvertedIdentity(string Value);
 
     /// <summary>Finalizes real provider mappings while keeping every connection unopened.</summary>
     private sealed class UnicodeContext : DbContext

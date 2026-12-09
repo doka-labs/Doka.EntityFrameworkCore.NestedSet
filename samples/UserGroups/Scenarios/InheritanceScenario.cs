@@ -87,7 +87,14 @@ internal static class InheritanceScenario
         }
 
         await using var context = UserGroupContexts.Create(configuration);
-        await GroupOutput.TreeAsync(context, s_tenantId, s_treeId, "Before move:", details, output, cancellationToken);
+        await GroupOutput.TreeAsync(
+            context,
+            s_tenantId,
+            s_treeId,
+            "Before move:",
+            details,
+            output,
+            cancellationToken);
 
         var before = await GroupOutput.PrivilegesAsync(
             context,

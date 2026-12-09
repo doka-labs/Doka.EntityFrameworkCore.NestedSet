@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 
 /// <summary>Provides construct-only design-time configuration for the optional SQLite migration set.</summary>
+[UsedImplicitly]
 public sealed class SignalLabSqliteContextFactory : IDesignTimeDbContextFactory<SignalLabSqliteContext>
 {
     /// <summary>Creates the SQLite context without database I/O or schema creation.</summary>

@@ -3,12 +3,10 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 /// <summary>
 /// Retains a scalar-key hierarchy and independent consumer occurrences without a foreign-key optimizer shortcut.
 /// </summary>
-/// <param name="options">The provider-owned database and observers.</param>
-internal sealed class AncestorIndexConsumerContext
-    : DbContext
+internal sealed class AncestorIndexConsumerContext : DbContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
-    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
+    /// <param name="options">The provider-owned database and observers.</param>
     public AncestorIndexConsumerContext(
         DbContextOptions<AncestorIndexConsumerContext> options
     ) : base(options) { }

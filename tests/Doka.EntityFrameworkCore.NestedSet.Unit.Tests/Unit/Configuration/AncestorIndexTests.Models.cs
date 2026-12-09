@@ -72,8 +72,8 @@ public sealed partial class AncestorIndexTests
         ) : this(
             OwnedModelTestServices<AncestorContext>.Create(
                 Options(engine),
-                static services =>
-                    services.Replace(ServiceDescriptor.Singleton<IModelCacheKeyFactory, TestModelCacheKeyFactory>())),
+                static services => services.Replace(
+                    ServiceDescriptor.Singleton<IModelCacheKeyFactory, TestModelCacheKeyFactory>())),
             configure) { }
 
         /// <summary>Binds the complete owned provider before EF initializes the context.</summary>
@@ -169,46 +169,46 @@ public sealed partial class AncestorIndexTests
     /// <summary>Supplies independent CLR structure, scope, and optional application-owned Boolean metadata.</summary>
     private class AncestorNode
     {
-        /// <summary>Gets or sets the stable scalar node identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the stable scalar node identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the optional application partition.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the optional application partition.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the direct parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the direct parent identity.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left coordinate.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left coordinate.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right coordinate.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right coordinate.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the node depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the node depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets an optional application CLR property used to verify adoption.</summary>
-        public bool NonLeaf { get; set; }
+        /// <summary>Gets or initializes an optional application CLR property used to verify adoption.</summary>
+        public bool NonLeaf { get; init; }
     }
 
     /// <summary>Supplies an independently materialized subtype for inherited generated-property mapping.</summary>
     private sealed class DerivedAncestorNode : AncestorNode
     {
-        /// <summary>Gets or sets subtype payload outside the structural table under TPT.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes subtype payload outside the structural table under TPT.</summary>
+        public string Name { get; init; } = string.Empty;
     }
 
     /// <summary>Provides an application relationship that must not adopt the generated flag as a foreign key.</summary>
     private sealed class BooleanPrincipal
     {
-        /// <summary>Gets or sets the deliberately Boolean principal identity.</summary>
-        public bool Id { get; set; }
+        /// <summary>Gets or initializes the deliberately Boolean principal identity.</summary>
+        public bool Id { get; init; }
     }
 
     /// <summary>
@@ -216,11 +216,11 @@ public sealed partial class AncestorIndexTests
     /// </summary>
     private sealed class AncestorPayload
     {
-        /// <summary>Gets or sets the shared row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the shared row identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets independently materialized application payload.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes independently materialized application payload.</summary>
+        public string Name { get; init; } = string.Empty;
     }
 
     /// <summary>Supplies an abstract TPC mapping root without an additional writable base table.</summary>

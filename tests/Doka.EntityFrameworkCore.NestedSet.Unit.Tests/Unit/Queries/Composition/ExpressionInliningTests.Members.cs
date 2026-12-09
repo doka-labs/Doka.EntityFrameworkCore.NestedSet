@@ -73,6 +73,9 @@ public sealed partial class ExpressionInliningTests
         public int First { get; init; }
 
         /// <summary>Gets an unrelated expression whose getter must not execute during composition.</summary>
+
+        // WHY: Only the initializer binding is inspected; reading the getter would defeat the probe.
+        // ReSharper disable once UnusedAutoPropertyAccessor.Local
         public int Ignored { get; init; }
 
         /// <summary>Gets the last assigned expression.</summary>

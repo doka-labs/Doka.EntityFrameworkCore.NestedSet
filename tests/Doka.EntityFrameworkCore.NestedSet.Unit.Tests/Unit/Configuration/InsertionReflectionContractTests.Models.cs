@@ -3,11 +3,11 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed partial class InsertionReflectionContractTests
 {
     /// <summary>Uses the shared real-notification model with originals retained for the pause/resume control.</summary>
-    private sealed class NotificationBindingContext : HierarchyChangeDetectionTests.ProbeContext
+    private sealed class NotificationBindingContext : HierarchyChangeDetectionModel.ProbeContext
     {
         /// <inheritdoc />
-        protected override ChangeTrackingStrategy TrackingStrategy =>
-            ChangeTrackingStrategy.ChangingAndChangedNotificationsWithOriginalValues;
+        protected override ChangeTrackingStrategy TrackingStrategy
+            => ChangeTrackingStrategy.ChangingAndChangedNotificationsWithOriginalValues;
     }
 
     /// <summary>Supplies real scalar, reference and collection snapshot slots without I/O.</summary>
@@ -45,8 +45,8 @@ public sealed partial class InsertionReflectionContractTests
     /// <summary>Collides in domain equality while native snapshot membership remains by reference.</summary>
     private sealed class RelationshipEntity
     {
-        /// <summary>Gets or sets the explicitly assigned key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the explicitly assigned key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the optional ordinary self-reference key.</summary>
         public int? ParentId { get; set; }

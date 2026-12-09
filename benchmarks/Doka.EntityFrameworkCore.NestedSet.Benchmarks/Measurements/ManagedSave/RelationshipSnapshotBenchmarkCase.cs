@@ -15,7 +15,6 @@ public readonly record struct RelationshipSnapshotBenchmarkCase(
 )
 {
     /// <inheritdoc />
-    public override string ToString()
-        => FormattableString.Invariant(
-            $"{Operation}-{Nodes}-all-{AllEntries}-warm-{WarmNativeMaps}-hierarchy-{Hierarchy}");
+    public override string ToString() => FormattableString.Invariant(
+        $"{Operation}-{Nodes}-all-{AllEntries}-warm-{WarmNativeMaps}-hierarchy-{Hierarchy}");
 }

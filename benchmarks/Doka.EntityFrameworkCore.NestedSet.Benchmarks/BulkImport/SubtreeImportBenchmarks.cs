@@ -35,8 +35,7 @@ public class SubtreeImportBenchmarks : DatabaseBenchmark
     )
     {
         BenchmarkFixture.Require(
-            _imported
-            && await Fixture.Context.Nodes.CountAsync(cancellationToken) == Nodes + Math.Max(10, Nodes / 10),
+            _imported && await Fixture.Context.Nodes.CountAsync(cancellationToken) == Nodes + Math.Max(10, Nodes / 10),
             "Subtree import count is incorrect.");
 
         var root = await Fixture

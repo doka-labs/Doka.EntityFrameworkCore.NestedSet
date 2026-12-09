@@ -14,10 +14,14 @@ public sealed class OwnedChildProcessTests
         await stop.CancelAsync();
 
         // Act
-        var error = await Record.ExceptionAsync(() => OwnedChildProbe.RunFailureControlAsync("not-started", stop.Token));
+        var error = await Record.ExceptionAsync(()
+            => OwnedChildProbe.RunFailureControlAsync("not-started", stop.Token));
 
         // Assert
-        Assert.Equal(stop.Token, Assert.IsAssignableFrom<OperationCanceledException>(error).CancellationToken);
+        Assert.Equal(
+            stop.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(error)
+                .CancellationToken);
     }
 
     /// <summary>Cancellation reaps the live child before its process handle is released.</summary>
@@ -34,7 +38,11 @@ public sealed class OwnedChildProcessTests
         var error = await Record.ExceptionAsync(() => running);
 
         // Assert
-        Assert.Equal(stop.Token, Assert.IsAssignableFrom<OperationCanceledException>(error).CancellationToken);
+        Assert.Equal(
+            stop.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(error)
+                .CancellationToken);
+
         Assert.NotNull(handle);
         Assert.True(handle.IsClosed);
     }
@@ -47,8 +55,8 @@ public sealed class OwnedChildProcessTests
         const string marker = "Intentional owned-child failure.";
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            OwnedChildProbe.RunFailureControlAsync(marker, TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(()
+            => OwnedChildProbe.RunFailureControlAsync(marker, TestContext.Current.CancellationToken));
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(error);

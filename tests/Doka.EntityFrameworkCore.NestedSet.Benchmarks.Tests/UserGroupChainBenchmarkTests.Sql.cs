@@ -42,13 +42,17 @@ public sealed partial class UserGroupChainBenchmarkTests
         };
 
         // Act
-        var sql = ReferenceRows(context, Guid.NewGuid(), request, personSelection).ToQueryString();
+        var sql = ReferenceRows(context, Guid.NewGuid(), request, personSelection)
+            .ToQueryString();
 
         // Assert
         Assert.Contains("COUNT(DISTINCT", sql, StringComparison.Ordinal);
         Assert.Contains("LEFT JOIN", sql, StringComparison.Ordinal);
         Assert.Empty(context.ChangeTracker.Entries());
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>Accesses the complete private reference reader without adding a test-only product entrypoint.</summary>
@@ -57,7 +61,8 @@ public sealed partial class UserGroupChainBenchmarkTests
         Guid tenant,
         SupervisorRequest request,
         SupervisorSelection selection
-    ) => Assert.IsAssignableFrom<IQueryable>(typeof(UserGroupChainReference)
-        .GetMethod("Rows", BindingFlags.NonPublic | BindingFlags.Static)!
-        .Invoke(null, [context, tenant, request, selection]));
+    ) => Assert.IsAssignableFrom<IQueryable>(
+        typeof(UserGroupChainReference).GetMethod("Rows", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(
+            null,
+            [context, tenant, request, selection]));
 }

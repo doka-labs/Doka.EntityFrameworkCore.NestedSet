@@ -13,8 +13,7 @@ public sealed class UserGroupsInitialMigrationTests
         var options = SqliteOptions();
         await using var services = SampleTestServices.Create(options);
         await using var context = new UserGroupSqliteContext(
-            new DbContextOptionsBuilder<UserGroupSqliteContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<UserGroupSqliteContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         await context.Database.OpenConnectionAsync(CancellationToken.None);
@@ -41,17 +40,17 @@ public sealed class UserGroupsInitialMigrationTests
 
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"""
-             INSERT INTO "UserGroups"
-                 ("Id", "TenantId", "TreeId", "ParentId", "Name", "Left", "Right", "Depth", "Position", "UpdatedAtUtc")
-                 VALUES (1, {tenant}, {tree}, NULL, 'Existing team', 1, 2, 0, 0, {timestamp});
-             INSERT INTO "Users"
-                 ("Id", "TenantId", "SupervisorId", "Name", "Position", "Depth", "Left", "Right",
-                  "NestedSetPosition", "TreeId")
-                 VALUES (1, {tenant}, NULL, 'Existing user', 'Engineer', 0, 1, 2, 0, {tree});
-             INSERT INTO "Roles" ("Id", "TenantId", "Name", "UpdatedAtUtc")
-                 VALUES ({role}, {tenant}, 'Existing role', {timestamp});
-             INSERT INTO "UserGroupMemberships" ("TenantId", "UserId", "UserGroupId") VALUES ({tenant}, 1, 1);
-             """,
+            INSERT INTO "UserGroups"
+                ("Id", "TenantId", "TreeId", "ParentId", "Name", "Left", "Right", "Depth", "Position", "UpdatedAtUtc")
+                VALUES (1, {tenant}, {tree}, NULL, 'Existing team', 1, 2, 0, 0, {timestamp});
+            INSERT INTO "Users"
+                ("Id", "TenantId", "SupervisorId", "Name", "Position", "Depth", "Left", "Right",
+                 "NestedSetPosition", "TreeId")
+                VALUES (1, {tenant}, NULL, 'Existing user', 'Engineer', 0, 1, 2, 0, {tree});
+            INSERT INTO "Roles" ("Id", "TenantId", "Name", "UpdatedAtUtc")
+                VALUES ({role}, {tenant}, 'Existing role', {timestamp});
+            INSERT INTO "UserGroupMemberships" ("TenantId", "UserId", "UserGroupId") VALUES ({tenant}, 1, 1);
+            """,
             CancellationToken.None);
 
         // Act
@@ -95,22 +94,21 @@ public sealed class UserGroupsInitialMigrationTests
     public void GetMigrations_EachProvider_PreservesInitialAndAddsOneFeatureMigration()
     {
         // Arrange
-        var dokaOptions = new DbContextOptionsBuilder<UserGroupContext>()
-            .UseMySql(
+        var dokaOptions = new DbContextOptionsBuilder<UserGroupContext>().UseMySql(
                 "Server=127.0.0.1;Port=1;Database=nestedset_sample_usergroups;User ID=unused;Password=unused;",
                 MySqlServerVersion.MySql(new Version(8, 4, 0)),
                 provider => provider.UseNestedSets())
             .Options;
 
-        var sqliteOptions = new DbContextOptionsBuilder<UserGroupSqliteContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var sqliteOptions = new DbContextOptionsBuilder<UserGroupSqliteContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         using var dokaServices = SampleTestServices.Create(dokaOptions);
         using var sqliteServices = SampleTestServices.Create(sqliteOptions);
         using var doka = new UserGroupContext(
-            new DbContextOptionsBuilder<UserGroupContext>(dokaOptions)
-                .UseInternalServiceProvider(dokaServices)
+            new DbContextOptionsBuilder<UserGroupContext>(dokaOptions).UseInternalServiceProvider(dokaServices)
                 .Options);
 
         using var sqlite = new UserGroupSqliteContext(
@@ -146,8 +144,7 @@ public sealed class UserGroupsInitialMigrationTests
         var options = SqliteOptions();
         await using var services = SampleTestServices.Create(options);
         await using var context = new UserGroupSqliteContext(
-            new DbContextOptionsBuilder<UserGroupSqliteContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<UserGroupSqliteContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         await context.Database.OpenConnectionAsync(CancellationToken.None);
@@ -220,7 +217,14 @@ public sealed class UserGroupsInitialMigrationTests
         Assert.Equal(new[] { firstGroup.Id, secondGroup.Id }.OrderBy(id => id), memberships);
         Assert.True(groupReport.IsValid);
         Assert.True(userReport.IsValid);
+
+        // WHY: EF returns a projection over its already loaded history rows, so reading it twice repeats no
+        // database access.
+        // ReSharper disable once PossibleMultipleEnumeration
         Assert.Equal(2, applied.Count());
+
+        // WHY: The applied-migration list is materialized, so its second enumeration repeats no database access.
+        // ReSharper disable once PossibleMultipleEnumeration
         Assert.EndsWith("_GroupSupervisorQueries", applied.Last(), StringComparison.Ordinal);
     }
 
@@ -232,8 +236,7 @@ public sealed class UserGroupsInitialMigrationTests
         var options = SqliteOptions();
         await using var services = SampleTestServices.Create(options);
         await using var context = new UserGroupSqliteContext(
-            new DbContextOptionsBuilder<UserGroupSqliteContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<UserGroupSqliteContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         await context.Database.OpenConnectionAsync(CancellationToken.None);
@@ -279,7 +282,8 @@ public sealed class UserGroupsInitialMigrationTests
 
     /// <summary>Preserves the sample's ordinary SQLite provider and NestedSet registration.</summary>
     private static DbContextOptions<UserGroupSqliteContext> SqliteOptions()
-        => new DbContextOptionsBuilder<UserGroupSqliteContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        => new DbContextOptionsBuilder<UserGroupSqliteContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 }

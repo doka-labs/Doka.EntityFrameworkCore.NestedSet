@@ -54,7 +54,12 @@ internal readonly record struct DensePathNativeWork(
     {
         // WHY: MariaDB's native binary-zero literal uses a non-JSON \x00 escape. Normalize only that observed
         // fixture representation; the original native plan is retained unchanged before this numeric read.
-        using var document = JsonDocument.Parse(plan.Replace("\\x00", "\\u0000", StringComparison.Ordinal));
+        // MariaDB 10.11 nests generated multi-stage plans deeper than JSON's default depth of 64; the depth
+        // changes only diagnostic parsing, not the query or its native work allowance.
+        using var document = JsonDocument.Parse(
+            plan.Replace("\\x00", "\\u0000", StringComparison.Ordinal),
+            new JsonDocumentOptions { MaxDepth = 1_024 });
+
         var observations = Objects(document.RootElement)
             .Select(Actual)
             .Where(value => value.HasValue)
@@ -215,7 +220,7 @@ internal readonly record struct DensePathNativeWork(
     {
         var loops = Number(value);
 
-        return loops != Math.Truncate(loops)
+        return !double.IsInteger(loops)
             ? throw new FormatException("The MariaDB actual loop count is not an integer.")
             : loops;
     }

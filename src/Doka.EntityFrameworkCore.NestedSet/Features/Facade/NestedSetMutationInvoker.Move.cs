@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Features.Facade;
 
-internal sealed partial class
-    NestedSetMutationInvoker<TEntity, TKey, TTreeId, TScope> : NestedSetMutationInvoker<TEntity>
+internal sealed partial class NestedSetMutationInvoker<TEntity, TKey, TTreeId, TScope>
     where TEntity : class
     where TKey : notnull
     where TTreeId : notnull
@@ -137,10 +136,12 @@ internal sealed partial class
             await ExecuteResolvedAsync(
                     binding,
                     [(sourceKey, sourceTreeId)],
-                    callbackCancellationToken => new NestedSetCrossTreeMover<TEntity, TKey, TTreeId, TScope>(
-                        binding.Context,
-                        binding.EntityType,
-                        Scope(binding)).DetachAsync(sourceKey, sourceTreeId, targetTreeId, callbackCancellationToken),
+                    callbackCancellationToken
+                        => new NestedSetCrossTreeMover<TEntity, TKey, TTreeId, TScope>(
+                                binding.Context,
+                                binding.EntityType,
+                                Scope(binding))
+                            .DetachAsync(sourceKey, sourceTreeId, targetTreeId, callbackCancellationToken),
                     operationCancellationToken)
                 .ConfigureAwait(false);
         },

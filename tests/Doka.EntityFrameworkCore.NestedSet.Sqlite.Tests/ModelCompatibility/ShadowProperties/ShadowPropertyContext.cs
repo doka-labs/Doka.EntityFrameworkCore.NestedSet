@@ -3,12 +3,12 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 /// <summary>Maps every structural role except NodeKey without CLR members.</summary>
 internal sealed class ShadowPropertyContext : DbContext
 {
-    internal const string TreeId = "TreeId";
+    private const string TreeId = "TreeId";
     internal const string ParentId = "ParentId";
     internal const string Left = "Left";
     internal const string Right = "Right";
     internal const string Depth = "Depth";
-    internal const string Position = "Position";
+    private const string Position = "Position";
 
     /// <summary>Creates a shadow-property compatibility context.</summary>
     internal ShadowPropertyContext(

@@ -14,7 +14,7 @@ internal static partial class NestedSetComplexEntryAccess
     /// <returns>The existing native InternalEntryBase instance, without creating a tracking identity.</returns>
     internal static object Owner(
         MemberEntry entry
-    ) => s_bindings.Owner(entry);
+    ) => s_bindings.ReadOwner(entry);
 
     /// <summary>Creates a public complex collection entry on its exact retained native owner.</summary>
     /// <param name="owner">The native containing entity or complex collection element.</param>
@@ -24,7 +24,7 @@ internal static partial class NestedSetComplexEntryAccess
     internal static ComplexCollectionEntry Collection(
         object owner,
         IComplexProperty property
-    ) => s_bindings.Collection(owner, property);
+    ) => s_bindings.CreateCollectionEntry(owner, property);
 
     /// <summary>Reads an existing native scalar even when a raw-null reference hides its current CLR path.</summary>
     /// <param name="owner">The retained complex element identity.</param>
@@ -33,7 +33,7 @@ internal static partial class NestedSetComplexEntryAccess
     internal static PropertyEntry Property(
         object owner,
         IProperty property
-    ) => s_bindings.Property(owner, property);
+    ) => s_bindings.CreatePropertyEntry(owner, property);
 
     /// <summary>Observes cached current or original slots without traversing a possibly shortened CLR graph.</summary>
     /// <param name="owner">The native containing entity or complex collection element.</param>
@@ -47,7 +47,7 @@ internal static partial class NestedSetComplexEntryAccess
         bool original
     )
     {
-        var result = s_bindings.Entries(owner, property, original);
+        var result = s_bindings.ReadEntries(owner, property, original);
 
         if (result is null)
         {
@@ -70,7 +70,7 @@ internal static partial class NestedSetComplexEntryAccess
     internal static int Ordinal(
         object native,
         bool original
-    ) => s_bindings.Ordinal(native, original);
+    ) => s_bindings.ReadOrdinal(native, original);
 
     /// <summary>Reads the current ordinal path of a native entry through all of its containing elements.</summary>
     /// <param name="native">The native entity or complex element identity.</param>
@@ -78,7 +78,7 @@ internal static partial class NestedSetComplexEntryAccess
     internal static int[] Ordinals(
         object native
     ) => s_bindings
-        .Ordinals(native)
+        .ReadOrdinals(native)
         .ToArray();
 
     /// <summary>Restores an ordinal through EF's own collision and state validation.</summary>
@@ -89,14 +89,14 @@ internal static partial class NestedSetComplexEntryAccess
         object native,
         int ordinal,
         bool original
-    ) => s_bindings.SetOrdinal(native, ordinal, original);
+    ) => s_bindings.WriteOrdinal(native, ordinal, original);
 
     /// <summary>Reads the native entity or complex element's state without invoking a public state setter.</summary>
     /// <param name="native">The retained native entry.</param>
     /// <returns>The state currently held by EF.</returns>
     internal static EntityState State(
         object native
-    ) => s_bindings.State(native);
+    ) => s_bindings.ReadState(native);
 
     /// <summary>Uses EF's native transition without acceptance or blanket scalar Modified marking.</summary>
     /// <param name="native">The retained native entry.</param>
@@ -106,9 +106,9 @@ internal static partial class NestedSetComplexEntryAccess
         EntityState state
     )
     {
-        if (s_bindings.State(native) != state)
+        if (s_bindings.ReadState(native) != state)
         {
-            s_bindings.SetState(native, state);
+            s_bindings.WriteState(native, state);
         }
     }
 
@@ -122,7 +122,7 @@ internal static partial class NestedSetComplexEntryAccess
         IComplexProperty property,
         int current,
         int original
-    ) => s_bindings.Capacity(owner, property, current, original);
+    ) => s_bindings.RestoreCapacity(owner, property, current, original);
 
     /// <summary>Reads a complex original value using EF's native owner and original-value semantics.</summary>
     /// <param name="owner">The retained native containing entry.</param>
@@ -131,7 +131,7 @@ internal static partial class NestedSetComplexEntryAccess
     internal static object? Original(
         object owner,
         IComplexProperty property
-    ) => s_bindings.Original(owner, property);
+    ) => s_bindings.ReadOriginal(owner, property);
 
     /// <summary>Restores a complex original through EF's comparer snapshot writer without detection.</summary>
     /// <param name="owner">The retained native containing entry.</param>
@@ -151,14 +151,14 @@ internal static partial class NestedSetComplexEntryAccess
         object owner,
         IComplexProperty property,
         bool modified
-    ) => s_bindings.SetModified(owner, property, modified);
+    ) => s_bindings.WriteModified(owner, property, modified);
 
     /// <summary>Gets EF's mapped CLR setter, including containing-entity copyback for complex structs.</summary>
     /// <param name="property">The captured complex container metadata.</param>
     /// <returns>The model-owned setter without creating an alternate reflection-based access strategy.</returns>
     internal static IClrPropertySetter Setter(
         IPropertyBase property
-    ) => s_bindings.Setter(property);
+    ) => s_bindings.ReadSetter(property);
 
     /// <summary>Creates staging storage through EF's mapped indexed collection factory.</summary>
     /// <param name="property">The complex collection metadata selecting its configured CLR collection shape.</param>
@@ -167,7 +167,7 @@ internal static partial class NestedSetComplexEntryAccess
     internal static IList CreateCollection(
         IComplexProperty property,
         int capacity
-    ) => s_bindings.CreateCollection(property, capacity);
+    ) => s_bindings.CreateMappedCollection(property, capacity);
 
     /// <summary>Requires the native type from the same loaded EF assembly as its public update interface.</summary>
     private static Type RequireType(

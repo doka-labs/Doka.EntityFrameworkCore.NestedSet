@@ -37,7 +37,8 @@ internal sealed partial class NestedSetRelationshipSnapshot
 
             foreach (var member in _members)
             {
-                if (!affected.Contains(member) && positions.TryGetValue(member, out var position))
+                if (!affected.Contains(member)
+                    && positions.TryGetValue(member, out var position))
                 {
                     gap = position + 1;
                 }
@@ -69,7 +70,8 @@ internal sealed partial class NestedSetRelationshipSnapshot
 
                 if (!affected.Contains(member))
                 {
-                    if (positions.TryGetValue(member, out var position) && position >= 0)
+                    if (positions.TryGetValue(member, out var position)
+                        && position >= 0)
                     {
                         gap = position;
                         positions[member] = previous[position];

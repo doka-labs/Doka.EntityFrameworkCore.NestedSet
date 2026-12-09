@@ -5,24 +5,21 @@ using Doka.EntityFrameworkCore.NestedSet.Features.Facade;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Protects ordered anchor resolution and its missing-before-ambiguous error contract.</summary>
-
 public sealed class TreeIdentityResolutionTests
 {
-
     /// <summary>Provides absent, duplicate and mixed invalid source/target rows.</summary>
-    public static TheoryData<int[], NestedSetErrorCode> InvalidRows =>
-        new()
-        {
-            { [], NestedSetErrorCode.NodeNotFound },
-            { [0], NestedSetErrorCode.NodeNotFound },
-            { [1], NestedSetErrorCode.NodeNotFound },
-            { [-1, 2], NestedSetErrorCode.NodeNotFound },
-            { [0, 0], NestedSetErrorCode.NodeNotFound },
-            { [1, 1], NestedSetErrorCode.NodeNotFound },
-            { [0, 0, 1], NestedSetErrorCode.InvalidStructure },
-            { [0, 1, 1], NestedSetErrorCode.InvalidStructure },
-            { [0, 1, 0, 1], NestedSetErrorCode.InvalidStructure },
-        };
+    public static TheoryData<int[], NestedSetErrorCode> InvalidRows => new()
+    {
+        { [], NestedSetErrorCode.NodeNotFound },
+        { [0], NestedSetErrorCode.NodeNotFound },
+        { [1], NestedSetErrorCode.NodeNotFound },
+        { [-1, 2], NestedSetErrorCode.NodeNotFound },
+        { [0, 0], NestedSetErrorCode.NodeNotFound },
+        { [1, 1], NestedSetErrorCode.NodeNotFound },
+        { [0, 0, 1], NestedSetErrorCode.InvalidStructure },
+        { [0, 1, 1], NestedSetErrorCode.InvalidStructure },
+        { [0, 1, 0, 1], NestedSetErrorCode.InvalidStructure },
+    };
 
     /// <summary>Returns source then target regardless of row order, ignored ordinals or equal identities.</summary>
     /// <param name="targetFirst">Whether the target row precedes the source.</param>
@@ -132,8 +129,6 @@ public sealed class TreeIdentityResolutionTests
         // Assert
         Assert.Equal(source, resolved.Source);
         Assert.Equal(target, resolved.Target);
-
-
     }
 
     /// <summary>
@@ -143,6 +138,8 @@ public sealed class TreeIdentityResolutionTests
     private static class Probe<TTreeId>
         where TTreeId : notnull
     {
+        // WHY: Each closed probe binds its own TTreeId row type, so the value deliberately differs per type argument.
+        // ReSharper disable once StaticMemberInGenericType
         private static readonly Type s_rows;
         private static readonly Func<int, TTreeId, object> s_row;
 

@@ -12,19 +12,23 @@ public sealed class NativeMeasurementBenchmarkTests
         var previous = Environment.GetEnvironmentVariable("NESTEDSET_BENCHMARK_OPTIONS");
         var options = new BenchmarkRunOptions { Engine = BenchmarkEngine.SqliteMemory };
         options.ApplyEnvironment();
-        var configuration = ManualConfig.Create(BenchmarkConfiguration.Create(options))
+        var configuration = ManualConfig
+            .Create(BenchmarkConfiguration.Create(options))
             .AddFilter(new GlobFilter(["*NativeGuardBenchmarks.ProtectTrackedIdentities"]));
 
         try
         {
             // Act
             using var selected = BenchmarkSelection.Discover(configuration, true);
-            var scenarios = selected.DatabaseCases.Select(BenchmarkSelection.CreateScenario).ToArray();
+            var scenarios = selected
+                .DatabaseCases
+                .Select(BenchmarkSelection.CreateScenario)
+                .ToArray();
 
             // Assert
             Assert.Equal(15, selected.DatabaseCases.Count);
-            Assert.Contains(scenarios, scenario => scenario.Nodes == 3 && scenario.Tracked == 1);
-            Assert.Contains(scenarios, scenario => scenario.Tracked == 769 && scenario.Trees == 66);
+            Assert.Contains(scenarios, scenario => scenario is { Nodes: 3, Tracked: 1 });
+            Assert.Contains(scenarios, scenario => scenario is { Tracked: 769, Trees: 66 });
         }
         finally
         {
@@ -40,10 +44,17 @@ public sealed class NativeMeasurementBenchmarkTests
     [InlineData(0, 1, false)]
     [InlineData(1, 0, false)]
     [InlineData(1, 2, true)]
-    public void Initialize_NativeGuardInvalidCase_RejectsBeforeSetup(int candidates, int requests, bool delete)
+    public void Initialize_NativeGuardInvalidCase_RejectsBeforeSetup(
+        int candidates,
+        int requests,
+        bool delete
+    )
     {
         // Arrange
-        var benchmark = new NativeGuardBenchmarks { Case = new(NativeGuardKeyKind.NativeNumber, candidates, requests, delete) };
+        var benchmark = new NativeGuardBenchmarks
+        {
+            Case = new NativeGuardCase(NativeGuardKeyKind.NativeNumber, candidates, requests, delete),
+        };
 
         // Act
         var error = Record.Exception(benchmark.Initialize);
@@ -59,12 +70,14 @@ public sealed class NativeMeasurementBenchmarkTests
     [InlineData(NativeGuardKeyKind.NativeIdentifier)]
     [InlineData(NativeGuardKeyKind.OrdinalText)]
     [InlineData(NativeGuardKeyKind.ConvertedInteger)]
-    public async Task ProtectTrackedIdentities_AllKeyShapes_PreserveUnrelatedRows(NativeGuardKeyKind kind)
+    public async Task ProtectTrackedIdentities_AllKeyShapes_PreserveUnrelatedRows(
+        NativeGuardKeyKind kind
+    )
     {
         // Arrange
         var previous = Environment.GetEnvironmentVariable("NESTEDSET_BENCHMARK_OPTIONS");
         new BenchmarkRunOptions { Engine = BenchmarkEngine.SqliteMemory }.ApplyEnvironment();
-        var benchmark = new NativeGuardBenchmarks { Case = new(kind, 3, 1, true) };
+        var benchmark = new NativeGuardBenchmarks { Case = new NativeGuardCase(kind, 3, 1, true) };
 
         try
         {
@@ -89,12 +102,15 @@ public sealed class NativeMeasurementBenchmarkTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task VerifyAsync_UnexecutedNativeGuard_RejectsNoOp(bool delete)
+    public async Task VerifyAsync_UnexecutedNativeGuard_RejectsNoOp(
+        bool delete
+    )
     {
         // Arrange
         var previous = Environment.GetEnvironmentVariable("NESTEDSET_BENCHMARK_OPTIONS");
         new BenchmarkRunOptions { Engine = BenchmarkEngine.SqliteMemory }.ApplyEnvironment();
-        var benchmark = new NativeGuardBenchmarks { Case = new(NativeGuardKeyKind.NativeNumber, 1, 1, delete) };
+        var benchmark =
+            new NativeGuardBenchmarks { Case = new NativeGuardCase(NativeGuardKeyKind.NativeNumber, 1, 1, delete) };
 
         try
         {
@@ -139,12 +155,14 @@ public sealed class NativeMeasurementBenchmarkTests
         }
     }
 
-    /// <summary>All former dense native construction profiles retain deferred provider expressions.</summary>
+    /// <summary>All dense native construction profiles retain deferred provider expressions.</summary>
     /// <param name="engine">The native dialect used to finalize metadata.</param>
     [Theory]
     [InlineData(BenchmarkEngine.MySql)]
     [InlineData(BenchmarkEngine.MariaDb)]
-    public async Task Construct_DensePathProfiles_RemainsDeferred(BenchmarkEngine engine)
+    public async Task Construct_DensePathProfiles_RemainsDeferred(
+        BenchmarkEngine engine
+    )
     {
         // Arrange
         var benchmark = new DensePathConstructionBenchmarks { Engine = engine };
@@ -153,12 +171,15 @@ public sealed class NativeMeasurementBenchmarkTests
         try
         {
             // Act
-            var queries = DensePathConstructionBenchmarks.Cases.Select(value =>
-            {
-                benchmark.Case = value;
+            var queries = DensePathConstructionBenchmarks
+                .Cases
+                .Select(value =>
+                {
+                    benchmark.Case = value;
 
-                return benchmark.Construct();
-            }).ToArray();
+                    return benchmark.Construct();
+                })
+                .ToArray();
 
             // Assert
             Assert.Equal(24, queries.Length);
@@ -175,7 +196,9 @@ public sealed class NativeMeasurementBenchmarkTests
     [Theory]
     [InlineData(BenchmarkEngine.MySql)]
     [InlineData(BenchmarkEngine.MariaDb)]
-    public async Task Construct_IndexedFactProfiles_RemainsDeferred(BenchmarkEngine engine)
+    public async Task Construct_IndexedFactProfiles_RemainsDeferred(
+        BenchmarkEngine engine
+    )
     {
         // Arrange
         var benchmark = new AncestorFactConstructionBenchmarks { Engine = engine };
@@ -184,12 +207,15 @@ public sealed class NativeMeasurementBenchmarkTests
         try
         {
             // Act
-            var queries = NativeFactCase.All.Select(value =>
-            {
-                benchmark.Case = value;
+            var queries = NativeFactCase
+                .All
+                .Select(value =>
+                {
+                    benchmark.Case = value;
 
-                return benchmark.Construct();
-            }).ToArray();
+                    return benchmark.Construct();
+                })
+                .ToArray();
 
             // Assert
             Assert.Equal(18, queries.Length);

@@ -302,6 +302,9 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
                     : [])
             .Select(property => NestedSetRefreshProperties.Project(parameter, property));
 
+        // WHY: The row holds runtime-typed EF columns selected from metadata, so its arity and element types are
+        // known only at model time. It exists only at the materialization boundary, where each value is read back
+        // through the same property metadata or its fixed identity slot.
         return _nativeProjection = Expression.Lambda<Func<TEntity, object[]>>(
             Expression.NewArrayInit(typeof(object), values),
             parameter);

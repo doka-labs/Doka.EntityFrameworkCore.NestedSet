@@ -1,8 +1,8 @@
 ---
 id: D-015
 status: implemented
-date: 2026-11-21
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Optional development measurements, provider scenarios, diagnostic boundaries, and reproducible results"
@@ -186,8 +186,12 @@ and regression project are implemented in the references below. RC run
 41014625971 passed the benchmark contract job on October 30. Implementation
 status does not qualify every optional benchmark scenario or timing observation.
 
-- Run `eng/validate-adrs.sh`; expect the complete decision corpus and generated
-  indexes to validate, including primary-source and local-link provenance.
+- Run `docker run --rm --network none --volume "${PWD}:/work:ro"
+  ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854`
+  with `validate --profile doka docs/decisions` and with
+  `index check --profile doka docs/decisions` from the repository root; expect
+  `0 finding(s)` from both, so the complete decision corpus, its source entries
+  and local links, and the generated index validate.
 - Run `dotnet run --project tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests`
   with both `-c Debug` and `-c Release`;
   expect the scenario, reset/effect, job, lifecycle, diagnostics, and provenance
@@ -197,7 +201,7 @@ status does not qualify every optional benchmark scenario or timing observation.
   resources or artifacts. Debug diagnostics must still execute and verify the
   selected database operations without timing them.
 - Run the documented `--list flat` command in the
-  [benchmark operating guide](../../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/README.md);
+  [benchmark operating guide](../../benchmarks/README.md);
   expect all feature methods without starting a database container.
 - Run a selected SQLite database family with `--job dry`; expect a successful
   isolated Release process, one operation per restored iteration, valid effect
@@ -275,6 +279,8 @@ by recording this decision or its run procedures.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: The owner explicitly requested complete separation of numerical allocation measurements from CI/RC acceptance, replacement of the proposed warmup-only patch, and preservation of blocking functional and lifetime controls. Updated this decision to require explicitly selected BenchmarkDotNet workloads without numeric gates; no new historical approval or hosted result is inferred.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
+- 2026-12-09: Updated the decision record check in Confirmation after D-024 removed `eng/validate-adrs.sh`; the decision is unchanged.
 
 ### Implementation References
 

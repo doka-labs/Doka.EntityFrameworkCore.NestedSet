@@ -48,7 +48,7 @@ public abstract class NestedSetDbContext : DbContext
         bool acceptAllChangesOnSuccess
     ) =>
 
-        // ReSharper disable once MethodHasAsyncOverload
         // WHY: This explicitly synchronous API preserves native EF acceptance while guarding post-callback state.
+        // ReSharper disable once MethodHasAsyncOverload
         this.SaveNestedSetChanges(acceptAllChangesOnSuccess, () => base.SaveChanges(false));
 }

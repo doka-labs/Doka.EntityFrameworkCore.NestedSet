@@ -40,11 +40,9 @@ internal static class NestedSetIndexes
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
-        for (
-            int definitionIndex = 0, definitionCount = desired.Count;
+        for (int definitionIndex = 0, definitionCount = desired.Count;
             definitionIndex < definitionCount;
-            definitionIndex++
-        )
+            definitionIndex++)
         {
             var definition = desired[definitionIndex];
 
@@ -126,9 +124,9 @@ internal static class NestedSetIndexes
             return [];
         }
 
-        var prefix = mapping.Scope is null
-            ? new[] { mapping.TreeId.Resolve(entity) }
-            : new[] { mapping.Scope.Value.Resolve(entity), mapping.TreeId.Resolve(entity) };
+        IConventionProperty[] prefix = mapping.Scope is null
+            ? [mapping.TreeId.Resolve(entity)]
+            : [mapping.Scope.Value.Resolve(entity), mapping.TreeId.Resolve(entity)];
 
         var left = mapping.Left.Resolve(entity);
         var right = mapping.Right.Resolve(entity);
@@ -330,7 +328,7 @@ internal static class NestedSetIndexes
 
         // WHY: Separate contexts can map the same CLR type into different tables in one schema. NUL separators
         // distinguish identifier parts without ambiguities from legal punctuation in database names.
-        var identity = string.Join("\0", new[] { index.Name, table?.Schema, table?.Name, directions }.Concat(columns));
+        var identity = string.Join("\0", [index.Name, table?.Schema, table?.Name, directions, .. columns]);
         var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
 
         return string.Concat("IX_NestedSet_", digest.AsSpan(0, 24));

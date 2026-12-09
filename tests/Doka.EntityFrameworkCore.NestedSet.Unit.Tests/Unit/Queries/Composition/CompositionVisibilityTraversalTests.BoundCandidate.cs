@@ -46,7 +46,9 @@ public sealed partial class CompositionVisibilityTraversalTests
 
             // WHY: Keep mutable metadata out of the selected alias chain so Resolve cannot consume
             // its first safe observation before the visibility proof inspects the repeated candidate.
-            "method" => Where(nodes.Expression, Any(method.Where(nodes.Expression, Expression.Constant(true)))),
+            "method" => Where(
+                nodes.Expression,
+                Any(method.CreateObservedWhere(nodes.Expression, Expression.Constant(true)))),
             "member" => Where(nodes.Expression, Expression.Property(Expression.Constant(holder), member)),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };

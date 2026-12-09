@@ -6,7 +6,13 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <param name="Origins">The original anchor or membership-origin cardinality.</param>
 /// <param name="Fields">The original number of combined metadata criteria.</param>
 /// <param name="Nearest">Whether a signal request selects its nearest matching owner.</param>
-public sealed record CapacityConsumerCase(string Profile, int Nodes, int Origins, int Fields, bool Nearest)
+public sealed record CapacityConsumerCase(
+    string Profile,
+    int Nodes,
+    int Origins,
+    int Fields,
+    bool Nearest
+)
 {
     /// <inheritdoc />
     public override string ToString() => $"{Profile}-nodes-{Nodes}-origins-{Origins}-fields-{Fields}-nearest-{Nearest}";

@@ -36,9 +36,11 @@ public sealed partial class BulkOwnedGeneratedTests : ProviderTest,
         var options = new DbContextOptionsBuilder<OwnedGeneratedContext>()
             .ConfigureTestWarnings()
             .AddInterceptors(probe)
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new OwnedGeneratedContext(options);
@@ -81,6 +83,8 @@ public sealed partial class BulkOwnedGeneratedTests : ProviderTest,
         var generatedObserved = false;
         context.SavedChanges += (_, _) =>
         {
+            // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+            // ReSharper disable once AccessToDisposedClosure
             generatedObserved |= context
                 .ChangeTracker
                 .Entries<OwnedGeneratedPayload>()
@@ -89,12 +93,16 @@ public sealed partial class BulkOwnedGeneratedTests : ProviderTest,
 
             if (callbackPayload)
             {
+                // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 foreach (var entry in context.ChangeTracker.Entries<OwnedGeneratedPayload>())
                 {
                     entry.Entity.Label = "callback";
                     entry.Entity.ReferenceId = 123;
                 }
 
+                // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 foreach (var entry in context.ChangeTracker.Entries<OwnedGeneratedRow>())
                 {
                     entry.Entity.Label = "callback";
@@ -174,9 +182,11 @@ public sealed partial class BulkOwnedGeneratedTests : ProviderTest,
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<OwnedGeneratedContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new OwnedGeneratedContext(options);
@@ -234,9 +244,11 @@ public sealed partial class BulkOwnedGeneratedTests : ProviderTest,
         var options = new DbContextOptionsBuilder<OwnedGeneratedContext>()
             .ConfigureTestWarnings()
             .AddInterceptors(probe)
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new OwnedGeneratedContext(options);

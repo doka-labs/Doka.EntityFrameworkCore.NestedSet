@@ -6,38 +6,50 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed class ManagedSaveMeasurementTests
 {
     /// <summary>Gets complete and native graph capture and both exact recovery shapes.</summary>
-    public static IEnumerable<object[]> ComplexCases => ComplexGraphSnapshotBenchmarks.Cases
-        .Select(value => new object[] { value.Operation, value.Rows });
+    public static IEnumerable<object[]> ComplexCases
+        => ComplexGraphSnapshotBenchmarks.Cases.Select(value => new object[] { value.Operation, value.Rows });
 
     /// <summary>Gets every original tracked population and selected candidate width.</summary>
-    public static IEnumerable<object[]> PlanCases => GuardPlanCaptureBenchmarks.Cases
-        .Select(value => new object[] { value.Nodes, value.Candidates });
+    public static IEnumerable<object[]> PlanCases
+        => GuardPlanCaptureBenchmarks.Cases.Select(value => new object[] { value.Nodes, value.Candidates });
 
     /// <summary>Gets unchanged scalar, hierarchy, populated navigation and prepared-plan guards.</summary>
-    public static IEnumerable<object[]> ProbeCases => GuardProbeBenchmarks.Cases
-        .Select(value => new object[] { value.Operation, value.Nodes });
+    public static IEnumerable<object[]> ProbeCases
+        => GuardProbeBenchmarks.Cases.Select(value => new object[] { value.Operation, value.Nodes });
 
     /// <summary>Gets every full FK, native/supplemental recovery and membership-journal case.</summary>
-    public static IEnumerable<object[]> RelationshipCases => RelationshipSnapshotBenchmarks.Cases
-        .Select(value => new object[]
+    public static IEnumerable<object[]> RelationshipCases => RelationshipSnapshotBenchmarks.Cases.Select(value
+        => new object[]
         {
-            value.Operation, value.Nodes, value.AllEntries, value.WarmNativeMaps, value.Hierarchy,
+            value.Operation,
+            value.Nodes,
+            value.AllEntries,
+            value.WarmNativeMaps,
+            value.Hierarchy,
         });
 
     /// <summary>Gets each real prepared import wave, including both completed native-snapshot profiles.</summary>
-    public static IEnumerable<object[]> ImportCases => PreparedImportGuardBenchmarks.Cases
-        .Select(value => new object[] { value.Nodes, value.Offset, value.CompleteSnapshot });
+    public static IEnumerable<object[]> ImportCases
+        => PreparedImportGuardBenchmarks.Cases.Select(value
+            => new object[] { value.Nodes, value.Offset, value.CompleteSnapshot });
 
     /// <summary>Gets every actual completion producer and completed-wave cardinality.</summary>
     public static IEnumerable<object[]> CompletionCases
     {
         get
         {
-            foreach (var shape in new[] { "array", "list", "values", "projection", "flattened" })
+            foreach (var shape in new[]
+                {
+                    "array",
+                    "list",
+                    "values",
+                    "projection",
+                    "flattened",
+                })
             {
                 foreach (var rows in new[] { 0, 1, 64, 1_024 })
                 {
-                    yield return new object[] { shape, rows };
+                    yield return [shape, rows];
                 }
             }
         }
@@ -48,24 +60,33 @@ public sealed class ManagedSaveMeasurementTests
     /// <param name="rows">The exact graph width.</param>
     [Theory]
     [MemberData(nameof(ComplexCases))]
-    public void ComplexGraphPreservesItsIndependentPreimage(string operation, int rows)
+    public void Execute_ComplexGraphOperation_PreservesIndependentPreimage(
+        string operation,
+        int rows
+    )
     {
         // Arrange
-        var benchmark = new ComplexGraphSnapshotBenchmarks { Case = new(operation, rows) };
+        var benchmark = new ComplexGraphSnapshotBenchmarks { Case = new ComplexGraphBenchmarkCase(operation, rows) };
         benchmark.Setup();
+
+        // Act
+        object result;
+        Exception? oracle;
 
         try
         {
-            // Act
-            var result = benchmark.Execute();
-
-            // Assert
-            Assert.NotNull(result);
+            result = benchmark.Execute();
         }
         finally
         {
-            benchmark.Cleanup();
+            // WHY: The iteration cleanup is the benchmark's independent semantic oracle; it also releases the
+            // owned context, so it runs exactly once even when the operation itself fails.
+            oracle = Record.Exception(benchmark.Cleanup);
         }
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Null(oracle);
     }
 
     /// <summary>Retains the exact authorized candidate set independently from unrelated entries.</summary>
@@ -73,24 +94,33 @@ public sealed class ManagedSaveMeasurementTests
     /// <param name="candidates">The selected planned writes.</param>
     [Theory]
     [MemberData(nameof(PlanCases))]
-    public void CapturedPlanPreservesCandidateAuthorization(int nodes, int candidates)
+    public void Capture_GuardPlan_PreservesCandidateAuthorization(
+        int nodes,
+        int candidates
+    )
     {
         // Arrange
-        var benchmark = new GuardPlanCaptureBenchmarks { Case = new(nodes, candidates) };
+        var benchmark = new GuardPlanCaptureBenchmarks { Case = new GuardPlanBenchmarkCase(nodes, candidates) };
         benchmark.Setup();
+
+        // Act
+        object result;
+        Exception? oracle;
 
         try
         {
-            // Act
-            var result = benchmark.Capture();
-
-            // Assert
-            Assert.NotNull(result);
+            result = benchmark.Capture();
         }
         finally
         {
-            benchmark.Cleanup();
+            // WHY: The iteration cleanup is the benchmark's independent semantic oracle; it also releases the
+            // owned context, so it runs exactly once even when the operation itself fails.
+            oracle = Record.Exception(benchmark.Cleanup);
         }
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Null(oracle);
     }
 
     /// <summary>Retains every unchanged guard result and exact native entry population.</summary>
@@ -98,27 +128,36 @@ public sealed class ManagedSaveMeasurementTests
     /// <param name="nodes">The tracked population or independent parent count.</param>
     [Theory]
     [MemberData(nameof(ProbeCases))]
-    public void GuardProbePreservesUnchangedState(string operation, int nodes)
+    public void Probe_UnchangedGuardState_ReportsNoChange(
+        string operation,
+        int nodes
+    )
     {
         // Arrange
-        var benchmark = new GuardProbeBenchmarks { Case = new(operation, nodes) };
+        var benchmark = new GuardProbeBenchmarks { Case = new GuardProbeBenchmarkCase(operation, nodes) };
         benchmark.Setup();
+
+        // Act
+        bool changed;
+        Exception? oracle;
 
         try
         {
-            // Act
-            var changed = benchmark.Probe();
-
-            // Assert
-            Assert.False(changed);
+            changed = benchmark.Probe();
         }
         finally
         {
-            benchmark.Cleanup();
+            // WHY: The iteration cleanup is the benchmark's independent semantic oracle; it also releases the
+            // owned context, so it runs exactly once even when the operation itself fails.
+            oracle = Record.Exception(benchmark.Cleanup);
         }
+
+        // Assert
+        Assert.False(changed);
+        Assert.Null(oracle);
     }
 
-    /// <summary>Checks complete native/CLR recovery, selected-entry flags and ownership for every former profile.</summary>
+    /// <summary>Checks complete native/CLR recovery, selected-entry flags and ownership for every profile.</summary>
     /// <param name="operation">The actual capture, recovery or completion operation.</param>
     /// <param name="nodes">The original owner population.</param>
     /// <param name="allEntries">Whether all update entries are selected.</param>
@@ -126,7 +165,7 @@ public sealed class ManagedSaveMeasurementTests
     /// <param name="hierarchy">Whether skipped writes are Added hierarchy entries.</param>
     [Theory]
     [MemberData(nameof(RelationshipCases))]
-    public void RelationshipOperationPreservesNativeAndClrContracts(
+    public void Execute_RelationshipOperation_PreservesNativeAndClrContracts(
         string operation,
         int nodes,
         bool allEntries,
@@ -137,30 +176,30 @@ public sealed class ManagedSaveMeasurementTests
         // Arrange
         var benchmark = new RelationshipSnapshotBenchmarks
         {
-            Case = new(operation, nodes, allEntries, warmNativeMaps, hierarchy),
+            Case = new RelationshipSnapshotBenchmarkCase(operation, nodes, allEntries, warmNativeMaps, hierarchy),
         };
 
         benchmark.Setup();
 
+        // Act
+        object? result;
+        Exception? oracle;
+
         try
         {
-            // Act
-            var result = benchmark.Execute();
-
-            // Assert
-            if (operation == "SkippedWrite")
-            {
-                Assert.Null(result);
-            }
-            else
-            {
-                Assert.NotNull(result);
-            }
+            result = benchmark.Execute();
         }
         finally
         {
-            benchmark.Cleanup();
+            // WHY: The iteration cleanup is the benchmark's independent semantic oracle; it also releases the
+            // owned context, so it runs exactly once even when the operation itself fails.
+            oracle = Record.Exception(benchmark.Cleanup);
         }
+
+        // Assert
+        // WHY: A skipped write captures nothing by contract; every other operation returns its snapshot.
+        Assert.Equal(operation != "SkippedWrite", result is not null);
+        Assert.Null(oracle);
     }
 
     /// <summary>Retains complete import authorization while native tracking remains bounded to one wave.</summary>
@@ -169,24 +208,38 @@ public sealed class ManagedSaveMeasurementTests
     /// <param name="completeSnapshot">Whether all inputs are already native reference-set members.</param>
     [Theory]
     [MemberData(nameof(ImportCases))]
-    public void PreparedImportPreservesEveryBoundedWave(int nodes, int offset, bool completeSnapshot)
+    public void Probe_PreparedImportWave_PreservesCompleteAuthorization(
+        int nodes,
+        int offset,
+        bool completeSnapshot
+    )
     {
         // Arrange
-        var benchmark = new PreparedImportGuardBenchmarks { Case = new(nodes, offset, completeSnapshot) };
+        var benchmark = new PreparedImportGuardBenchmarks
+        {
+            Case = new PreparedImportGuardBenchmarkCase(nodes, offset, completeSnapshot),
+        };
+
         benchmark.Setup();
+
+        // Act
+        bool changed;
+        Exception? oracle;
 
         try
         {
-            // Act
-            var changed = benchmark.Probe();
-
-            // Assert
-            Assert.False(changed);
+            changed = benchmark.Probe();
         }
         finally
         {
-            benchmark.Cleanup();
+            // WHY: The iteration cleanup is the benchmark's independent semantic oracle; it also releases the
+            // owned context, so it runs exactly once even when the operation itself fails.
+            oracle = Record.Exception(benchmark.Cleanup);
         }
+
+        // Assert
+        Assert.False(changed);
+        Assert.Null(oracle);
     }
 
     /// <summary>Retains original input identities without introducing relationship work for any producer.</summary>
@@ -194,17 +247,36 @@ public sealed class ManagedSaveMeasurementTests
     /// <param name="rows">The completed wave size.</param>
     [Theory]
     [MemberData(nameof(CompletionCases))]
-    public void CompletionPreservesEveryProducer(string shape, int rows)
+    public void Complete_CompletionProducer_PreservesOriginalInputIdentities(
+        string shape,
+        int rows
+    )
     {
         // Arrange
-        var benchmark = new RelationshipCompletionBenchmarks { Shape = shape, Rows = rows };
+        var benchmark = new RelationshipCompletionBenchmarks
+        {
+            Shape = shape,
+            Rows = rows,
+        };
+
         benchmark.Setup();
 
         // Act
-        benchmark.Complete();
+        Exception? oracle;
+
+        try
+        {
+            benchmark.Complete();
+        }
+        finally
+        {
+            // WHY: The iteration cleanup is the benchmark's independent semantic oracle; it also releases the
+            // owned context, so it runs exactly once even when the operation itself fails.
+            oracle = Record.Exception(benchmark.Cleanup);
+        }
 
         // Assert
-        benchmark.Cleanup();
+        Assert.Null(oracle);
     }
 
     /// <summary>Retains exactly one ordinary FK row or four same-table peers across tracker sizes.</summary>
@@ -217,10 +289,18 @@ public sealed class ManagedSaveMeasurementTests
     [InlineData(1, true)]
     [InlineData(128, true)]
     [InlineData(2048, true)]
-    public void SharingCapturePreservesOnlyPhysicalRowPeers(int rows, bool sharing)
+    public void Capture_SharingSelection_PreservesOnlyPhysicalRowPeers(
+        int rows,
+        bool sharing
+    )
     {
         // Arrange
-        var benchmark = new SharingCaptureBenchmarks { Rows = rows, Sharing = sharing };
+        var benchmark = new SharingCaptureBenchmarks
+        {
+            Rows = rows,
+            Sharing = sharing,
+        };
+
         benchmark.Setup();
         benchmark.PrepareIteration();
 
@@ -229,9 +309,17 @@ public sealed class ManagedSaveMeasurementTests
             // Act
             var count = benchmark.Capture();
 
+            // WHY: The iteration validation is the benchmark's independent closure oracle.
+            var oracle = Record.Exception(benchmark.ValidateIteration);
+
             // Assert
-            Assert.Equal(sharing ? 4 : 1, count);
-            benchmark.ValidateIteration();
+            Assert.Equal(
+                sharing
+                    ? 4
+                    : 1,
+                count);
+
+            Assert.Null(oracle);
         }
         finally
         {
@@ -239,12 +327,17 @@ public sealed class ManagedSaveMeasurementTests
         }
     }
 
-    /// <summary>Proves that the sharing oracle rejects a missing measured operation instead of passing vacuously.</summary>
+    /// <summary>The sharing oracle rejects a missing measured operation instead of passing vacuously.</summary>
     [Fact]
-    public void SharingOracleRejectsMissingClosureDiscovery()
+    public void ValidateIteration_MissingClosureDiscovery_IsRejected()
     {
         // Arrange
-        var benchmark = new SharingCaptureBenchmarks { Rows = 1, Sharing = true };
+        var benchmark = new SharingCaptureBenchmarks
+        {
+            Rows = 1,
+            Sharing = true,
+        };
+
         benchmark.Setup();
         benchmark.PrepareIteration();
 
@@ -269,10 +362,14 @@ public sealed class ManagedSaveMeasurementTests
     [InlineData(0, 0)]
     [InlineData(1, -1)]
     [InlineData(1, 1)]
-    public void PreparedImportRejectsInvalidWave(int nodes, int offset)
+    public void Setup_InvalidImportWave_IsRejected(
+        int nodes,
+        int offset
+    )
     {
         // Arrange
-        var benchmark = new PreparedImportGuardBenchmarks { Case = new(nodes, offset, false) };
+        var benchmark =
+            new PreparedImportGuardBenchmarks { Case = new PreparedImportGuardBenchmarkCase(nodes, offset, false) };
 
         // Act
         var error = Record.Exception(benchmark.Setup);

@@ -12,8 +12,11 @@ public sealed class TypedTreeStoreTests
         var metadata = context.Model.FindEntityType(typeof(BinaryStoreNode))!;
 
         // Act
-        var failure = Record.Exception(() =>
-            new NestedSetStore<BinaryStoreNode, int, Guid, byte[]>(context, metadata, [1], Guid.Empty));
+        var failure = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => new NestedSetStore<BinaryStoreNode, int, Guid, byte[]>(context, metadata, [1], Guid.Empty));
 
         // Assert
         var mismatch = Assert.IsType<ArgumentException>(failure);
@@ -35,8 +38,11 @@ public sealed class TypedTreeStoreTests
         var foreignMetadata = source.Model.FindEntityType(typeof(BinaryStoreNode))!;
 
         // Act
-        var failure = Record.Exception(() =>
-            new NestedSetStore<BinaryStoreNode, int, byte[], byte[]>(target, foreignMetadata, [1], [2]));
+        var failure = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => new NestedSetStore<BinaryStoreNode, int, byte[], byte[]>(target, foreignMetadata, [1], [2]));
 
         // Assert
         var mismatch = Assert.IsType<ArgumentException>(failure);
@@ -117,8 +123,11 @@ public sealed class TypedTreeStoreTests
         _ = new NestedSetStore<Dictionary<string, object>, int, byte[], byte[]>(context, metadata, [1], [2]);
 
         // Act
-        var failure = Record.Exception(() =>
-            new NestedSetStore<BinaryStoreNode, int, byte[], byte[]>(context, metadata, [1], [2]));
+        var failure = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => new NestedSetStore<BinaryStoreNode, int, byte[], byte[]>(context, metadata, [1], [2]));
 
         // Assert
         var mismatch = Assert.IsType<ArgumentException>(failure);
@@ -226,28 +235,28 @@ public sealed class TypedTreeStoreTests
     /// <summary>Separates two independently mutable binary identities from an integer node key.</summary>
     private sealed class BinaryStoreNode : IScopedNestedSetNode<int, byte[], byte[]>
     {
-        /// <summary>Gets or sets the optional direct parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional direct parent identity.</summary>
+        public int? ParentId { get; init; }
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public byte[] TreeId { get; set; } = [];
+        public byte[] TreeId { get; init; } = [];
 
         /// <inheritdoc />
-        public byte[] Scope { get; set; } = [];
+        public byte[] Scope { get; init; } = [];
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 }

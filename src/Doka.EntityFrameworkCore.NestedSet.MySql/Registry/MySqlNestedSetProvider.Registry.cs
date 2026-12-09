@@ -51,7 +51,7 @@ internal sealed partial class MySqlNestedSetProvider
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return revisions.Count == 1 && revisions[0] == 0;
+        return revisions is [0];
     }
 
     /// <inheritdoc />

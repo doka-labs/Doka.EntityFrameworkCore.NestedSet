@@ -1,5 +1,3 @@
-using System.Data.Common;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Providers;
 
 internal abstract partial class NestedSetProviderCapabilities

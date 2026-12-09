@@ -160,9 +160,6 @@ public abstract partial class UnicodeIdentityTestBase
 
         Assert.Equal(
             before,
-            await RegistryCountAsync(
-                context,
-                entity,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistryCountAsync(context, entity, cancellationToken: TestContext.Current.CancellationToken));
     }
 }

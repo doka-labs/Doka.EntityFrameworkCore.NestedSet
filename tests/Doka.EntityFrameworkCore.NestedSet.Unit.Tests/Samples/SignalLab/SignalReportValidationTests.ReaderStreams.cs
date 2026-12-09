@@ -12,9 +12,11 @@ public sealed partial class SignalReportValidationTests
     /// <summary>Supplies one row at a time and keeps reader failure distinct from asynchronous disposal.</summary>
     private sealed class ProbeReader<T> : IAsyncEnumerable<T>, IAsyncEnumerator<T>
     {
-        private readonly IReadOnlyList<T> _rows;
-        private readonly ReaderProbe _probe;
         private readonly CancellationToken _cancellationToken;
+        private readonly ReaderProbe _probe;
+        private readonly IReadOnlyList<T> _rows;
+
+        private int _index;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public ProbeReader(
@@ -27,8 +29,6 @@ public sealed partial class SignalReportValidationTests
             _probe = probe;
             _cancellationToken = cancellationToken;
         }
-
-        private int _index;
 
         /// <summary>Checks the caller's cancellation before exposing the sole reader.</summary>
         public IAsyncEnumerator<T> GetAsyncEnumerator(

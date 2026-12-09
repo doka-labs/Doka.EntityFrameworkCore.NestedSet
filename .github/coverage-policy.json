@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "evidenceMaxAgeSeconds": null,
+  "assemblies": [
+    {
+      "name": "Doka.NestedSet",
+      "minimumLinePercent": 99,
+      "minimumBranchPercent": 99
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.NestedSet",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 86
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.NestedSet.MySql",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 84
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.NestedSet.Postgres",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 85
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.NestedSet.Sqlite",
+      "minimumLinePercent": 93,
+      "minimumBranchPercent": 83
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.NestedSet.SqlServer",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 92
+    }
+  ],
+  "criticalClasses": [],
+  "patch": null,
+  "regression": null
+}

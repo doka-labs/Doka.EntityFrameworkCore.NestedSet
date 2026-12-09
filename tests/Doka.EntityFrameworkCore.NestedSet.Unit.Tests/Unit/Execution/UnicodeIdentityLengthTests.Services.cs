@@ -12,7 +12,8 @@ public sealed partial class UnicodeIdentityLengthTests
     )
     {
         // Arrange
-        await using var first = new UnicodeContext("Sqlite");
+        // WHY: The Act phase disposes this context itself; a using declaration would dispose it a second time.
+        var first = new UnicodeContext("Sqlite");
         await using var second = new UnicodeContext("Sqlite");
         var firstServices = first.GetService<IModelSource>();
         var secondServices = second.GetService<IModelSource>();

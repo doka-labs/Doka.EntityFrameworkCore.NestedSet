@@ -86,6 +86,9 @@ public sealed partial class AncestorIndexTests
             });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -142,6 +145,9 @@ public sealed partial class AncestorIndexTests
             });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert

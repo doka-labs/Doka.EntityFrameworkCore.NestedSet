@@ -178,21 +178,11 @@ public sealed partial class SignalReportValidationTests
         // Assert
         Assert.Equal(64 * 32 * 3, cells.Length);
         Assert.Equal(
-            new SignalReportCell(
-                SignalReportDataset.Id(1),
-                SignalReportDataset.Id(101),
-                CapturePort.Sweep,
-                true,
-                0),
+            new SignalReportCell(SignalReportDataset.Id(1), SignalReportDataset.Id(101), CapturePort.Sweep, true, 0),
             cells[0]);
 
         Assert.Equal(
-            new SignalReportCell(
-                SignalReportDataset.Id(64),
-                SignalReportDataset.Id(132),
-                CapturePort.Burst,
-                true,
-                13),
+            new SignalReportCell(SignalReportDataset.Id(64), SignalReportDataset.Id(132), CapturePort.Burst, true, 13),
             cells[^1]);
 
         Assert.Equal(2, cells.Count(cell => cell.HasData));

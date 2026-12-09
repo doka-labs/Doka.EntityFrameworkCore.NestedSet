@@ -3,6 +3,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 /// <summary>Validates fixed sample contracts before constructing or executing a report.</summary>
 internal static partial class SignalReportValidation
 {
+    private const string MalformedGroup = "A metadata group requires one known owner mode and supported scalar fields.";
+
     /// <summary>Snapshots selections and rejects malformed requests without any database access.</summary>
     internal static ValidatedSignalReport Snapshot(
         SignalReportRequest request
@@ -128,8 +130,8 @@ internal static partial class SignalReportValidation
         {
             if (!accumulator.Add(total))
             {
-                // WHY: Unlike an async database reader, this already materialized collection historically
-                // rejects its first duplicate immediately, before any later enumerator failure.
+                // WHY: Unlike an async database reader, this already materialized collection rejects its first
+                // duplicate immediately, before any later enumerator failure.
                 accumulator.RequireUnique();
             }
         }
@@ -148,30 +150,28 @@ internal static partial class SignalReportValidation
             return [];
         }
 
-        if (criteria.Any(criterion => criterion is null))
-        {
-            throw new ArgumentException("A metadata criterion cannot be null.", nameof(request));
-        }
-
         var byType = new Dictionary<Guid, TagGroupBuilder>();
         var orderedGroups = new List<TagGroupBuilder>();
+
         // WHY: The request criteria are indexable; each scalar retains its original validation precedence.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var criterionIndex = 0; criterionIndex < criteria.Count; criterionIndex++)
         {
-            var criterion = criteria[criterionIndex];
+            // WHY: Callers can still pass null criteria or values despite the annotations; reject them as
+            // malformed request arguments instead of failing later with a NullReferenceException.
+            var criterion = criteria[criterionIndex]
+                ?? throw new ArgumentException("A metadata criterion cannot be null.", nameof(request));
 
             if (criterion.TypeId == Guid.Empty
                 || !Enum.IsDefined(criterion.OwnerMode)
                 || criterion.Operator != TagOperator.Equal
-                || string.IsNullOrEmpty(criterion.FieldCode)
-                || criterion.Value is null)
+                || string.IsNullOrEmpty(criterion.FieldCode))
             {
-                throw new ArgumentException(
-                    "A metadata group requires one known owner mode and supported scalar fields.",
-                    nameof(request));
+                throw new ArgumentException(MalformedGroup, nameof(request));
             }
+
+            _ = criterion.Value ?? throw new ArgumentException(MalformedGroup, nameof(request));
 
             if (!byType.TryGetValue(criterion.TypeId, out var group))
             {
@@ -204,9 +204,9 @@ internal static partial class SignalReportValidation
     /// <summary>Accumulates one classification's exact scalar fields in their first-requested order.</summary>
     private sealed class TagGroupBuilder
     {
-        private readonly Guid _typeId;
-        private readonly TagOwnerMode _mode;
         private readonly List<TagCriterion> _criteria;
+        private readonly TagOwnerMode _mode;
+        private readonly Guid _typeId;
         private readonly Dictionary<string, string> _values;
 
         /// <summary>Retains the exact group identity while accumulating its scalar criteria.</summary>

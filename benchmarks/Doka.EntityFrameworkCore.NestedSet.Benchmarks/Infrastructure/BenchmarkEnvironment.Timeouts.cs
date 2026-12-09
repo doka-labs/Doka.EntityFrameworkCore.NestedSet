@@ -13,8 +13,8 @@ public sealed partial class BenchmarkEnvironment
             BenchmarkEngine.MySql or BenchmarkEngine.MariaDb => new MySqlConnectionStringBuilder(connectionString),
             BenchmarkEngine.PostgreSql => new NpgsqlConnectionStringBuilder(connectionString),
             BenchmarkEngine.SqlServer => new SqlConnectionStringBuilder(connectionString),
-            BenchmarkEngine.SqliteMemory or BenchmarkEngine.SqliteFile =>
-                new SqliteConnectionStringBuilder(connectionString),
+            BenchmarkEngine.SqliteMemory or BenchmarkEngine.SqliteFile => new SqliteConnectionStringBuilder(
+                connectionString),
             _ => throw new ArgumentOutOfRangeException(nameof(engine)),
         };
 

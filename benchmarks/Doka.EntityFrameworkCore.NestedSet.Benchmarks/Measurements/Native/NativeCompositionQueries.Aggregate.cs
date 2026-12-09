@@ -45,10 +45,7 @@ internal static partial class NativeCompositionQueries
             row => row.Node,
             (_, parent, child) => child.Payload != "blocked");
 
-        var any = hierarchy.WhereAnyAncestorOrSelf(
-            paths,
-            row => row.Node,
-            (_, owner) => owner.Payload != "blocked");
+        var any = hierarchy.WhereAnyAncestorOrSelf(paths, row => row.Node, (_, owner) => owner.Payload != "blocked");
 
         var nearest = hierarchy.WhereNearestAncestorOrSelf(
             any,
@@ -64,5 +61,4 @@ internal static partial class NativeCompositionQueries
                 group.LongCount(),
                 group.Sum(row => (long)row.FactKey)));
     }
-
 }

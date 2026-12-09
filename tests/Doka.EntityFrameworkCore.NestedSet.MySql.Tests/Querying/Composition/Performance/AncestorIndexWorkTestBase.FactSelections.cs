@@ -109,9 +109,7 @@ public abstract partial class AncestorIndexWorkTestBase
             var pairs = inclusive
                 ? hierarchy.SelectAncestorsOrSelf(
                     selection,
-                    (source,
-                        owner,
-                        distance) => new ConsumerHierarchyPair
+                    (source, owner, distance) => new ConsumerHierarchyPair
                     {
                         Source = source.Id,
                         Owner = owner.Id,
@@ -119,9 +117,7 @@ public abstract partial class AncestorIndexWorkTestBase
                     })
                 : hierarchy.SelectAncestors(
                     selection,
-                    (source,
-                        owner,
-                        distance) => new ConsumerHierarchyPair
+                    (source, owner, distance) => new ConsumerHierarchyPair
                     {
                         Source = source.Id,
                         Owner = owner.Id,
@@ -167,6 +163,7 @@ public abstract partial class AncestorIndexWorkTestBase
             branching: false,
             balanced: false,
             nodes: Nodes);
+
         int[] selected = [20, 30];
         await SeedConsumerFactsAsync(
             context,
@@ -230,9 +227,7 @@ public abstract partial class AncestorIndexWorkTestBase
             var pairs = inclusive
                 ? hierarchy.SelectAncestorsOrSelf(
                     selection,
-                    (source,
-                        owner,
-                        distance) => new ConsumerHierarchyPair
+                    (source, owner, distance) => new ConsumerHierarchyPair
                     {
                         Source = source.Id,
                         Owner = owner.Id,
@@ -240,9 +235,7 @@ public abstract partial class AncestorIndexWorkTestBase
                     })
                 : hierarchy.SelectAncestors(
                     selection,
-                    (source,
-                        owner,
-                        distance) => new ConsumerHierarchyPair
+                    (source, owner, distance) => new ConsumerHierarchyPair
                     {
                         Source = source.Id,
                         Owner = owner.Id,
@@ -346,9 +339,7 @@ public abstract partial class AncestorIndexWorkTestBase
             var pairs = inclusive
                 ? hierarchy.SelectAncestorsOrSelf(
                     selection,
-                    (source,
-                        owner,
-                        distance) => new ConsumerHierarchyPair
+                    (source, owner, distance) => new ConsumerHierarchyPair
                     {
                         Source = source.Id,
                         Owner = owner.Id,
@@ -356,9 +347,7 @@ public abstract partial class AncestorIndexWorkTestBase
                     })
                 : hierarchy.SelectAncestors(
                     selection,
-                    (source,
-                        owner,
-                        distance) => new ConsumerHierarchyPair
+                    (source, owner, distance) => new ConsumerHierarchyPair
                     {
                         Source = source.Id,
                         Owner = owner.Id,

@@ -9,8 +9,7 @@ internal static partial class NestedSetSaveChanges
     /// <returns>Whether a tracked hierarchy has pending structural, ordering, or relevant navigation changes.</returns>
     internal static bool HasHierarchyChanges(
         DbContext context
-    )
-        => HasHierarchyChanges(context, null);
+    ) => HasHierarchyChanges(context, null);
 
     /// <summary>Observes every hierarchy while allowing only the exact authorized scalar plan.</summary>
     /// <param name="context">The context checked without modifying EF state.</param>
@@ -54,52 +53,10 @@ internal static partial class NestedSetSaveChanges
 
                     matchedCandidates++;
                 }
-                else if (insertions?.Contains(entry) != true)
+                else if (insertions?.Contains(entry) != true
+                    && HasUnplannedChange(entry, descriptor, model, allowMarkedTriggers))
                 {
-                    if (entry.EntityState is EntityState.Added or EntityState.Deleted)
-                    {
-                        return true;
-                    }
-
-                    var structure = model.StructuralProperties(entry.EntityType);
-                    var parent = allowMarkedTriggers
-                        ? descriptor.Parent.Resolve(entry.EntityType)
-                        : null;
-
-                    // WHY: These read-only wrappers otherwise allocate an interface enumerator per tracked node.
-                    // ReSharper disable once ForCanBeConvertedToForeach
-                    // ReSharper disable once LoopCanBeConvertedToQuery
-                    for (var index = 0; index < structure.Count; index++)
-                    {
-                        var property = structure[index];
-
-                        if (UnplannedPropertyChanged(
-                            entry,
-                            property,
-                            property == parent && entry.IsModified(property)))
-                        {
-                            return true;
-                        }
-                    }
-
-                    if (model.Ordering(entry.EntityType) is { } ordering)
-                    {
-                        // WHY: Reuse cached metadata without an interface enumerator per node and pass.
-                        // ReSharper disable once ForCanBeConvertedToForeach
-                        // ReSharper disable once LoopCanBeConvertedToQuery
-                        for (var index = 0; index < ordering.Properties.Count; index++)
-                        {
-                            var property = ordering.Properties[index];
-
-                            if (UnplannedPropertyChanged(
-                                entry,
-                                property,
-                                allowMarkedTriggers && entry.IsModified(property)))
-                            {
-                                return true;
-                            }
-                        }
-                    }
+                    return true;
                 }
             }
 
@@ -129,13 +86,67 @@ internal static partial class NestedSetSaveChanges
         return planned is not null && matchedCandidates != planned.Count;
     }
 
+    /// <summary>Checks one unplanned hierarchy entry for lifecycle, structural or ordering changes.</summary>
+    /// <param name="entry">The tracked hierarchy entry outside the authorized plan.</param>
+    /// <param name="descriptor">The entry's configured hierarchy roles.</param>
+    /// <param name="model">The model-wide hierarchy mapping.</param>
+    /// <param name="allowMarkedTriggers">Whether marked Parent/order edits may enter initial planning.</param>
+    /// <returns>Whether the entry changes hierarchy-owned state.</returns>
+    private static bool HasUnplannedChange(
+        IUpdateEntry entry,
+        NestedSetModelDescriptor descriptor,
+        NestedSetModelMapping model,
+        bool allowMarkedTriggers
+    )
+    {
+        if (entry.EntityState is EntityState.Added or EntityState.Deleted)
+        {
+            return true;
+        }
+
+        var structure = model.StructuralProperties(entry.EntityType);
+        var parent = allowMarkedTriggers
+            ? descriptor.Parent.Resolve(entry.EntityType)
+            : null;
+
+        // WHY: These read-only wrappers otherwise allocate an interface enumerator per tracked node.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < structure.Count; index++)
+        {
+            var property = structure[index];
+
+            if (UnplannedPropertyChanged(entry, property, property == parent && entry.IsModified(property)))
+            {
+                return true;
+            }
+        }
+
+        if (model.Ordering(entry.EntityType) is { } ordering)
+        {
+            // WHY: Reuse cached metadata without an interface enumerator per node and pass.
+            // ReSharper disable once ForCanBeConvertedToForeach
+            // ReSharper disable once LoopCanBeConvertedToQuery
+            for (var index = 0; index < ordering.Properties.Count; index++)
+            {
+                var property = ordering.Properties[index];
+
+                if (UnplannedPropertyChanged(entry, property, allowMarkedTriggers && entry.IsModified(property)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Allows a marked trigger without allowing a conceptually null required relationship.</summary>
     private static bool UnplannedPropertyChanged(
         IUpdateEntry entry,
         IProperty property,
         bool authorized
-    )
-        => entry.IsConceptualNull(property) || (!authorized && NestedSetTrackedProperty.HasChanged(entry, property));
+    ) => entry.IsConceptualNull(property) || (!authorized && NestedSetTrackedProperty.HasChanged(entry, property));
 
     /// <summary>Retains navigations whose FK fixup can change hierarchy roles, order, or dependent lifecycle.</summary>
     private static NavigationProbe[] CreateHierarchyNavigations(

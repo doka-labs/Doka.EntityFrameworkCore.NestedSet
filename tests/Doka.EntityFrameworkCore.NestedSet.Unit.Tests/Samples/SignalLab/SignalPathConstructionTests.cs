@@ -28,15 +28,17 @@ public sealed class SignalPathConstructionTests
                 .AddInterceptors(boundary, boundary.Commands);
 
         using var context = new SignalLabContext(options.Options);
-        var query = new NestedSetQuery<SignalNode>(context, context.Model.FindEntityType(typeof(SignalNode))!)
-            .ForScope(Guid.Parse("17d85da0-221c-4dd0-a51e-000000000001"));
+        var query = new NestedSetQuery<SignalNode>(context, context.Model.FindEntityType(typeof(SignalNode))!).ForScope(
+            Guid.Parse("17d85da0-221c-4dd0-a51e-000000000001"));
 
         // WHY: Bind the actual private proof once outside measurement. The measured operation still builds
         // every direct, two-edge and long-path branch rather than a copied approximation of the algorithm.
-        var build = typeof(NestedSetQuery<SignalNode>)
-            .GetMethod("PathEdgeEvidence", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .CreateDelegate<
-                Func<Expression, Expression, ParameterExpression, LambdaExpression?, ConditionalExpression>>(query);
+        var build =
+            typeof(NestedSetQuery<SignalNode>).GetMethod(
+                    "PathEdgeEvidence",
+                    BindingFlags.NonPublic | BindingFlags.Instance)!
+                .CreateDelegate<
+                    Func<Expression, Expression, ParameterExpression, LambdaExpression?, ConditionalExpression>>(query);
 
         var upper = Expression.Parameter(typeof(SignalNode), "upper");
         var lower = Expression.Parameter(typeof(SignalNode), "lower");
@@ -102,12 +104,9 @@ public sealed class SignalPathConstructionTests
         var twoEdges = Assert.IsAssignableFrom<ConditionalExpression>(oneEdge.IfFalse);
 
         return (Assert.IsAssignableFrom<BinaryExpression>(proof.Test)
-                .Right,
-            Assert.IsAssignableFrom<ConditionalExpression>(proof.IfTrue)
-                .IfFalse,
-            Assert.IsAssignableFrom<BinaryExpression>(oneEdge.Test)
-                .Right,
-            Assert.IsAssignableFrom<BinaryExpression>(twoEdges.Test)
-                .Right);
+            .Right, Assert.IsAssignableFrom<ConditionalExpression>(proof.IfTrue)
+            .IfFalse, Assert.IsAssignableFrom<BinaryExpression>(oneEdge.Test)
+            .Right, Assert.IsAssignableFrom<BinaryExpression>(twoEdges.Test)
+            .Right);
     }
 }

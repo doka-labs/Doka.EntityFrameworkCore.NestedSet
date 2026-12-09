@@ -1,6 +1,6 @@
-using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyDetails;
-using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyItem;
-using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyLeaf;
+using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyDetails;
+using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyItem;
+using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyLeaf;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -36,11 +36,16 @@ public sealed partial class ComplexRecoveryCompositionTests
     );
 
     /// <summary>Retains nullable optional-complex identity and immutable scalar values.</summary>
+
+    // WHY: The members form the compared value identity; tests compare whole observations by record equality.
+    // ReSharper disable NotAccessedPositionalProperty.Local
     private sealed record ClrDetailsObservation(
         TopologyDetails? Instance,
         string? Text,
         string? Code
     );
+
+    // ReSharper restore NotAccessedPositionalProperty.Local
 
     /// <summary>Retains native identity, lifecycle state, scalar flags and both collection lanes.</summary>
     private sealed record NativeObservation(
@@ -55,6 +60,9 @@ public sealed partial class ComplexRecoveryCompositionTests
     );
 
     /// <summary>Retains public current/original scalar values and independent native scalar flags.</summary>
+
+    // WHY: The members form the compared value identity; tests compare whole observations by record equality.
+    // ReSharper disable NotAccessedPositionalProperty.Local
     private sealed record NativeScalarObservation(
         IProperty Metadata,
         bool HasCurrent,
@@ -63,6 +71,8 @@ public sealed partial class ComplexRecoveryCompositionTests
         bool Modified,
         bool Temporary
     );
+
+    // ReSharper restore NotAccessedPositionalProperty.Local
 
     /// <summary>Retains exact current and original slot membership, including lengths and null holes.</summary>
     private sealed record NativeCollectionObservation(

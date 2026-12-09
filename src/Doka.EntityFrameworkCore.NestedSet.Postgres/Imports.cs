@@ -1,5 +1,4 @@
 global using System;
-global using System.Buffers;
 global using System.Collections.Generic;
 global using System.Data;
 global using System.Data.Common;
@@ -21,3 +20,4 @@ global using Microsoft.EntityFrameworkCore.Metadata;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 global using Microsoft.EntityFrameworkCore.Storage;
+global using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;

@@ -48,8 +48,8 @@ internal static partial class NestedSetInsertionTracking
         internal IUpdateEntry UpdateEntry { get; }
 
         /// <summary>Gets whether this entry can participate in an external principal collection baseline.</summary>
-        internal bool HasCollectionRelationships =>
-            _foreignKeys.Any(key => key is { IsOwnership: false, PrincipalToDependent.IsCollection: true });
+        internal bool HasCollectionRelationships => _foreignKeys.Any(key
+            => key is { IsOwnership: false, PrincipalToDependent.IsCollection: true });
 
         /// <summary>Adds persisted relationship vectors to the current bounded wave's shared collection scan.</summary>
         internal void CollectSavedRelationships(

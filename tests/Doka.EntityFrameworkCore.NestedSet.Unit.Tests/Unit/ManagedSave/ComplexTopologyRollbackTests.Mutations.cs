@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -142,15 +143,14 @@ public sealed partial class ComplexTopologyRollbackTests
     private static IUpdateEntry Update(
         DbContext context,
         object entity
-    )
-        => context
-            .GetService<IUpdateAdapterFactory>()
-            .Create()
-            .Entries
-            .Single(entry => ReferenceEquals(
-                entry.ToEntityEntry()
-                    .Entity,
-                entity));
+    ) => context
+        .GetService<IUpdateAdapterFactory>()
+        .Create()
+        .Entries
+        .Single(entry => ReferenceEquals(
+            entry.ToEntityEntry()
+                .Entity,
+            entity));
 
     /// <summary>Checks that model-only recovery leaves detection settings and database I/O unchanged.</summary>
     private static void AssertSettings(

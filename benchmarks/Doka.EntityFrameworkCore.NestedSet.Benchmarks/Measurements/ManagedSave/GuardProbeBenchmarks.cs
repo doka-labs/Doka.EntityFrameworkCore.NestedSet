@@ -1,21 +1,25 @@
+using System.Data;
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Doka.EntityFrameworkCore.NestedSet.Tests;
-using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.SnapshotContext;
+using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.SnapshotContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Measures one real non-mutating hierarchy guard operation with independent correctness checks.</summary>
 public class GuardProbeBenchmarks
 {
+    private bool _changed;
+    private IUpdateEntry? _entry;
+    private int _expectedEntries;
     private ManagedSaveContextOwner<SnapshotContext>? _owner;
     private object? _plan;
-    private IUpdateEntry? _entry;
     private IProperty? _property;
-    private bool _changed;
-    private int _expectedEntries;
 
     /// <summary>Gets or sets one complete original guard workload.</summary>
     [ParamsSource(nameof(Cases))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public GuardProbeBenchmarkCase Case { get; set; }
 
     /// <summary>Gets the original plan, clean scalar and populated-reference variants.</summary>
@@ -39,10 +43,10 @@ public class GuardProbeBenchmarks
             // ReSharper disable once LoopCanBeConvertedToQuery
             for (var index = 0; index < Case.Nodes; index++)
             {
-                var parent = HierarchyChangeDetectionTests.CreateNode(index * 2 + 1);
+                var parent = HierarchyChangeDetectionModel.CreateNode(index * 2 + 1);
                 parent.TreeId = Guid.NewGuid();
                 parent.Right = 4;
-                var child = HierarchyChangeDetectionTests.CreateNode(index * 2 + 2);
+                var child = HierarchyChangeDetectionModel.CreateNode(index * 2 + 2);
                 child.TreeId = parent.TreeId;
                 child.ParentId = parent.Id;
                 child.Parent = parent;
@@ -57,20 +61,26 @@ public class GuardProbeBenchmarks
         }
         else
         {
-            var nodes = Enumerable.Range(1, Case.Nodes).Select(HierarchyChangeDetectionTests.CreateNode).ToArray();
-            context.AttachRange(nodes);
+            var nodes = Enumerable
+                .Range(1, Case.Nodes)
+                .Select(HierarchyChangeDetectionModel.CreateNode)
+                .ToArray();
+
+            context.AttachRange(nodes.AsEnumerable());
             _expectedEntries = Case.Nodes;
 
             if (Case.Operation == "Plan")
             {
                 var entry = context.Entry(nodes[0]);
-                entry.Property(value => value.Name).IsModified = true;
-                _plan = HierarchyChangeDetectionTests.CapturePlan([entry]);
+                entry.Property(value => value.Name)
+                    .IsModified = true;
+
+                _plan = HierarchyChangeDetectionPlanAccess.CapturePlan([entry]);
             }
             else if (Case.Operation == "Scalar")
             {
                 _entry = NestedSetInsertionContract.Instance.Entry(context.Entry(nodes[0]));
-                _property = _entry.EntityType.FindProperty(nameof(HierarchyChangeDetectionTests.ProbeNode.Left));
+                _property = _entry.EntityType.FindProperty(nameof(HierarchyChangeDetectionModel.ProbeNode.Left));
             }
             else if (Case.Operation != "Unchanged")
             {
@@ -86,7 +96,7 @@ public class GuardProbeBenchmarks
     {
         _changed = Case.Operation switch
         {
-            "Plan" => HierarchyChangeDetectionTests.PlanHasChanges(_owner!.Context, _plan!),
+            "Plan" => HierarchyChangeDetectionPlanAccess.PlanHasChanges(_owner!.Context, _plan!),
             "Scalar" => NestedSetTrackedProperty.HasChanged(_entry!, _property!),
             _ => NestedSetSaveChanges.HasHierarchyChanges(_owner!.Context),
         };
@@ -101,9 +111,16 @@ public class GuardProbeBenchmarks
         try
         {
             if (_changed
-                || _owner!.Context.ChangeTracker.Entries().Count() != _expectedEntries
+                || _owner!
+                    .Context
+                    .ChangeTracker
+                    .Entries()
+                    .Count()
+                != _expectedEntries
                 || _owner.Context.ChangeTracker.AutoDetectChangesEnabled
-                || _owner.Context.Database.GetDbConnection().State != System.Data.ConnectionState.Closed)
+                || _owner.Context.Database.GetDbConnection()
+                    .State
+                != ConnectionState.Closed)
             {
                 throw new InvalidOperationException("Hierarchy probe changed an unchanged native graph.");
             }

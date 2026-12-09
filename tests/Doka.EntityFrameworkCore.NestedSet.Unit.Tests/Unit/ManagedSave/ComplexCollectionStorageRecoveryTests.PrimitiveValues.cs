@@ -148,7 +148,7 @@ public sealed partial class ComplexCollectionStorageRecoveryTests
         Assert.Equal(complexModified, complex.IsModified);
         Assert.Equal(entityState, entry.State);
         Assert.False(
-            entry.Property(value => value.Id)
+            entry.Property(row => row.Id)
                 .IsModified);
 
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);

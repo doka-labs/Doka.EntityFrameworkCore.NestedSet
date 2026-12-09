@@ -135,7 +135,7 @@ public sealed class ResourceInitializationTests
         using var cancellation = new CancellationTokenSource();
         var resource = new DeferredStartupResource();
         var observed = CancellationToken.None;
-        var awaitedCleanup = false;
+        bool awaitedCleanup;
 
         // Act
         var initialization = BenchmarkLifecycle.InitializeAsync(

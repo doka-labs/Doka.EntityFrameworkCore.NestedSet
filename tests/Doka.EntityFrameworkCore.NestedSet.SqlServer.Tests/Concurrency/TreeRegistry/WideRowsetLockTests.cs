@@ -64,8 +64,8 @@ public sealed class WideRowsetLockTests : ProviderTest,
 
         Assert.Single(resolution.Parameters);
         Assert.Contains("OPENJSON", resolution.Sql, StringComparison.Ordinal);
-        var lifecycleLocks = probe.Commands.Where(command =>
-            command.Sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase)
+        var lifecycleLocks = probe.Commands.Where(command
+            => command.Sql.StartsWith("SELECT", StringComparison.OrdinalIgnoreCase)
             && command.Sql.Contains("Lifecycle", StringComparison.Ordinal));
 
         Assert.Equal(

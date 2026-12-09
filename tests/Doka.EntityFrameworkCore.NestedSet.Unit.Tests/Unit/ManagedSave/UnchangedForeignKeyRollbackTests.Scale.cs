@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.UnchangedForeignKeyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -31,7 +32,7 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         context.AttachRange(owner, transient);
         var node = members[nodes / 2];
         var entry = context.Entry(node);
-        var ownerUpdate = Update(context, owner);
+        var ownerUpdate = FindUpdate(context, owner);
         var navigation = entry.Metadata.FindNavigation(nameof(RollbackNode.Owner))!.Inverse!;
         var entries = context
             .GetService<IUpdateAdapterFactory>()
@@ -138,8 +139,8 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         entry.Property(value => value.Name)
             .IsModified = true;
 
-        var update = Update(context, node);
-        var ownerUpdate = Update(context, owner);
+        var update = FindUpdate(context, node);
+        var ownerUpdate = FindUpdate(context, owner);
         var navigation = entry.Metadata.FindNavigation(nameof(RollbackNode.Owner))!.Inverse!;
         var original = owner.Nodes.ToArray();
 

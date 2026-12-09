@@ -1,6 +1,3 @@
-using System.Collections.Specialized;
-using System.ComponentModel;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
 internal sealed partial class NestedSetInsertionContract
@@ -36,11 +33,9 @@ internal sealed partial class NestedSetInsertionContract
     }
 
     /// <summary>Closes the exact native Notifications contract before insertion registration completes.</summary>
-    private (
-        Func<IUpdateEntry, PropertyChangingEventHandler> PropertyChangingHandler,
+    private ( Func<IUpdateEntry, PropertyChangingEventHandler> PropertyChangingHandler,
         Func<IUpdateEntry, PropertyChangedEventHandler> PropertyChangedHandler,
-        Func<IUpdateEntry, NotifyCollectionChangedEventHandler> CollectionChangedHandler
-    ) BindNotifications()
+        Func<IUpdateEntry, NotifyCollectionChangedEventHandler> CollectionChangedHandler ) BindNotifications()
     {
         var changing = RequireMethod(
             _entryType,
@@ -66,8 +61,10 @@ internal sealed partial class NestedSetInsertionContract
         // Delegate creation is failure-only; neither reflection lookup nor a wrapper invocation runs per row.
         Func<IUpdateEntry, PropertyChangingEventHandler> boundPropertyChangingHandler =
             changing.CreateDelegate<PropertyChangingEventHandler>;
+
         Func<IUpdateEntry, PropertyChangedEventHandler> boundPropertyChangedHandler =
             changed.CreateDelegate<PropertyChangedEventHandler>;
+
         Func<IUpdateEntry, NotifyCollectionChangedEventHandler> boundCollectionChangedHandler =
             collectionChanged.CreateDelegate<NotifyCollectionChangedEventHandler>;
 

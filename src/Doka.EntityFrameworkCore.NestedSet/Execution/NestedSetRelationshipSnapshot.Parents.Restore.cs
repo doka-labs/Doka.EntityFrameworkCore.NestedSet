@@ -2,7 +2,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
 internal sealed partial class NestedSetRelationshipSnapshot
 {
-
     /// <summary>Selects changed native identity or an explicit round trip back to the captured identity.</summary>
     private bool RequiresNativeRestore(
         ForeignKeyState state
@@ -21,7 +20,8 @@ internal sealed partial class NestedSetRelationshipSnapshot
     {
         var navigation = domain.Navigation;
 
-        if (_navigations.TryGetValue((entry, navigation), out var captured) && captured.IsAuthoritative)
+        if (_navigations.TryGetValue((entry, navigation), out var captured)
+            && captured.IsAuthoritative)
         {
             return;
         }

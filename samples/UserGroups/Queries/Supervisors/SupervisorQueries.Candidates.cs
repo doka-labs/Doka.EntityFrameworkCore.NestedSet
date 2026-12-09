@@ -97,8 +97,8 @@ internal static partial class SupervisorQueries
             (row, parent, child) => onDay == null
                 || context
                     .GroupRelationPeriods
-                    .Where(period =>
-                        period.TenantId == tenantId
+                    .Where(period
+                        => period.TenantId == tenantId
                         && period.ParentId == parent.Id
                         && period.ChildId == child.Id
                         && period.FromDate <= onDay
@@ -257,12 +257,10 @@ internal static partial class SupervisorQueries
             groups,
             row => row.Choice.FoundGroupId,
             group => group.Id,
-            (row,
-                found) => new SupervisorGroupPath
+            (row, found) => new SupervisorGroupPath
             {
                 StartGroup = row.Start,
                 FoundGroup = found,
                 Distance = row.Choice.Distance,
             });
-
 }

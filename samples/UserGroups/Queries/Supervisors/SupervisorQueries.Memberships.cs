@@ -2,7 +2,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 
 internal static partial class SupervisorQueries
 {
-
     /// <summary>Selects necessary own membership keys without asserting source-user or group visibility.</summary>
     private static IQueryable<UserGroupMembership> SourceMemberships(
         UserGroupContext context,
@@ -30,8 +29,8 @@ internal static partial class SupervisorQueries
         IQueryable<UserGroupMembership> memberships
     )
     {
-        var visibleMemberships = memberships.Where(member => context.Users.Any(user =>
-            user.TenantId == tenantId && user.Id == source));
+        var visibleMemberships = memberships.Where(member
+            => context.Users.Any(user => user.TenantId == tenantId && user.Id == source));
 
         return visibleMemberships.Join(
             context.Groups.Where(group => group.TenantId == tenantId),

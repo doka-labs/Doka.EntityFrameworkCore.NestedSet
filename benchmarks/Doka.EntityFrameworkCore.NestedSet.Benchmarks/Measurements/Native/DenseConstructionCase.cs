@@ -8,7 +8,13 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <param name="FirstAnchor">The original chain's first selected upper endpoint.</param>
 /// <param name="Branches">Whether the query composes disjoint branch endpoints.</param>
 /// <param name="Forest">Whether the public operators retain both authorized tree identities.</param>
-public sealed record DenseConstructionCase(string Name, int Nodes, int FirstAnchor, bool Branches, bool Forest)
+public sealed record DenseConstructionCase(
+    string Name,
+    int Nodes,
+    int FirstAnchor,
+    bool Branches,
+    bool Forest
+)
 {
     /// <summary>Gets the final eligible dense ancestor bound.</summary>
     internal int? CandidateCutoff => Name switch

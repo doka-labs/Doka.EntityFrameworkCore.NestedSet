@@ -22,16 +22,20 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
         // Arrange
         var beforeOptions = new DbContextOptionsBuilder<RegistryRenameContext<PreviousFolder>>()
             .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                "Data Source=:memory:",
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         var afterOptions = new DbContextOptionsBuilder<RegistryRenameContext<RenamedFolder>>()
             .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                "Data Source=:memory:",
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         using var before = new RegistryRenameContext<PreviousFolder>(beforeOptions);
@@ -65,16 +69,20 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
         await connection.OpenAsync(CancellationToken.None);
         var beforeOptions = new DbContextOptionsBuilder<RegistryRenameContext<PreviousFolder>>()
             .ConfigureTestWarnings()
-            .UseSqlite(connection, provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                connection,
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         var afterOptions = new DbContextOptionsBuilder<RegistryRenameContext<RenamedFolder>>()
             .ConfigureTestWarnings()
-            .UseSqlite(connection, provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                connection,
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         var activeTree = Guid.NewGuid();
@@ -125,16 +133,20 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
         await connection.OpenAsync(CancellationToken.None);
         var beforeOptions = new DbContextOptionsBuilder<RegistryRenameContext<PreviousFolder>>()
             .ConfigureTestWarnings()
-            .UseSqlite(connection, provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                connection,
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         var afterOptions = new DbContextOptionsBuilder<RegistryRenameContext<RenamedFolder>>()
             .ConfigureTestWarnings()
-            .UseSqlite(connection, provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                connection,
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         var activeTree = Guid.NewGuid();
@@ -155,9 +167,7 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
             var oldIdentity = hierarchy.Name + "\0\0Documents";
             oldName = "DokaNestedSetTrees_"
                 + Convert
-                    .ToHexString(
-                        SHA256.HashData(
-                            Encoding.UTF8.GetBytes(oldIdentity)))[..16];
+                    .ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(oldIdentity)))[..16];
 
             AddLifecycleRows(before, registry.Name, activeTree, retiredTree);
             await before.SaveChangesAsync(CancellationToken.None);
@@ -254,8 +264,7 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
     }
 
     /// <summary>Maps two independently named CLR types to the same physical hierarchy table.</summary>
-    public sealed class RegistryRenameContext<TNode>
-        : DbContext
+    public sealed class RegistryRenameContext<TNode> : DbContext
         where TNode : RegistryRenameNode
     {
         /// <summary>Uses the configured model and database connection.</summary>
@@ -287,6 +296,7 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
     }
 
     /// <summary>Provides identical physical properties for both CLR model versions.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     public abstract class RegistryRenameNode
     {
         /// <summary>Gets or sets the node identity.</summary>
@@ -315,5 +325,6 @@ public sealed class RegistryRenameTests : ProviderTest, IClassFixture<ProviderFi
     public sealed class PreviousFolder : RegistryRenameNode;
 
     /// <summary>Represents the renamed CLR entity with identical physical columns.</summary>
-    public sealed class RenamedFolder : RegistryRenameNode;
+    [UsedImplicitly]
+    private sealed class RenamedFolder : RegistryRenameNode;
 }

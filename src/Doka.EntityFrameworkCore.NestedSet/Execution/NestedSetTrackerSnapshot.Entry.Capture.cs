@@ -58,6 +58,7 @@ internal sealed partial class NestedSetTrackerSnapshot
                     ordinals.Add(index);
                     CaptureComplexValues(
 
+                        // WHY: The repeatable metadata probed above is passed on without copying it per element.
                         // ReSharper disable once PossibleMultipleEnumeration
                         elementComplexProperties,
                         element.ComplexProperty,
@@ -115,6 +116,7 @@ internal sealed partial class NestedSetTrackerSnapshot
                 // WHY: A scalar-only reference needs no recursive accessor delegates or ordinal work.
                 CaptureComplexValues(
 
+                    // WHY: The same repeatable metadata that the probe found non-empty is enumerated once more.
                     // ReSharper disable once PossibleMultipleEnumeration
                     referenceComplexProperties,
                     reference.ComplexProperty,

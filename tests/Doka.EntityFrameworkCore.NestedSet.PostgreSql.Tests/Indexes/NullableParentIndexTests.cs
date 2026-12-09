@@ -35,13 +35,18 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
         await using var context = database.CreateContext();
         var entity = Entity(context, scoped);
-        var columns = Columns(context, entity, scoped);
+        var columns = ResolveColumns(context, entity, scoped);
         var indexes = context
             .GetService<IDesignTimeModel>()
             .Model
             .FindEntityType(entity.Name)!.GetIndexes();
 
+        // WHY: GetIndexes re-reads the finalized design-time model; the source is repeatable and unchanged.
+        // ReSharper disable once PossibleMultipleEnumeration
         var dependent = indexes.Single(index => index.GetFilter() == columns.Parent + " IS NOT NULL");
+
+        // WHY: GetIndexes re-reads the finalized design-time model; the source is repeatable and unchanged.
+        // ReSharper disable once PossibleMultipleEnumeration
         var roots = indexes.Single(index => index.GetFilter() == columns.Parent + " IS NULL");
         await SeedAsync(context, columns, scoped, cancellationToken: TestContext.Current.CancellationToken);
         var scope = scoped
@@ -60,7 +65,10 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
             TestContext.Current.CancellationToken);
 
         var store = StoreObjectIdentifier.Table(entity.GetTableName()!, entity.GetSchema());
-        var expectedColumns = roots.Properties.Select(property => property.GetColumnName(store)!).ToArray();
+        var expectedColumns = roots
+            .Properties
+            .Select(property => property.GetColumnName(store)!)
+            .ToArray();
 
         // Act
         var principalPlan = await ExplainAsync(
@@ -91,26 +99,22 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         await context.Database.ExecuteSqlRawAsync(
             "SET LOCAL enable_seqscan = off",
             TestContext.Current.CancellationToken);
+
         var principalEligibility = await ExplainAsync(
             context,
             principalQuery,
             scoped,
             TestContext.Current.CancellationToken);
+
         var dependentEligibility = await ExplainAsync(
             context,
             dependentQuery,
             scoped,
             TestContext.Current.CancellationToken);
-        var rootEligibility = await ExplainAsync(
-            context,
-            rootQuery,
-            scoped,
-            TestContext.Current.CancellationToken);
 
-        var eligibleRootKeys = await ReadRootKeysAsync(
-            context,
-            scoped,
-            TestContext.Current.CancellationToken);
+        var rootEligibility = await ExplainAsync(context, rootQuery, scoped, TestContext.Current.CancellationToken);
+
+        var eligibleRootKeys = await ReadRootKeysAsync(context, scoped, TestContext.Current.CancellationToken);
 
         await QueryPlanTestSupport.WriteEvidenceAsync(
             "PostgreSql-nullable-parent-"
@@ -138,6 +142,9 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         var ordinaryPrincipalIndexes = IndexNames(principalPlan);
         Assert.NotEmpty(principalIndexes);
         Assert.All(
+
+            // WHY: GetIndexes re-reads the finalized design-time model; the source is repeatable and unchanged.
+            // ReSharper disable once PossibleMultipleEnumeration
             indexes.Where(index => index.GetFilter() is not null),
             index =>
             {
@@ -154,7 +161,12 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
             roots.Properties.Select(property => property.Name));
 
         Assert.Equal(rootKeys.Order(), eligibleRootKeys.Order());
-        Assert.Equal(Enumerable.Range(0, 1000).Select(index => (index * 20) + 1), rootKeys.Order());
+        Assert.Equal(
+            Enumerable
+                .Range(0, 1000)
+                .Select(index => index * 20 + 1),
+            rootKeys.Order());
+
         Assert.Equal(1000, rootKeys.Length);
         Assert.Contains(1, rootKeys);
         Assert.Contains(19981, rootKeys);
@@ -178,8 +190,16 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         // Arrange
         var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
         await using var context = database.CreateContext();
-        var columns = Columns(context, Entity(context, scoped), scoped);
+        var columns = ResolveColumns(context, Entity(context, scoped), scoped);
         await SeedAsync(context, columns, scoped, cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.OpenConnectionAsync(TestContext.Current.CancellationToken);
+
+        // WHY: PostgreSQL 18 reports a violated RESTRICT foreign key as restrict_violation (23001); earlier lines
+        // report foreign_key_violation (23503) for the same rejected delete.
+        // https://www.postgresql.org/docs/18/release-18.html
+        var expectedState = ((NpgsqlConnection)context.Database.GetDbConnection()).PostgreSqlVersion.Major >= 18
+            ? PostgresErrorCodes.RestrictViolation
+            : PostgresErrorCodes.ForeignKeyViolation;
 
         // Act
         var exception = await Record.ExceptionAsync(() => scoped
@@ -204,7 +224,7 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
 
         // Assert
         Assert.Equal(
-            PostgresErrorCodes.ForeignKeyViolation,
+            expectedState,
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -221,7 +241,7 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
             : typeof(UnscopedQueryNode))!;
 
     /// <summary>Uses actual physical columns so plans exercise the same metadata as generated migration SQL.</summary>
-    private static ParentColumns Columns(
+    private static ParentColumns ResolveColumns(
         DbContext context,
         IEntityType entity,
         bool scoped
@@ -279,16 +299,16 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
             .CreateCommand();
 
         command.CommandText = $"""
-                               INSERT INTO {columns.Table} ({string.Join(", ", columns.Values)})
-                               SELECT n, md5(((n - 1) / 20)::text)::uuid,
-                                   CASE WHEN (n - 1) % 20 = 0 THEN NULL ELSE ((n - 1) / 20) * 20 + 1 END,
-                                   CASE WHEN (n - 1) % 20 = 0 THEN 1 ELSE ((n - 1) % 20) * 2 END,
-                                   CASE WHEN (n - 1) % 20 = 0 THEN 40 ELSE ((n - 1) % 20) * 2 + 1 END,
-                                   CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE 1 END,
-                                   CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE ((n - 1) % 20) - 1 END,
-                                   {(scoped ? "1" : "true")}
-                               FROM generate_series(1, 20000) AS seed(n)
-                               """;
+            INSERT INTO {columns.Table} ({string.Join(", ", columns.Values)})
+            SELECT n, md5(((n - 1) / 20)::text)::uuid,
+                CASE WHEN (n - 1) % 20 = 0 THEN NULL ELSE ((n - 1) / 20) * 20 + 1 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 1 ELSE ((n - 1) % 20) * 2 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 40 ELSE ((n - 1) % 20) * 2 + 1 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE 1 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE ((n - 1) % 20) - 1 END,
+                {(scoped ? "1" : "true")}
+            FROM generate_series(1, 20000) AS seed(n)
+            """;
 
         await command.ExecuteNonQueryAsync(cancellationToken);
     }

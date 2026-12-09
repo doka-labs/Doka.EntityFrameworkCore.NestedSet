@@ -92,15 +92,7 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
                             .ToArrayAsync(cancellationToken)
                             .ConfigureAwait(false);
 
-                        var identities = new HashSet<TKey>(matched, map.KeyComparer);
-
-                        // WHY: Accumulate database membership into the matching key slots across chunks.
-                        // ReSharper disable once ForCanBeConvertedToForeach
-                        // ReSharper disable once LoopCanBeConvertedToQuery
-                        for (var index = 0; index < keys.Length; index++)
-                        {
-                            found[index] |= identities.Contains(keys[index]);
-                        }
+                        MarkMatchedKeys(found, keys, new HashSet<TKey>(matched, map.KeyComparer));
 
                         continue;
                     }
@@ -121,16 +113,7 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
                     }
                 }
 
-                // WHY: Select tracked entries by their corresponding database-membership flags.
-                // ReSharper disable once ForCanBeConvertedToForeach
-                // ReSharper disable once LoopCanBeConvertedToQuery
-                for (var index = 0; index < batch.Length; index++)
-                {
-                    if (found[index])
-                    {
-                        affected.Add(batch[index]);
-                    }
-                }
+                AddFound(affected, batch, found);
             }
         }
 
@@ -141,21 +124,75 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
             return null;
         }
 
+        return Create(context, map, entries);
+    }
+
+    /// <summary>Accumulates database membership into the matching key slots across locked-tree chunks.</summary>
+    /// <param name="found">The membership flags aligned with <paramref name="keys" />.</param>
+    /// <param name="keys">The tracked keys of one scoped batch.</param>
+    /// <param name="identities">The keys the database returned for one locked-tree chunk.</param>
+    private static void MarkMatchedKeys(
+        bool[] found,
+        TKey[] keys,
+        HashSet<TKey> identities
+    )
+    {
+        // WHY: Accumulate database membership into the matching key slots across chunks.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < keys.Length; index++)
+        {
+            found[index] |= identities.Contains(keys[index]);
+        }
+    }
+
+    /// <summary>Appends the tracked entries whose database membership was confirmed.</summary>
+    /// <param name="affected">The entries that need a refresh.</param>
+    /// <param name="batch">One scoped batch of tracked entries.</param>
+    /// <param name="found">The membership flags aligned with <paramref name="batch" />.</param>
+    private static void AddFound(
+        List<EntityEntry<TEntity>> affected,
+        EntityEntry<TEntity>[] batch,
+        bool[] found
+    )
+    {
+        // WHY: Select tracked entries by their corresponding database-membership flags.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < batch.Length; index++)
+        {
+            if (found[index])
+            {
+                affected.Add(batch[index]);
+            }
+        }
+    }
+
+    /// <summary>Builds the refresh projections for affected entries whose membership is already resolved.</summary>
+    /// <param name="context">The context that owns the tracked entries.</param>
+    /// <param name="map">The hierarchy mapping of the entries.</param>
+    /// <param name="entries">The non-empty affected entries.</param>
+    /// <returns>The complete refresh capture.</returns>
+    private static NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope> Create(
+        DbContext context,
+        NestedSetMapping<TEntity, TKey, TScope> map,
+        EntityEntry<TEntity>[] entries
+    )
+    {
         // WHY: Native membership is known before constructing the capture. Empty results avoid projection
         // allocations, and affected captures cannot expose partially initialized refresh state.
         var structure = new[]
-            {
-                map.TreeIdProperty,
-                map.ParentProperty,
-                map.LeftProperty,
-                map.RightProperty,
-                map.DepthProperty,
-                map.PositionProperty,
-            }
-            .Concat(
-                map.ScopeProperty is { } scopeProperty
-                    ? [scopeProperty]
-                    : []);
+        {
+            map.TreeIdProperty,
+            map.ParentProperty,
+            map.LeftProperty,
+            map.RightProperty,
+            map.DepthProperty,
+            map.PositionProperty,
+        }.Concat(
+            map.ScopeProperty is { } scopeProperty
+                ? [scopeProperty]
+                : []);
 
         var properties = NestedSetRefreshProperties.Collect(map.EntityType, structure);
 
@@ -165,6 +202,9 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
         var values = new[] { Expression.Convert(ordinal, typeof(object)) }.Concat(
             properties.Select(property => NestedSetRefreshProperties.Project(entity, property)));
 
+        // WHY: The row holds runtime-typed EF columns selected from metadata, so its arity and element types are
+        // known only at model time. It exists only at the materialization boundary, where each value is read back
+        // through the same property metadata or its fixed identity slot.
         var projection = Expression.Lambda<Func<NestedSetTrackedRowset<TEntity>.Row, object[]>>(
             Expression.NewArrayInit(typeof(object), values),
             parameter);
@@ -174,6 +214,7 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
             .Concat(properties)
             .Select(property => NestedSetRefreshProperties.Project(nativeParameter, property));
 
+        // WHY: Like the ordinal row above, the native row is a heterogeneous set of runtime-typed EF columns.
         var nativeProjection = Expression.Lambda<Func<TEntity, object[]>>(
             Expression.NewArrayInit(typeof(object), nativeValues),
             nativeParameter);
@@ -312,7 +353,7 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
     )
     {
         var parameter = Expression.Parameter(typeof(NestedSetTrackedRowset<TEntity>.Row), "row");
-        var entity = Expression.Property(parameter, nameof(NestedSetTrackedRowset<TEntity>.Row.Entity));
+        var entity = Expression.Property(parameter, nameof(NestedSetTrackedRowset<>.Row.Entity));
 
         return Expression.Lambda<Func<NestedSetTrackedRowset<TEntity>.Row, bool>>(
             LockedTree(map, entity, requests),

@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection.Extensions;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class OrderingConfigurationTests
@@ -61,6 +59,9 @@ public sealed partial class OrderingConfigurationTests
         using var context = new ConfigurationContext(builder => builder.OrderBy(node => node.OptionalCode));
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -97,6 +98,9 @@ public sealed partial class OrderingConfigurationTests
         using var context = new ConfigurationContext(builder => builder.OrderBy(node => node.Name, NullSortOrder.Last));
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -113,8 +117,8 @@ public sealed partial class OrderingConfigurationTests
         var annotations = SnapshotAnnotations(entity);
 
         // Act
-        var exception = Record.Exception(() => entity.HasNestedSet(builder =>
-            builder.OrderBy(node => node.OptionalCode, (NullSortOrder)2)));
+        var exception = Record.Exception(()
+            => entity.HasNestedSet(builder => builder.OrderBy(node => node.OptionalCode, (NullSortOrder)2)));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
@@ -146,6 +150,9 @@ public sealed partial class OrderingConfigurationTests
         });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -189,7 +196,13 @@ public sealed partial class OrderingConfigurationTests
 
         // Act
         var exception = Record.Exception(() => NestedSetMapping<ConfigurationNode, int, int>.For(
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
             context,
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
             context.Model.FindEntityType(typeof(ConfigurationNode))!));
 
         // Assert
@@ -252,7 +265,13 @@ public sealed partial class OrderingConfigurationTests
 
         // Act
         var exception = Record.Exception(() => NestedSetMapping<ConfigurationNode, int, int>.For(
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
             context,
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
             context.Model.FindEntityType(typeof(ConfigurationNode))!));
 
         // Assert
@@ -278,7 +297,13 @@ public sealed partial class OrderingConfigurationTests
 
         // Act
         var exception = Record.Exception(() => NestedSetMapping<ConfigurationNode, int, int>.For(
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
             context,
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
             context.Model.FindEntityType(typeof(ConfigurationNode))!));
 
         // Assert

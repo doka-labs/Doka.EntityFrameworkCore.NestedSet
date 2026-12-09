@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -28,6 +29,9 @@ public sealed partial class HierarchyChangeDetectionTests
         var detections = 0;
         bool? savingFlag = null;
         context.ChangeTracker.DetectedAllChanges += (_, _) => detections++;
+
+        // WHY: The handler observes the context's own event, which can only be raised while the context is alive.
+        // ReSharper disable once AccessToDisposedClosure
         context.SavingChanges += (_, _) => savingFlag = context.ChangeTracker.AutoDetectChangesEnabled;
         node.Payload = "Pending unmarked payload";
 

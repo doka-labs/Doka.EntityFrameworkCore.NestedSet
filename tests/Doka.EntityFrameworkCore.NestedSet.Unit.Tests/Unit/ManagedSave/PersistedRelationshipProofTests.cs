@@ -214,8 +214,7 @@ public sealed partial class PersistedRelationshipProofTests
 
         var update = NestedSetInsertionContract.Instance.Entry(entry);
         var generatedUpdate = NestedSetInsertionContract.Instance.Entry(generatedEntry);
-        var generatedKey = generatedEntry
-            .Property(value => value.Id)
+        var generatedKey = generatedEntry.Property(value => value.Id)
             .Metadata;
 
         var key = ownerProperty

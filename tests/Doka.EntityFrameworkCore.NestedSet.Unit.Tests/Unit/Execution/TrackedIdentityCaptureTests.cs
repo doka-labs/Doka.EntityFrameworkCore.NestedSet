@@ -220,7 +220,7 @@ public sealed partial class TrackedIdentityCaptureTests
         using var context = new BinaryContext();
         context.ChangeTracker.AutoDetectChangesEnabled = false;
         var nodes = CreateBinaryCandidates(candidates);
-        context.AttachRange(nodes);
+        context.AttachRange(nodes.AsEnumerable());
         using var guard = CaptureBinary(context);
         var last = nodes[^1];
         var replacement = last.TreeId.ToArray();
@@ -265,7 +265,7 @@ public sealed partial class TrackedIdentityCaptureTests
         using var context = new BinaryContext();
         context.ChangeTracker.AutoDetectChangesEnabled = false;
         var nodes = CreateBinaryCandidates(candidates);
-        context.AttachRange(nodes);
+        context.AttachRange(nodes.AsEnumerable());
         using var guard = CaptureBinary(context);
         var originalTrees = nodes
             .Select(node => node.TreeId.ToArray())

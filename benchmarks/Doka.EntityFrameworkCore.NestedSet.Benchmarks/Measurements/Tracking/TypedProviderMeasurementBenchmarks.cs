@@ -1,11 +1,21 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Observes typed and erased scalar comparison at actual native and configured converter boundaries.</summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class TypedProviderMeasurementBenchmarks : IDisposable
 {
     private ComparerContext _context = null!;
-    private Func<bool> _typed = null!;
     private Func<bool> _erased = null!;
+    private Func<bool> _typed = null!;
+
+    /// <summary>Gets or sets the native integer, Guid, nullable parent or converted-value representation.</summary>
+    [Params("Int", "Guid", "NullableParent", "Converted")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
+    public string Role { get; set; } = "Int";
 
     /// <summary>Releases owned fixture resources independently of semantic verification.</summary>
     public void Dispose()
@@ -33,12 +43,11 @@ public class TypedProviderMeasurementBenchmarks : IDisposable
 
         var context = _context;
         _context = null!;
+
+        // WHY: Dispose also runs after a failed or skipped GlobalSetup, before its field is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         context?.Dispose();
     }
-
-    /// <summary>Gets or sets the native integer, Guid, nullable parent or converted-value representation.</summary>
-    [Params("Int", "Guid", "NullableParent", "Converted")]
-    public string Role { get; set; } = "Int";
 
     /// <summary>Prepares real metadata and both independent comparison entrypoints.</summary>
     [GlobalSetup]
@@ -57,6 +66,7 @@ public class TypedProviderMeasurementBenchmarks : IDisposable
         {
             var comparer = new NestedSetProviderComparer<ConvertedIdentity>(
                 metadata.FindProperty(nameof(ComparerNode.ConvertedId))!);
+
             var first = new ConvertedIdentity(17);
             var equal = new ConvertedIdentity(27);
             var different = new ConvertedIdentity(18);
@@ -65,7 +75,10 @@ public class TypedProviderMeasurementBenchmarks : IDisposable
         }
         else
         {
-            var name = Role == "NullableParent" ? nameof(ComparerNode.ParentId) : nameof(ComparerNode.Id);
+            var name = Role == "NullableParent"
+                ? nameof(ComparerNode.ParentId)
+                : nameof(ComparerNode.Id);
+
             var comparer = new NestedSetProviderComparer<int>(metadata.FindProperty(name)!);
             _typed = () => comparer.Equals(0, 0) && !comparer.Equals(0, 1);
             _erased = () => comparer.Matches(0, 0) && !comparer.Matches(0, 1);
@@ -85,9 +98,10 @@ public class TypedProviderMeasurementBenchmarks : IDisposable
     public bool ErasedComparison() => _erased();
 
     /// <summary>Rejects a changed fixture or converter instead of treating it as a performance result.</summary>
-    public void VerifyWorkload()
+    private void VerifyWorkload()
     {
-        if (!TypedComparison() || !ErasedComparison())
+        if (!TypedComparison()
+            || !ErasedComparison())
         {
             throw new InvalidOperationException("The typed provider comparison workload changed.");
         }
@@ -134,22 +148,20 @@ public class TypedProviderMeasurementBenchmarks : IDisposable
     /// <summary>Separates the native scalar key, nullable parent storage and non-null Guid identity.</summary>
     private sealed class ComparerNode
     {
-        /// <summary>Gets or sets the assigned native integer key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned native integer key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the nullable integer parent.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the nullable integer parent.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the native Guid identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the native Guid identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the converted scalar whose provider representation is normalized.</summary>
-        public ConvertedIdentity ConvertedId { get; set; }
+        /// <summary>Gets or initializes the converted scalar whose provider representation is normalized.</summary>
+        public ConvertedIdentity ConvertedId { get; init; }
     }
 
     /// <summary>Separates model equality from the explicitly configured normalized integer representation.</summary>
     /// <param name="Value">The original model identity.</param>
-    private readonly record struct ConvertedIdentity(
-        int Value
-    );
+    private readonly record struct ConvertedIdentity(int Value);
 }

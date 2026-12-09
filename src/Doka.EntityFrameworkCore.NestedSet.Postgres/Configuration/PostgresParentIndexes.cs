@@ -53,12 +53,12 @@ internal sealed class PostgresParentIndexes : IModelFinalizingConvention
     {
         var parent = mapping.Parent.Resolve(entity);
         var key = mapping.NodeKey.Resolve(entity);
-        var dependent = mapping.Scope is null
-            ? new[] { parent }
+        IConventionProperty[] dependent = mapping.Scope is null
+            ? [parent]
             : [mapping.Scope.Value.Resolve(entity), parent];
 
-        var principal = mapping.Scope is null
-            ? new[] { key }
+        IConventionProperty[] principal = mapping.Scope is null
+            ? [key]
             : [mapping.Scope.Value.Resolve(entity), key];
 
         var index = entity.FindIndex(dependent);
@@ -131,8 +131,7 @@ internal sealed class PostgresParentIndexes : IModelFinalizingConvention
         // and structural physical names have different identity parts; sharing their builders would change DDL.
         var identity = string.Join(
             "\0",
-            new[] { store.Schema, store.Name, parentColumn }.Concat(
-                principal.Select(property => property.GetColumnName(store))));
+            [store.Schema, store.Name, parentColumn, .. principal.Select(property => property.GetColumnName(store))]);
 
         var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
         var stem = string.Concat("IX_NestedSet_Roots_", digest.AsSpan(0, 24));

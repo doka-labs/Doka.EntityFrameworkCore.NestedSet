@@ -109,6 +109,48 @@ internal sealed class NestedSetOrderer<TEntity, TKey, TTreeId, TScope>
             depth = checked(target.Depth + 1);
         }
 
+        var command = _store
+            .Context
+            .Database
+            .GetDbConnection()
+            .CreateCommand();
+
+        await using (command.ConfigureAwait(false))
+        {
+            var parameters = new List<object>();
+            var query = PredecessorQuery(command, key, parent, parameters);
+            var previous = await _store
+                .Context
+                .Database
+                .SqlQueryRaw<NestedSetPredecessor>(query, parameters.ToArray())
+                .SingleAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            return new NestedSetPlacementResolver<TEntity, TKey, TTreeId, TScope>.Destination(
+                previous.Right is { } right
+                    ? checked(right + 1)
+                    : firstBoundary,
+                parent,
+                depth,
+                previous.Position is { } position
+                    ? checked(position + 1)
+                    : 0);
+        }
+    }
+
+    /// <summary>Builds the window query that reads the source's rule predecessor in the destination group.</summary>
+    /// <param name="command">The command that creates provider parameters for the raw query.</param>
+    /// <param name="key">The saved source key.</param>
+    /// <param name="parent">The typed destination parent, or an absent value for roots.</param>
+    /// <param name="parameters">Receives the parameters in the order of their query placeholders.</param>
+    /// <returns>The raw SQL returning one predecessor row with nullable right bound and position.</returns>
+    private string PredecessorQuery(
+        DbCommand command,
+        TKey key,
+        NestedSetParent<TKey> parent,
+        List<object> parameters
+    )
+    {
         var order = _store.Map.Order
             ?? throw new InvalidOperationException("Configure a sibling ordering rule before resolving its position.");
 
@@ -128,6 +170,71 @@ internal sealed class NestedSetOrderer<TEntity, TKey, TTreeId, TScope>
                     .CollationSql(sql, collation);
         }
 
+        var ordering = OrderingSql(sql, order);
+        var rightColumn = sql.DelimitIdentifier(
+            _store.Map.PropertyMapping(_store.Map.Right)
+                .ColumnName);
+
+        var positionColumn = sql.DelimitIdentifier(
+            _store.Map.PropertyMapping(_store.Map.Position)
+                .ColumnName);
+
+        var nodeAlias = sql.DelimitIdentifier("NodeKey");
+        var rightAlias = sql.DelimitIdentifier(nameof(NestedSetPredecessor.Right));
+        var positionAlias = sql.DelimitIdentifier(nameof(NestedSetPredecessor.Position));
+        var identity = new List<string>();
+
+        if (_store.Map.Scope is { } scopeName)
+        {
+            var scopeMapping = _store.Map.PropertyMapping(scopeName);
+            identity.Add(
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{sql.DelimitIdentifier(scopeMapping.ColumnName)} = {{{parameters.Count}}}"));
+
+            parameters.Add(scopeMapping.TypeMapping.CreateParameter(command, "scope", _store.Scope, nullable: false));
+        }
+
+        var treeMapping = _store.Map.PropertyMapping(_store.Map.TreeId);
+        identity.Add(
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"{sql.DelimitIdentifier(treeMapping.ColumnName)} = {{{parameters.Count}}}"));
+
+        parameters.Add(treeMapping.TypeMapping.CreateParameter(command, "treeId", _store.TreeId, nullable: false));
+
+        var parentIndex = parameters.Count;
+        parameters.Add(parentMapping.TypeMapping.CreateParameter(command, "parent", parent.BoxedValue, nullable: true));
+        var keyIndex = parameters.Count;
+        parameters.Add(keyMapping.TypeMapping.CreateParameter(command, "key", key, nullable: false));
+        var siblings = !parent.HasValue
+            ? parentColumn + " IS NULL"
+            : parentColumn + string.Create(CultureInfo.InvariantCulture, $" = {{{parentIndex}}}");
+
+        var identityPredicate = string.Join(" AND ", identity) + " AND ";
+
+        // WHY: The window sees the complete destination group plus the source, even for a cross-parent move.
+        // Filtering the source only in the outer query preserves its actual rule predecessor and avoids CLR sorting.
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"SELECT {rightAlias}, {positionAlias} FROM ("
+            + $"SELECT {keyColumn} AS {nodeAlias}, "
+            + $"LAG({rightColumn}) OVER (ORDER BY {ordering}) AS {rightAlias}, "
+            + $"LAG({positionColumn}) OVER (ORDER BY {ordering}) AS {positionAlias} "
+            + $"FROM {sql.DelimitIdentifier(table.Name, table.Schema)} "
+            + $"WHERE {identityPredicate}(({siblings}) OR {keyColumn} = {{{keyIndex}}})) "
+            + $"AS {sql.DelimitIdentifier("ordered")} WHERE {nodeAlias} = {{{keyIndex}}}");
+    }
+
+    /// <summary>Renders the configured sibling rule as a native ORDER BY list with explicit null placement.</summary>
+    /// <param name="sql">The provider's SQL identifier service.</param>
+    /// <param name="order">The configured sibling ordering rule.</param>
+    /// <returns>The comma-separated ordering terms.</returns>
+    private string OrderingSql(
+        ISqlGenerationHelper sql,
+        NestedSetOrdering order
+    )
+    {
         var terms = new List<string>(checked(order.Properties.Count * 2));
 
         // WHY: Align each ordering property with its direction and null-placement metadata.
@@ -149,7 +256,10 @@ internal sealed class NestedSetOrderer<TEntity, TKey, TTreeId, TScope>
 
                 var nonNullRank = 1 - nullRank;
 
-                terms.Add($"CASE WHEN {column} IS NULL THEN {nullRank} ELSE {nonNullRank} END ASC");
+                terms.Add(
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"CASE WHEN {column} IS NULL THEN {nullRank} ELSE {nonNullRank} END ASC"));
             }
 
             terms.Add(
@@ -159,77 +269,6 @@ internal sealed class NestedSetOrderer<TEntity, TKey, TTreeId, TScope>
                     : " ASC"));
         }
 
-        var ordering = string.Join(", ", terms);
-        var rightColumn = sql.DelimitIdentifier(
-            _store.Map.PropertyMapping(_store.Map.Right)
-                .ColumnName);
-
-        var positionColumn = sql.DelimitIdentifier(
-            _store.Map.PropertyMapping(_store.Map.Position)
-                .ColumnName);
-
-        var nodeAlias = sql.DelimitIdentifier("NodeKey");
-        var rightAlias = sql.DelimitIdentifier(nameof(NestedSetPredecessor.Right));
-        var positionAlias = sql.DelimitIdentifier(nameof(NestedSetPredecessor.Position));
-        var parameters = new List<object>();
-
-        await using var command = _store
-            .Context
-            .Database
-            .GetDbConnection()
-            .CreateCommand();
-
-        var identity = new List<string>();
-
-        if (_store.Map.Scope is { } scopeName)
-        {
-            var scopeMapping = _store.Map.PropertyMapping(scopeName);
-            identity.Add($"{sql.DelimitIdentifier(scopeMapping.ColumnName)} = {{{parameters.Count}}}");
-            parameters.Add(scopeMapping.TypeMapping.CreateParameter(command, "scope", _store.Scope, nullable: false));
-        }
-
-        var treeMapping = _store.Map.PropertyMapping(_store.Map.TreeId);
-        identity.Add($"{sql.DelimitIdentifier(treeMapping.ColumnName)} = {{{parameters.Count}}}");
-        parameters.Add(treeMapping.TypeMapping.CreateParameter(command, "treeId", _store.TreeId, nullable: false));
-
-        var parentIndex = parameters.Count;
-        parameters.Add(parentMapping.TypeMapping.CreateParameter(command, "parent", parent.BoxedValue, nullable: true));
-        var keyIndex = parameters.Count;
-        parameters.Add(keyMapping.TypeMapping.CreateParameter(command, "key", key, nullable: false));
-        var siblings = !parent.HasValue
-            ? parentColumn + " IS NULL"
-            : parentColumn + $" = {{{parentIndex}}}";
-
-        var identityPredicate = string.Join(" AND ", identity) + " AND ";
-
-        // WHY: The window sees the complete destination group plus the source, even for a cross-parent move.
-        // Filtering the source only in the outer query preserves its actual rule predecessor and avoids CLR sorting.
-        var query = $"SELECT {rightAlias}, {positionAlias} FROM ("
-            + $"SELECT {keyColumn} AS {nodeAlias}, "
-            + $"LAG({rightColumn}) OVER (ORDER BY {ordering}) AS {rightAlias}, "
-            + $"LAG({positionColumn}) OVER (ORDER BY {ordering}) AS {positionAlias} "
-            + $"FROM {sql.DelimitIdentifier(table.Name, table.Schema)} "
-            + $"WHERE {identityPredicate}(({siblings}) OR {keyColumn} = {{{keyIndex}}})) "
-            + $"AS {sql.DelimitIdentifier("ordered")} WHERE {nodeAlias} = {{{keyIndex}}}";
-
-        await using (command.ConfigureAwait(false))
-        {
-            var previous = await _store
-                .Context
-                .Database
-                .SqlQueryRaw<NestedSetPredecessor>(query, parameters.ToArray())
-                .SingleAsync(cancellationToken)
-                .ConfigureAwait(false);
-
-            return new NestedSetPlacementResolver<TEntity, TKey, TTreeId, TScope>.Destination(
-                previous.Right is { } right
-                    ? checked(right + 1)
-                    : firstBoundary,
-                parent,
-                depth,
-                previous.Position is { } position
-                    ? checked(position + 1)
-                    : 0);
-        }
+        return string.Join(", ", terms);
     }
 }

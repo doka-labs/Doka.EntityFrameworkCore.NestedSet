@@ -53,39 +53,14 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
 
         var prepared = new PreparedTree[trees.Count];
         var lockRequests = new NestedSetTreeLockRequest<TTreeId, TScope>[trees.Count];
-
-        // WHY: Keep prepared tree plans and registry lock requests aligned with input trees.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        for (var index = 0; index < trees.Count; index++)
-        {
-            var request = trees[index];
-            ArgumentNullException.ThrowIfNull(request);
-
-            var store = new NestedSetStore<TEntity, TKey, TTreeId, TScope>(
-                _context,
-                _entityType,
-                _scope,
-                request.TreeId);
-
-            var insertion = new NestedSetBulkInsert<TEntity, TKey, TTreeId, TScope>(
-                store,
-                executor,
-                new NestedSetPlacementResolver<TEntity, TKey, TTreeId, TScope>(store));
-
-            var plan = insertion.Prepare([request.Root], knownTracked, cancellationToken);
-
-            prepared[index] = new PreparedTree(insertion, plan, default);
-            lockRequests[index] = store.LockRequest(NestedSetTreeLockMode.New);
-        }
-
+        Prepare(trees, executor, knownTracked, prepared, lockRequests, cancellationToken);
         RequireDistinctInputs(prepared, mapping.KeyComparer, cancellationToken);
 
         // WHY: Callback writes from all trees share one persistence order; restoring them as one log keeps an
         // entry changed by several tree saves at its earliest pending database-relative state.
         var callbackWrites = new NestedSetCallbackWrites();
-        var inputs = NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
-            .CreateImportInputs(prepared.Select(tree => tree.Plan));
+        var inputs =
+            NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>.CreateImportInputs(prepared.Select(tree => tree.Plan));
 
         callbackWrites.CaptureInputOwners(_context, inputs);
         using var inputScope = NestedSetSaveChanges.EnterImportInputs(_context, inputs);
@@ -111,20 +86,7 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
         }
         catch (Exception operationError)
         {
-            Exception? cleanupError = null;
-
-            try
-            {
-                inputs.DetachUnexpected(
-                    _context,
-                    prepared
-                        .SelectMany(tree => tree.Plan.ActiveIdentities)
-                        .Select(identity => identity.UpdateEntry));
-            }
-            catch (Exception error)
-            {
-                cleanupError = error;
-            }
+            var cleanupError = DetachUnexpectedInputs(inputs, prepared);
 
             Restore(
                 prepared,
@@ -148,6 +110,71 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
         }
 
         Detach(prepared);
+    }
+
+    /// <summary>Prepares one bulk plan and registry lock request per input tree, in input order.</summary>
+    /// <param name="trees">The typed independent tree identities and their detached root branches.</param>
+    /// <param name="executor">The executor shared by every tree of this forest operation.</param>
+    /// <param name="knownTracked">The entities tracked before this operation started.</param>
+    /// <param name="prepared">Receives the prepared plan of each tree.</param>
+    /// <param name="lockRequests">Receives the registry lock request of each tree.</param>
+    /// <param name="cancellationToken">The token checked during plan preparation.</param>
+    private void Prepare(
+        IReadOnlyList<NestedSetTreeImport<TEntity, TTreeId>> trees,
+        NestedSetMutationExecutor<TEntity, TKey, TTreeId, TScope> executor,
+        HashSet<TEntity> knownTracked,
+        PreparedTree[] prepared,
+        NestedSetTreeLockRequest<TTreeId, TScope>[] lockRequests,
+        CancellationToken cancellationToken
+    )
+    {
+        // WHY: Keep prepared tree plans and registry lock requests aligned with input trees.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < trees.Count; index++)
+        {
+            var request = trees[index];
+            ArgumentNullException.ThrowIfNull(request);
+
+            var store = new NestedSetStore<TEntity, TKey, TTreeId, TScope>(
+                _context,
+                _entityType,
+                _scope,
+                request.TreeId);
+
+            var insertion = new NestedSetBulkInsert<TEntity, TKey, TTreeId, TScope>(
+                store,
+                executor,
+                new NestedSetPlacementResolver<TEntity, TKey, TTreeId, TScope>(store));
+
+            var plan = insertion.Prepare([request.Root], knownTracked, cancellationToken);
+
+            prepared[index] = new PreparedTree(insertion, plan, default);
+            lockRequests[index] = store.LockRequest(NestedSetTreeLockMode.New);
+        }
+    }
+
+    /// <summary>Detaches inputs that callbacks tracked outside the active plans after a failed operation.</summary>
+    /// <returns>The cleanup failure, or null when cleanup succeeded.</returns>
+    private Exception? DetachUnexpectedInputs(
+        NestedSetImportInputs inputs,
+        PreparedTree[] prepared
+    )
+    {
+        try
+        {
+            inputs.DetachUnexpected(
+                _context,
+                prepared
+                    .SelectMany(tree => tree.Plan.ActiveIdentities)
+                    .Select(identity => identity.UpdateEntry));
+
+            return null;
+        }
+        catch (Exception error)
+        {
+            return error;
+        }
     }
 
     /// <summary>Checks cross-tree uniqueness without repeating a single plan's complete identity validation.</summary>

@@ -30,13 +30,11 @@ public sealed class SqlServerNearestDecisionTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer")).AddInterceptors(boundary);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var hierarchy = context

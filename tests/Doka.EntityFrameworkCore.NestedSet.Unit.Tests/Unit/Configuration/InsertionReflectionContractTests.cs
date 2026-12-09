@@ -116,8 +116,7 @@ public sealed partial class InsertionReflectionContractTests
     public void RelationshipReader_CapturedMetadata_UsesInstalledSnapshot()
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<SnapshotContext>()
-            .UseSqlite("Data Source=:memory:")
+        var options = new DbContextOptionsBuilder<SnapshotContext>().UseSqlite("Data Source=:memory:")
             .Options;
 
         using var context = new SnapshotContext(options);
@@ -174,8 +173,9 @@ public sealed partial class InsertionReflectionContractTests
             nameof(UseNestedSets_FreshContract_ValidatesWithoutCreatingContext),
             isCollectible: true);
 
-        loadContext.Resolving += (_, name) => AssemblyLoadContext.Default.Assemblies.SingleOrDefault(assembly =>
-            AssemblyName.ReferenceMatchesDefinition(assembly.GetName(), name));
+        loadContext.Resolving += (_, name)
+            => AssemblyLoadContext.Default.Assemblies.SingleOrDefault(assembly
+                => AssemblyName.ReferenceMatchesDefinition(assembly.GetName(), name));
 
         try
         {

@@ -23,7 +23,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].CaptureLiveReferences(_entry.Entity);
+            _collections[index]
+                .CaptureLiveReferences(_entry.Entity);
         }
 
         return captured;
@@ -36,18 +37,15 @@ internal sealed partial class NestedSetComplexSnapshot
     {
         // WHY: Retirement and reinstallation need separate access graphs for their different ordinal paths.
         StageCollections(retiring: true);
-        DetachCollections(
-            _owner,
-            _entry.Metadata,
-            new HashSet<object>(ReferenceEqualityComparer.Instance),
-            captured);
+        DetachCollections(_owner, _entry.Metadata, new HashSet<object>(ReferenceEqualityComparer.Instance), captured);
 
         // WHY: The captured collection journal is operation-owned and retains its order during recovery.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].DetachRetained(captured);
+            _collections[index]
+                .DetachRetained(captured);
         }
 
         UndoStaging();
@@ -57,7 +55,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].RestoreOrdinals();
+            _collections[index]
+                .RestoreOrdinals();
         }
     }
 
@@ -83,7 +82,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].Restore(captured);
+            _collections[index]
+                .Restore(captured);
         }
 
         ReleaseDeletedHolds(holdsEntity, entityState);
@@ -97,7 +97,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].RestoreHiddenProperties();
+            _collections[index]
+                .RestoreHiddenProperties();
         }
 
         // WHY: The captured collection journal is operation-owned and retains its order during recovery.
@@ -105,7 +106,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].ReleaseAddresses();
+            _collections[index]
+                .ReleaseAddresses();
         }
     }
 
@@ -117,7 +119,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].RestoreOriginal();
+            _collections[index]
+                .RestoreOriginal();
         }
     }
 
@@ -131,7 +134,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].Stage(_entry.Entity, retiring);
+            _collections[index]
+                .Stage(_entry.Entity, retiring);
         }
     }
 
@@ -144,8 +148,8 @@ internal sealed partial class NestedSetComplexSnapshot
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < _collections.Count; index++)
         {
-            _collections[index].RestoreCapacity();
+            _collections[index]
+                .RestoreCapacity();
         }
     }
-
 }

@@ -117,13 +117,31 @@ public sealed class QueryPlanFixtureCleanupTests
     /// <summary>
     /// Every failed database cleanup survives the single exception normally exposed by WhenAll await.
     /// </summary>
-    /// <param name="writerFails">Whether evidence writing failed before both cleanup tasks.</param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task CompleteFixtureAsync_AllOwnedCleanupFailures_RemainVisible(
-        bool writerFails
-    )
+    [Fact]
+    public async Task CompleteFixtureAsync_AllOwnedCleanupFailures_RemainVisible()
+    {
+        // Arrange
+        var firstCleanupFailure = new InvalidOperationException("First database failure.");
+        var secondCleanupFailure = new IOException("Second database failure.");
+
+        // Act
+        var actual = await Record.ExceptionAsync(async () => await QueryPlanTestSupport.CompleteFixtureAsync(
+            () => Task.CompletedTask,
+            () => Task.WhenAll(Task.FromException(firstCleanupFailure), Task.FromException(secondCleanupFailure))));
+
+        // Assert
+        var aggregate = Assert.IsType<AggregateException>(actual);
+        Assert.Collection(
+            aggregate.InnerExceptions,
+            error => Assert.Same(firstCleanupFailure, error),
+            error => Assert.Same(secondCleanupFailure, error));
+    }
+
+    /// <summary>
+    /// An evidence failure precedes every failed database cleanup that WhenAll await alone would hide.
+    /// </summary>
+    [Fact]
+    public async Task CompleteFixtureAsync_EvidenceAndAllCleanupFailures_RemainVisibleInOrder()
     {
         // Arrange
         var writerFailure = new IOException("Evidence failure.");
@@ -132,26 +150,16 @@ public sealed class QueryPlanFixtureCleanupTests
 
         // Act
         var actual = await Record.ExceptionAsync(async () => await QueryPlanTestSupport.CompleteFixtureAsync(
-            () => writerFails
-                ? Task.FromException(writerFailure)
-                : Task.CompletedTask,
+            () => Task.FromException(writerFailure),
             () => Task.WhenAll(Task.FromException(firstCleanupFailure), Task.FromException(secondCleanupFailure))));
 
         // Assert
         var aggregate = Assert.IsType<AggregateException>(actual);
-        Assert.Equal(
-            writerFails
-                ? 3
-                : 2,
-            aggregate.InnerExceptions.Count);
-
-        Assert.Same(firstCleanupFailure, aggregate.InnerExceptions[^2]);
-        Assert.Same(secondCleanupFailure, aggregate.InnerExceptions[^1]);
-
-        if (writerFails)
-        {
-            Assert.Same(writerFailure, aggregate.InnerExceptions[0]);
-        }
+        Assert.Collection(
+            aggregate.InnerExceptions,
+            error => Assert.Same(writerFailure, error),
+            error => Assert.Same(firstCleanupFailure, error),
+            error => Assert.Same(secondCleanupFailure, error));
     }
 
     /// <summary>An explicitly thrown aggregate is one original failure rather than a flattened replacement.</summary>

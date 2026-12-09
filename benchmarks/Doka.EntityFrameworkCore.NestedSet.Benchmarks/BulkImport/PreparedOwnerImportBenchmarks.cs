@@ -2,8 +2,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Measures bounded imports with absent, empty, or fully prepared external owner collections.</summary>
 /// <remarks>
-/// These are current-contract observations. Earlier versions rejected complete future-wave collections, so
-/// successful prepared imports are compared with identical current writes without prepared membership.
+/// Successful prepared imports are compared with identical writes whose owner collections contain no prepared
+/// membership.
 /// </remarks>
 [Config(typeof(DatabaseBenchmarkConfiguration))]
 public class PreparedOwnerImportBenchmarks : IDatabaseBenchmark, IAsyncDisposable
@@ -22,6 +22,9 @@ public class PreparedOwnerImportBenchmarks : IDatabaseBenchmark, IAsyncDisposabl
 
     /// <summary>Gets or sets the explicitly selected import size, including multi-wave scaling cases.</summary>
     [ParamsSource(nameof(NodeCounts))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Nodes { get; set; }
 
     /// <summary>
@@ -31,23 +34,35 @@ public class PreparedOwnerImportBenchmarks : IDatabaseBenchmark, IAsyncDisposabl
 
     /// <summary>Gets or sets the wide deterministic branch used to isolate owner membership work.</summary>
     [Params(BenchmarkShape.Wide)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkShape Shape { get; set; }
 
     /// <summary>Gets or sets the single tree seeded before the measured import.</summary>
     [Params(1)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Trees { get; set; }
 
     /// <summary>Gets or sets the absent unrelated tracker population; owner tracking is selected separately.</summary>
     [Params(0)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Tracked { get; set; }
 
     /// <summary>Gets or sets whether the same persisted owner is untracked, loaded, or fully prepared.</summary>
     [Params(PreparedOwnerMode.Untracked, PreparedOwnerMode.LoadedEmpty, PreparedOwnerMode.Prepared)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public PreparedOwnerMode OwnerMode { get; set; }
 
     /// <summary>Gets the exact model used by functional fixture verification.</summary>
-    internal PreparedOwnerContext Context =>
-        _context ?? throw new InvalidOperationException("Initialize the prepared-owner benchmark first.");
+    internal PreparedOwnerContext Context
+        => _context ?? throw new InvalidOperationException("Initialize the prepared-owner benchmark first.");
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

@@ -5,13 +5,39 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <summary>
 /// Observes complete binary provider equality and bounded structural hashing through all four routes.
 /// </summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class BinaryProviderMeasurementBenchmarks : IDisposable
 {
-    private BinaryContext _context = null!;
-    private ComparerOperations _operations = null!;
-    private object _first = null!;
-    private object _second = null!;
     private byte[] _bytes = null!;
+    private BinaryContext _context = null!;
+    private object _first = null!;
+    private ComparerOperations _operations = null!;
+    private object _second = null!;
+
+    /// <summary>Gets or sets native, erased, converted or converted-erased provider dispatch.</summary>
+    [Params("native", "erased", "converted", "converted-erased")]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
+    public string Shape { get; set; } = "native";
+
+    /// <summary>Gets or sets a binary length spanning the framework's structural hash window.</summary>
+    [Params(
+        0,
+        1,
+        4,
+        8,
+        9,
+        16,
+        32,
+        1024,
+        65_536)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
+    public int Length { get; set; } = 32;
 
     /// <summary>Releases owned fixture resources independently of semantic verification.</summary>
     public void Dispose()
@@ -39,16 +65,11 @@ public class BinaryProviderMeasurementBenchmarks : IDisposable
 
         var context = _context;
         _context = null!;
+
+        // WHY: Dispose also runs after a failed or skipped GlobalSetup, before its field is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         context?.Dispose();
     }
-
-    /// <summary>Gets or sets native, erased, converted or converted-erased provider dispatch.</summary>
-    [Params("native", "erased", "converted", "converted-erased")]
-    public string Shape { get; set; } = "native";
-
-    /// <summary>Gets or sets a binary length spanning the framework's structural hash window.</summary>
-    [Params(0, 1, 4, 8, 9, 16, 32, 1024, 65_536)]
-    public int Length { get; set; } = 32;
 
     /// <summary>Creates independent equal-content model inputs outside native measurement.</summary>
     [GlobalSetup]
@@ -56,7 +77,11 @@ public class BinaryProviderMeasurementBenchmarks : IDisposable
     {
         _context = new BinaryContext();
         _operations = Operations(_context, Shape);
-        _bytes = Enumerable.Range(0, Length).Select(index => (byte)(index % 251)).ToArray();
+        _bytes = Enumerable
+            .Range(0, Length)
+            .Select(index => (byte)(index % 251))
+            .ToArray();
+
         _first = _operations.Model(_bytes, 10)!;
         _second = _operations.Model(_bytes.ToArray(), 20)!;
         VerifyWorkload();
@@ -75,7 +100,8 @@ public class BinaryProviderMeasurementBenchmarks : IDisposable
     /// <summary>Checks semantic results without asserting a numeric measurement threshold.</summary>
     public void VerifyWorkload()
     {
-        if (!Compare() || Hash() != StructuralComparisons.StructuralEqualityComparer.GetHashCode(_bytes))
+        if (!Compare()
+            || Hash() != StructuralComparisons.StructuralEqualityComparer.GetHashCode(_bytes))
         {
             throw new InvalidOperationException("The binary comparer workload changed.");
         }
@@ -175,14 +201,14 @@ public class BinaryProviderMeasurementBenchmarks : IDisposable
     /// <summary>Exposes independent native and converter-backed binary properties.</summary>
     private sealed class BinaryNode
     {
-        /// <summary>Gets or sets the scalar model key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the scalar model key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the native binary provider value.</summary>
-        public byte[] Native { get; set; } = [];
+        /// <summary>Gets or initializes the native binary provider value.</summary>
+        public byte[] Native { get; init; } = [];
 
-        /// <summary>Gets or sets the reference identity normalized by its converter.</summary>
-        public BinaryIdentity Converted { get; set; } = new([], 0);
+        /// <summary>Gets or initializes the reference identity normalized by its converter.</summary>
+        public BinaryIdentity Converted { get; init; } = new([], 0);
     }
 
     /// <summary>Separates model equality from the binary provider representation.</summary>
@@ -190,6 +216,9 @@ public class BinaryProviderMeasurementBenchmarks : IDisposable
     /// <param name="Tag">Model-only identity data omitted by the configured converter.</param>
     private sealed record BinaryIdentity(
         byte[]? Bytes,
+
+        // WHY: Tag exists only for the record's value equality, which separates model identity from provider bytes.
+        // ReSharper disable once NotAccessedPositionalProperty.Local
         int Tag
     );
 }

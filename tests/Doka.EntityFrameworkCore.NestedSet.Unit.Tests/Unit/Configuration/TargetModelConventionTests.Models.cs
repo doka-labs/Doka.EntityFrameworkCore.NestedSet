@@ -210,62 +210,64 @@ public sealed partial class TargetModelConventionTests
     /// <summary>Supplies composite identity fields and the complete target hierarchy structure.</summary>
     private sealed class TargetNode
     {
-        /// <summary>Gets or sets the first EF primary-key component.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the first EF primary-key component.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the second EF primary-key component.</summary>
-        public int RecordId { get; set; }
+        /// <summary>Gets or initializes the second EF primary-key component.</summary>
+        public int RecordId { get; init; }
 
-        /// <summary>Gets or sets the stable scalar hierarchy identity.</summary>
-        public Guid NodeKey { get; set; }
-
-        /// <summary>Gets or sets a non-hierarchy alternate identity used by one negative relationship test.</summary>
-        public Guid OtherNodeKey { get; set; }
-
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
-
-        /// <summary>Gets or sets an application- or store-managed optimistic concurrency token.</summary>
-        public long Revision { get; set; }
-
-        /// <summary>Gets or sets the nullable direct parent identity.</summary>
-        public Guid? ParentId { get; set; }
+        /// <summary>Gets or initializes the stable scalar hierarchy identity.</summary>
+        public Guid NodeKey { get; init; }
 
         /// <summary>
-        /// Gets or sets the nullable string parent identity used by the collation compatibility test.
+        /// Gets or initializes a non-hierarchy alternate identity used by one negative relationship test.
         /// </summary>
-        public string? ParentName { get; set; }
+        public Guid OtherNodeKey { get; init; }
 
-        /// <summary>Gets or sets the inclusive left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the inclusive right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes an application- or store-managed optimistic concurrency token.</summary>
+        public long Revision { get; init; }
 
-        /// <summary>Gets or sets the node depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the nullable direct parent identity.</summary>
+        public Guid? ParentId { get; init; }
 
-        /// <summary>Gets or sets the dense sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>
+        /// Gets or initializes the nullable string parent identity used by the collation compatibility test.
+        /// </summary>
+        public string? ParentName { get; init; }
 
-        /// <summary>Gets or sets the first sibling-order value.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the inclusive left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the second sibling-order value.</summary>
-        public int Kind { get; set; }
+        /// <summary>Gets or initializes the inclusive right boundary.</summary>
+        public long Right { get; init; }
+
+        /// <summary>Gets or initializes the node depth.</summary>
+        public int Depth { get; init; }
+
+        /// <summary>Gets or initializes the dense sibling position.</summary>
+        public long Position { get; init; }
+
+        /// <summary>Gets or initializes the first sibling-order value.</summary>
+        public string Name { get; init; } = string.Empty;
+
+        /// <summary>Gets or initializes the second sibling-order value.</summary>
+        public int Kind { get; init; }
     }
 
     /// <summary>Supplies the ordinary scalar key for invalid structural-role models.</summary>
     private sealed class InvalidRoleNode
     {
-        /// <summary>Gets or sets the scalar node identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the scalar node identity.</summary>
+        public int Id { get; init; }
     }
 
     /// <summary>Supplies only an ordinary CLR key; all hierarchy roles are shadow properties.</summary>
     private sealed class ShadowNode
     {
-        /// <summary>Gets or sets the scalar primary and node key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the scalar primary and node key.</summary>
+        public int Id { get; init; }
     }
 }

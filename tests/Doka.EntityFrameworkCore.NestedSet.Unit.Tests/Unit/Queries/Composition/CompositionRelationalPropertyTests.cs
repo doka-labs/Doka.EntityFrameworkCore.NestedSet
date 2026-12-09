@@ -11,7 +11,6 @@ public sealed class CompositionRelationalPropertyTests
     /// <param name="upward">Whether the query projects ancestors instead of descendants.</param>
     /// <param name="includeSelf">Whether zero-distance pairs are retained.</param>
     /// <returns>A task completing after one real SQL result is compared with its independent adjacency bag.</returns>
-    [Trait("Category", "Relational")]
     [Property(MaxTest = 64, StartSize = 0, EndSize = 24)]
     public async Task Construct_GeneratedSqlResults_MatchIndependentAdjacencyBags(
         int[] input,

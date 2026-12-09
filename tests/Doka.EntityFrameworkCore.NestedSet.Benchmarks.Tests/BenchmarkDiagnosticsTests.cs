@@ -29,15 +29,22 @@ public sealed class BenchmarkDiagnosticsTests
 
         // Act
         await fixture.Hierarchy.DeleteSubtreeAsync(fixture.LeafKey, CancellationToken.None);
+        var commandsAfter = fixture.Counter.Commands;
+        var updatesAfter = fixture.Counter.Updates;
+        var rowsAfter = fixture.Counter.UpdatedRows;
+
+        // WHY: ValidateAsync is the fixture's independent tree oracle; it runs after the counters are read so
+        // its own validation queries cannot reach the observed operation counts.
+        var oracle = await Record.ExceptionAsync(() => fixture.ValidateAsync(CancellationToken.None));
 
         // Assert
         Assert.Equal(0, commandsBefore);
         Assert.Equal(0, updatesBefore);
         Assert.Equal(0L, rowsBefore);
-        Assert.Equal(diagnostics, fixture.Counter.Commands > 0);
-        Assert.Equal(diagnostics, fixture.Counter.Updates > 0);
-        Assert.Equal(diagnostics, fixture.Counter.UpdatedRows > 0);
-        await fixture.ValidateAsync(CancellationToken.None);
+        Assert.Equal(diagnostics, commandsAfter > 0);
+        Assert.Equal(diagnostics, updatesAfter > 0);
+        Assert.Equal(diagnostics, rowsAfter > 0);
+        Assert.Null(oracle);
         Assert.Equal(19, await fixture.Context.Nodes.CountAsync(CancellationToken.None));
     }
 }

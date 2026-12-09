@@ -64,7 +64,7 @@ internal sealed class NestedSetMutationBinding<TEntity>
     internal NestedSetModelDescriptor Descriptor { get; }
 
     /// <summary>Gets whether a required Scope was bound.</summary>
-    internal bool ScopeBound => Descriptor.Scope is null || _scope is not null;
+    private bool ScopeBound => Descriptor.Scope is null || _scope is not null;
 
     /// <summary>Binds the exact mapped Scope type and snapshots mutable values.</summary>
     internal NestedSetMutationBinding<TEntity> ForScope<TScope>(

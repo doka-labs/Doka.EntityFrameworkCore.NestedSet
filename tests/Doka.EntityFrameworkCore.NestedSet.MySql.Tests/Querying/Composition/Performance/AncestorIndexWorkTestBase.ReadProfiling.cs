@@ -127,6 +127,7 @@ public abstract partial class AncestorIndexWorkTestBase
     /// <summary>
     /// Retains schema, complete logical row proofs and separately labeled native checksum diagnostics.
     /// </summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record ConsumerPhysicalTable(
         string Name,
         string Definition,

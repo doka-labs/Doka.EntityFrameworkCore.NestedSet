@@ -5,7 +5,7 @@ public abstract partial class NativeCollationTestBase : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;
 
-    /// <summary>Shares the provider collection's isolated compatibility database.</summary>
+    /// <summary>Shares the class-owned isolated compatibility database.</summary>
     /// <param name="fixture">The engine-bound compatibility fixture.</param>
     protected NativeCollationTestBase(
         IProviderFixture<ModelCompatibilityDatabase> fixture
@@ -58,8 +58,8 @@ public abstract partial class NativeCollationTestBase : ProviderTest
             .SingleAsync(node => node.Scope == trackedScope && node.Id == root + 1, CancellationToken.None);
 
         context.Attach(tracked);
-        var before = (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId,
-            tracked.Left, tracked.Right, tracked.Depth, tracked.Position, tracked.Name);
+        var before = (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId, tracked.Left, tracked.Right,
+            tracked.Depth, tracked.Position, tracked.Name);
 
         var entityType = context.Model.FindEntityType(typeof(BroadScopeNode))!;
         var request = new NestedSetTreeLockRequest<Guid, BroadScope>(
@@ -93,8 +93,8 @@ public abstract partial class NativeCollationTestBase : ProviderTest
         Assert.Equal(1, operationCalls);
         Assert.Equal(
             before,
-            (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId,
-                tracked.Left, tracked.Right, tracked.Depth, tracked.Position, tracked.Name));
+            (tracked.Scope.Value, tracked.Id, tracked.TreeId, tracked.ParentId, tracked.Left, tracked.Right,
+                tracked.Depth, tracked.Position, tracked.Name));
 
         Assert.Single(context.ChangeTracker.Entries<BroadScopeNode>());
         Assert.Equal(
@@ -151,8 +151,8 @@ public abstract partial class NativeCollationTestBase : ProviderTest
         var alias = persisted.WithScope(scope + " ");
         alias.TreeId = Guid.NewGuid();
         context.Attach(alias);
-        var before = (alias.Scope, alias.Id, alias.TreeId, alias.ParentId,
-            alias.Left, alias.Right, alias.Depth, alias.Position, alias.Name);
+        var before = (alias.Scope, alias.Id, alias.TreeId, alias.ParentId, alias.Left, alias.Right, alias.Depth,
+            alias.Position, alias.Name);
 
         var entityType = context.Model.FindEntityType(typeof(ScopeAliasNode))!;
         var request = new NestedSetTreeLockRequest<Guid, string>(
@@ -188,8 +188,8 @@ public abstract partial class NativeCollationTestBase : ProviderTest
         Assert.Equal(0, operationCalls);
         Assert.Equal(
             before,
-            (alias.Scope, alias.Id, alias.TreeId, alias.ParentId,
-                alias.Left, alias.Right, alias.Depth, alias.Position, alias.Name));
+            (alias.Scope, alias.Id, alias.TreeId, alias.ParentId, alias.Left, alias.Right, alias.Depth, alias.Position,
+                alias.Name));
 
         Assert.Single(context.ChangeTracker.Entries<ScopeAliasNode>());
         Assert.Equal(
@@ -311,10 +311,7 @@ public abstract partial class NativeCollationTestBase : ProviderTest
                 ?.Value);
 
         Assert.Null(
-            NestedSetCollations.Resolve(
-                context,
-                entityType.FindProperty(nameof(BroadScopeNode.Scope))!,
-                entityType));
+            NestedSetCollations.Resolve(context, entityType.FindProperty(nameof(BroadScopeNode.Scope))!, entityType));
 
         Assert.Equal(persistedScope.Value, storedScope);
         Assert.NotEqual(storedScope, aliasScope.Value);
@@ -332,17 +329,11 @@ public abstract partial class NativeCollationTestBase : ProviderTest
         Assert.Null(context.Database.CurrentTransaction);
         Assert.Equal(
             rowsBefore,
-            await BroadScopeRowsAsync(
-                context,
-                root,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await BroadScopeRowsAsync(context, root, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             registryBefore,
-            await BroadScopeRegistriesAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await BroadScopeRegistriesAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Verifies table inheritance is known despite absent property and model collation settings.</summary>
@@ -368,9 +359,6 @@ public abstract partial class NativeCollationTestBase : ProviderTest
 
         Assert.Equal(
             expected,
-            NestedSetCollations.Resolve(
-                context,
-                entityType.FindProperty(nameof(BroadScopeNode.Scope))!,
-                entityType));
+            NestedSetCollations.Resolve(context, entityType.FindProperty(nameof(BroadScopeNode.Scope))!, entityType));
     }
 }

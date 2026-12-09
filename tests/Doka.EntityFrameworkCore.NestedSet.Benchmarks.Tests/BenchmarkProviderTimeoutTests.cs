@@ -38,8 +38,15 @@ public sealed class BenchmarkProviderTimeoutTests
 
         // Assert
         Assert.Equal(0, context.Database.GetCommandTimeout());
-        Assert.Equal(0, RelationalOptionsExtension.Extract(copied).CommandTimeout);
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            0,
+            RelationalOptionsExtension.Extract(copied)
+                .CommandTimeout);
+
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>Native commands also avoid a second implicit deadline outside EF command construction.</summary>
@@ -61,7 +68,10 @@ public sealed class BenchmarkProviderTimeoutTests
         using var context = new DbContext(builder.Options);
 
         // Act
-        using var command = context.Database.GetDbConnection().CreateCommand();
+        using var command = context
+            .Database
+            .GetDbConnection()
+            .CreateCommand();
 
         // Assert
         Assert.Equal(0, command.CommandTimeout);
@@ -76,7 +86,9 @@ public sealed class BenchmarkProviderTimeoutTests
         var builder = new DbContextOptionsBuilder();
 
         // Act
-        BenchmarkEnvironment.ConfigureProvider(builder, BenchmarkEngine.SqlServer,
+        BenchmarkEnvironment.ConfigureProvider(
+            builder,
+            BenchmarkEngine.SqlServer,
             ConnectionString(BenchmarkEngine.SqlServer));
 
         using var context = new DbContext(builder.Options);
@@ -111,14 +123,21 @@ public sealed class BenchmarkProviderTimeoutTests
     )
     {
         // Arrange
-        var native = new DbConnectionStringBuilder { ConnectionString = ConnectionString(engine) };
-        native[TimeoutKeyword(engine)] = timeout;
+        var native = new DbConnectionStringBuilder
+        {
+            ConnectionString = ConnectionString(engine),
+            [TimeoutKeyword(engine)] = timeout,
+        };
+
         var builder = new DbContextOptionsBuilder();
 
         // Act
         BenchmarkEnvironment.ConfigureProvider(builder, engine, native.ConnectionString);
         using var context = new DbContext(builder.Options);
-        using var command = context.Database.GetDbConnection().CreateCommand();
+        using var command = context
+            .Database
+            .GetDbConnection()
+            .CreateCommand();
 
         // Assert
         Assert.Equal(timeout, command.CommandTimeout);
@@ -144,7 +163,8 @@ public sealed class BenchmarkProviderTimeoutTests
         // Arrange
         var builder = new DbContextOptionsBuilder().UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
         BenchmarkEnvironment.ConfigureProvider(builder, engine, ConnectionString(engine));
-        var original = RelationalOptionsExtension.Extract(builder.Options)
+        var original = RelationalOptionsExtension
+            .Extract(builder.Options)
             .WithCommandTimeout(17)
             .WithMaxBatchSize(29)
             .WithUseRelationalNulls(true);
@@ -162,7 +182,10 @@ public sealed class BenchmarkProviderTimeoutTests
         Assert.Equal(29, configured.MaxBatchSize);
         Assert.True(configured.UseRelationalNulls);
         Assert.Equal(QueryTrackingBehavior.NoTracking, context.ChangeTracker.QueryTrackingBehavior);
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>Native normalization preserves every unrelated, explicitly configured connection property.</summary>
@@ -188,7 +211,8 @@ public sealed class BenchmarkProviderTimeoutTests
         using var context = new DbContext(builder.Options);
         var actual = new DbConnectionStringBuilder
         {
-            ConnectionString = context.Database.GetDbConnection().ConnectionString,
+            ConnectionString = context.Database.GetDbConnection()
+                .ConnectionString,
         };
 
         // Assert
@@ -197,7 +221,10 @@ public sealed class BenchmarkProviderTimeoutTests
             Assert.Equal(expected[keyword], actual[keyword]);
         }
 
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>
@@ -225,8 +252,15 @@ public sealed class BenchmarkProviderTimeoutTests
 
         // Assert
         Assert.Equal(23, context.Database.GetCommandTimeout());
-        Assert.Equal(0, RelationalOptionsExtension.Extract(builder.Options).CommandTimeout);
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            0,
+            RelationalOptionsExtension.Extract(builder.Options)
+                .CommandTimeout);
+
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>A deliberate connection deadline is not replaced by the observational undo default.</summary>
@@ -246,7 +280,11 @@ public sealed class BenchmarkProviderTimeoutTests
         using var context = new DbContext(builder.Options);
 
         // Assert
-        Assert.Equal(19, context.Database.GetDbConnection().ConnectionTimeout);
+        Assert.Equal(
+            19,
+            context.Database.GetDbConnection()
+                .ConnectionTimeout);
+
         Assert.Equal(0, context.Database.GetCommandTimeout());
     }
 
@@ -262,20 +300,26 @@ public sealed class BenchmarkProviderTimeoutTests
         // Arrange
         var builder = new DbContextOptionsBuilder().UseMySql(
             ConnectionString(engine),
-            engine == BenchmarkEngine.MySql ? DatabaseTestTargets.MySql : DatabaseTestTargets.MariaDb,
-            provider => provider.DefaultGuidFormat(ProviderGuidFormat.Char36).UseNestedSets());
+            engine == BenchmarkEngine.MySql
+                ? DatabaseTestTargets.MySql
+                : DatabaseTestTargets.MariaDb,
+            provider => provider
+                .DefaultGuidFormat(ProviderGuidFormat.Char36)
+                .UseNestedSets());
 
         // Act
         BenchmarkEnvironment.ConfigureProvider(builder, engine, ConnectionString(engine));
         using var context = new ManualBenchmarkContext(builder.Options);
-        var mapping = context.Model.FindEntityType(typeof(BenchmarkNode))!
-            .FindProperty(nameof(BenchmarkNode.TreeId))!
+        var mapping = context.Model.FindEntityType(typeof(BenchmarkNode))!.FindProperty(nameof(BenchmarkNode.TreeId))!
             .GetRelationalTypeMapping();
 
         // Assert
         Assert.Equal("char(36)", mapping.StoreType);
         Assert.Equal(0, context.Database.GetCommandTimeout());
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>Invalid engines reject before introducing a relational extension or changing caller options.</summary>
@@ -287,8 +331,10 @@ public sealed class BenchmarkProviderTimeoutTests
         var original = builder.Options;
 
         // Act
-        var failure = Record.Exception(() => BenchmarkEnvironment.ConfigureProvider(builder,
-            (BenchmarkEngine)int.MaxValue, "invalid-engine-connection"));
+        var failure = Record.Exception(() => BenchmarkEnvironment.ConfigureProvider(
+            builder,
+            (BenchmarkEngine)int.MaxValue,
+            "invalid-engine-connection"));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(failure);
@@ -322,8 +368,8 @@ public sealed class BenchmarkProviderTimeoutTests
         BenchmarkEngine.MySql or BenchmarkEngine.MariaDb => new MySqlConnectionStringBuilder(connectionString),
         BenchmarkEngine.PostgreSql => new NpgsqlConnectionStringBuilder(connectionString),
         BenchmarkEngine.SqlServer => new SqlConnectionStringBuilder(connectionString),
-        BenchmarkEngine.SqliteMemory or BenchmarkEngine.SqliteFile =>
-            new SqliteConnectionStringBuilder(connectionString),
+        BenchmarkEngine.SqliteMemory or BenchmarkEngine.SqliteFile => new SqliteConnectionStringBuilder(
+            connectionString),
         _ => throw new ArgumentOutOfRangeException(nameof(engine)),
     };
 

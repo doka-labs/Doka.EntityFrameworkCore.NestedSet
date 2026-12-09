@@ -264,8 +264,7 @@ public sealed partial class SupervisorChainRuleTests
     /// <param name="start">The explicit inclusion boundary for this hop's first searched group.</param>
     private static SupervisorStep Step(
         SearchStart start
-    )
-        => new(start, new NoRoleFilter(), new AllEligibleGroups(), [], null, SupervisorSelection.RequireUnique);
+    ) => new(start, new NoRoleFilter(), new AllEligibleGroups(), [], null, SupervisorSelection.RequireUnique);
 
     /// <summary>
     /// Creates a two-hop shared prefix that can be retained without copying before a continuation is admitted.
@@ -292,8 +291,7 @@ public sealed partial class SupervisorChainRuleTests
     /// <param name="candidate">The unique occurrence retained as both evidence and continuation.</param>
     private static SupervisorResolution Found(
         SupervisorCandidate candidate
-    )
-        => new(SupervisorResolutionStatus.Found, candidate.StartGroupId, [candidate], candidate);
+    ) => new(SupervisorResolutionStatus.Found, candidate.StartGroupId, [candidate], candidate);
 
     /// <summary>Creates a valid occurrence with exact current search provenance.</summary>
     /// <param name="person">The selected candidate user.</param>

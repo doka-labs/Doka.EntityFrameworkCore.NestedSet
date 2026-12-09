@@ -208,17 +208,10 @@ public sealed class CompositionQueryCacheTests
                 anchor => Enumerable.Contains(anchors, anchor.Id),
                 (anchor, node, distance) => node.Id),
             "path" => hierarchy
-                .WherePathEdges(
-                    rows,
-                    row => row.Upper,
-                    row => row.Lower,
-                    (row, parent, child) => child.Id > minimumId)
+                .WherePathEdges(rows, row => row.Upper, row => row.Lower, (row, parent, child) => child.Id > minimumId)
                 .Select(row => row.Lower.Id),
             "any" => hierarchy
-                .WhereAnyAncestorOrSelf(
-                    rows,
-                    row => row.Lower,
-                    (row, owner) => owner.Id > minimumId)
+                .WhereAnyAncestorOrSelf(rows, row => row.Lower, (row, owner) => owner.Id > minimumId)
                 .Select(row => row.Lower.Id),
             "nearest" => hierarchy
                 .WhereNearestAncestorOrSelf(

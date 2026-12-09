@@ -24,7 +24,7 @@ public sealed partial class EngineTestDiscoveryTests
         // Arrange
         var method = CreateTestMethod(
             engine,
-            nameof(DiscoveryProbe.Ordinary),
+            nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
             databaseIndependent: databaseIndependent);
 
         // Act
@@ -45,7 +45,7 @@ public sealed partial class EngineTestDiscoveryTests
         // Arrange
         var method = CreateTestMethod(
             "SqlServer",
-            nameof(DiscoveryProbe.Ordinary),
+            nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
             [typeof(ProviderFixture<ProviderResources, SqlServerEngine>)]);
 
         // Act
@@ -90,7 +90,7 @@ public sealed partial class EngineTestDiscoveryTests
         // Arrange
         var suite = CreateTestMethod(
                 "SqlServer",
-                nameof(DiscoveryProbe.Ordinary),
+                nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
                 [typeof(ProviderFixture<ProviderResources, SqlServerEngine>)])
             .TestClass.Class;
 
@@ -117,7 +117,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var suite = CreateTestMethod("SqlServer", nameof(DiscoveryProbe.Ordinary))
+        var suite = CreateTestMethod("SqlServer", nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine))
             .TestClass.Class;
 
         var method = typeof(CompiledModelTests).GetMethod(methodName)!;
@@ -171,7 +171,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var suite = CreateTestMethod("SqlServer", nameof(DiscoveryProbe.Ordinary))
+        var suite = CreateTestMethod("SqlServer", nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine))
             .TestClass.Class;
 
         var method = declaringSuite.GetMethod(methodName)!;

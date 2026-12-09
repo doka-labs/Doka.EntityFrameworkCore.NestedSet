@@ -1,5 +1,9 @@
-# WHY: Repository text has consistent LF bytes independently of personal Git configuration.
+# WHY: Normalize every text file to LF in the repository, independent of the committer's platform.
 * text=auto
 
-# WHY: Raw-string SQL and fixture values must not acquire platform-dependent line endings.
+# WHY: Keep multiline C# raw-string values stable across checkout platforms.
 *.cs text eol=lf
+
+# WHY: Package icons are PNG images; declare them binary instead of relying on content detection or a global
+# attributes file.
+*.png binary

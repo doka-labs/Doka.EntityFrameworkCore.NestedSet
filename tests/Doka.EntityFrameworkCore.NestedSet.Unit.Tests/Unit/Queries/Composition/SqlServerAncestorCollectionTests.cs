@@ -30,12 +30,10 @@ public sealed class SqlServerAncestorCollectionTests
 
         var configured = indexed
             ? (DbContextOptions)new DbContextOptionsBuilder<AncestorIndexQueryContext>(
-                    (DbContextOptions<AncestorIndexQueryContext>)options)
-                .AddInterceptors(boundary)
+                    (DbContextOptions<AncestorIndexQueryContext>)options).AddInterceptors(boundary)
                 .Options
             : new DbContextOptionsBuilder<CompositionNavigationContext>(
-                    (DbContextOptions<CompositionNavigationContext>)options)
-                .AddInterceptors(boundary)
+                    (DbContextOptions<CompositionNavigationContext>)options).AddInterceptors(boundary)
                 .Options;
 
         await using var services = NestedSetTestAdapters.BuildServices(configured);
@@ -86,55 +84,51 @@ public sealed class SqlServerAncestorCollectionTests
         DbContextOptions options,
         ServiceProvider services,
         bool indexed
-    )
-        => indexed
-            ? new AncestorIndexQueryContext(
-                new DbContextOptionsBuilder<AncestorIndexQueryContext>(
-                        (DbContextOptions<AncestorIndexQueryContext>)options)
-                    .UseInternalServiceProvider(services)
-                    .Options)
-            : new CompositionNavigationContext(
-                new DbContextOptionsBuilder<CompositionNavigationContext>(
-                        (DbContextOptions<CompositionNavigationContext>)options)
-                    .UseInternalServiceProvider(services)
-                    .Options);
+    ) => indexed
+        ? new AncestorIndexQueryContext(
+            new DbContextOptionsBuilder<AncestorIndexQueryContext>((DbContextOptions<AncestorIndexQueryContext>)options)
+                .UseInternalServiceProvider(services)
+                .Options)
+        : new CompositionNavigationContext(
+            new DbContextOptionsBuilder<CompositionNavigationContext>(
+                    (DbContextOptions<CompositionNavigationContext>)options).UseInternalServiceProvider(services)
+                .Options);
 
     /// <summary>Projects both actual aliases without materializing mapped principals or their dependents.</summary>
     private static IQueryable<NavigationDto> CollectionDtos(
         IQueryable<NavigationPair> pairs
-    )
-        => pairs.Select(row => new NavigationDto
-        {
-            Source = row.Source.Id,
-            Owner = row.Owner.Id,
-            Distance = row.Distance,
-            SourceCaption = row.Source.Details.Caption,
-            OwnerCaption = row.Owner.Details.Caption,
-            SourceTags = row
-                .Source
-                .Tags
-                .OrderBy(tag => tag.Id)
-                .Select(tag => tag.Value)
-                .ToArray(),
-            OwnerTags = row
-                .Owner
-                .Tags
-                .OrderBy(tag => tag.Id)
-                .Select(tag => tag.Value)
-                .ToArray(),
-            SourceItems = row
-                .Source
-                .Items
-                .OrderBy(item => item.Id)
-                .Select(item => item.Label)
-                .ToArray(),
-            OwnerItems = row
-                .Owner
-                .Items
-                .OrderBy(item => item.Id)
-                .Select(item => item.Label)
-                .ToArray(),
-        });
+    ) => pairs.Select(row => new NavigationDto
+    {
+        Source = row.Source.Id,
+        Owner = row.Owner.Id,
+        Distance = row.Distance,
+        SourceCaption = row.Source.Details.Caption,
+        OwnerCaption = row.Owner.Details.Caption,
+        SourceTags = row
+            .Source
+            .Tags
+            .OrderBy(tag => tag.Id)
+            .Select(tag => tag.Value)
+            .ToArray(),
+        OwnerTags = row
+            .Owner
+            .Tags
+            .OrderBy(tag => tag.Id)
+            .Select(tag => tag.Value)
+            .ToArray(),
+        SourceItems = row
+            .Source
+            .Items
+            .OrderBy(item => item.Id)
+            .Select(item => item.Label)
+            .ToArray(),
+        OwnerItems = row
+            .Owner
+            .Items
+            .OrderBy(item => item.Id)
+            .Select(item => item.Label)
+            .ToArray(),
+    });
 
     /// <summary>Retains the actual mapped aliases so EF must preserve collection identifiers.</summary>
     private sealed class NavigationPair
@@ -150,6 +144,7 @@ public sealed class SqlServerAncestorCollectionTests
     }
 
     /// <summary>Retains each original pair and all projected collection occurrence values.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class NavigationDto
     {
         /// <summary>Gets the source identity.</summary>

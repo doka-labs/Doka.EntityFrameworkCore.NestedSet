@@ -1,0 +1,88 @@
+name: MariaDB and MySQL tests
+
+# Runs the tests of the MySQL adapter once per pinned MariaDB and MySQL server
+# of docker/compose.yml, the functional tests and the capacity and scale
+# scenarios in jobs of their own. CI, the release candidate and the weekly
+# maintenance run call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs. In the previous CI the functional tests of one server took up to 15 minutes, and
+    # the capacity tests alone up to 24 minutes; the scale rows keep the previous bound of 130 minutes.
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        include:
+          - name: MariaDB 10.11
+            target: mariadb1011
+            lane: functional
+            timeout: 75
+          - name: MariaDB 11.4
+            target: mariadb114
+            lane: functional
+            timeout: 75
+          - name: MariaDB 11.8
+            target: mariadb118
+            lane: functional
+            timeout: 75
+          - name: MariaDB 12.3
+            target: mariadb123
+            lane: functional
+            timeout: 75
+          - name: MySQL 8.4
+            target: mysql84
+            lane: functional
+            timeout: 75
+          - name: MySQL 9.7
+            target: mysql97
+            lane: functional
+            timeout: 75
+          # WHY: The capacity and scale scenarios run serially in their own collection and take longer than the
+          # functional tests of the same server, so they get their own runner and bound.
+          - name: MariaDB 10.11 scale
+            target: mariadb1011
+            lane: scale
+            timeout: 130
+          - name: MariaDB 11.4 scale
+            target: mariadb114
+            lane: scale
+            timeout: 130
+          - name: MariaDB 11.8 scale
+            target: mariadb118
+            lane: scale
+            timeout: 130
+          - name: MariaDB 12.3 scale
+            target: mariadb123
+            lane: scale
+            timeout: 130
+          - name: MySQL 8.4 scale
+            target: mysql84
+            lane: scale
+            timeout: 130
+          - name: MySQL 9.7 scale
+            target: mysql97
+            lane: scale
+            timeout: 130
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          target: ${{ matrix.target }}
+          lane: ${{ matrix.lane }}
+          artifact: ${{ matrix.target }}-${{ matrix.lane }}

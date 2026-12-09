@@ -159,10 +159,7 @@ public sealed class CompositionEndpointTests
             .OfType<TpcFolderNode>();
 
         // Act
-        var query = hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            node => node,
-            (row, owner) => owner.Id == row.Id);
+        var query = hierarchy.WhereAnyAncestorOrSelf(source, node => node, (row, owner) => owner.Id == row.Id);
 
         // Assert
         Assert.NotNull(query.Expression);
@@ -186,10 +183,7 @@ public sealed class CompositionEndpointTests
         var source = context.Set<TphFolderNode>();
 
         // Act
-        var query = hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            node => node,
-            (row, owner) => owner.Id == row.Id);
+        var query = hierarchy.WhereAnyAncestorOrSelf(source, node => node, (row, owner) => owner.Id == row.Id);
 
         // Assert
         Assert.NotNull(query.Expression);
@@ -209,10 +203,7 @@ public sealed class CompositionEndpointTests
             row => row.Upper,
             row => row.Lower,
             (row, parent, child) => parent.Id != child.Id),
-        "any" => hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            row => row.Lower,
-            (row, owner) => owner.Id == row.Upper.Id),
+        "any" => hierarchy.WhereAnyAncestorOrSelf(source, row => row.Lower, (row, owner) => owner.Id == row.Upper.Id),
         "nearest" => hierarchy.WhereNearestAncestorOrSelf(
             source,
             row => row.Lower,

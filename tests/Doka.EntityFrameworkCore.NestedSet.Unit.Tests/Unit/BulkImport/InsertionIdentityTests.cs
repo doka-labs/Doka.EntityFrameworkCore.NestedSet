@@ -1,10 +1,8 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Preserves insertion identity semantics across assigned, generated and member-converted key storage.</summary>
-
 public sealed partial class InsertionIdentityTests
 {
-
     /// <summary>Unchanged identities retain their captured values across every supported storage shape.</summary>
     [Theory]
     [InlineData("int")]
@@ -29,7 +27,10 @@ public sealed partial class InsertionIdentityTests
 
         // Assert
         Assert.True(identity.Matches(entry.Metadata.FindPrimaryKey()!.Properties[^1]));
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>A changed field-backed key must not match the identity captured before the CLR write.</summary>
@@ -121,10 +122,16 @@ public sealed partial class InsertionIdentityTests
         // Arrange
         using var context = new AllocationContext();
         var input = new Dictionary<string, object> { ["Id"] = 0 };
-        var entry = context.Set<Dictionary<string, object>>("IndexerNode").Add(input);
+        var entry = context
+            .Set<Dictionary<string, object>>("IndexerNode")
+            .Add(input);
+
         var identity = NestedSetInsertionTracking.Capture(entry);
         var property = entry.Metadata.FindProperty("Id")!;
-        var current = NestedSetInsertionTracking.EntryIdentity(entry).GetCurrentValue<int>(property);
+        var current = NestedSetInsertionTracking
+            .EntryIdentity(entry)
+            .GetCurrentValue<int>(property);
+
         input["Id"] = 37;
 
         // Act
@@ -132,7 +139,12 @@ public sealed partial class InsertionIdentityTests
 
         // Assert
         Assert.True(identity.Matches(property));
-        Assert.Equal(current, property.GetGetter().GetClrValueUsingContainingEntity(input));
+        Assert.Equal(
+            current,
+            property
+                .GetGetter()
+                .GetClrValueUsingContainingEntity(input));
+
         Assert.Equal(37, input["Id"]);
     }
 

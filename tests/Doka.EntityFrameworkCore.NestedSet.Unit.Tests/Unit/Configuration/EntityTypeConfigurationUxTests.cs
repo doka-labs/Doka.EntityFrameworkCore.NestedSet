@@ -139,8 +139,8 @@ public sealed class EntityTypeConfigurationUxTests
 
         var parent = entity
             .GetForeignKeys()
-            .Single(foreignKey =>
-                foreignKey.Properties.Any(property => property.Name == nameof(ScopelessNode.ParentId)));
+            .Single(foreignKey
+                => foreignKey.Properties.Any(property => property.Name == nameof(ScopelessNode.ParentId)));
 
         // Assert
         Assert.Equal(
@@ -293,71 +293,71 @@ public sealed class EntityTypeConfigurationUxTests
     /// <summary>Represents a scoped hierarchy entity whose NodeKey is separate from its composite EF key.</summary>
     private sealed class ScopedNode
     {
-        /// <summary>Gets or sets the application partition.</summary>
-        public int TenantId { get; set; }
+        /// <summary>Gets or initializes the application partition.</summary>
+        public int TenantId { get; init; }
 
-        /// <summary>Gets or sets the scope-local record identity.</summary>
-        public int RecordId { get; set; }
+        /// <summary>Gets or initializes the scope-local record identity.</summary>
+        public int RecordId { get; init; }
 
-        /// <summary>Gets or sets the stable scalar hierarchy identity.</summary>
-        public Guid NodeKey { get; set; }
+        /// <summary>Gets or initializes the stable scalar hierarchy identity.</summary>
+        public Guid NodeKey { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the direct parent identity.</summary>
-        public Guid? ParentId { get; set; }
+        /// <summary>Gets or initializes the direct parent identity.</summary>
+        public Guid? ParentId { get; init; }
 
-        /// <summary>Gets or sets the inclusive left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the inclusive left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the inclusive right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the inclusive right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the zero-based depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the zero-based depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the zero-based sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the zero-based sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets the primary sibling order value.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the primary sibling order value.</summary>
+        public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the descending sibling order value.</summary>
-        public int Kind { get; set; }
+        /// <summary>Gets or initializes the descending sibling order value.</summary>
+        public int Kind { get; init; }
     }
 
     /// <summary>Represents a scopeless hierarchy entity with a scalar alternate NodeKey.</summary>
     private sealed class ScopelessNode
     {
-        /// <summary>Gets or sets the EF primary key.</summary>
-        public int RecordId { get; set; }
+        /// <summary>Gets or initializes the EF primary key.</summary>
+        public int RecordId { get; init; }
 
-        /// <summary>Gets or sets the stable scalar hierarchy identity.</summary>
-        public Guid NodeKey { get; set; }
+        /// <summary>Gets or initializes the stable scalar hierarchy identity.</summary>
+        public Guid NodeKey { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the direct parent identity.</summary>
-        public Guid? ParentId { get; set; }
+        /// <summary>Gets or initializes the direct parent identity.</summary>
+        public Guid? ParentId { get; init; }
 
-        /// <summary>Gets or sets the inclusive left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the inclusive left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the inclusive right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the inclusive right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the zero-based depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the zero-based depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the zero-based sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the zero-based sibling position.</summary>
+        public long Position { get; init; }
 
-        /// <summary>Gets or sets the primary sibling order value.</summary>
-        public string Name { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the primary sibling order value.</summary>
+        public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the descending sibling order value.</summary>
-        public int Kind { get; set; }
+        /// <summary>Gets or initializes the descending sibling order value.</summary>
+        public int Kind { get; init; }
     }
 }

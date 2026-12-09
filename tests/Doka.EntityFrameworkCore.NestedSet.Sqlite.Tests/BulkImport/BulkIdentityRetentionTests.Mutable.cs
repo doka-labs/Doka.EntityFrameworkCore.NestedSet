@@ -25,9 +25,11 @@ public sealed partial class BulkIdentityRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<IdentityContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new IdentityContext(options);
@@ -42,6 +44,8 @@ public sealed partial class BulkIdentityRetentionTests
         {
             if (binary)
             {
+                // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 var node = context
                     .ChangeTracker
                     .Entries<BinaryNode>()
@@ -54,6 +58,8 @@ public sealed partial class BulkIdentityRetentionTests
             }
             else
             {
+                // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 var node = context
                     .ChangeTracker
                     .Entries<MutableNode>()
@@ -125,9 +131,11 @@ public sealed partial class BulkIdentityRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<ShallowBinaryContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new ShallowBinaryContext(options);
@@ -140,6 +148,8 @@ public sealed partial class BulkIdentityRetentionTests
         context.Attach(marker);
         context.SavedChanges += (_, _) =>
         {
+            // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+            // ReSharper disable once AccessToDisposedClosure
             var input = context
                 .ChangeTracker
                 .Entries<BinaryNode>()
@@ -194,9 +204,11 @@ public sealed partial class BulkIdentityRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<IdentityContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new IdentityContext(options);
@@ -247,9 +259,11 @@ public sealed partial class BulkIdentityRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<IdentityContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new IdentityContext(options);
@@ -266,6 +280,8 @@ public sealed partial class BulkIdentityRetentionTests
 
         context.SavingChanges += (_, _) =>
         {
+            // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+            // ReSharper disable once AccessToDisposedClosure
             var input = context
                 .ChangeTracker
                 .Entries<MutableNode>()
@@ -281,6 +297,8 @@ public sealed partial class BulkIdentityRetentionTests
                 input.Id = new MutableIdentity("node");
             }
 
+            // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+            // ReSharper disable once AccessToDisposedClosure
             context.ChangeTracker.DetectChanges();
 
             if (scope)

@@ -6,8 +6,7 @@ public sealed partial class SupervisorOriginSelectionTests
     /// <param name="origins">The origins retained in their explicit application order.</param>
     private static SupervisorResolutionBatch Batch(
         params SupervisorResolution[] origins
-    )
-        => new(SupervisorBatchStatus.Completed, origins);
+    ) => new(SupervisorBatchStatus.Completed, origins);
 
     /// <summary>Constructs an All-style found origin without asserting unique person selection in advance.</summary>
     /// <param name="group">The own-membership origin group.</param>
@@ -21,8 +20,7 @@ public sealed partial class SupervisorOriginSelectionTests
     /// <param name="group">The evaluated own-membership origin group.</param>
     private static SupervisorResolution Missing(
         int group
-    )
-        => new(SupervisorResolutionStatus.NotFound, group, [], null);
+    ) => new(SupervisorResolutionStatus.NotFound, group, [], null);
 
     /// <summary>Builds one candidate occurrence with a complete source identity.</summary>
     /// <param name="group">The own-membership origin group.</param>

@@ -273,25 +273,25 @@ public sealed class TypedTreeLockRequestTests
     /// <summary>Models a hierarchy whose configuration has no Scope role or column.</summary>
     private sealed class ScopelessNode : INestedSetNode<int, Guid>
     {
-        /// <summary>Gets or sets the optional direct parent identity.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional direct parent identity.</summary>
+        public int? ParentId { get; init; }
 
         /// <inheritdoc />
-        public int Id { get; set; }
+        public int Id { get; init; }
 
         /// <inheritdoc />
-        public Guid TreeId { get; set; }
+        public Guid TreeId { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public int Depth { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public long Position { get; init; }
     }
 }

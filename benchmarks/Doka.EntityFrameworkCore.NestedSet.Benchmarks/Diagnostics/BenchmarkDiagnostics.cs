@@ -21,8 +21,8 @@ internal static class BenchmarkDiagnostics
         var results = new List<DiagnosticResult>();
 
         // WHY: Multiple native jobs repeat one operation/input case, so untimed diagnostics execute it once.
-        var cases = selection.DatabaseCases.DistinctBy(benchmarkCase =>
-            (benchmarkCase.Descriptor.WorkloadMethod, benchmarkCase.Parameters.PrintInfo));
+        var cases = selection.DatabaseCases.DistinctBy(benchmarkCase
+            => (benchmarkCase.Descriptor.WorkloadMethod, benchmarkCase.Parameters.PrintInfo));
 
         foreach (var benchmarkCase in cases)
         {
@@ -56,12 +56,7 @@ internal static class BenchmarkDiagnostics
                 benchmark.Observation.Reset();
 
                 // WHY: Reflection belongs to untimed discovery only; retain the original operation exception.
-                var task = method.Invoke(
-                        benchmark,
-                        BindingFlags.DoNotWrapExceptions,
-                        null,
-                        null,
-                        null) as Task
+                var task = method.Invoke(benchmark, BindingFlags.DoNotWrapExceptions, null, null, null) as Task
                     ?? throw new InvalidOperationException("Database benchmark methods must return an awaited Task.");
 
                 await task;
@@ -133,6 +128,7 @@ internal static class BenchmarkDiagnostics
     /// <param name="Commands">The completed command count, excluding transaction API calls.</param>
     /// <param name="HierarchyUpdates">The completed non-query hierarchy UPDATE command count.</param>
     /// <param name="AffectedRows">The provider-reported rows from those non-query UPDATE commands.</param>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed record DiagnosticResult(
         string Benchmark,
         BenchmarkEngine Engine,

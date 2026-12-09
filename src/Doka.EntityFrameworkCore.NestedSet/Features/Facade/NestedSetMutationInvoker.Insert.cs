@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Features.Facade;
 
-internal sealed partial class
-    NestedSetMutationInvoker<TEntity, TKey, TTreeId, TScope> : NestedSetMutationInvoker<TEntity>
+internal sealed partial class NestedSetMutationInvoker<TEntity, TKey, TTreeId, TScope>
     where TEntity : class
     where TKey : notnull
     where TTreeId : notnull
@@ -77,7 +76,12 @@ internal sealed partial class
                     binding,
                     [(key, treeId)],
                     callbackCancellationToken => InsertRelativeAsync(
-                        insert, entity, key, placement, automatic, callbackCancellationToken),
+                        insert,
+                        entity,
+                        key,
+                        placement,
+                        automatic,
+                        callbackCancellationToken),
                     operationCancellationToken)
                 .ConfigureAwait(false);
         },

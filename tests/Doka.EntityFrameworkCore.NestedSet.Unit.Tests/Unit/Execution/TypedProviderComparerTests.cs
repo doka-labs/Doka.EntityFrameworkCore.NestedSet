@@ -3,7 +3,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>Preserves native, nullable and converted provider identity comparison semantics.</summary>
 public sealed class TypedProviderComparerTests
 {
-
     /// <summary>Retains native equality, inequality and consistent hashing.</summary>
     /// <param name="role">The native scalar or present nullable-parent representation.</param>
     [Theory]
@@ -60,8 +59,6 @@ public sealed class TypedProviderComparerTests
         Assert.True(typedCorrect);
         Assert.NotEqual(first, equalProvider);
         Assert.Equal(comparer.GetHashCode(first), comparer.GetHashCode(equalProvider));
-
-
     }
 
     /// <summary>Supplies actual native and nullable relational property metadata without opening a database.</summary>
@@ -95,22 +92,20 @@ public sealed class TypedProviderComparerTests
     /// <summary>Separates the native scalar key, nullable parent storage and non-null Guid identity.</summary>
     private sealed class ComparerNode
     {
-        /// <summary>Gets or sets the assigned native integer key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned native integer key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the nullable integer parent.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the nullable integer parent.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the native Guid identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the native Guid identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the converted scalar whose provider representation is normalized.</summary>
-        public ConvertedIdentity ConvertedId { get; set; }
+        /// <summary>Gets or initializes the converted scalar whose provider representation is normalized.</summary>
+        public ConvertedIdentity ConvertedId { get; init; }
     }
 
     /// <summary>Separates model equality from the explicitly configured normalized integer representation.</summary>
     /// <param name="Value">The original model identity.</param>
-    private readonly record struct ConvertedIdentity(
-        int Value
-    );
+    private readonly record struct ConvertedIdentity(int Value);
 }

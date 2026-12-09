@@ -229,7 +229,7 @@ public sealed partial class ExpressionInliningTests
         var expression = Expression.Lambda(parameters[^1], parameters);
         var arguments = Enumerable
             .Range(1, arity)
-            .Select(value => Expression.Constant(value))
+            .Select<int, Expression>(value => Expression.Constant(value))
             .ToArray();
 
         // Act

@@ -126,8 +126,7 @@ internal sealed partial class NestedSetComplexSnapshot
         }
 
         /// <summary>Detects changed originals, flags or captured CLR values before fast recovery.</summary>
-        internal bool HasChanges =>
-            _entry.IsModified != _isModified
+        internal bool HasChanges => _entry.IsModified != _isModified
             || (_hasOriginalValue && !_comparer.Equals(_entry.OriginalValue, _originalValue))
             || (_hasClr && !MatchesClrValue());
 
@@ -262,6 +261,7 @@ internal sealed partial class NestedSetComplexSnapshot
             List<RawScalarSnapshot> target
         )
         {
+            // WHY: Append each scalar to the caller's existing journal without an intermediate projection sequence.
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var property in type.GetProperties())
             {

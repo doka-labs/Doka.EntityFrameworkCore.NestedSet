@@ -1,197 +1,149 @@
 # Secure development
 
-Use [CONTRIBUTING.md](../../CONTRIBUTING.md) for setup, formatting, test commands,
-and public API review. This guide applies the Doka Labs secure-development
-approach to NestedSet's actual database and change-tracker boundaries. It does
-not certify developer training or independent review.
-
 ## Review the boundary that changed
 
-Review changes against [Security Policy](../../SECURITY.md), the
-[security design](security-design.md), and the
-[assurance case](assurance-case.md). In particular:
+A pull request that changes a trust boundary of the
+[security design](security-design.md#trust-boundaries) updates the threats,
+controls and assurance cases there and the invariants in
+[SECURITY.md](../../SECURITY.md) in the same pull request; the review checks
+that the controls still hold. Every pull request needs one approval and
+resolved review threads under the ruleset `main` before it can be merged.
 
-| Boundary | Review and regression evidence |
-| --- | --- |
-| SQL construction | Keep values parameterized and identifiers provider-quoted; reject unsupported metadata before SQL |
-| Scope and tree selection | Preserve the complete configured identity, native key equality, and collation; require application authorization separately |
-| Structural writes | Validate anchors under locks; retain atomic updates, deterministic multi-tree lock order, and transaction ownership |
-| Save callbacks | Reject unplanned hierarchy writes while preserving ordinary audit/outbox writes and rollback-restorable tracker state |
-| Bulk import and rebuild | Validate complete input, reject cycles/duplicates, and retain bounded batches and iterative traversal |
-| Queries and diagnostics | Preserve query-filter contracts; avoid leaking keys, scopes, payloads, SQL parameters, or credentials through telemetry |
-| Package and dependency updates | Review upstream advisories, actual API changes, locked graphs, native key behavior, and supported provider regressions |
-
-The [test-selection guide](../testing.md#choose-the-right-check) links positive, negative, and
-adversarial tests to these mechanisms. Keep one Arrange/Act/Assert sequence per
-test. A security fix needs a reproducer that fails before the fix and a positive
-control for legitimate use. Correct the owning implementation; do not bypass a
-failed test or raise a budget to hide the defect.
-
-Record the reviewed revision, affected provider families, commands, results,
-and residual limitations in the pull request. Keep private vulnerability details
-in the private reporting record until coordinated disclosure.
+A fix of a security or correctness defect reproduces the cause with synthetic
+input, adds a test that fails on the old behavior and one for the legitimate
+case on every affected database, and corrects the owning code; it does not
+suppress a diagnostic, loosen a guard or lower a threshold.
 
 ## Developer knowledge
 
-OpenSSF's knowledge criteria require an actual primary developer's knowledge.
-A document, AI-generated explanation, or green test run cannot establish it.
-The maintainer must understand economy of mechanism, fail-safe defaults,
-complete mediation, open design, separation of privilege, least privilege,
-least common mechanism, and psychological acceptability, as well as limited
-attack surface and allowlist input validation.
+The [contributing guide](../../CONTRIBUTING.md) lists the product rules, the
+[architecture decisions](../decisions/README.md) record the reasons behind
+each contract, and the security design names the threats a change must keep
+in mind: cross-Scope exposure, SQL injection, concurrency corruption, callback
+changes after validation, unbounded resource use, secret leakage in
+telemetry and compromise of dependencies or publication.
 
-For this library that includes SQL injection, cross-scope data exposure,
-authorization mistakes, concurrency corruption, callback changes after
-validation, unbounded input/resource use, secret leakage, and dependency or
-publication compromise. Reviewers should be able to explain at least one
-countermeasure for each relevant class and where the implementation enforces it.
-Knowledge confirmations belong to the maintainer's self-assessment, not an
-invented repository certificate.
+## Input validation
+
+| Untrusted input | Where it is checked | Evidence |
+| --- | --- | --- |
+| Scope, TreeId and node key values of a request | the identity guard checks the provider representation of each value against the mapped maximum length before any registry command and rejects malformed surrogate pairs; the values stay parameters | [identity length tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Execution/UnicodeIdentityLengthTests.cs) |
+| Detached branches of a bulk import: entities, keys, adjacency and tree identities | the whole input is validated before database work; repeated entities, assigned key collisions, cross-tree references and invalid geometry are rejected with `InvalidImport` | [bulk input tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/BulkImport/BulkInputTests.cs), [stage guard tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/BulkImport/BulkStageGuardTests.cs) |
+| Changes to tracked entities and save callbacks | the save guard compares structural roles with their captured state and rejects unplanned Parent, bounds, depth, position, Scope or TreeId changes before SQL | [save guard tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges) |
+| Hierarchy rows read from the database | validation checks every structural invariant and rebuild uses only the explicit adjacency, never plausible bounds | [structure validation tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Validation/EnterpriseTests.Structure.cs) |
+
+Each check accepts what is valid and rejects the rest; none is a list of
+forbidden values. Raw SQL of the application and writes outside the library
+are not input of the packages and are not checked.
+
+## Hardening
+
+| Mechanism | Where it is turned on |
+| --- | --- |
+| Nullable reference types, analyzers at `latest-Recommended` and warnings as errors | `Directory.Build.props` |
+| Public API files, so that every change of the public API is visible | `src/Directory.Build.props` |
+| No `unsafe` code in the packages | no project sets `AllowUnsafeBlocks` |
+| Values as parameters and identifiers from the finalized model | [assurance case](security-design.md#sql-inputs-remain-data) |
+| Registry locks and one transaction or savepoint per mutation | [assurance case](security-design.md#structural-mutations-are-atomic-and-serialized) |
+| Rejection of unsupported providers, mappings and transaction states before structural work | [assurance case](security-design.md#failure-behavior-preserves-evidence) |
+| Telemetry without identifiers, names, SQL or payload | [assurance case](security-design.md#diagnostics-do-not-export-application-data) |
+| No input selects a .NET type; CA2326 and CA2327 as warnings | `.editorconfig`; the packages deserialize nothing |
+| No XML, file paths, regular expressions, processes or outgoing calls from input; CA3075 and CA3077 as warnings | `.editorconfig`; the packages read no XML and open no file, process or network connection of their own |
+
+The packages make no trimming or NativeAOT promise, so the trim and AOT
+analyzers are not enabled.
 
 ## Static analysis and dependency review
 
-[Directory.Build.props](../../Directory.Build.props) enables nullable analysis,
-warnings as errors, the SDK's recommended .NET analyzers, code-style analysis,
-and NuGet audit of direct and transitive dependencies. The SDK analyzer rules
-are separate from compiler warnings. Shipping projects also enable XML API
-documentation, public API analysis, and package validation.
+| Check | Where it runs | What it blocks |
+| --- | --- | --- |
+| .NET analyzers at `latest-Recommended` with warnings as errors, and the public API files | every build, locally and in CI | a build with an analyzer warning or an undeclared public API change |
+| Code style (`code-style.yml`) | `.github/workflows/ci.yml` | the required check `required / Required` |
+| Architecture document (`architecture-document.yml`), which holds the package boundaries against the code | `.github/workflows/ci.yml` | the required check `required / Required` |
+| CodeQL default setup for C# and GitHub Actions | GitHub code scanning on pull requests and weekly | a merge with an error or a high or critical security alert (ruleset `main`) |
+| Workflow lint: actionlint, zizmor and shellcheck (`workflow-lint.yml`) | `.github/workflows/ci.yml` | the required check `required / Required` |
+| Dependency review (`dependency-review.yml`) | `.github/workflows/dependency-review.yml` on pull requests | the required check `dependency-review / Review` for a new dependency with an advisory of high or critical severity or with a license outside the allowed set |
+| NuGet audit of every project for direct and transitive advisories of every severity (`dependency-audit.yml`) | `.github/workflows/dependency-audit.yml`, every night | nothing in regular builds, which show an advisory as a warning; the audit run fails and shows the advisory |
+| Locked restore of the committed `packages.lock.json` files | every CI build | a build whose resolved packages differ from the reviewed lock files |
+| Dependabot updates for NuGet, the .NET SDK, GitHub Actions and the database images | `.github/dependabot.yml` | nothing; each update runs the CI |
+| OpenSSF Scorecard | `.github/workflows/scorecard.yml`, every week | nothing; the results appear in code scanning |
 
-PR CI runs analysis in Release builds, style/import checks, package inspection,
-and the test matrix. GitHub CodeQL default setup is configured on the hosted
-repository; it is not represented by an additional workflow in this repository.
-Dependency Review checks proposed dependency changes. Secret scanning and push
-protection complement review; their enabled state is not proof of an empty
-alert history. Triage alerts rather than treating a green build as a substitute.
+The audit covers known NuGet advisories for the dependency graphs of the
+projects. It does not find unknown vulnerabilities, and it does not cover the
+installed SDK and runtime, the implementations of GitHub Actions or the
+operating system of the database images; those follow the advisories of their
+vendors and the Dependabot updates.
 
-Two reviewed Microsoft native-package licenses need targeted exceptions:
-[SNI.runtime 6.0.3](https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime/6.0.3/License)
-and [NativeInterop 0.20.6](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License).
-These are license files, not MIT expressions. The exceptions apply to the test
-dependency graph; neither shipping NestedSet package gains these dependencies.
-The existing action continues checking other licenses and vulnerabilities. Since
-the pinned action's PURL exclusion compares identities without enforcing versions,
-the following workflow step verifies the exact reviewed versions against the
-action's complete comparison output. The runner transfers that output through
-a JSON-encoded file instead of one environment variable: large comparisons
-must reach the guard in full without exceeding process argument limits, and
-dependency metadata must remain data. A package update requires a new license
-review. Null license metadata and Scorecard results are separate inputs.
+The dependency review allows the licenses Apache-2.0, BSD-2-Clause,
+BSD-3-Clause, CC0-1.0, ISC, MIT, MIT-0, PostgreSQL and Unlicense, the defaults
+of the shared workflow. Three packages have a reviewed license file instead of
+such an expression and are allowed at exactly one version each: the SQL
+Server driver packages `Microsoft.Data.SqlClient.SNI.runtime` 6.0.3 and
+`Microsoft.Identity.Client.NativeInterop` 0.20.6, and `SQLite` 3.53.4. Any
+other version of them fails the review until its license is reviewed. The
+packages of this repository bundle none of their binaries.
 
-The 2026-10-15 update rechecked the published SNI.runtime 6.0.3 license against
-6.0.2. The files are byte-identical, with SHA-256
-`9335e8bad875dd7be4eebd55d2335eb6433d1cea61aadb3817af7807bef8932a`.
-The exception and its positive/negative controls now require exactly 6.0.3;
-NativeInterop remains restricted to 0.20.6.
+For each finding of an audit:
 
-Before a major production release, retain the actual static-analysis results
-for the proposed revision and fix confirmed exploitable medium-or-higher
-findings promptly. Do not count Scorecard configuration/process warnings as
-CodeQL source vulnerabilities, or dismiss source vulnerabilities because the
-Scorecard workflow succeeded.
+1. Identify the exact package and version, the advisory and the direct or
+   transitive dependency path in the report.
+2. Distinguish a real advisory from unavailable data or an incomplete
+   restore; a result counts as clean only when the advisory source was
+   reachable.
+3. Review a compatible update or a higher package floor. Do not silence the
+   audit or add a blanket suppression.
+4. Run the audit and the tests again. A passing audit alone is no evidence of
+   compatibility.
 
-The [release-line maintenance contract](../operations/release-lines.md) adds
-branch-native daily transitive advisory audits and weekly full CI for each
-active line. Dependabot version targets follow active branches and framework
-major/prerelease ceilings; its security-update default-branch boundary does not
-replace audits of maintained branches. Full fresh advisory JSON, exact solution
-project coverage and successful real child producers are required. These source
-controls do not claim that an inactive line or hosted schedule is already active.
+A failed audit is visible in GitHub Actions; it opens no issue and no pull
+request.
 
 ## Dynamic analysis evidence
 
-Provider suites execute actual database behavior, including hostile identifiers,
-native aliases, invalid imports, rollback, cancellation, concurrent writers,
-and late callback changes. Their xUnit assertions remain active in Release test
-execution. The library's defensive validation is not compiled away for Release.
-This does not claim a separate fuzzing campaign or production `Debug.Assert`
-instrumentation.
-
-The existing unit projects also run FsCheck properties for bounds, complete
-tree identity, generated bulk geometry, native sibling ordering, and rejected
-imports. [Generated coverage](../testing.md#property-based-regressions)
-names the positive and negative cases. FsCheck reports a replay seed and shrinks
-failures to smaller inputs. The pinned Scorecard version recognizes the actual
-`FsCheck.Xunit` imports; detection alone does not establish a successful test run
-or coverage of database execution paths. Hosted alerts reflect the revision of
-the latest hosted analysis.
-
-The proposed Passing assertion answer interprets active test-suite assertions
-as satisfying the testing configuration described by the criterion. The
-official definition does not explicitly settle that equivalence. If the
-maintainer does not adopt that interpretation, record Unmet for this SUGGESTED
-criterion instead of adding artificial product instrumentation for a badge.
-
-The Passing definition permits an automated suite with at least 80% **branch**
-coverage as dynamic-analysis evidence. The existing collector emits Cobertura
-for all six shipping modules. A configured coverage check, line percentage, or
-test count alone is not that evidence. The dated measured results and source
-comparison are in [Passing evidence](../openssf-best-practices.md#measured-analysis-evidence).
-Refresh those results for a changed runtime before making a release claim.
-This document introduces no coverage threshold gate.
-
-NestedSet's own shipping source is managed C# without unsafe blocks or native
-code. Database engines and providers remain separate dependencies; the
-memory-unsafe-source criterion must be reassessed if the project starts
-shipping native or unsafe implementation code.
+The provider tests run against real servers of every database line in
+containers and cover hostile identifiers, native key aliases, invalid
+imports, rollback, cancellation, concurrent writers and late callback
+changes. Property tests with FsCheck generate and shrink inputs for bounds,
+complete tree identity, bulk geometry, sibling ordering and rejected imports.
+The capacity tests run ten-million-node reads and million-node imports and
+repairs against real databases. The
+[test ownership](../support-and-qualification.md#test-ownership) lists the
+projects. No fuzzing runs.
 
 ## Cryptographic boundary
 
-The runtime calls .NET `SHA256.HashData` to derive deterministic physical names
-for registry tables, indexes, and constraints. Those digests are truncated to
-meet identifier limits. They are naming components, not authentication tokens,
-confidentiality controls, or claims of cryptographic collision resistance.
-Review physical-identity checks and fail-closed migration behavior if naming
-changes; do not turn a truncated name hash into a security mechanism.
-
-The library does not implement TLS, password authentication/storage, key
-agreement, or cryptographic nonce generation. Database transport encryption
-belongs to the configured provider and application. GitHub/NuGet HTTPS,
-release signatures, package hashes, and provenance belong to delivery and are
-covered by [release verification](release-verification.md).
+The packages encrypt and decrypt nothing and handle no passwords or keys;
+the driver of each provider owns TLS and authentication. The runtime uses
+SHA-256 from the base class library to derive deterministic physical names
+of registry tables, indexes and constraints, truncated to the identifier
+limits of the database. These hashes are naming components; they protect no
+secret. Signing of tags, packages and attestations happens in the release
+workflows, not in the libraries.
 
 ## Reports, advisories, and credentials
 
-Use the private GitHub reporting channel or the alternate address in
-[SECURITY.md](../../SECURITY.md#reporting-a-vulnerability). Track receipt and
-first-response dates privately so the maintainer can verify the 14-calendar-day
-Passing criterion. A promised response target is not historical response proof.
-Check ordinary bug/enhancement acknowledgments against actual reports, and
-exclude automated dependency PRs from those counts.
-
-Prioritize critical or actively exploited vulnerabilities immediately. No
-publicly known medium-or-higher vulnerability may remain unfixed for more than
-60 days if the corresponding Passing criterion is claimed. Coordinate upstream
-findings without assuming that an upstream defect cannot affect NestedSet.
-Security release notes identify fixed publicly known project vulnerabilities
-and their CVE/GHSA identifiers; dependency advisories remain clearly separate.
-
-Use synthetic fixture data and disposable test database credentials. These
-public test values are not credentials for private infrastructure. Never commit
-a working private token, key, password, or production connection string. If one
-is exposed, revoke it first and assess history, artifacts, logs, and dependent
-systems; deleting the current text alone is insufficient.
+- Vulnerabilities are reported privately as the
+  [security policy](../../SECURITY.md) describes; private vulnerability
+  reporting is enabled for the repository.
+- A finding of the dependency audit is handled as the list under
+  [Static analysis and dependency review](#static-analysis-and-dependency-review)
+  describes.
+- Secret scanning with push protection is enabled for the repository.
+- The repository holds no credentials of a real system. The database
+  services of `docker/compose.yml` use known test passwords and listen on
+  the IPv4 loopback address only. The release obtains a short-lived nuget.org
+  API key through Trusted Publishing in the publish job; the only stored
+  secret is the nuget.org user name `NUGET_USER` of the `nuget` environment.
+- If a real credential is exposed, it is revoked at its issuer first;
+  deleting a line or rewriting history does not revoke a key. An incident
+  that involves source, signing, nuget.org ownership or CI credentials stops
+  publication until the affected authority is established again.
 
 ## Primary sources
 
-Retrieved 2026-10-01:
-
-- [OpenSSF Passing definitions and details](https://www.bestpractices.dev/en/criteria/0?details=true).
-- [Pinned OpenSSF criterion metadata](https://github.com/ossf/best-practices-badge/blob/e1b85623fd6ccad3283943db5957f3130e6bb84b/criteria/criteria.yml).
-- [Saltzer and Schroeder: protection design principles](https://web.mit.edu/Saltzer/www/publications/protection/).
-- [.NET code analysis](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview).
-- [.NET security analyzer rules](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/security-warnings).
-- [.NET SHA256.HashData](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.sha256.hashdata?view=net-10.0).
-- [Doka security policy](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/main/SECURITY.md).
-- [SafeMigrations secure development](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/blob/main/docs/security/secure-development.md).
-
-Retrieved 2026-10-09:
-
-- [FsCheck property testing and shrinking](https://fscheck.github.io/FsCheck/).
-- [Scorecard 5.5.0 C# detection](https://github.com/ossf/scorecard/blob/v5.5.0/checks/raw/fuzzing.go).
-- [Pinned Scorecard action version](https://github.com/ossf/scorecard-action/blob/2d1146689b8cda280b9bc96326124645441f03bc/go.mod).
-- [Dependency Review v5.0.1 license handling](https://github.com/actions/dependency-review-action/blob/v5.0.1/src/licenses.ts).
-- [Dependency Review v5.0.1 PURL comparison](https://github.com/actions/dependency-review-action/blob/v5.0.1/src/purl.ts).
-
-Retrieved 2026-10-26:
-
-- [FsCheck xUnit v3 3.6.0 package and dependencies](https://www.nuget.org/packages/FsCheck.Xunit.v3/3.6.0).
+- [GitHub: About code scanning with CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql)
+- [GitHub: About dependency review](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review)
+- [NuGet: Auditing package dependencies](https://learn.microsoft.com/nuget/concepts/auditing-packages)
+- [GitHub: About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning)
+- [NuGet: Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+- [FsCheck: Running tests](https://fscheck.github.io/FsCheck/RunningTests.html)

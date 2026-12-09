@@ -44,16 +44,24 @@ public sealed class QueryMeasurementContractTests
     )
     {
         // Arrange
-        var benchmark = new FixedBindingBenchmarks { Arity = arity, Member = member };
+        var benchmark = new FixedBindingBenchmarks
+        {
+            Arity = arity,
+            Member = member,
+        };
+
         benchmark.Setup();
 
         // Act
         var current = benchmark.Fixed();
         var general = benchmark.GeneralArray();
 
+        // WHY: Validate is the benchmark's independent oracle for the retained general result.
+        var oracle = Record.Exception(benchmark.Validate);
+
         // Assert
         Assert.Same(general, current);
-        benchmark.Validate();
+        Assert.Null(oracle);
     }
 
     /// <summary>An unavailable fixed overload rejects setup before constructing observation inputs.</summary>
@@ -72,7 +80,10 @@ public sealed class QueryMeasurementContractTests
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal("arity", Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            "arity",
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>Static and ordinary captured getter traps remain unevaluated in the actual workload.</summary>
@@ -91,15 +102,23 @@ public sealed class QueryMeasurementContractTests
     )
     {
         // Arrange
-        var benchmark = new UnboundMemberBenchmarks { Arity = arity, StaticMember = staticMember };
+        var benchmark = new UnboundMemberBenchmarks
+        {
+            Arity = arity,
+            StaticMember = staticMember,
+        };
+
         benchmark.Setup();
 
         // Act
         var result = benchmark.Inline();
 
+        // WHY: Validate is the workload's independent oracle that the captured getter was never evaluated.
+        var oracle = Record.Exception(benchmark.Validate);
+
         // Assert
         Assert.NotNull(result);
-        benchmark.Validate();
+        Assert.Null(oracle);
     }
 
     /// <summary>Unbound-member observations also require an existing fixed overload.</summary>
@@ -118,29 +137,49 @@ public sealed class QueryMeasurementContractTests
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal("arity", Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            "arity",
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
-    /// <summary>The projection and replacement micro-workloads retain their lexical argument identities.</summary>
+    /// <summary>The member-initializer lookup workload retains its lexical argument identity.</summary>
     [Fact]
-    public void ProjectionWorkloads_RetainIndependentSemanticOracles()
+    public void SelectMember_MemberInitializerLookupWorkload_RetainsLexicalArgumentIdentity()
     {
         // Arrange
         var member = new MemberInitializerLookupBenchmarks();
-        var replacement = new ProjectionReplacementBenchmarks();
         member.Setup();
-        replacement.Setup();
 
         // Act
         var selected = member.SelectMember();
-        var direct = replacement.Replace();
-        var synthetic = replacement.SyntheticLambda();
+
+        // WHY: Validate is the workload's independent semantic oracle for the selected argument.
+        var oracle = Record.Exception(member.Validate);
 
         // Assert
         Assert.NotNull(selected);
+        Assert.Null(oracle);
+    }
+
+    /// <summary>The projection replacement workload returns the same lambda as its synthetic reference.</summary>
+    [Fact]
+    public void Replace_ProjectionReplacementWorkload_MatchesSyntheticLambda()
+    {
+        // Arrange
+        var replacement = new ProjectionReplacementBenchmarks();
+        replacement.Setup();
+
+        // Act
+        var direct = replacement.Replace();
+        var synthetic = replacement.SyntheticLambda();
+
+        // WHY: Validate is the workload's independent semantic oracle for the replaced lambda.
+        var oracle = Record.Exception(replacement.Validate);
+
+        // Assert
         Assert.Same(synthetic, direct);
-        member.Validate();
-        replacement.Validate();
+        Assert.Null(oracle);
     }
 
     /// <summary>The SQL workload preserves equivalent logical binding without opening a connection.</summary>
@@ -201,7 +240,12 @@ public sealed class QueryMeasurementContractTests
     )
     {
         // Arrange
-        var benchmark = new EndpointDagBenchmarks { Shape = shape, Depth = depth };
+        var benchmark = new EndpointDagBenchmarks
+        {
+            Shape = shape,
+            Depth = depth,
+        };
+
         benchmark.Setup();
         try
         {
@@ -223,13 +267,20 @@ public sealed class QueryMeasurementContractTests
     public void EndpointDag_UnknownShape_RejectsSetup()
     {
         // Arrange
-        var benchmark = new EndpointDagBenchmarks { Shape = "unknown", Depth = 12 };
+        var benchmark = new EndpointDagBenchmarks
+        {
+            Shape = "unknown",
+            Depth = 12,
+        };
 
         // Act
         var error = Record.Exception(benchmark.Setup);
 
         // Assert
-        Assert.Equal(nameof(EndpointDagBenchmarks.Shape), Assert.IsType<ArgumentOutOfRangeException>(error).ParamName);
+        Assert.Equal(
+            nameof(EndpointDagBenchmarks.Shape),
+            Assert.IsType<ArgumentOutOfRangeException>(error)
+                .ParamName);
     }
 
     /// <summary>Increasing references retains the actual proof result without a numeric assertion.</summary>

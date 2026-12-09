@@ -82,17 +82,21 @@ public sealed partial class DokaQueryFeaturesTests
         // Arrange
         List<EventData> events = [];
         var options = DiagnosticOptions(events);
-        using var provider = NestedSetTestAdapters.BuildServices(options);
-        using var context = new CompositionGuardContext(IsolateDiagnosticOptions(options, provider));
+        await using var provider = NestedSetTestAdapters.BuildServices(options);
+        await using var context = new CompositionGuardContext(IsolateDiagnosticOptions(options, provider));
 
         // WHY: EF contexts do not support concurrent initialization. Only the initialized once-marker is shared.
         _ = context.GetService<IDiagnosticsLogger<DbLoggerCategory.Query>>();
 
         // Act
+        // WHY: Task.WhenAll awaits every worker before the test leaves the scope that disposes the context.
         await Task.WhenAll(
             Enumerable
                 .Range(0, 32)
                 .Select(_ => Task.Run(
+
+                    // WHY: The test awaits every started task before the context is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     () => NestedSetQueryDiagnostics.AncestorIndexWithoutReader(context),
                     CancellationToken.None)));
 
@@ -146,8 +150,7 @@ public sealed partial class DokaQueryFeaturesTests
         using var provider = NestedSetTestAdapters.BuildServices(options);
         using var context = new CompositionGuardContext(IsolateDiagnosticOptions(options, provider));
         var listener = Assert.IsType<DiagnosticListener>(
-            context
-                .GetService<IDiagnosticsLogger<DbLoggerCategory.Query>>()
+            context.GetService<IDiagnosticsLogger<DbLoggerCategory.Query>>()
                 .DiagnosticSource);
 
         using var observer = new QueryDiagnosticObserver();
@@ -207,7 +210,10 @@ public sealed partial class DokaQueryFeaturesTests
         NestedSetQueryDiagnostics.AncestorIndexWithoutReader(context);
 
         // Assert
-        Assert.Equal(AncestorFallbackName, Assert.Single(events).EventId.Name);
+        Assert.Equal(
+            AncestorFallbackName,
+            Assert.Single(events)
+                .EventId.Name);
     }
 
     /// <summary>Creates metadata-only SQLite options observed through EF's ordinary LogTo dispatch.</summary>
@@ -232,15 +238,13 @@ public sealed partial class DokaQueryFeaturesTests
     private static bool IsQueryEvent(
         EventId eventId,
         LogLevel level
-    )
-        => eventId.Name?.StartsWith(QueryEventPrefix, StringComparison.Ordinal) is true;
+    ) => eventId.Name?.StartsWith(QueryEventPrefix, StringComparison.Ordinal) is true;
 
     /// <summary>Keeps fresh diagnostic settings out of EF's process-global provider cache.</summary>
     private static DbContextOptions<CompositionGuardContext> IsolateDiagnosticOptions(
         DbContextOptions<CompositionGuardContext> options,
         ServiceProvider provider
-    ) => new DbContextOptionsBuilder<CompositionGuardContext>(options)
-        .UseInternalServiceProvider(provider)
+    ) => new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
         .Options;
 
     /// <summary>Ends the context's strong JIT lifetime before observing weak state collection.</summary>

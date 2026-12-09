@@ -1,3 +1,8 @@
+// WHY: Every sample and the FileSystem package consumer link this file; each uses only some of these helpers, so
+// usage and visibility hints of a single project do not apply to the shared file.
+// ReSharper disable UnusedMember.Global
+// ReSharper disable MemberCanBePrivate.Global
+
 namespace Doka.EntityFrameworkCore.NestedSet.Samples;
 
 /// <summary>Provides readable, cancellation-aware output without hiding domain operations.</summary>

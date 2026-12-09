@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Providers;
 
 internal abstract partial class NestedSetProviderCapabilities

@@ -6,7 +6,12 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 internal static partial class GroupSupervisorScenario
 {
     /// <summary>Runs one independently selected upward-query flow using fresh tenant-owned sample data.</summary>
+    /// <param name="configuration">The sample-owned database configuration.</param>
+    /// <param name="scenario">The selected upward-query flow, which also becomes the output heading.</param>
+    /// <param name="details">Whether tree output includes structural columns.</param>
     /// <param name="output">The writer owned by this invocation.</param>
+    /// <param name="cancellationToken">The token used for setup, every query and all output.</param>
+    /// <returns>A task that completes after the selected flow has been verified and written.</returns>
     internal static async Task RunAsync(
         SampleDatabaseConfiguration configuration,
         string scenario,

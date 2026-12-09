@@ -1,11 +1,10 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Leaves Scope comparison to the database default with no configured collation on any EF facet.</summary>
-/// <param name="options">The provider options for this exact database-default model.</param>
 internal class UnknownDatabaseScopeContext : BroadScopeContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
-    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
+    /// <param name="options">The provider options for this exact database-default model.</param>
     public UnknownDatabaseScopeContext(
         DbContextOptions options
     ) : base(options) { }

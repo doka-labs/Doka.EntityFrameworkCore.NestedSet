@@ -1,32 +1,36 @@
-using Fixture = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyGraphRecoveryTests;
-using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyContext;
-using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyDetails;
-using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyItem;
-using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyLeaf;
-using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyPayload;
+using System.Data;
+using Fixture = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyGraphRecoveryFixture;
+using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyContext;
+using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyDetails;
+using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyItem;
+using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyLeaf;
+using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyPayload;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Measures complex-graph capture and native/scalar recovery using the shared model and oracle.</summary>
 public class ComplexGraphSnapshotBenchmarks
 {
-    private ManagedSaveContextOwner<TopologyContext>? _owner;
-    private TopologyPayload _payload = null!;
-    private EntityEntry<TopologyPayload> _entry = null!;
-    private List<TopologyItem> _rows = null!;
-    private TopologyItem[] _items = null!;
     private TopologyDetails?[] _details = null!;
+    private EntityEntry<TopologyPayload> _entry = null!;
+    private TopologyItem[] _items = null!;
     private List<TopologyLeaf>[] _leafLists = null!;
     private TopologyLeaf[][] _leaves = null!;
     private TopologyDetails? _optional;
-    private Fixture.ScalarObservation[] _scalars = null!;
-    private Fixture.ComplexObservation[] _states = null!;
-    private NestedSetTrackerSnapshot? _snapshot;
+    private ManagedSaveContextOwner<TopologyContext>? _owner;
+    private TopologyPayload _payload = null!;
     private object? _result;
+    private List<TopologyItem> _rows = null!;
+    private Fixture.ScalarObservation[] _scalars = null!;
+    private NestedSetTrackerSnapshot? _snapshot;
     private EntityState _state;
+    private Fixture.ComplexObservation[] _states = null!;
 
-    /// <summary>Gets or sets one exact former graph-measurement variant.</summary>
+    /// <summary>Gets or sets one graph capture or recovery variant.</summary>
     [ParamsSource(nameof(Cases))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public ComplexGraphBenchmarkCase Case { get; set; }
 
     /// <summary>Gets all original complete/native capture sizes and detected-removal recovery sizes.</summary>
@@ -57,9 +61,18 @@ public class ComplexGraphSnapshotBenchmarks
         Fixture.MarkPending(_entry);
         _rows = _payload.Rows!;
         _items = _rows.ToArray();
-        _details = _items.Select(item => item.Details).ToArray();
-        _leafLists = _items.Select(item => item.Leaves!).ToArray();
-        _leaves = _leafLists.Select(list => list.ToArray()).ToArray();
+        _details = _items
+            .Select(item => item.Details)
+            .ToArray();
+
+        _leafLists = _items
+            .Select(item => item.Leaves!)
+            .ToArray();
+
+        _leaves = _leafLists
+            .Select(list => list.ToArray())
+            .ToArray();
+
         _optional = _payload.Optional;
         _scalars = Fixture.ObserveScalars(_entry);
         _states = Fixture.ObserveStates(_entry);
@@ -160,9 +173,16 @@ public class ComplexGraphSnapshotBenchmarks
                 }
             }
 
-            if (_owner!.Context.ChangeTracker.Entries().Count() != 1
+            if (_owner!
+                    .Context
+                    .ChangeTracker
+                    .Entries()
+                    .Count()
+                != 1
                 || _owner.Context.ChangeTracker.AutoDetectChangesEnabled
-                || _owner.Context.Database.GetDbConnection().State != System.Data.ConnectionState.Closed)
+                || _owner.Context.Database.GetDbConnection()
+                    .State
+                != ConnectionState.Closed)
             {
                 throw new InvalidOperationException(
                     "The complex graph workload changed tracker or connection ownership.");

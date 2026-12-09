@@ -5,24 +5,30 @@ MySQL/MariaDB provider. The [runnable samples](../samples/README.md) use Doka by
 default and offer SQLite as an optional route without an external server.
 FileSystem demonstrates the same public API without a required scope.
 
+Run the steps in this order.
+
 ## Install
 
 Install the NestedSet adapter for the application's database. It supplies the
 common EF kernel, the ORM-independent package, and its native EF provider.
-This command installs the stable `10.4.0` contract with the Doka
-MySQL/MariaDB adapter baseline. The [qualification matrix](support-and-qualification.md)
-separates package declarations from executed evidence:
+This command installs version `10.4.1` with the Doka MySQL/MariaDB adapter;
+[Support and qualification](support-and-qualification.md) lists the supported
+versions:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version 10.4.0
+dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version 10.4.1
 ```
 
+Expected: the project file references
+`Doka.EntityFrameworkCore.NestedSet.MySql` version `10.4.1`, and the restore
+succeeds.
+
 The core package is included transitively. Keep all selected adapters and the
-common EF package at `10.4.0` to satisfy the exact adapter/kernel dependency.
+common EF package at the same version to satisfy the exact adapter/kernel dependency.
 For an existing `10.0.0` application, follow the
-[provider-package upgrade guide](upgrading-provider-packages.md). It also covers
-the [explicit-cancellation update from 10.2.0](upgrading-provider-packages.md#upgrade-from-1020-to-1030)
-and the [compatible update from 10.1.0](upgrading-provider-packages.md#upgrade-from-1010-to-1020).
+[provider-package upgrade guide](guides/upgrading.md). It also covers
+the [explicit-cancellation update from 10.2.0](guides/upgrading.md#upgrade-from-1020-to-1030)
+and the [compatible update from 10.1.0](guides/upgrading.md#upgrade-from-1010-to-1020).
 
 ## Define the entity
 
@@ -237,22 +243,26 @@ dotnet ef migrations add AddFolderHierarchy
 dotnet ef database update
 ```
 
+Expected: a new migration under `Migrations/`, then `Done.` after the database
+update.
+
 Review the structural columns, checks, scoped self-FK, derived indexes, and the
 typed tree-registry table. SafeMigrations is optional.
 
-Run the unscoped FileSystem sample from the repository root after starting and
-provisioning the MariaDB developer service as described in the
-[sample catalog](../samples/README.md):
+Run the unscoped FileSystem sample from the repository root. It starts its own
+MariaDB server in Docker and removes it when the run ends:
 
 ```bash
 dotnet run --project samples/FileSystem -c Release -- --scenario queries
-dotnet run --project samples/FileSystem -c Release -- --inspect --details
 ```
 
-For a server-free route, add `--provider sqlite` to both invocations. Results
-remain stored. Repeat a scenario with `--reset` to explicitly recreate only
-that project's sample database.
+Expected: the output of the `queries` scenario, then the line that the
+selected FileSystem scenarios passed.
+
+To keep and inspect the results, run the sample against a server of
+`docker/compose.yml` or with `--provider sqlite`, as the
+[sample catalog](../samples/README.md) describes.
 
 Continue with [Hierarchy model](hierarchy-model.md),
-[Queries and mutations](operations.md), and
+[Queries and mutations](guides/queries-and-mutations.md), and
 [Transactions and locking](transactions-and-locking.md).

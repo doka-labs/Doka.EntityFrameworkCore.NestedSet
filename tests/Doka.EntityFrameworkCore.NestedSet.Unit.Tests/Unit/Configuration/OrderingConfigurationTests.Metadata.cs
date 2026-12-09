@@ -87,8 +87,7 @@ public sealed partial class OrderingConfigurationTests
         // WHY: EF's bounded model cache also stores queries; unrelated suite work can evict a shared model.
         // This experiment owns one ordinary service graph so it measures mapping reuse for the same model.
         await using var services = NestedSetTestAdapters.BuildServices(
-            ConfigurationContext
-                .CreateOptions()
+            ConfigurationContext.CreateOptions()
                 .Options,
             collection => collection.Replace(
                 ServiceDescriptor.Singleton<IModelCacheKeyFactory, TestModelCacheKeyFactory>()));

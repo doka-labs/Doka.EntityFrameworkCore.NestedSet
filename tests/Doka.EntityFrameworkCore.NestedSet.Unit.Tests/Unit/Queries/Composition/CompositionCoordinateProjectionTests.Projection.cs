@@ -25,13 +25,13 @@ public sealed partial class CompositionCoordinateProjectionTests
     )
     {
         // Arrange
-        var options = new DbContextOptionsBuilder<CompositionGuardContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets());
+        var options = new DbContextOptionsBuilder<CompositionGuardContext>().UseSqlite(
+            "Data Source=:memory:",
+            provider => provider.UseNestedSets());
 
         using var provider = CoordinateServices(options.Options);
         using var context = new CompositionGuardContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var entity = context.Model.FindEntityType(CompositionGuardContext.FirstMapping)!;
@@ -66,10 +66,9 @@ public sealed partial class CompositionCoordinateProjectionTests
             "unused-source" => (first, second, depth) => new[] { -1, second.Id, depth },
             "unused-related" => (first, second, depth) => new[] { first.Id, -1, depth },
             "unused-distance" => (first, second, depth) => new[] { first.Id, second.Id, -1 },
-            "nested-collection" => (first, second, depth) =>
-                new[] { first.Id, second.Id, depth }
-                    .Select(value => value + depth)
-                    .ToArray(),
+            "nested-collection" => (first, second, depth) => new[] { first.Id, second.Id, depth }
+                .Select(value => value + depth)
+                .ToArray(),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };
 
@@ -137,8 +136,7 @@ public sealed partial class CompositionCoordinateProjectionTests
 
         await using var provider = CoordinateServices(options);
         await using var context = new CoordinateContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context

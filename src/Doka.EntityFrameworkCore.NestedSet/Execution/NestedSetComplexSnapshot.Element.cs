@@ -129,8 +129,7 @@ internal sealed partial class NestedSetComplexSnapshot
             return compatibleState
                 && NestedSetComplexEntryAccess.Ordinal(Native, false) == CapturedOrdinal
                 && NestedSetComplexEntryAccess.Ordinal(Native, true) == CapturedOriginalOrdinal
-                && (CurrentSlot < 0
-                    || (CurrentSlot < current.Count && ReferenceEquals(current[CurrentSlot], Native)))
+                && (CurrentSlot < 0 || (CurrentSlot < current.Count && ReferenceEquals(current[CurrentSlot], Native)))
                 && (OriginalSlot < 0
                     || (OriginalSlot < original.Count && ReferenceEquals(original[OriginalSlot], Native)));
         }
@@ -195,11 +194,14 @@ internal sealed partial class NestedSetComplexSnapshot
                     && (OriginalSlot >= original.Count || !ReferenceEquals(original[OriginalSlot], Native))))
             {
                 throw new InvalidOperationException(
-                    "The coordinated save could not restore a complex element state: "
-                    + $"{property.Name}; state={NestedSetComplexEntryAccess.State(Native)}/{_state}; "
-                    + $"ordinal={NestedSetComplexEntryAccess.Ordinal(Native, false)}/{CapturedOrdinal}; "
-                    + $"originalOrdinal={NestedSetComplexEntryAccess.Ordinal(Native, true)}/{CapturedOriginalOrdinal}; "
-                    + $"current={CurrentSlot}/{current.Count}; original={OriginalSlot}/{original.Count}.");
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"The coordinated save could not restore a complex element state: "
+                        + $"{property.Name}; state={NestedSetComplexEntryAccess.State(Native)}/{_state}; "
+                        + $"ordinal={NestedSetComplexEntryAccess.Ordinal(Native, false)}/{CapturedOrdinal}; "
+                        + $"originalOrdinal={NestedSetComplexEntryAccess.Ordinal(Native, true)}/"
+                        + $"{CapturedOriginalOrdinal}; "
+                        + $"current={CurrentSlot}/{current.Count}; original={OriginalSlot}/{original.Count}."));
             }
         }
     }

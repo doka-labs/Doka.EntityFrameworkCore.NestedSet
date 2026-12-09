@@ -12,9 +12,9 @@ public sealed class SignalNode
     /// <summary>Gets the station, array, module or sensor kind independently from depth.</summary>
     public Guid TypeId { get; init; }
 
-    /// <summary>Gets or sets the displayed label.</summary>
-    public string Name { get; set; } = string.Empty;
+    /// <summary>Gets the displayed label.</summary>
+    public string Name { get; init; } = string.Empty;
 
-    /// <summary>Gets or sets whether ordinary readers may see this endpoint.</summary>
-    public bool IsVisible { get; set; } = true;
+    /// <summary>Gets whether ordinary readers may see this endpoint.</summary>
+    public bool IsVisible { get; init; } = true;
 }

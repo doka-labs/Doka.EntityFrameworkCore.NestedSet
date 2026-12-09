@@ -29,8 +29,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var request = Request(false);
@@ -68,9 +67,7 @@ public sealed partial class SignalReportConstructionTests
         await CreateSqliteReportSchemaAsync(connection, cancellationToken: TestContext.Current.CancellationToken);
         var probe = new SignalReportProbe();
         var options = new DbContextOptionsBuilder<SignalLabContext>()
-            .UseSqlite(
-                connection,
-                provider => provider.UseNestedSets())
+            .UseSqlite(connection, provider => provider.UseNestedSets())
             .AddInterceptors(probe)
             .Options;
 
@@ -110,9 +107,7 @@ public sealed partial class SignalReportConstructionTests
         Assert.Equal(expectedTotals, ScalarTotals(totals));
 
         Assert.All(catalog.Where(row => row.Kind == 0), row => Assert.Equal(SignalReportDataset.Id(1), row.Id));
-        Assert.All(
-            catalog.Where(row => row.Kind == 1),
-            row => Assert.Equal(SignalReportDataset.PulseChannel, row.Id));
+        Assert.All(catalog.Where(row => row.Kind == 1), row => Assert.Equal(SignalReportDataset.PulseChannel, row.Id));
 
         Assert.Equal(2, probe.Readers.Count);
         Assert.All(
@@ -165,8 +160,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions("Sqlite", boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var data = new SignalReportDataset(Guid.NewGuid(), Guid.NewGuid(), [SignalReportDataset.Id(1)], false);
@@ -180,8 +174,10 @@ public sealed partial class SignalReportConstructionTests
         };
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            SignalReportBuilder.ReadAsync(context, request, CancellationToken.None));
+        var error = await Record.ExceptionAsync(() => SignalReportBuilder.ReadAsync(
+            context,
+            request,
+            CancellationToken.None));
 
         // Assert
         var argument = Assert.IsType<ArgumentException>(error);
@@ -213,16 +209,13 @@ public sealed partial class SignalReportConstructionTests
         List<string> compilations = [];
         var probe = new SignalReportProbe();
         var options = new DbContextOptionsBuilder<SignalLabContext>()
-            .UseSqlite(
-                connection,
-                provider => provider.UseNestedSets())
+            .UseSqlite(connection, provider => provider.UseNestedSets())
             .AddInterceptors(probe)
             .LogTo(compilations.Add, [CoreEventId.QueryCompilationStarting]);
 
         await using var provider = CreateCommandCacheProvider(options.Options, generated);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         TestMaterializationObserver.Instance.Register(context, probe.Materialized);
@@ -272,8 +265,10 @@ public sealed partial class SignalReportConstructionTests
         probe.Reset();
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            SignalReportBuilder.ReadAsync(context, rejected, CancellationToken.None));
+        var error = await Record.ExceptionAsync(() => SignalReportBuilder.ReadAsync(
+            context,
+            rejected,
+            CancellationToken.None));
 
         // Assert
         var argument = Assert.IsType<ArgumentException>(error);
@@ -284,8 +279,7 @@ public sealed partial class SignalReportConstructionTests
         Assert.DoesNotContain("GROUP BY", catalog, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(
             probe.ParameterValues,
-            value => value is string text
-                && text.Contains(rejectedId.ToString(), StringComparison.OrdinalIgnoreCase));
+            value => value is string text && text.Contains(rejectedId.ToString(), StringComparison.OrdinalIgnoreCase));
 
         Assert.Equal(0, generated.Count);
         Assert.Empty(compilations);
@@ -313,9 +307,7 @@ public sealed partial class SignalReportConstructionTests
         // WHY: SQLite's EnsureCreatedAsync performs its HasTables check synchronously. Schema setup belongs
         // to this separate context; the actual report context retains the strict asynchronous command guard.
         var options = new DbContextOptionsBuilder<SignalLabContext>()
-            .UseSqlite(
-                connection,
-                provider => provider.UseNestedSets())
+            .UseSqlite(connection, provider => provider.UseNestedSets())
             .Options;
 
         await using var bootstrap = new SignalLabContext(options);

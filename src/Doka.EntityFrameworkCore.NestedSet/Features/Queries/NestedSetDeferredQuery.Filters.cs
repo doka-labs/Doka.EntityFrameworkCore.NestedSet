@@ -99,8 +99,8 @@ internal static partial class NestedSetDeferredQuery
         [NotParameterized] string entityName,
         [NotParameterized] bool treeBound
     )
-        where TEntity : class =>
-        throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
+        where TEntity : class
+        => throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
 
     /// <summary>Marks the source-preserving ancestor existence filter for normalized composition.</summary>
     [UsedImplicitly]
@@ -113,8 +113,8 @@ internal static partial class NestedSetDeferredQuery
         [NotParameterized] string entityName,
         [NotParameterized] bool treeBound
     )
-        where TEntity : class =>
-        throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
+        where TEntity : class
+        => throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
 
     /// <summary>Marks the source-preserving nearest-owner filter for normalized composition.</summary>
     [UsedImplicitly]
@@ -128,8 +128,8 @@ internal static partial class NestedSetDeferredQuery
         [NotParameterized] string entityName,
         [NotParameterized] bool treeBound
     )
-        where TEntity : class =>
-        throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
+        where TEntity : class
+        => throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
 
     /// <summary>Reuses the existing path proof after its inner deferred source has expanded.</summary>
     [UsedImplicitly]

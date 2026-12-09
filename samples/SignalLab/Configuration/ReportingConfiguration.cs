@@ -176,9 +176,7 @@ internal static class ReportingConfiguration
         var to = sql.DelimitIdentifier(nameof(LinkWindow.ToDate));
         period.ToTable(
             "LinkAvailability",
-            table => table.HasCheckConstraint(
-                "CK_LinkAvailability_OrderedDays",
-                $"{to} IS NULL OR {to} >= {from}"));
+            table => table.HasCheckConstraint("CK_LinkAvailability_OrderedDays", $"{to} IS NULL OR {to} >= {from}"));
 
         period.HasKey(value => new
         {

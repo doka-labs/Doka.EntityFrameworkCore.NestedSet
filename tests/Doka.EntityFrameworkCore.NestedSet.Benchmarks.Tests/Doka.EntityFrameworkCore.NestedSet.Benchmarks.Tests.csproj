@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../../benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks.csproj" />
   </ItemGroup>
+
   <ItemGroup Label="IDE file nesting">
     <Compile Update="BenchmarkProvenanceTests.*.cs">
       <DependentUpon>BenchmarkProvenanceTests.cs</DependentUpon>
@@ -16,5 +17,9 @@
     <Compile Update="UserGroupChainBenchmarkTests.*.cs">
       <DependentUpon>UserGroupChainBenchmarkTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="TrackingMeasurementWorkloadTests.*.cs">
+      <DependentUpon>TrackingMeasurementWorkloadTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
+
 </Project>

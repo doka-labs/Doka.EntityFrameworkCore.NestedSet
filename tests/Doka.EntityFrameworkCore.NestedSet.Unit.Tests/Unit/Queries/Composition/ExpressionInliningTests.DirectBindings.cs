@@ -6,8 +6,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed partial class ExpressionInliningTests
 {
     /// <summary>Provides a static getter that expression composition must never invoke.</summary>
-    private static int UnreadStaticValue =>
-        throw new InvalidOperationException("Static getters must remain unevaluated.");
+    private static int UnreadStaticValue
+        => throw new InvalidOperationException("Static getters must remain unevaluated.");
 
     /// <summary>Static and directly captured members retain their exact expression without visiting getters.</summary>
     /// <param name="arity">The fixed overload's binding count.</param>
@@ -281,5 +281,4 @@ public sealed partial class ExpressionInliningTests
         // Assert
         Assert.Same(value, actual);
     }
-
 }

@@ -4,7 +4,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 public abstract partial class AncestorIndexWorkTestBase
 {
-
     /// <summary>Applies deterministic native work and complete occurrence contracts.</summary>
     private void AssertConsumerFacts(
         ConsumerFactObservation observation,

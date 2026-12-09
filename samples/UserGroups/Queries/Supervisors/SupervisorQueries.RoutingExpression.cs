@@ -145,10 +145,7 @@ internal static partial class SupervisorQueries
             // value-equality semijoin can otherwise pair every equal-valued field with every other
             // field before applying their criterion indices (4 x 4 rather than four exact pairs).
             Expression<Func<SupervisorCandidatePath, RoutingArguments, IQueryable<SupervisorRoutingValue>,
-                IQueryable<SupervisorRoutingValue>, bool>> expression = (row,
-                arguments,
-                source,
-                target) => EF
+                IQueryable<SupervisorRoutingValue>, bool>> expression = (row, arguments, source, target) => EF
                 .Parameter(arguments.Indices)
                 .All(index => source.Any(left =>
 
@@ -166,8 +163,8 @@ internal static partial class SupervisorQueries
 
                     // WHY: The text inliner replaces this marker with string comparisons before EF translation.
                     // ReSharper disable once EntityFramework.UnsupportedServerSideFunctionCall
-                    && (target.Any(right =>
-                        SupervisorExactText.FieldEquals(right.FieldCode, arguments.TargetFields.ElementAt(index))
+                    && (target.Any(right
+                        => SupervisorExactText.FieldEquals(right.FieldCode, arguments.TargetFields.ElementAt(index))
                         && right.UserId
                         == (targetUser
                             ? row.Candidate.CandidateUserId
@@ -252,8 +249,8 @@ internal static partial class SupervisorQueries
     private sealed class RoutingBindingVisitor : ExpressionVisitor
     {
         private readonly IReadOnlyList<ParameterExpression> _parameters;
-        private readonly Expression[] _values;
         private readonly ParameterExpression _row;
+        private readonly Expression[] _values;
 
         /// <summary>Retains the exact parameter identities and request-local replacement expressions.</summary>
         internal RoutingBindingVisitor(
@@ -266,6 +263,7 @@ internal static partial class SupervisorQueries
             _values = values;
             _row = row;
         }
+
         /// <inheritdoc />
         protected override Expression VisitParameter(
             ParameterExpression node

@@ -46,6 +46,9 @@ public abstract partial class EntitySplitCollationTestBase
             .AsNoTracking()
             .Where(row => EF.Property<Guid>(row, NestedSetTreeRegistryMetadata.TreeId) == treeId)
             .OrderBy(row => EF.Property<string>(row, NestedSetTreeRegistryMetadata.Scope))
+
+            // WHY: Expression trees cannot contain tuple literals, so the query constructs the tuple explicitly.
+            // ReSharper disable once SimplifyTupleCreation
             .Select(row => new ValueTuple<string, Guid, long, byte>(
                 EF.Property<string>(row, NestedSetTreeRegistryMetadata.Scope),
                 EF.Property<Guid>(row, NestedSetTreeRegistryMetadata.TreeId),

@@ -184,9 +184,14 @@ internal sealed partial class NestedSetComplexSnapshot
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var elements = new List<object>(current.Count + original.Count);
 
+        ReadOnlySpan<IList> lanes = [current, original];
+
+        // WHY: Merge the current lane before the original lane through one reference-identity set; a query would
+        // need a Cast iterator and a delegate for each non-generic lane.
         // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var lane in new[] { current, original })
+        foreach (var lane in lanes)
         {
+            // WHY: Filter the non-generic lane in place against the shared set instead of projecting it first.
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var element in lane)
             {

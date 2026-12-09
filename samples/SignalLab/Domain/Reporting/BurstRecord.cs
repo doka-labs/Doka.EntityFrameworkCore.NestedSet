@@ -1,10 +1,11 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.SignalLab;
 
 /// <summary>Stores one burst-port event in its device-specific acquisition format.</summary>
+[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class BurstRecord
 {
     /// <summary>Gets the storage-assigned event identity within the burst input relation.</summary>
-    public long Sequence { get; private set; }
+    public long Sequence { get; }
 
     /// <summary>Gets the tenant owning this record.</summary>
     public Guid TenantId { get; init; }

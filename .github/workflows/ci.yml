@@ -1,90 +1,131 @@
 name: CI
-run-name: ${{ inputs.maintenance && format('maintenance {0}', inputs.schedule-correlation) || github.event.pull_request.title || github.event.head_commit.message || 'CI' }}
 
+# Checks every pull request, and main once a week or on demand, with the shared
+# Doka Labs workflows and this repository's test matrix. A documentation-only
+# pull request skips the heavy jobs; the required gate judges all of them.
+
+# WHY: A merge lands only a tree that its pull request checked against the
+# current main, and every release run repeats all gates, so a run after each
+# merge would check the same tree again. The weekly run checks main against the
+# current runner and gives the status badge a run on the default branch.
 on:
   pull_request:
-    branches: [main, 'maintenance/**', 'preview/**']
+  schedule:
+    - cron: "15 1 * * 4"
   workflow_dispatch:
-    inputs:
-      maintenance:
-        description: Execute this branch's qualification after exact coordinator dispatch.
-        type: boolean
-        default: false
-      schedule-correlation:
-        description: Coordinator run and attempt identity.
-        type: string
-        default: ''
-      schedule-source-sha:
-        description: Exact protected branch head frozen by the coordinator.
-        type: string
-        default: ''
 
 permissions:
   contents: read
 
+# WHY: A new push to the same pull request or branch makes the running checks obsolete.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}-${{ inputs.maintenance && inputs.schedule-correlation || 'normal' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  schedule-identity:
-    name: schedule-identity
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  scope:
+    uses: doka-labs/workflows/.github/workflows/change-scope.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  lint:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/workflow-lint.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  policy:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/release-policy-check.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  style:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/code-style.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      solution: Doka.EntityFrameworkCore.NestedSet.slnx
+
+  # WHY: Decision records are documentation, so the check runs for docs pull requests too and is not skippable.
+  decision-records:
+    uses: doka-labs/workflows/.github/workflows/decision-records.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  # WHY: The document describes the code, so the check runs for docs pull requests too and is not skippable.
+  architecture-document:
+    uses: doka-labs/workflows/.github/workflows/architecture-document.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      solution: Doka.EntityFrameworkCore.NestedSet.slnx
+
+  unit:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-unit.yml
+
+  sqlite:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-sqlite.yml
+
+  mysql:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-mysql.yml
+
+  postgres:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-postgres.yml
+
+  sqlserver:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-sqlserver.yml
+
+  # WHY: The gate merges the reports of every test job of this run, so it waits for all of them.
+  coverage:
+    needs: [scope, unit, sqlite, mysql, postgres, sqlserver]
+    if: needs.scope.outputs.scope == 'full'
     permissions:
       contents: read
       actions: read
-    steps:
-      - name: Checkout branch-native guard
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      reports-pattern: coverage-*
 
-      - name: Validate the exact scheduled source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INPUT_MAINTENANCE: ${{ inputs.maintenance || false }}
-          INPUT_CORRELATION: ${{ inputs.schedule-correlation }}
-          INPUT_SOURCE_SHA: ${{ inputs.schedule-source-sha }}
-        run: python3 -m eng.release.maintenance guard --workflow ci.yml
+  pack:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/pack.yml
 
-      - name: Validate the registered pull request base
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -m eng.release.maintenance check-pr
-
-  qualification:
-    name: Qualification
-    needs: schedule-identity
-    uses: ./.github/workflows/quality-gates.yml
+  # WHY: A package problem shows up in the pull request with the candidate's checks, not first in a release.
+  packages:
+    needs: [scope, pack]
+    if: needs.scope.outputs.scope == 'full'
     permissions:
       contents: read
+      actions: read
+    uses: doka-labs/workflows/.github/workflows/package-check.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      version: ${{ needs.pack.outputs.version }}
+      packages-artifact: packages
 
-  repository-qualification:
-    name: Repository qualification
+  required:
+    needs: [scope, lint, policy, style, decision-records, architecture-document, unit, sqlite, mysql, postgres,
+      sqlserver, coverage, pack, packages]
     if: always()
-    needs: [schedule-identity, qualification]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    uses: doka-labs/workflows/.github/workflows/required-gate.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      results: ${{ toJSON(needs) }}
+      scope: ${{ needs.scope.outputs.scope }}
+      skippable: >-
+        ["lint", "policy", "style", "unit", "sqlite", "mysql", "postgres", "sqlserver", "coverage", "pack", "packages"]
 
-    steps:
-      - name: Require every qualification job to succeed
-        env:
-          RESULTS: >-
-            schedule-identity=${{ needs.schedule-identity.result }}
-            qualification=${{ needs.qualification.result }}
-        run: |
-          status=0
-          printf '| Check | Result |\n| --- | --- |\n' >> "$GITHUB_STEP_SUMMARY"
-          for entry in ${RESULTS}; do
-            job="${entry%%=*}"
-            result="${entry#*=}"
-            printf '| %s | %s |\n' "$job" "$result" >> "$GITHUB_STEP_SUMMARY"
-            if [[ "$result" != success ]]; then
-              echo "::error title=Repository qualification::${job} concluded '${result}'."
-              status=1
-            fi
-          done
-
-          exit "$status"
+  # WHY: The release qualification later accepts the tested merge tree of a pull request only with this
+  # attestation; it requires the gate job of this run to have succeeded. always() keeps a documentation-only
+  # pull request attested: without it, the skipped jobs before the gate would skip this job too.
+  attest:
+    needs: required
+    if: always() && github.event_name == 'pull_request' && needs.required.result == 'success'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: doka-labs/workflows/.github/workflows/release-pr-attestation.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0

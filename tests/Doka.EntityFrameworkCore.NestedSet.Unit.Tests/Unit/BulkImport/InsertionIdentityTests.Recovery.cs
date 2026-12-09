@@ -237,7 +237,13 @@ public sealed partial class InsertionIdentityTests
         Assert.Same(retained, updates.TryGetEntry(key, [2]));
         Assert.Equal(1, unrelated.Entity.ParentId);
         Assert.Single(entry.Metadata.GetForeignKeys());
+
+        // WHY: EF's dependents map returns its stored bucket set, so both checks read the same unchanged entries.
+        // ReSharper disable once PossibleMultipleEnumeration
         Assert.Single(bucket, candidate => ReferenceEquals(candidate, retained));
+
+        // WHY: The stored bucket set is enumerated again without change, so both checks see the same entries.
+        // ReSharper disable once PossibleMultipleEnumeration
         Assert.DoesNotContain(bucket, candidate => ReferenceEquals(candidate, introduced));
     }
 }

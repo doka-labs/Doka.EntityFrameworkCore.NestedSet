@@ -1,24 +1,26 @@
 name: Support question
-description: Ask about supported NestedSet usage or configuration.
+description: Ask about NestedSet usage, configuration, or a documented capability.
 title: "support: "
-labels: []
-assignees: []
+labels:
+  - question
 body:
   - type: markdown
     attributes:
       value: |
         Read the [support policy](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/blob/main/SUPPORT.md)
-        and documentation before posting. General database administration,
-        application authorization, and unsupported provider configurations are
-        not maintained NestedSet contracts.
+        and the documentation first. Support is best effort. General database
+        administration, application authorization, and unsupported provider
+        configurations are not maintained NestedSet contracts. Use the bug form
+        for a reproducible defect.
 
-        Do not disclose vulnerabilities or sensitive data here. Use the private
+        Do not post vulnerabilities, credentials, personal data, or production
+        data. Suspected vulnerabilities belong in the private
         [security process](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/security/policy).
 
   - type: textarea
     id: question
     attributes:
-      label: Question and desired outcome
+      label: Question
       description: State what you are trying to do and where you are blocked.
     validations:
       required: true
@@ -39,14 +41,37 @@ body:
     validations:
       required: true
 
-  - type: textarea
-    id: versions
+  - type: input
+    id: version
     attributes:
-      label: Versions and environment
+      label: Version
+      description: The exact NestedSet package version, or the commit SHA for an unpublished build.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Database family
+      options:
+        - No database (Doka.NestedSet)
+        - MySQL (Doka provider)
+        - MariaDB (Doka provider)
+        - PostgreSQL (Npgsql)
+        - SQLite (Microsoft provider)
+        - SQL Server (Microsoft provider)
+        - Not yet determined
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
       description: >-
-        Give the NestedSet version or unpublished commit SHA, .NET, EF Core,
-        provider, driver, database version, and OS when relevant. Mark database
-        details not applicable for an EF-independent Core question.
+        Give the .NET, EF Core, provider, driver, and database server versions
+        and the OS when relevant. Write "no database" for an EF-independent Core
+        question.
       render: text
     validations:
       required: true
@@ -54,38 +79,31 @@ body:
   - type: textarea
     id: configuration
     attributes:
-      label: Relevant configuration and tree shape
-      description: Show the minimal redacted entity mapping, context options, operation, and synthetic tree state needed to understand the question.
-    validations:
-      required: true
+      label: Configuration
+      description: >-
+        Show the minimal entity mapping, context options, operation, and
+        synthetic tree state needed to understand the question, with
+        credentials and connection strings removed.
+      render: text
 
   - type: textarea
     id: attempts
     attributes:
-      label: What have you tried?
-      description: Identify the documentation, samples, APIs, and alternatives already checked.
+      label: What you tried
+      description: The documentation, samples, and APIs you checked and the approaches you tried, with their results.
     validations:
       required: true
-
-  - type: textarea
-    id: diagnostics
-    attributes:
-      label: Sanitized diagnostics
-      description: Include only relevant redacted SQL, logs, error codes, or exceptions.
-      render: text
 
   - type: checkboxes
     id: readiness
     attributes:
-      label: Submission checklist
+      label: Readiness
       options:
-        - label: I checked the README, support policy, samples, and existing issues.
+        - label: I searched the existing issues and read the support policy.
           required: true
-        - label: I removed credentials, personal data, and confidential deployment details.
-          required: true
-        - label: This public question does not disclose a suspected security vulnerability.
+        - label: This question contains no vulnerability, credentials, or confidential data.
           required: true
         - label: >-
             I agree to follow the
-            [Code of Conduct](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/blob/main/CODE_OF_CONDUCT.md).
+            [Code of Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
           required: true

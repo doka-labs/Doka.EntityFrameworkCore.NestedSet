@@ -10,8 +10,8 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
     internal IQueryable<NestedSetNode<TKey>> Structure => Nodes.Select(Map.Projection);
 
     /// <summary>Gets canonical parent links according to the database's principal-key comparison rules.</summary>
-    internal IQueryable<NestedSetParentLink<TKey>> ParentLinks =>
-        NestedSetParentExpressions<TEntity, NestedSetParentLink<TKey>>.Join(
+    internal IQueryable<NestedSetParentLink<TKey>> ParentLinks
+        => NestedSetParentExpressions<TEntity, NestedSetParentLink<TKey>>.Join(
             Nodes,
             Map.KeyProperty,
             Map.ParentProperty,
@@ -26,7 +26,7 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
     ///     Scope equality follows the database's configured comparison rules. Untracked results cannot become stale
     ///     change-tracker entries when subsequent operations update the same rows directly in SQL.
     /// </remarks>
-    internal IQueryable<TEntity> Nodes => _nodes ??= CreateNodes();
+    internal IQueryable<TEntity> Nodes => field ??= CreateNodes();
 
     /// <summary>Builds the deferred exact-tree query once from this store's immutable identity snapshots.</summary>
     private IQueryable<TEntity> CreateNodes()
@@ -89,7 +89,7 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
     /// <summary>Matches one typed parent group using actual nullable storage and principal-key collation.</summary>
     /// <param name="parent">The typed parent identity, or an absent value for the tree root.</param>
     /// <returns>A direct predicate suitable for reads and MySQL-safe set-based updates.</returns>
-    internal Expression<Func<TEntity, bool>> ParentEqual(
+    private Expression<Func<TEntity, bool>> ParentEqual(
         NestedSetParent<TKey> parent
     )
     {
@@ -137,7 +137,7 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
     /// <typeparam name="TValue">The value's CLR type.</typeparam>
     /// <param name="value">The parameter value.</param>
     /// <returns>An expression suitable for EF parameter extraction.</returns>
-    internal static Expression Capture<TValue>(
+    private static Expression Capture<TValue>(
         TValue value
     )
     {

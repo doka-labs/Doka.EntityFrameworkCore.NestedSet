@@ -26,8 +26,7 @@ public sealed partial class SampleReadSnapshotTests
     {
         var configuration = directory.Configuration();
         var configured = configuration.CreateOptions<SampleLifecycleContext>();
-        var options = new DbContextOptionsBuilder<SampleLifecycleContext>(configured)
-            .AddInterceptors(observer)
+        var options = new DbContextOptionsBuilder<SampleLifecycleContext>(configured).AddInterceptors(observer)
             .Options;
 
         var context = new SampleLifecycleContext(options);

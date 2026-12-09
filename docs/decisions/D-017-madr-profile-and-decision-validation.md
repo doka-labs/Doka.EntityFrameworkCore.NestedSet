@@ -1,13 +1,13 @@
 ---
 id: D-017
-status: implemented
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+status: superseded
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Optional read-only decision validation with independently maintained navigation"
 supersedes: []
-superseded-by: []
+superseded-by: [D-024]
 amends: []
 amended-by: [D-023]
 madr-version: "4.0.0"
@@ -111,18 +111,21 @@ supersession when appropriate.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-19: D-023 amended current maintenance rules; existing decision and approval history are preserved.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Status changed from implemented to superseded.
+- 2026-12-09: D-024 supersedes this decision instead of amending it: the chosen standard-library validator, `eng/validate-adrs.sh` and its fixtures no longer exist, and the shared `madr-check` workflow validates the records and generates `index.md` and `index.json`. The Confirmation and Implementation References above describe the superseded implementation.
 
 ### Implementation References
 
 - [Foundational decision](D-001-madr-profile-and-decision-governance.md)
 - [Full profile](MADR-PROFILE.md)
 - [Adapted template](adr-template.md)
-- [Standard-library validator](../../eng/quality/adr.py)
-- [Stable shell entry point](../../eng/validate-adrs.sh)
-- [Regression fixtures](../../eng/quality/tests/test_adrs.py)
-- [Governance](../../GOVERNANCE.md)
+- Standard-library validator (`eng/quality/adr.py`, removed under D-024)
+- Stable shell entry point (`eng/validate-adrs.sh`, removed under D-024)
+- Regression fixtures (`eng/quality/tests/test_adrs.py`, removed under D-024)
 
 ### Sources
 
+- [Doka Labs governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) (primary source; retrieved 2026-12-08)
 - [MADR 4.0.0 full template](https://github.com/adr/madr/blob/4.0.0/template/adr-template.md) (primary source; retrieved 2026-09-19)
 - [MADR 4.0.0 license](https://github.com/adr/madr/blob/4.0.0/LICENSE) (primary source; retrieved 2026-09-19)

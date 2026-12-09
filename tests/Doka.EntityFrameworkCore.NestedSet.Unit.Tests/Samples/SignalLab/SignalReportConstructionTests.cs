@@ -31,8 +31,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var request = Request(nearest);
@@ -72,8 +71,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var baseline = Request(nearest);
@@ -100,7 +98,6 @@ public sealed partial class SignalReportConstructionTests
         Assert.NotSame(first.Expression, second.Expression);
         Assert.Equal(0, boundary.ConnectionStarts);
         Assert.Equal(0, boundary.Commands.Created);
-
     }
 
     /// <summary>
@@ -119,8 +116,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions("SqlServer", boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var request = Request(nearest);
@@ -163,8 +159,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var request = Request(false);
@@ -190,14 +185,13 @@ public sealed partial class SignalReportConstructionTests
     private static DbContextOptionsBuilder<SignalLabContext> ContextOptions(
         string engine,
         CompositionIoBoundary boundary
-    )
-        => new DbContextOptionsBuilder<SignalLabContext>(
-                ModelCompatibilityDatabase.Options<SignalLabContext>(
-                    engine,
-                    engine == "Sqlite"
-                        ? "Data Source=:memory:"
-                        : "Server=localhost;Database=signal_builder;User ID=unused"))
-            .AddInterceptors(boundary, boundary.Commands);
+    ) => new DbContextOptionsBuilder<SignalLabContext>(
+            ModelCompatibilityDatabase.Options<SignalLabContext>(
+                engine,
+                engine == "Sqlite"
+                    ? "Data Source=:memory:"
+                    : "Server=localhost;Database=signal_builder;User ID=unused"))
+        .AddInterceptors(boundary, boundary.Commands);
 
     /// <summary>Creates an owned service graph with all configured provider and NestedSet services.</summary>
     private static ServiceProvider CreateServiceProvider(

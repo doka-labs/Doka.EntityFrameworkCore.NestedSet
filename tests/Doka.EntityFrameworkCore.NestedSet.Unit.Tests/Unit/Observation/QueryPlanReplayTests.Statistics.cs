@@ -42,8 +42,9 @@ public sealed partial class QueryPlanReplayTests
         // Assert
         var core = Assert.IsType<CoreOptionsExtension>(services.Options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Equal(4, connection.Commands.Count);
         var catalog = connection.Commands[0];
@@ -78,6 +79,8 @@ public sealed partial class QueryPlanReplayTests
         connection = new PlanReplayConnection(
             () =>
             {
+                // WHY: The callback runs only after the connection is assigned, so it reads the constructed connection.
+                // ReSharper disable once AccessToModifiedClosure
                 parameters = connection.Command!.ParameterValues;
 
                 return Results(
@@ -170,8 +173,7 @@ public sealed partial class QueryPlanReplayTests
     private static OwnedModelTestServices<StatisticsContext> CreateStatisticsServices(
         PlanReplayConnection connection
     ) => OwnedModelTestServices<StatisticsContext>.Create(
-        new DbContextOptionsBuilder<StatisticsContext>()
-            .UseSqlServer(connection)
+        new DbContextOptionsBuilder<StatisticsContext>().UseSqlServer(connection)
             .Options);
 
     /// <summary>Maps an explicitly owned table with identifiers that require provider escaping.</summary>
@@ -196,7 +198,7 @@ public sealed partial class QueryPlanReplayTests
     /// <summary>Supplies the conventional key statistic expected for every mapped fixture table.</summary>
     private sealed class StatisticsNode
     {
-        /// <summary>Gets or sets the test row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the test row identity.</summary>
+        public int Id { get; init; }
     }
 }

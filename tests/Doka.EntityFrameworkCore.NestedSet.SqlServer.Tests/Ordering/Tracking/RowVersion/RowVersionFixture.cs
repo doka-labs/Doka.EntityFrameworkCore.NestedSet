@@ -41,9 +41,11 @@ public sealed class RowVersionFixture : IAsyncLifetime
         await source.Database.ExecuteSqlRawAsync(isolationSql, cancellationToken);
         var options = new DbContextOptionsBuilder<RowVersionContext>()
             .ConfigureTestWarnings()
-            .UseSqlServer(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlServer(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         var context = new RowVersionContext(options);

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Doka.EntityFrameworkCore.MySql;
 
 namespace Doka.EntityFrameworkCore.NestedSet.MySql;
 

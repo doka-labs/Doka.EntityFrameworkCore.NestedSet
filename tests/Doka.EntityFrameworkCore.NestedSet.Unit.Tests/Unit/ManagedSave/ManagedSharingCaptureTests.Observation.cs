@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ManagedSharingCaptureModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -56,41 +57,37 @@ public sealed partial class ManagedSharingCaptureTests
     /// <summary>Compares native entities across independent trackers using this fixture's integer keys.</summary>
     private static RowIdentity Identity(
         IUpdateEntry entry
-    )
-        => new(
-            entry.EntityType.Name,
-            entry.GetCurrentValue<int>(entry.EntityType.FindPrimaryKey()!.Properties.Single()));
+    ) => new(entry.EntityType.Name, entry.GetCurrentValue<int>(entry.EntityType.FindPrimaryKey()!.Properties.Single()));
 
     /// <summary>Captures native scalar state before the read-only sharing traversal.</summary>
     private static NativeState[] CaptureState(
         SharingContext context
-    )
-        => context
-            .ChangeTracker
-            .Entries()
-            .Select(entity =>
-            {
-                var entry = NestedSetInsertionContract.Instance.Entry(entity);
-                var properties = entry
-                    .EntityType
-                    .GetProperties()
-                    .ToArray();
+    ) => context
+        .ChangeTracker
+        .Entries()
+        .Select(entity =>
+        {
+            var entry = NestedSetInsertionContract.Instance.Entry(entity);
+            var properties = entry
+                .EntityType
+                .GetProperties()
+                .ToArray();
 
-                return new NativeState(
-                    entry,
-                    entry.EntityState,
-                    properties,
-                    properties
-                        .Select(entry.GetCurrentValue)
-                        .ToArray(),
-                    properties
-                        .Select(entry.GetOriginalValue)
-                        .ToArray(),
-                    properties
-                        .Select(entry.IsModified)
-                        .ToArray());
-            })
-            .ToArray();
+            return new NativeState(
+                entry,
+                entry.EntityState,
+                properties,
+                properties
+                    .Select(entry.GetCurrentValue)
+                    .ToArray(),
+                properties
+                    .Select(entry.GetOriginalValue)
+                    .ToArray(),
+                properties
+                    .Select(entry.IsModified)
+                    .ToArray());
+        })
+        .ToArray();
 
     /// <summary>Requires exact native state, scalar values and flags without a detection or I/O side effect.</summary>
     private static void AssertUnchanged(
@@ -129,9 +126,9 @@ public sealed partial class ManagedSharingCaptureTests
     {
         switch (entity)
         {
-            case SharingRoot root:       root.Payload = value; break;
+            case SharingRoot root: root.Payload = value; break;
             case SharingDetails details: details.Payload = value; break;
-            default:                     throw new ArgumentOutOfRangeException(nameof(entity));
+            default: throw new ArgumentOutOfRangeException(nameof(entity));
         }
     }
 

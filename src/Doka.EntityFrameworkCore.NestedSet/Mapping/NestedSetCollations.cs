@@ -24,13 +24,15 @@ internal static class NestedSetCollations
             var store = NestedSetStoreObject.Resolve(hierarchy, descriptor);
             NestedSetIdentityLength.Capture(hierarchy, descriptor, provider, typeMappings);
 
-            foreach (var role in new[]
-                {
-                    NestedSetPropertyRoles.NodeKey,
-                    NestedSetPropertyRoles.Parent,
-                    NestedSetPropertyRoles.Scope,
-                    NestedSetPropertyRoles.TreeId,
-                })
+            ReadOnlySpan<string> roles =
+            [
+                NestedSetPropertyRoles.NodeKey,
+                NestedSetPropertyRoles.Parent,
+                NestedSetPropertyRoles.Scope,
+                NestedSetPropertyRoles.TreeId,
+            ];
+
+            foreach (var role in roles)
             {
                 if (hierarchy.FindAnnotation(NestedSetAnnotationNames.Prefix + role)
                         ?.Value is not string name

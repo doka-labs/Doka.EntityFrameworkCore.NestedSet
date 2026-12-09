@@ -1,7 +1,8 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.SqlServer;
 
 /// <summary>Runs the shared OrderedStrongIdTests contract on this project's database provider.</summary>
-public sealed class OrderedStrongIdTests : Specifications.OrderedStrongIdTests
+public sealed class OrderedStrongIdTests : Specifications.OrderedStrongIdTests,
+    IClassFixture<ProviderFixture<ModelCompatibilityDatabase, SqlServerEngine>>
 {
     /// <summary>Uses the provider assembly's isolated fixtures and test output.</summary>
     /// <param name="fixture">The fixture owned by this suite or its test collection.</param>

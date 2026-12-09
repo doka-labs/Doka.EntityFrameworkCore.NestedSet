@@ -11,7 +11,7 @@ public sealed partial class MappedMemberConstructionTests
     public void QueryProperty_MappedMember_UsesTheCurrentAliasWithoutReadingItsClrValue()
     {
         // Arrange
-        var (_, _, property) = RuntimeProperty();
+        var (_, property) = RuntimeProperty();
         var first = Expression.Parameter(typeof(MemberNode), "first");
         var second = Expression.Parameter(typeof(DerivedMemberNode), "second");
         var unrelated = Expression.Parameter(typeof(UnrelatedNode), "unrelated");
@@ -50,7 +50,7 @@ public sealed partial class MappedMemberConstructionTests
     )
     {
         // Arrange
-        var (model, _, mapped) = RuntimeProperty();
+        var (model, mapped) = RuntimeProperty();
         var otherModel = sameModel
             ? model
             : NewModel();
@@ -122,8 +122,12 @@ public sealed partial class MappedMemberConstructionTests
     public void QueryProperty_CustomMetadata_KeepsItsPerCallInspection()
     {
         // Arrange
-        var (_, _, property) = RuntimeProperty();
+        var (_, property) = RuntimeProperty();
         var proxy = DispatchProxy.Create<IProperty, MetadataProbe>();
+
+        // WHY: DispatchProxy generates a runtime type that derives from MetadataProbe and implements IProperty,
+        // so no declared type needs to inherit both.
+        // ReSharper disable once SuspiciousTypeConversion.Global
         var probe = (MetadataProbe)proxy;
         probe.Target = property;
         var alias = Expression.Parameter(typeof(MemberNode), "node");
@@ -190,7 +194,7 @@ public sealed partial class MappedMemberConstructionTests
     )
     {
         // Arrange
-        var (_, _, property) = RuntimeProperty();
+        var (_, property) = RuntimeProperty();
         var actualAlias = new TypeObservationExpression();
         var referenceAlias = new TypeObservationExpression();
 
@@ -221,7 +225,7 @@ public sealed partial class MappedMemberConstructionTests
     public void For_ConcurrentConstruction_KeepsEveryAliasIndependent()
     {
         // Arrange
-        var (_, _, property) = RuntimeProperty();
+        var (_, property) = RuntimeProperty();
         var aliases = Enumerable
             .Range(0, 32)
             .Select(index => Expression.Parameter(typeof(MemberNode), $"node{index}"))
@@ -238,17 +242,14 @@ public sealed partial class MappedMemberConstructionTests
         // Assert
         Assert.All(
             Enumerable.Range(0, aliases.Length),
-            index =>
-                Assert.Same(
-                    aliases[index],
-                    Assert.IsAssignableFrom<MemberExpression>(expressions[index])
-                        .Expression));
+            index => Assert.Same(
+                aliases[index],
+                Assert.IsAssignableFrom<MemberExpression>(expressions[index])
+                    .Expression));
     }
 
-
-
     /// <summary>Creates independent runtime metadata without an EF provider's global model cache.</summary>
-    private static (RuntimeModel Model, RuntimeEntityType Entity, IProperty Property) RuntimeProperty()
+    private static (RuntimeModel Model, IProperty Property) RuntimeProperty()
     {
         var model = NewModel();
         var entity = model.AddEntityType("Mapped", typeof(MemberNode), sharedClrType: true);
@@ -257,7 +258,7 @@ public sealed partial class MappedMemberConstructionTests
             typeof(int),
             propertyInfo: typeof(MemberNode).GetProperty(nameof(MemberNode.Value)));
 
-        return (model, entity, property);
+        return (model, property);
     }
 
     /// <summary>Obtains runtime metadata through normal EF initialization with independently owned services.</summary>
@@ -275,8 +276,7 @@ public sealed partial class MappedMemberConstructionTests
 
         using var provider = services.BuildServiceProvider();
         using var context = new ModelContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         return Assert.IsType<RuntimeModel>(context.Model);

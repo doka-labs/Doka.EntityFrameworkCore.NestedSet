@@ -7,15 +7,14 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
     where TScope : notnull
 {
     /// <summary>Gets every root and owned payload entry permitted through the current guarded insertion save.</summary>
-    internal IEnumerable<object> ManagedEntities =>
-        (_activeEntries ?? throw new InvalidOperationException("No bulk insertion batch is active.")).Select(entry =>
-            entry.Entity);
+    internal IEnumerable<object> ManagedEntities
+        => (_activeEntries ?? throw new InvalidOperationException("No bulk insertion batch is active.")).Select(entry
+            => entry.Entity);
 
     /// <summary>Gets only the current bounded wave's native lifecycle handles, or none after detachment.</summary>
-    internal IEnumerable<NestedSetInsertionTracking.Identity> ActiveIdentities
-        => _activeIdentities is null
-            ? []
-            : _activeIdentities.Values;
+    internal IEnumerable<NestedSetInsertionTracking.Identity> ActiveIdentities => _activeIdentities is null
+        ? []
+        : _activeIdentities.Values;
 
     /// <summary>Stages one bounded insertion batch without retaining EF entries for the complete import.</summary>
     /// <param name="destination">The locked destination before the gap is opened.</param>
@@ -58,29 +57,7 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
                 cancellationToken.ThrowIfCancellationRequested();
                 var index = offset + relativeIndex;
                 var node = Nodes[index];
-                node.CaptureGeneratedValues(_generatedProperties);
-
-                if (_store.Map.Order is not null)
-                {
-                    var boundaryOffset = checked((long)index * 2);
-
-                    node.Geometry = new Geometry(
-                        checked(destination.Boundary + boundaryOffset),
-                        checked(destination.Boundary + boundaryOffset + 1),
-                        destination.Depth,
-                        0);
-                }
-
-                // WHY: EF orders assigned keys by modeled FK dependencies. Generated parents from a completed
-                // earlier batch can be assigned immediately; unresolved parents in this batch are finalized later.
-                // Navigations always defer links so EF fixup cannot mutate the caller-owned object graph.
-                node.StagedParent = InitialParent(node, destination.Parent, offset)
-                    .Snapshot(_store.Map.ParentProperty);
-
-                node.NeedsParentUpdate = !node.StagedParent.HasValue
-                    && (node.Parent >= 0 || destination.Parent.HasValue);
-
-                node.StagedGeometry = node.Geometry;
+                PrepareStagedNode(node, index, destination, offset);
 
                 // WHY: An already-detached EF entry keeps a strong reference even if a CLR getter or setter
                 // fails before tracking. Finish observable CLR access first; only shadow storage requires an entry.
@@ -124,6 +101,42 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
 
             throw;
         }
+    }
+
+    /// <summary>Resolves one node's generated values, provisional geometry and staged parent before tracking.</summary>
+    /// <param name="node">The input node of the active batch.</param>
+    /// <param name="index">The node's absolute preorder index in the plan.</param>
+    /// <param name="destination">The locked destination before the gap is opened.</param>
+    /// <param name="offset">The first preorder node included in the active batch.</param>
+    private void PrepareStagedNode(
+        Node node,
+        int index,
+        NestedSetPlacementResolver<TEntity, TKey, TTreeId, TScope>.Destination destination,
+        int offset
+    )
+    {
+        node.CaptureGeneratedValues(_generatedProperties);
+
+        if (_store.Map.Order is not null)
+        {
+            var boundaryOffset = checked((long)index * 2);
+
+            node.Geometry = new Geometry(
+                checked(destination.Boundary + boundaryOffset),
+                checked(destination.Boundary + boundaryOffset + 1),
+                destination.Depth,
+                0);
+        }
+
+        // WHY: EF orders assigned keys by modeled FK dependencies. Generated parents from a completed
+        // earlier batch can be assigned immediately; unresolved parents in this batch are finalized later.
+        // Navigations always defer links so EF fixup cannot mutate the caller-owned object graph.
+        node.StagedParent = InitialParent(node, destination.Parent, offset)
+            .Snapshot(_store.Map.ParentProperty);
+
+        node.NeedsParentUpdate = !node.StagedParent.HasValue && (node.Parent >= 0 || destination.Parent.HasValue);
+
+        node.StagedGeometry = node.Geometry;
     }
 
     /// <summary>Assigns CLR structure before entry creation or shadow structure before normal tracking.</summary>

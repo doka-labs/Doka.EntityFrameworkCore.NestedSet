@@ -32,9 +32,11 @@ public sealed class NativeArrayKeyTests : ProviderTest,
         var probe = new EnterpriseProbe(captureParameterBindings: true);
         var options = new DbContextOptionsBuilder<NativeArrayContext>()
             .ConfigureTestWarnings()
-            .UseNpgsql(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseNpgsql(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .AddInterceptors(probe)
             .Options;
 
@@ -117,28 +119,28 @@ public sealed class NativeArrayKeyTests : ProviderTest,
     /// <summary>Uses PostgreSQL's native integer-array equality for both primary and parent keys.</summary>
     private sealed class NativeArrayNode : IScopedNestedSetNode<int[], Guid, int>
     {
-        /// <summary>Gets or sets an optional native array parent key.</summary>
-        public int[]? ParentId { get; set; }
+        /// <summary>Gets or initializes an optional native array parent key.</summary>
+        public int[]? ParentId { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
-
-        /// <inheritdoc />
-        public int[] Id { get; set; } = [];
-
-        /// <summary>Gets or sets the scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
         /// <inheritdoc />
-        public long Left { get; set; }
+        public int[] Id { get; init; } = [];
+
+        /// <summary>Gets or initializes the scope.</summary>
+        public int Scope { get; init; }
 
         /// <inheritdoc />
-        public long Right { get; set; }
+        public long Left { get; init; }
 
         /// <inheritdoc />
-        public int Depth { get; set; }
+        public long Right { get; init; }
 
         /// <inheritdoc />
-        public long Position { get; set; }
+        public int Depth { get; init; }
+
+        /// <inheritdoc />
+        public long Position { get; init; }
     }
 }

@@ -14,7 +14,8 @@ public sealed class CapacityContextTimeoutTests
         await using var connection = new SqliteConnection("Data Source=:memory:;Default Timeout=17");
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var services = OwnedModelTestServices<DbContext>.Create(
-            new DbContextOptionsBuilder<DbContext>().UseSqlite(connection).Options);
+            new DbContextOptionsBuilder<DbContext>().UseSqlite(connection)
+                .Options);
 
         await using var context = new DbContext(services.Options);
         await context.Database.ExecuteSqlRawAsync(
@@ -23,8 +24,9 @@ public sealed class CapacityContextTimeoutTests
 
         // Act
         FunctionalTestContextPolicy.Configure(context);
-        var tables = await context.Database.SqlQueryRaw<int>(
-                "SELECT COUNT(*) AS Value FROM sqlite_master WHERE name = 'RetainedSchema'")
+        var tables = await context
+            .Database
+            .SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM sqlite_master WHERE name = 'RetainedSchema'")
             .SingleAsync(TestContext.Current.CancellationToken);
 
         // Assert
@@ -53,20 +55,30 @@ public sealed class CapacityContextTimeoutTests
             ? database.CreateContext(new EnterpriseProbe(), new CompositionCommandProbe())
             : database.CreateContext();
 
-        using var command = context.Set<TreeNode>().Take(1).CreateDbCommand();
-        using var native = context.Database.GetDbConnection().CreateCommand();
+        await using var command = context
+            .Set<TreeNode>()
+            .Take(1)
+            .CreateDbCommand();
+
+        await using var native = context
+            .Database
+            .GetDbConnection()
+            .CreateCommand();
 
         // Assert
         Assert.Equal(0, command.CommandTimeout);
         Assert.Equal(0, native.CommandTimeout);
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>
     /// Capacity commands and native transaction defaults do not impose an implicit performance threshold.
     /// </summary>
     /// <param name="engine">The supported native provider profile.</param>
-    /// <param name="configured">The former EF timeout, including an inherited default or explicit zero.</param>
+    /// <param name="configured">The EF timeout before the fixture changes it, including a default or zero.</param>
     [Theory]
     [InlineData("MySql", null)]
     [InlineData("MySql", 7)]
@@ -104,8 +116,9 @@ public sealed class CapacityContextTimeoutTests
         var connection = context.Database.GetDbConnection();
         var core = Assert.IsType<CoreOptionsExtension>(services.Options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Equal(0, context.Database.GetCommandTimeout());
         Assert.Equal(0, command.CommandTimeout);
@@ -153,8 +166,9 @@ public sealed class CapacityContextTimeoutTests
         // Assert
         var core = Assert.IsType<CoreOptionsExtension>(options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Equal(
             original,

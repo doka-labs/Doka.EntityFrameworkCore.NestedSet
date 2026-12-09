@@ -7,9 +7,14 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <param name="Delete">
 /// Whether to delete the sole requested root rather than execute a no-op payload.
 /// </param>
-public sealed record NativeGuardCase(NativeGuardKeyKind Keys, int Candidates, int Requests, bool Delete)
+public sealed record NativeGuardCase(
+    NativeGuardKeyKind Keys,
+    int Candidates,
+    int Requests,
+    bool Delete
+)
 {
     /// <inheritdoc />
-    public override string ToString() =>
-        $"{Keys}-{Candidates}-candidates-{Requests}-trees-{(Delete ? "delete" : "guard")}";
+    public override string ToString()
+        => $"{Keys}-{Candidates}-candidates-{Requests}-trees-{(Delete ? "delete" : "guard")}";
 }

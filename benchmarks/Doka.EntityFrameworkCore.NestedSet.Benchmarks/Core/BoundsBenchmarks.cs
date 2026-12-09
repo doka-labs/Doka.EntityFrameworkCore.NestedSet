@@ -8,6 +8,9 @@ public class BoundsBenchmarks
 
     /// <summary>Gets or sets the number of interval calculations per invocation.</summary>
     [ParamsSource(nameof(NodeCounts))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Nodes { get; set; }
 
     /// <summary>Gets the explicitly selected calculation sizes.</summary>

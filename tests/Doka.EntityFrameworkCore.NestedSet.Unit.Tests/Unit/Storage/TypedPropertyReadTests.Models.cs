@@ -64,12 +64,11 @@ public sealed partial class TypedPropertyReadTests
         internal const string SharedParent = "ParentId";
 
         /// <summary>Creates a model-only context with automatic detection disabled for explicit live reads.</summary>
-        internal ReadContext()
-            : base(
-                new DbContextOptionsBuilder<ReadContext>()
-                    .ConfigureTestWarnings()
-                    .UseSqlite("Data Source=:memory:")
-                    .Options)
+        internal ReadContext() : base(
+            new DbContextOptionsBuilder<ReadContext>()
+                .ConfigureTestWarnings()
+                .UseSqlite("Data Source=:memory:")
+                .Options)
         {
             ChangeTracker.AutoDetectChangesEnabled = false;
         }
@@ -86,15 +85,11 @@ public sealed partial class TypedPropertyReadTests
 
             node.Property<int?>(ShadowParent);
 
-            var valueConverter =
-                new ValueConverter<ValueKey, long>(
-                    value => value.Value,
-                    value => new ValueKey(value));
+            var valueConverter = new ValueConverter<ValueKey, long>(value => value.Value, value => new ValueKey(value));
 
-            var referenceConverter =
-                new ValueConverter<ReferenceKey?, string?>(
-                    value => ToProvider(value),
-                    value => FromProvider(value));
+            var referenceConverter = new ValueConverter<ReferenceKey?, string?>(
+                value => ToProvider(value),
+                value => FromProvider(value));
 
             node
                 .Property(value => value.StructParent)
@@ -190,30 +185,29 @@ public sealed partial class TypedPropertyReadTests
         /// <inheritdoc />
         public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Value);
 
+        // WHY: Operator signatures require both operands; these operators deliberately ignore them.
+        // ReSharper disable UnusedParameter.Local
+
         /// <summary>Deliberately reports every pair equal; presence must not invoke this domain operator.</summary>
-        public static bool operator==(
+        public static bool operator ==(
             ReferenceKey? first,
             ReferenceKey? second
-        )
-        {
-            return true;
-        }
+        ) => true;
 
         /// <summary>Deliberately hides all inequality; parent presence must ignore this domain operator.</summary>
-        public static bool operator!=(
+        public static bool operator !=(
             ReferenceKey? first,
             ReferenceKey? second
-        )
-        {
-            return false;
-        }
+        ) => false;
+
+        // ReSharper restore UnusedParameter.Local
     }
 
     /// <summary>Exposes ordinary structural values and all supported optional parent shapes.</summary>
     private sealed class ReadNode
     {
-        /// <summary>Gets or sets the assigned row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned row identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the optional integer parent.</summary>
         public int? IntegerParent { get; set; }
@@ -230,24 +224,24 @@ public sealed partial class TypedPropertyReadTests
         /// <summary>Gets or sets the optional operator-free value parent.</summary>
         public ValueKey? StructParent { get; set; }
 
-        /// <summary>Gets or sets the left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 
     /// <summary>Retains EF's supported required key with nullable CLR storage.</summary>
     private sealed class NullableKeyNode
     {
-        /// <summary>Gets or sets the required identity with nullable CLR storage.</summary>
-        public int? Id { get; set; }
+        /// <summary>Gets or initializes the required identity with nullable CLR storage.</summary>
+        public int? Id { get; init; }
 
         /// <summary>Gets or sets the optional parent using the same CLR storage shape.</summary>
         public int? ParentId { get; set; }
@@ -256,7 +250,7 @@ public sealed partial class TypedPropertyReadTests
     /// <summary>Uses conventional temporary integer key generation.</summary>
     private sealed class TemporaryKeyNode
     {
-        /// <summary>Gets or sets the generated row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the generated row identity.</summary>
+        public int Id { get; init; }
     }
 }

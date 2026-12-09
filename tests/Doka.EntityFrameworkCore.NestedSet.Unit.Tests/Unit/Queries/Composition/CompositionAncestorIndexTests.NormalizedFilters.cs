@@ -52,8 +52,7 @@ public sealed partial class CompositionAncestorIndexTests
         var options = NormalizedFilterOptions<IndexCompositionContext>(engine);
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         // Act
@@ -93,8 +92,7 @@ public sealed partial class CompositionAncestorIndexTests
         var options = NormalizedFilterOptions<NonIndexedCompositionContext>(engine);
         await using var provider = SelectionServices(options);
         await using var context = new NonIndexedCompositionContext(
-            new DbContextOptionsBuilder<NonIndexedCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<NonIndexedCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         // Act
@@ -137,11 +135,12 @@ public sealed partial class CompositionAncestorIndexTests
             ? facts.IgnoreQueryFilters()
             : facts;
 
-        var selected = FactSelection(
-            explicitFacts,
-            (node, fact) => fact.NodeId == node.Id);
+        var selected = FactSelection(explicitFacts, (node, fact) => fact.NodeId == node.Id);
 
         var ordinary = hierarchy.SelectAncestorsOrSelf(
+
+            // WHY: The test later replaces the captured source to prove filters follow the live closure value.
+            // ReSharper disable once AccessToModifiedClosure
             node => facts.Any(fact => fact.NodeId == node.Id),
             (node, owner, distance) => new
             {
@@ -213,8 +212,7 @@ public sealed partial class CompositionAncestorIndexTests
     }
 
     /// <summary>Uses a distinct real EF model identity with the same roles and no ancestor-index annotation.</summary>
-    private sealed class NonIndexedCompositionContext
-        : DbContext
+    private sealed class NonIndexedCompositionContext : DbContext
     {
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public NonIndexedCompositionContext(

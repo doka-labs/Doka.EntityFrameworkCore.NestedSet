@@ -260,7 +260,7 @@ public abstract partial class AncestorIndexWorkTestBase : ProviderTest
         Assert.InRange(nativeWork, 0, budget);
         if (hasOptimizedPath)
         {
-            // WHY: A semantically correct range query can silently fall back to the old broad scan.
+            // WHY: A semantically correct range query can silently fall back to a broad scan.
             // Native work and the explicit generated-column predicate qualify the opt-in together.
             Assert.Contains(flag, sql, StringComparison.Ordinal);
 
@@ -286,8 +286,8 @@ public abstract partial class AncestorIndexWorkTestBase : ProviderTest
                 "The executed MySQL plan did not expose its materialization operators.");
         }
 
-        return checked((long)matches.Sum(match =>
-            double.Parse(match.Groups["rows"].Value, CultureInfo.InvariantCulture)
+        return checked((long)matches.Sum(match
+            => double.Parse(match.Groups["rows"].Value, CultureInfo.InvariantCulture)
             * double.Parse(match.Groups["loops"].Value, CultureInfo.InvariantCulture)));
     }
 

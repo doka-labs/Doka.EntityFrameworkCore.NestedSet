@@ -11,8 +11,8 @@ internal static partial class SignalReportBuilder
 
     // WHY: These fixed projections contain no context or request. Reusing their immutable expressions avoids
     // recreating property metadata and member bindings for every report without retaining application state.
-    private static readonly Expression<Func<PulseRecord, MeasurementRow>> s_pulseMeasurement = value =>
-        new MeasurementRow
+    private static readonly Expression<Func<PulseRecord, MeasurementRow>> s_pulseMeasurement = value
+        => new MeasurementRow
         {
             TenantId = value.TenantId,
             NodeId = value.NodeId,
@@ -23,8 +23,8 @@ internal static partial class SignalReportBuilder
             Source = CapturePort.Pulse,
         };
 
-    private static readonly Expression<Func<SweepRecord, MeasurementRow>> s_sweepMeasurement = value =>
-        new MeasurementRow
+    private static readonly Expression<Func<SweepRecord, MeasurementRow>> s_sweepMeasurement = value
+        => new MeasurementRow
         {
             TenantId = value.TenantId,
             NodeId = value.ReceiverId,
@@ -35,8 +35,8 @@ internal static partial class SignalReportBuilder
             Source = CapturePort.Sweep,
         };
 
-    private static readonly Expression<Func<BurstRecord, MeasurementRow>> s_burstMeasurement = value =>
-        new MeasurementRow
+    private static readonly Expression<Func<BurstRecord, MeasurementRow>> s_burstMeasurement = value
+        => new MeasurementRow
         {
             TenantId = value.TenantId,
             NodeId = value.DeviceId,
@@ -70,8 +70,8 @@ internal static partial class SignalReportBuilder
         nameof(LinkWindow.TenantId));
 
     private static readonly MethodInfo s_textConcat =
-        ((MethodCallExpression)((Expression<Func<string, string, string>>)((left,
-            right) => string.Concat(left, right))).Body).Method;
+        ((MethodCallExpression)((Expression<Func<string, string, string>>)((left, right) => string.Concat(left, right)))
+            .Body).Method;
 
     private static readonly ConstantExpression s_comparisonSuffix = Expression.Constant(TextComparisonSuffix);
 

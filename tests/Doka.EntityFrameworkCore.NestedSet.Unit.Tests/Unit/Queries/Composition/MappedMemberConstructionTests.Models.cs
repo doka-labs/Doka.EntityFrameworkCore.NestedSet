@@ -105,7 +105,6 @@ public sealed partial class MappedMemberConstructionTests
     private sealed class MutableProperty : PropertyInfo
     {
         private readonly PropertyInfo _property;
-        private readonly Type _declaringType;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public MutableProperty(
@@ -114,7 +113,7 @@ public sealed partial class MappedMemberConstructionTests
         )
         {
             _property = property;
-            _declaringType = declaringType;
+            DeclaringType = declaringType;
             ReportedName = _property.Name;
         }
 
@@ -134,7 +133,7 @@ public sealed partial class MappedMemberConstructionTests
         public override Type PropertyType => _property.PropertyType;
 
         /// <inheritdoc />
-        public override Type DeclaringType => _declaringType;
+        public override Type DeclaringType { get; }
 
         /// <inheritdoc />
         public override string Name => ReportedName;
@@ -188,8 +187,7 @@ public sealed partial class MappedMemberConstructionTests
         public override object[] GetCustomAttributes(
             Type attributeType,
             bool inherit
-        )
-            => _property.GetCustomAttributes(attributeType, inherit);
+        ) => _property.GetCustomAttributes(attributeType, inherit);
 
         /// <inheritdoc />
         public override bool IsDefined(

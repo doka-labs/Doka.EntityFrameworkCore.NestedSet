@@ -70,6 +70,7 @@ public sealed partial class DatabaseBenchmarkTests
                     .ToArray();
 
                 ShiftPositions(expected, removed.TreeId, removed.ParentId, removed.Position + 1, promoted.Length - 1);
+
                 // WHY: Only indexed promotion order determines each replacement sibling position.
                 // ReSharper disable once ForCanBeConvertedToForeach
                 // ReSharper disable once LoopCanBeConvertedToQuery

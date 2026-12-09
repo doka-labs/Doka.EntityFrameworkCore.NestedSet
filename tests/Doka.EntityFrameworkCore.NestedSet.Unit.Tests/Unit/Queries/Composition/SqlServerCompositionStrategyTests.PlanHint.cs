@@ -82,18 +82,24 @@ public sealed partial class SqlServerCompositionStrategyTests
         switch (kind)
         {
             case "Reader":
+                // WHY: This case covers the synchronous interceptor entry point on purpose.
+                // ReSharper disable once MethodHasAsyncOverload
                 _ = interceptor.ReaderExecuting(command, null!, default);
                 break;
             case "ReaderAsync":
                 _ = await interceptor.ReaderExecutingAsync(command, null!, default, CancellationToken.None);
                 break;
             case "Scalar":
+                // WHY: This case covers the synchronous interceptor entry point on purpose.
+                // ReSharper disable once MethodHasAsyncOverload
                 _ = interceptor.ScalarExecuting(command, null!, default);
                 break;
             case "ScalarAsync":
                 _ = await interceptor.ScalarExecutingAsync(command, null!, default, CancellationToken.None);
                 break;
             case "NonQuery":
+                // WHY: This case covers the synchronous interceptor entry point on purpose.
+                // ReSharper disable once MethodHasAsyncOverload
                 _ = interceptor.NonQueryExecuting(command, null!, default);
                 break;
             default:
@@ -112,13 +118,11 @@ public sealed partial class SqlServerCompositionStrategyTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer")).AddInterceptors(boundary);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var tree = context
@@ -128,9 +132,7 @@ public sealed partial class SqlServerCompositionStrategyTests
 
         // Act
         var composition = tree
-            .SelectSubtrees(
-                node => node.Id == 1,
-                (anchor, node, distance) => node.Id)
+            .SelectSubtrees(node => node.Id == 1, (anchor, node, distance) => node.Id)
             .ToQueryString();
 
         var nodes = tree
@@ -161,15 +163,15 @@ public sealed partial class SqlServerCompositionStrategyTests
     {
         // Arrange
         var native = engine == "Sqlite"
-            ? new DbContextOptionsBuilder<CompositionContext>()
-                .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+            ? new DbContextOptionsBuilder<CompositionContext>().UseSqlite(
+                    "Data Source=:memory:",
+                    provider => provider.UseNestedSets())
                 .Options
             : ModelCompatibilityDatabase.Options<CompositionContext>(engine);
 
         await using var services = NestedSetTestAdapters.BuildServices(native);
         await using var context = new CompositionContext(
-            new DbContextOptionsBuilder<CompositionContext>(native)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<CompositionContext>(native).UseInternalServiceProvider(services)
                 .Options);
 
         // Act
@@ -177,9 +179,7 @@ public sealed partial class SqlServerCompositionStrategyTests
             .NestedSet<CompositionNode>()
             .ForScope(Guid.Empty)
             .InTree(Guid.Empty)
-            .SelectSubtrees(
-                node => node.Id == 1,
-                (anchor, node, distance) => node.Id)
+            .SelectSubtrees(node => node.Id == 1, (anchor, node, distance) => node.Id)
             .ToQueryString();
 
         var interceptors = ((IInfrastructure<IServiceProvider>)context).Instance.GetServices<IInterceptor>();

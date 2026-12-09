@@ -149,23 +149,23 @@ public sealed class ConfiguredIdentitySnapshotTests
     /// <summary>Maps the three identity roles through the same explicitly configured mutable representation.</summary>
     private sealed class MutableIdentityNode
     {
-        /// <summary>Gets or sets the node key.</summary>
-        public MutableIdentity Id { get; set; } = new("node");
+        /// <summary>Gets or initializes the node key.</summary>
+        public MutableIdentity Id { get; init; } = new("node");
 
-        /// <summary>Gets or sets the optional partition identity.</summary>
-        public MutableIdentity Scope { get; set; } = new("scope");
+        /// <summary>Gets or initializes the optional partition identity.</summary>
+        public MutableIdentity Scope { get; init; } = new("scope");
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public MutableIdentity TreeId { get; set; } = new("tree");
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public MutableIdentity TreeId { get; init; } = new("tree");
     }
 
     /// <summary>Maps a binary identity whose configured snapshot intentionally returns its argument.</summary>
     private sealed class BinaryIdentityNode
     {
-        /// <summary>Gets or sets the ordinary integer key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the ordinary integer key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the binary tree identity.</summary>
-        public byte[] TreeId { get; set; } = [];
+        /// <summary>Gets or initializes the binary tree identity.</summary>
+        public byte[] TreeId { get; init; } = [];
     }
 }

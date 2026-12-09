@@ -36,6 +36,9 @@ internal sealed class NestedSetSubtreeMover<TEntity, TKey, TTreeId, TScope>
         CancellationToken cancellationToken
     )
     {
+        // WHY: Most of this method is a sequence of awaited set-based updates in one state machine; their expression
+        // trees stay inline so the translated queries and cache keys keep their exact shape. Async helpers for the
+        // awaited steps would allocate one more state machine per helper and move.
         // WHY: Removing the source first shifts destinations to its right and later positions in the same group.
         var width = checked(source.Right - source.Left + 1);
         var boundary = destination.Boundary > source.Right
@@ -136,8 +139,8 @@ internal sealed class NestedSetSubtreeMover<TEntity, TKey, TTreeId, TScope>
             .TrackRows(
                 _store
                     .Nodes
-                    .Where(node =>
-                        (EF.Property<long>(node, _store.Map.Left) >= minimumBoundary
+                    .Where(node
+                        => (EF.Property<long>(node, _store.Map.Left) >= minimumBoundary
                             && EF.Property<long>(node, _store.Map.Left) <= maximumBoundary)
                         || (EF.Property<long>(node, _store.Map.Right) >= minimumBoundary
                             && EF.Property<long>(node, _store.Map.Right) <= maximumBoundary))
@@ -145,8 +148,7 @@ internal sealed class NestedSetSubtreeMover<TEntity, TKey, TTreeId, TScope>
                         setters => setters
                             .SetProperty(
                                 _store.Property<int>(_store.Map.Depth),
-                                node =>
-                                    EF.Property<long>(node, _store.Map.Left) >= left
+                                node => EF.Property<long>(node, _store.Map.Left) >= left
                                     && EF.Property<long>(node, _store.Map.Right) <= right
                                         ? EF.Property<int>(node, _store.Map.Depth) + depthDelta
                                         : EF.Property<int>(node, _store.Map.Depth))

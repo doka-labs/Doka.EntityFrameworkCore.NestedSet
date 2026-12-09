@@ -1,19 +1,19 @@
 using System.Collections;
-using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyDetails;
-using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyPayload;
+using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyDetails;
+using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyPayload;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class ComplexRecoveryCompositionTests
 {
-    private static readonly PropertyInfo s_memberOwner = typeof(MemberEntry)
-        .GetProperty("InternalEntry", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    private static readonly PropertyInfo s_memberOwner = typeof(MemberEntry).GetProperty(
+        "InternalEntry",
+        BindingFlags.Instance | BindingFlags.NonPublic)!;
 
     private static readonly ConstructorInfo s_scalarConstructor = typeof(PropertyEntry)
         .GetConstructors()
-        .Single(constructor => constructor.GetParameters() is var parameters
-            && parameters.Length == 2
-            && parameters[1].ParameterType == typeof(IProperty));
+        .Single(constructor => constructor.GetParameters() is [_, var second]
+            && second.ParameterType == typeof(IProperty));
 
     /// <summary>Captures native identities and scalar state independently of production verification.</summary>
     private static Preimage Observe(
@@ -37,31 +37,29 @@ public sealed partial class ComplexRecoveryCompositionTests
     /// <summary>Retains mutable caller containers and values without installing or detecting native entries.</summary>
     private static ClrObservation ObserveClr(
         TopologyPayload payload
-    )
-        => new(
-            payload.Marker,
-            payload.Rows,
-            payload
-                .Rows
-                ?.Select(row => new ClrItemObservation(
-                    row,
-                    row.Text,
-                    Details(row.Details),
-                    row.Leaves,
-                    row
-                        .Leaves
-                        ?.Select(leaf => new ClrLeafObservation(leaf, leaf.Text))
-                        .ToArray()
-                    ?? []))
-                .ToArray()
-            ?? [],
-            Details(payload.Optional));
+    ) => new(
+        payload.Marker,
+        payload.Rows,
+        payload
+            .Rows
+            ?.Select(row => new ClrItemObservation(
+                row,
+                row.Text,
+                ObserveDetails(row.Details),
+                row.Leaves,
+                row
+                    .Leaves
+                    ?.Select(leaf => new ClrLeafObservation(leaf, leaf.Text))
+                    .ToArray()
+                ?? []))
+            .ToArray()
+        ?? [],
+        ObserveDetails(payload.Optional));
 
     /// <summary>Copies immutable scalar values while retaining exact optional-complex identity.</summary>
-    private static ClrDetailsObservation Details(
+    private static ClrDetailsObservation ObserveDetails(
         TopologyDetails? value
-    )
-        => new(value, value?.Text, value?.Code);
+    ) => new(value, value?.Text, value?.Code);
 
     /// <summary>Reads exact EF backing slots, including empty lengths and null holes.</summary>
     /// <remarks>
@@ -156,13 +154,12 @@ public sealed partial class ComplexRecoveryCompositionTests
     private static object?[] ReadLane(
         object lane,
         string name
-    )
-        => FindField(lane.GetType(), name)
-            .GetValue(lane) is IList entries
-            ? entries
-                .Cast<object?>()
-                .ToArray()
-            : [];
+    ) => FindField(lane.GetType(), name)
+        .GetValue(lane) is IList entries
+        ? entries
+            .Cast<object?>()
+            .ToArray()
+        : [];
 
     /// <summary>Finds a declared framework backing field across native entry subtypes.</summary>
     private static FieldInfo FindField(
@@ -175,8 +172,8 @@ public sealed partial class ComplexRecoveryCompositionTests
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var current = type; current is not null; current = current.BaseType)
         {
-            if (current.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
-                is { } field)
+            if (current.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly) is
+                { } field)
             {
                 return field;
             }
@@ -312,8 +309,7 @@ public sealed partial class ComplexRecoveryCompositionTests
     private static void AssertClr(
         TopologyPayload payload,
         ClrObservation expected
-    )
-        => AssertClr(ObserveClr(payload), expected);
+    ) => AssertClr(ObserveClr(payload), expected);
 
     /// <summary>Checks immutable CLR observations without rereading an earlier boundary's mutable containers.</summary>
     private static void AssertClr(

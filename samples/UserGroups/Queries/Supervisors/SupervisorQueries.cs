@@ -43,6 +43,10 @@ internal static partial class SupervisorQueries
     /// <param name="batch">The materialized request result including every visible origin.</param>
     /// <param name="selection">The explicit cross-origin uniqueness or priority rule.</param>
     /// <returns>An explicit global person outcome retaining all supporting paths.</returns>
+
+    // WHY: The README documents this explicit cross-origin reducer for applications; the scenarios show the
+    // per-origin results instead.
+    // ReSharper disable once UnusedMember.Global
     internal static SupervisorResolution SelectAcrossOrigins(
         SupervisorResolutionBatch batch,
         AcrossOriginsSelection selection

@@ -135,20 +135,12 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
         }
     }
 
-    /// <summary>
-    ///     Rejects tracking and navigation graphs that would introduce entities outside the explicit topology.
-    /// </summary>
-    private static void RequireDetached(
+    /// <summary>Rejects navigation graphs that would introduce entities outside the explicit topology.</summary>
+    private static void RequireNoPopulatedNavigations(
         TEntity entity,
-        HashSet<TEntity> tracked,
         IEntityType entityType
     )
     {
-        if (tracked.Contains(entity))
-        {
-            throw new NestedSetException(NestedSetErrorCode.InvalidImport, "Every imported entity must be detached.");
-        }
-
         foreach (var navigation in entityType
             .GetNavigations()
             .Cast<INavigationBase>()

@@ -18,8 +18,8 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
             return;
         }
 
-        var tree = _changedIntervals.FirstOrDefault(candidate =>
-            _scopes.Comparer.Equals(candidate.Scope, scope) && _treeIdComparer.Equals(candidate.TreeId, treeId));
+        var tree = _changedIntervals.FirstOrDefault(candidate
+            => _scopes.Comparer.Equals(candidate.Scope, scope) && _treeIdComparer.Equals(candidate.TreeId, treeId));
 
         if (tree is null)
         {
@@ -35,6 +35,7 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
     {
         var parameter = Expression.Parameter(typeof(TEntity), "node");
         var clauses = new List<Expression>(NestedSetBatch.MaximumRows);
+
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
@@ -64,11 +65,11 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
 
                 var lower = first;
                 var upper = last;
-                Expression<Func<TEntity, bool>> range = node =>
-                    (EF.Property<long>(node, _map.Left) >= lower && EF.Property<long>(node, _map.Left) <= upper)
+                Expression<Func<TEntity, bool>> range = node
+                    => (EF.Property<long>(node, _map.Left) >= lower && EF.Property<long>(node, _map.Left) <= upper)
                     || (EF.Property<long>(node, _map.Right) >= lower && EF.Property<long>(node, _map.Right) <= upper);
 
-                var treeFilter = NestedSetKeyFilter<TEntity>.Matches(_map.TreeIdProperty, new[] { tree.TreeId });
+                var treeFilter = NestedSetKeyFilter<TEntity>.Matches(_map.TreeIdProperty, [tree.TreeId]);
 
                 var treeRange = new ParameterReplacer(range.Parameters[0], treeFilter.Parameters[0]).Visit(range.Body);
 
@@ -126,8 +127,6 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
 
         var half = count / 2;
 
-        return Expression.OrElse(
-            Combine(clauses, start, half),
-            Combine(clauses, start + half, count - half));
+        return Expression.OrElse(Combine(clauses, start, half), Combine(clauses, start + half, count - half));
     }
 }

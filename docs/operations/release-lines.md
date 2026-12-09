@@ -1,199 +1,147 @@
 # Release lines
 
-NestedSet uses one release contract for independently maintained framework
-lines. [D-021](../decisions/D-021-release-lines-and-monotonic-publication.md)
-records the decision. This capability keeps the actual source on .NET/EF Core
-10 and package version `10.4.0`; it does not activate a branch or adopt .NET 11.
-
 ## Current configuration
 
-The authority is [lines-policy.json](../../eng/release/lines-policy.json) on
-protected `main`. Exact branch names, package majors, channels and upstream
-stages are reviewed together:
-
-| Exact branch | Role | Package major | Initial state |
-| --- | --- | --- | --- |
-| `main` | Main development | 10 | `active` |
-| `maintenance/10.x` | Maintenance | 10 | `inactive` |
-| `preview/11.x` | Optional platform preview | 11 | `inactive` |
-
-The `x` is literal, not a wildcard. At most one active publication line owns a
-package major. The optional preview entry grants no publication or scheduled
-work while inactive. Ordinary feature branches remain ordinary nonpublishing
-development branches.
-
-| State | Allowed behavior |
-| --- | --- |
-| `inactive` | Preparation PR checks; no release qualification, scheduled maintenance or publication |
-| `prepared` | Complete own-line qualification with `qualification-only`; no publisher environment or credentials |
-| `active` | Own-line qualification, scheduled maintenance and authorized publication |
-
-Every admitted source uses its own workflow, `global.json`, target framework,
-EF/provider dependencies and test runner. The current `main` toolchain never
-wraps another branch's source. Package inspection, isolated consumers and SBOM
-checks use the selected line's framework contract too.
+[Support and qualification](../support-and-qualification.md#framework-release-lines)
+lists the lines, and `.github/release-policy.json` on `main` is their source.
 
 ## Normal release
 
-Use the existing [publication procedure](release-publication.md):
-
-1. Merge reviewed release preparation into the protected authorized branch.
-2. Update a clean checkout of that branch and run `./eng/pre-tag-check.sh`.
-3. Select that branch in **Release candidate**, enter its unused canonical
-   version and leave `qualification-only=false`.
-4. Wait for the complete parallel qualification and attestations. Inspect the
-   exact source SHA, version, candidate and original artifact identities.
-5. Create and push the personally signed annotated tag on that SHA, then
-   approve the same waiting `nuget` job.
-
-The version suffix selects RC or stable; there is no second RC/stable flag.
-The six existing packages share one version and one build/pack producer.
-Original artifact IDs carry the unchanged candidate into publication. The
-existing environment, reviewer arrangement, administrator bypass, signer
-policy and Trusted Publishing identity remain unchanged.
-
-For a prepared line, or a nonpublishing rehearsal of an active line, select
-`qualification-only=true`. It completes the same applicable reversible
-qualification and attestations but skips the entire environment-bearing
-publisher job. Create no release tag and request no NuGet approval for that run.
-
-## Frozen qualification and current permission
-
-Qualification freezes the selected line alongside the existing source,
-workflow, run/producer attempt, deadline and package evidence. It records the
-observed policy identity. This adds no second candidate registry, per-lane
-inventory, release database or separate publisher implementation.
-
-After protected approval, publication independently reads current authority
-from protected `main`, checks the selected protected source and rechecks its
-active major/channel permission before public writes and credential use.
-Candidate-local policy cannot authorize publication. Missing, inaccessible,
-malformed or contradictory authority fails; a formerly active frozen line
-cannot publish after its current grant is withdrawn or reassigned.
-
-```mermaid
-flowchart LR
-    A[Selected protected branch and own toolchain] --> B[Parallel qualification]
-    B --> C[One sealed candidate and original artifacts]
-    C --> D[Personal signed tag and nuget approval]
-    D --> E[Current publication authorization]
-    M[Current policy on protected main] --> E
-    E --> F[Six packages and verified public readback]
-    F --> G[Version-ordered Latest decision]
-```
-
-The common non-cancelling publication queue serializes all lines and versions,
-with `queue: max` retaining pending publishers. It does not lock policy edits
-or administrator actions. Complete an affected publication before disabling or
-reassigning its line. New checks cannot change old-SHA workflow code or revoke
-administrator access.
+A release of an active line follows
+[Release publication](release-publication.md), started on the branch of the
+line; the release policy on `main` decides whether the line may publish the
+version.
 
 ## Prepare and activate a line
 
-Line preparation and activation are reviewed setup operations, not additional
-steps for every ordinary release:
+[D-021](../decisions/D-021-release-lines-and-monotonic-publication.md)
+records the rules: the branch name of a line is exact, so the `x` in
+`maintenance/10.x` is literal, and at most one active line owns a package
+major. The policy already declares `maintenance/10.x` as `inactive`; the copy
+of the policy on that branch keeps it so, because only the policy on `main`
+decides about publication. Line 10 moves to `maintenance/10.x` when `main`
+moves to package major 11:
 
-1. Prepare the exact branch with its compatible SDK, dependency graph,
-   line-aware workflows and full PR checks. Require protected linear history
-   and the applicable review/signature policy.
-2. Set its policy state to `prepared` through review. Merge a real preparation
-   PR targeting that branch and qualify its own current SHA with
-   `qualification-only=true`; another line's evidence is insufficient.
-3. Separately approve the exact branch's deployment permission in the existing
-   `nuget` environment. Preserve current reviewers, self-review policy and
-   administrator bypass. Check the existing Trusted Publishing identity and
-   ownership of all six package IDs; introduce no new credential generation.
-4. Set the reviewed policy entry to `active`, retaining one active publisher
-   per package major, and render/check the active dependency targets:
+1. Create the branch of the line from the commit of the last release it
+   maintains, here `v10.4.1`; skip this step when the branch exists. The
+   ruleset `main` already protects the branch name:
 
-   ```bash
-   python3 -m eng.release.maintenance render-dependencies --output .github/dependabot.yml
-   python3 -m eng.release.maintenance check-dependencies
+   ```sh
+   git push origin "$(git rev-parse 'v10.4.1^{commit}')":refs/heads/maintenance/10.x
    ```
 
-5. Verify real hosted branch-native checks, schedules, source identities,
-   protected approval and publication readback. Local source/tests alone do
-   not establish those hosted controls.
+   Expected: `* [new branch]` followed by `maintenance/10.x`.
 
-When `main` adopts .NET 11, preserve the reviewed .NET 10 source on
-`maintenance/10.x` and transfer Major 10 ownership through the reviewed policy
-change. Main then owns Major 11. Each line retains its own compatible GA
-toolchain and qualification. A future framework change is separately reviewed;
-preview activation is not required for maintaining 10.x or adopting GA.
+2. In the pull request into `main` that moves `main` to package major 11, set
+   `packageMajor` of the `main` line to `11` and the line
+   `maintenance/10.x` in `lines` of `.github/release-policy.json` to state
+   `prepared`:
+
+   ```json
+   {
+     "sourceRef": "refs/heads/maintenance/10.x",
+     "role": "maintenance",
+     "packageMajor": 10,
+     "channel": "stable-and-prerelease",
+     "upstreamStage": "ga",
+     "state": "prepared"
+   }
+   ```
+
+   Raise `revision`. `.github/dependabot.yml` must list every active line;
+   while it differs, the job `policy / Check` of the pull request fails and
+   its job summary shows the expected file under
+   `Expected .github/dependabot.yml`. Copy that file into
+   `.github/dependabot.yml` and push it to the pull request.
+
+3. Qualify the line without publishing:
+
+   ```sh
+   gh workflow run release-candidate.yml --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --ref maintenance/10.x -f version=10.4.2 -f qualification-only=true
+   ```
+
+   Expected: no output; the run on `maintenance/10.x` ends with every job
+   successful and publishes nothing.
+
+4. In a second pull request into `main`, set the state of the line to
+   `active`.
+
+5. Directly after that merge, admit the branch in the deployment branches of
+   the environment `nuget`, because a publication checks that the environment
+   grants exactly the branches of the active lines:
+
+   ```sh
+   gh api -X POST repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/environments/nuget/deployment-branch-policies -f name=maintenance/10.x -f type=branch --jq '{name, type}'
+   ```
+
+   Expected: `{"name":"maintenance/10.x","type":"branch"}`.
+
+A prepared line can be qualified, only an active line can publish. To end a
+line, set its state to `inactive` in the same way and remove its branch from
+the environment `nuget`.
 
 ## Stable status and Latest
 
-A stable 10.x maintenance release remains stable after stable 11.x exists.
-Stability does not automatically confer GitHub **Latest**. Prereleases never
-become Latest. While 11.x is only prerelease, the highest stable 10.x release
-remains eligible.
-
-The shared publisher compares canonical version precedence across majors and
-patches. If `11.0.2` completes before `11.0.1`, the older patch may publish but
-must not replace it as Latest. Unknown or contradictory remote state is an
-error. Historical immutable verification checks the release's original tag,
-source ref, schema and assets; it does not require current publication rights
-or continued Latest status.
+GitHub marks a release Latest only when it is a stable version strictly newer
+than the current Latest; a pre-release or a maintenance release of a lower
+version never becomes Latest. So Latest always shows the newest stable
+version, also when an older line publishes later. A 10.x maintenance release
+remains stable after a stable 11.x exists, but it does not become Latest.
 
 ## Failure and recovery
 
-Before sealing, follow the existing qualification
-[rerun boundaries](../release-process.md#recovery). Downloaded build identity
-and test/sample evidence remain bound to their producer attempt and deadline.
-Use **Re-run all jobs** or a fresh dispatch to refresh complete qualification;
-that is not exact-byte publication recovery.
+### Line rejected by the release policy
 
-After sealing, use **Re-run failed jobs** in the original run for a failed
-publisher. Its original candidate/provenance artifact IDs and bytes remain the
-inputs, and current permission is checked again. Reconcile partial packages,
-symbols and draft assets through that same run. Missing or expired original
-evidence cannot justify new bytes under an existing signed tag. Never move a
-tag, delete a published version or replace immutable assets to repair a retry.
+**Detect.** `release-policy-check.yml` or the preflight fails with a message
+about the line.
+
+**Collect evidence.** The message of the failed job and the policy on `main`:
+
+```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/contents/.github/release-policy.json --jq .content | base64 --decode
+```
+
+Expected: the policy as JSON; the line of the failed run is listed with its
+`sourceRef`, `packageMajor` and `state`.
+
+**Act.**
+
+1. Correct the entry of the line or the `VersionPrefix` of its branch in a
+   pull request.
+2. Start the failed run again.
+
+**Verify.** The policy check passes for the line.
 
 ## Ongoing qualification and dependency servicing
 
-The default-branch maintenance coordinator runs daily transitive dependency
-audits and weekly full CI for active lines. Each selected line, including
-`main`, runs once using its own protected source and toolchain. The coordinator
-checks exact child ref, SHA, workflow and correlation, plus every actual
-successful `Qualification / ...` producer job derived from the CI caller and the
-shared quality workflow, including all test and sample cells. A green
-dispatcher or final wrapper with missing/skipped producers is insufficient.
+Dependabot opens version updates per active line from
+`.github/dependabot.yml`; each update runs the CI of its line. Its security
+updates go to the default branch only, so the audit of every other line is
+what reports a vulnerable dependency there. `dependency-audit.yml` audits
+`main` every night, and `maintenance.yml` runs the tests of every database
+target once a week on `main`. `release-lines.yml` dispatches both workloads
+on every other active line at its protected head and verifies each run.
 
-If the exact dispatched child initially returns an authenticated HTTP 404, the
-coordinator opens one five-minute recovery window from that first observation.
-It polls at 15-second intervals, counting subsequent request time and shortening
-the final pause to the remaining window. The earlier original execution deadline
-still wins. Successful reads do not reset the recovery window, but visible child
-execution may continue beyond it under the original deadline. Other HTTP,
-transport or malformed-response failures abort immediately. A recovered child
-must still pass every identity, success and producer check; no replacement run
-is dispatched.
+`.github/dependabot-template.yml` holds the entries that
+`.github/dependabot.yml` repeats for every active line:
 
-The retained Dependabot template preserves all four existing ecosystems:
-.NET SDK, Docker, NuGet and GitHub Actions. Rendered version-update targets
-follow active lines, with framework-major limits that also exclude the next
-major's prereleases. Existing MySQL 8.4, MariaDB 11.8 and PostgreSQL 17 LTS
-constraints remain. Independent tool/driver versions are not assigned the
-framework's major number.
+- NuGet packages, GitHub Actions and the .NET SDK are proposed weekly, each
+  with at most one open pull request, three days after a version appeared.
+  The NuGet packages and the actions each share one group.
+- The release policy keeps `Doka.EntityFrameworkCore.MySql`, the
+  SafeMigrations packages, `Npgsql.EntityFrameworkCore.PostgreSQL`,
+  `System.Security.Cryptography.Pkcs` and `dotnet-ef` at the major of their
+  line and the EF Core packages at the framework of their line, so two lines
+  are serviced independently.
+- Database images are proposed monthly as one group: MySQL and MariaDB only
+  as patches within their line, PostgreSQL within its major. A new server
+  line is a support decision.
 
-Dependabot security updates target the default branch, so branch-native audits
-cover maintained non-default lines. Audits require fresh complete advisory
-evidence for the actual solution project graph; command success alone does not
-prove absence of vulnerabilities. Registered inactive preparation branches
-receive PR CI and exact-base/head Dependency Review without gaining release
-rights. Feature/manual CI remains nonpublishing.
-
-Retirement completes affected publication, sets the reviewed line inactive,
-updates dependency targets and removes exact hosted deployment grants through
-separately approved changes. Preserve historical releases and their evidence.
+When the support of a line ends, complete an affected publication first, then
+set the line to `inactive`; its schedules and Dependabot entries end with the
+state. Tags, releases and their evidence stay.
 
 ## Primary sources
 
-- [GitHub dispatch refs and default-branch schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
-- [GitHub same-commit reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#calling-a-reusable-workflow).
-- [GitHub concurrency queues](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
-- [GitHub workflow reruns](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
-- [GitHub release Latest controls](https://docs.github.com/en/rest/releases/releases#update-a-release).
-- [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing).
-- [Dependabot target branches](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#target-branch).
+- [GitHub: Get the latest release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
+- [GitHub: About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)

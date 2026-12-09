@@ -33,8 +33,11 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        var error = Record.Exception(() =>
-            NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireNoPendingWrites(context));
+        var error = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireNoPendingWrites(context));
 
         // Assert
         Assert.Equal(
@@ -69,8 +72,11 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        var error = Record.Exception(() =>
-            NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireNoPendingWrites(context));
+        var error = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireNoPendingWrites(context));
 
         // Assert
         Assert.Null(error);
@@ -103,8 +109,11 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        var error = Record.Exception(() =>
-            NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireMutationContext(context));
+        var error = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireMutationContext(context));
 
         // Assert
         Assert.Equal(
@@ -144,8 +153,11 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        var error = Record.Exception(() =>
-            NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireMutationContext(context));
+        var error = Record.Exception(()
+
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
+            // ReSharper disable once AccessToDisposedClosure
+            => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireMutationContext(context));
 
         // Assert
         Assert.Null(error);
@@ -157,8 +169,9 @@ public sealed class MutationContextGuardTests
     /// <summary>Creates a configured model without opening a database connection.</summary>
     private static TreeContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         return new TreeContext(options);

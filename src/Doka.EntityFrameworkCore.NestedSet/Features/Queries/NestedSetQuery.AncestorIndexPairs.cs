@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 
 internal sealed partial class NestedSetQuery<TEntity>
@@ -149,8 +147,8 @@ internal sealed partial class NestedSetQuery<TEntity>
                     HasSources = group.LongCount() > 0,
                 });
 
-        Expression<Func<AncestorIndexEnvelope, IndexedAncestorCoordinates, bool>> prefix = (envelope,
-                owner) => NestedSetNativePointRange<object>.Contains(owner.Tree, envelope.Tree)
+        Expression<Func<AncestorIndexEnvelope, IndexedAncestorCoordinates, bool>> prefix = (envelope, owner)
+            => NestedSetNativePointRange<object>.Contains(owner.Tree, envelope.Tree)
             && NestedSetNativePointRange<bool>.Contains(owner.NonLeaf, envelope.HasSources);
 
         Expression<Func<AncestorIndexEnvelope, IndexedAncestorCoordinates, bool>> bounds = includeSelf
@@ -165,8 +163,8 @@ internal sealed partial class NestedSetQuery<TEntity>
 
         if (_descriptor.Scope is not null)
         {
-            Expression<Func<AncestorIndexEnvelope, IndexedAncestorCoordinates, bool>> scope = (selected,
-                candidate) => NestedSetNativePointRange<object?>.Contains(candidate.Scope, selected.Scope);
+            Expression<Func<AncestorIndexEnvelope, IndexedAncestorCoordinates, bool>> scope = (selected, candidate)
+                => NestedSetNativePointRange<object?>.Contains(candidate.Scope, selected.Scope);
 
             predicate = Expression.AndAlso(NestedSetQueryExpressions.Inline(scope, envelope, owner), predicate);
         }

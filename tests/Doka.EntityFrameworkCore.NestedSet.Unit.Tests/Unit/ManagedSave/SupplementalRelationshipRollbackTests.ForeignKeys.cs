@@ -81,10 +81,7 @@ public sealed partial class SupplementalRelationshipRollbackTests
         node.OwnerId = pending.Id;
         var originalBuckets = keys
             .Select(key => contract
-                .GetOrCreateDependents(
-                    manager,
-                    [key],
-                    reference.ForeignKey)
+                .GetOrCreateDependents(manager, [key], reference.ForeignKey)
                 .ToArray())
             .ToArray();
 
@@ -130,10 +127,7 @@ public sealed partial class SupplementalRelationshipRollbackTests
             originalBuckets,
             keys
                 .Select(key => contract
-                    .GetOrCreateDependents(
-                        manager,
-                        [key],
-                        reference.ForeignKey)
+                    .GetOrCreateDependents(manager, [key], reference.ForeignKey)
                     .ToArray())
                 .ToArray());
 

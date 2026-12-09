@@ -22,18 +22,13 @@ public sealed partial class SupervisorEvidenceJoinTests
     {
         await context
             .MembershipRoles
-            .Where(row => row.TenantId == data.TenantId
-                && row.UserId != data.Users[1]
-                && row.UserId != data.Users[6])
+            .Where(row => row.TenantId == data.TenantId && row.UserId != data.Users[1] && row.UserId != data.Users[6])
             .ExecuteDeleteAsync(cancellationToken);
 
         await context
             .MembershipMetadatas
-            .Where(row => row.TenantId == data.TenantId
-                && row.UserGroupId == data.Groups[6])
-            .ExecuteUpdateAsync(
-                setters => setters.SetProperty(row => row.Value, "lane-orange"),
-                cancellationToken);
+            .Where(row => row.TenantId == data.TenantId && row.UserGroupId == data.Groups[6])
+            .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.Value, "lane-orange"), cancellationToken);
 
         await context
             .Users
@@ -158,9 +153,7 @@ public sealed partial class SupervisorEvidenceJoinTests
                     && row.ParentId == data.Groups[2]
                     && row.ChildId == data.Groups[3])
                 .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(
-                        row => row.ToDate,
-                        new DateOnly(2026, 10, 15)),
+                    setters => setters.SetProperty(row => row.ToDate, new DateOnly(2026, 10, 15)),
                     cancellationToken);
         }
 
@@ -168,9 +161,7 @@ public sealed partial class SupervisorEvidenceJoinTests
     }
 
     /// <summary>Owns the EF service graph so the test observer cannot enter the process-wide singleton cache.</summary>
-    private static ServiceProvider CreateServices(
-        SupervisorCommandProbe probe
-    )
+    private static ServiceProvider CreateServices()
     {
         var services = new ServiceCollection();
         foreach (var extension in Options()
@@ -179,23 +170,29 @@ public sealed partial class SupervisorEvidenceJoinTests
             extension.ApplyServices(services);
         }
 
-        services.AddScoped<IInterceptor>(_ => probe);
+        // WHY: EF applies materialization interceptors only from the singleton interceptor services of the
+        // internal provider and rejects option-level singleton interceptors with an owned provider.
+        services.AddSingleton<ISingletonInterceptor>(SupervisorMaterializationRouter.Instance);
 
         return services.BuildServiceProvider();
     }
 
     /// <summary>Uses the actual sample context with the test-owned interceptor scope.</summary>
+    /// <param name="services">The test-owned service scope.</param>
+    /// <param name="probe">The per-context command and materialization probe.</param>
     private static UserGroupContext CreateContext(
-        IServiceProvider services
-    )
-        => new(
-            new DbContextOptionsBuilder<UserGroupContext>(Options())
-                .UseInternalServiceProvider(services)
-                .Options);
+        IServiceProvider services,
+        SupervisorCommandProbe probe
+    ) => new(
+        new DbContextOptionsBuilder<UserGroupContext>(Options())
+            .UseInternalServiceProvider(services)
+
+            // WHY: The router finds the probe among this context's option interceptors.
+            .AddInterceptors(probe)
+            .Options);
 
     /// <summary>Creates the standard sample provider configuration without opening a connection.</summary>
-    private static DbContextOptions<UserGroupContext> Options()
-        => new DbContextOptionsBuilder<UserGroupContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
-            .Options;
+    private static DbContextOptions<UserGroupContext> Options() => new DbContextOptionsBuilder<UserGroupContext>()
+        .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        .Options;
 }

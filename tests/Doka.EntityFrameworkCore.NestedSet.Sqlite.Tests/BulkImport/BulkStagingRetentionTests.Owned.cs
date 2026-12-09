@@ -16,9 +16,11 @@ public sealed partial class BulkStagingRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<StagingContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StagingContext(options);
@@ -111,9 +113,11 @@ public sealed partial class BulkStagingRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<StagingContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StagingContext(options);
@@ -203,9 +207,11 @@ public sealed partial class BulkStagingRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<StagingContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StagingContext(options);
@@ -293,9 +299,11 @@ public sealed partial class BulkStagingRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<StagingContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StagingContext(options);

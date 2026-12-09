@@ -1,8 +1,8 @@
 ---
 id: D-012
 status: implemented
-date: 2026-11-21
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Typed tree identity, feature dispatch, and exact-tree execution inside the EF Core package"
@@ -454,8 +454,11 @@ filtered run does not establish coverage for a provider introduced later.
   contradictory applicable declarations must reject unless an explicit
   identity-column collation provides the authoritative comparison.
 
-- Run `eng/validate-adrs.sh`; expect complete profile conformance and
-  reciprocal amendment links. These commands are confirmation procedures,
+- Run `docker run --rm --network none --volume "${PWD}:/work:ro"
+  ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854
+  validate --profile doka docs/decisions` from the repository root; expect
+  `0 finding(s)`, which includes profile conformance and reciprocal amendment
+  links. These commands are confirmation procedures,
   not claims that a new full qualification run has completed.
 
 ## Pros and Cons of the Options
@@ -496,7 +499,7 @@ The [provider boundary decision](D-020-provider-owned-runtime-packages.md) shows
 path. Public query composition remains separate from structural mutation
 storage: query filters apply to application results, while internal geometry
 reads bypass those filters and apply the complete hierarchy identity.
-The [test-selection guide](../testing.md#choose-the-right-check) identifies the
+The [test-selection guide](../support-and-qualification.md#test-ownership) identifies the
 positive, negative, and adversarial check families and links their source
 owners. It describes procedures and evidence boundaries rather than claiming
 an unexecuted qualification result.
@@ -574,6 +577,8 @@ an unexecuted qualification result.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
+- 2026-12-09: Updated the decision record check in Confirmation after D-024 removed `eng/validate-adrs.sh`; the decision is unchanged.
 
 ### Implementation References
 
@@ -597,12 +602,12 @@ an unexecuted qualification result.
 - [Sparse original bulk rollback values](../../src/Doka.EntityFrameworkCore.NestedSet/Features/BulkImport/NestedSetBulkPlan.Models.cs)
 - [Transaction executor](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetMutationExecutor.cs)
 - [Typed forest import](../../src/Doka.EntityFrameworkCore.NestedSet/Features/BulkImport/NestedSetForestInsert.cs)
-- [Public query facade regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Facade)
-- [Public mutation facade regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Mutations/Facade)
-- [Transaction regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Transactions)
-- [Tree-registry concurrency regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Concurrency/TreeRegistry)
-- [Ordering and managed-save regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Ordering)
-- [Risk and polarity coverage matrix](../testing.md#choose-the-right-check)
+- [Public query facade regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Facade)
+- [Public mutation facade regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Mutations/Facade)
+- [Transaction regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Transactions)
+- [Tree-registry concurrency regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/TreeRegistry)
+- [Ordering and managed-save regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Ordering)
+- [Risk and polarity coverage matrix](../support-and-qualification.md#test-ownership)
 
 ### Sources
 

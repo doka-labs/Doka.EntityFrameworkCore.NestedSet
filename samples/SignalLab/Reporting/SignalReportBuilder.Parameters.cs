@@ -20,20 +20,20 @@ internal static partial class SignalReportBuilder
             .Body).Member;
 
     private static readonly FieldInfo s_requestedOwnerFieldCode =
-        (FieldInfo)((MemberExpression)((Expression<Func<OwnerCriterionParameters, string>>)(criterion =>
-            criterion.FieldCode)).Body).Member;
+        (FieldInfo)((MemberExpression)((Expression<Func<OwnerCriterionParameters, string>>)(criterion
+            => criterion.FieldCode)).Body).Member;
 
     private static readonly FieldInfo s_requestedOwnerValue =
         (FieldInfo)((MemberExpression)
             ((Expression<Func<OwnerCriterionParameters, string>>)(criterion => criterion.Value)).Body).Member;
 
     private static readonly FieldInfo s_requestedOwnerFieldCodeWithSuffix =
-        (FieldInfo)((MemberExpression)((Expression<Func<OwnerCriterionParameters, string>>)(criterion =>
-            criterion.FieldCodeWithSuffix)).Body).Member;
+        (FieldInfo)((MemberExpression)((Expression<Func<OwnerCriterionParameters, string>>)(criterion
+            => criterion.FieldCodeWithSuffix)).Body).Member;
 
     private static readonly FieldInfo s_requestedOwnerValueWithSuffix =
-        (FieldInfo)((MemberExpression)((Expression<Func<OwnerCriterionParameters, string>>)(criterion =>
-            criterion.ValueWithSuffix)).Body).Member;
+        (FieldInfo)((MemberExpression)((Expression<Func<OwnerCriterionParameters, string>>)(criterion
+            => criterion.ValueWithSuffix)).Body).Member;
 
     /// <summary>
     /// Binds one request-local GUID slot without constructing a discarded lambda or capturing a request.

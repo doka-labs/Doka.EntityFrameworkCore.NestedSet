@@ -66,11 +66,14 @@ internal static partial class SignalReportValidation
             if (_duplicate is { } duplicate)
             {
                 // WHY: Let the framework preserve its localized message, tuple formatting and parameter
-                // contract. This one-entry dictionary is allocated only on a rejected report's error path.
-                var duplicates = new Dictionary<(Guid AnchorId, Guid ChannelId, CapturePort Source), byte>(1)
-                {
-                    [duplicate] = 0,
-                };
+                // contract. This one-entry dictionary is allocated only on a rejected report's error path; it is
+                // never read because the second Add exists only to raise the framework's duplicate-key error.
+                // ReSharper disable once CollectionNeverQueried.Local
+                var duplicates =
+                    new Dictionary<(Guid AnchorId, Guid ChannelId, CapturePort Source), byte>(1)
+                    {
+                        [duplicate] = 0,
+                    };
 
                 duplicates.Add(duplicate, 0);
             }

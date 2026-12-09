@@ -181,16 +181,14 @@ public sealed class SampleDatabaseLifecycleTests
         // Arrange
         const string endpoint = "Server=127.0.0.1;Port=1;User ID=sample;Password=test-secret;";
         var configuration = SampleDatabaseConfiguration.Create("filesystem", SampleProvider.MariaDb, endpoint);
-        var options = new DbContextOptionsBuilder<SampleLifecycleContext>()
-            .UseMySql(
+        var options = new DbContextOptionsBuilder<SampleLifecycleContext>().UseMySql(
                 endpoint + "Database=application;",
                 MySqlServerVersion.MariaDb(new Version(11, 8, 0)))
             .Options;
 
         await using var services = SampleTestServices.Create(options);
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<SampleLifecycleContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         // Act
@@ -284,8 +282,8 @@ public sealed class SampleDatabaseLifecycleTests
         await using var context = SampleLifecycleDirectory.CreateContext(configuration, readOnly);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            SampleDatabase.EnsureAvailableForInspectionAsync(context, CancellationToken.None));
+        var error = await Record.ExceptionAsync(()
+            => SampleDatabase.EnsureAvailableForInspectionAsync(context, CancellationToken.None));
 
         // Assert
         var invalid = Assert.IsType<InvalidOperationException>(error);
@@ -322,8 +320,8 @@ public sealed class SampleDatabaseLifecycleTests
         await using var context = SampleLifecycleDirectory.CreateContext(configuration, readOnly: true);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            SampleDatabase.EnsureAvailableForInspectionAsync(context, CancellationToken.None));
+        var error = await Record.ExceptionAsync(()
+            => SampleDatabase.EnsureAvailableForInspectionAsync(context, CancellationToken.None));
 
         var preserved = await context
             .Sentinels

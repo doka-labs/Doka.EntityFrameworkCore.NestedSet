@@ -9,10 +9,16 @@ public class UnboundMemberBenchmarks
 
     /// <summary>Gets or sets the fixed binding count.</summary>
     [Params(1, 2, 3)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Arity { get; set; }
 
     /// <summary>Gets or sets whether the unbound member is static.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool StaticMember { get; set; }
 
     /// <summary>Prepares an application getter that throws if expression construction evaluates it.</summary>

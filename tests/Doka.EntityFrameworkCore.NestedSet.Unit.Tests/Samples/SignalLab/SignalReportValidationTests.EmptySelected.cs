@@ -43,8 +43,8 @@ public sealed partial class SignalReportValidationTests
 
         var expected = snapshot
             .AnchorIds
-            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal =>
-                snapshot.Sources.Select(source => new SignalReportCell(anchor, signal, source, false, 0))))
+            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal
+                => snapshot.Sources.Select(source => new SignalReportCell(anchor, signal, source, false, 0))))
             .ToArray();
 
         var probe = new ReaderProbe();

@@ -102,8 +102,7 @@ public sealed partial class SampleReadSnapshotTests
         // Arrange
         await using var connection = new FailingSnapshotBeginConnection();
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>()
-                .UseSqlite(connection)
+            new DbContextOptionsBuilder<SampleLifecycleContext>().UseSqlite(connection)
                 .Options);
 
         if (alreadyOpen)
@@ -159,8 +158,7 @@ public sealed partial class SampleReadSnapshotTests
         var previousAmbient = AmbientTransaction.Current;
         await using var connection = new AmbientSnapshotBeginConnection(ambient);
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>()
-                .UseSqlite(connection)
+            new DbContextOptionsBuilder<SampleLifecycleContext>().UseSqlite(connection)
                 .Options);
 
         if (alreadyOpen)
@@ -217,8 +215,8 @@ public sealed partial class SampleReadSnapshotTests
     /// <summary>Injects failure only after EF has opened its adoption reference.</summary>
     private sealed class FailingSnapshotAdoption : DbTransactionInterceptor
     {
-        private readonly CancellationTokenSource _stop;
         private readonly bool _cancel;
+        private readonly CancellationTokenSource _stop;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public FailingSnapshotAdoption(
@@ -269,13 +267,11 @@ public sealed partial class SampleReadSnapshotTests
         public override SqliteTransaction BeginTransaction(
             IsolationLevel isolationLevel,
             bool deferred
-        )
-            => throw Failure;
+        ) => throw Failure;
     }
 
     /// <summary>Introduces an ambient boundary after the helper's initial guard but before EF adoption.</summary>
-    private sealed class AmbientSnapshotBeginConnection
-        : SqliteConnection
+    private sealed class AmbientSnapshotBeginConnection : SqliteConnection
     {
         private readonly CommittableTransaction _ambient;
 

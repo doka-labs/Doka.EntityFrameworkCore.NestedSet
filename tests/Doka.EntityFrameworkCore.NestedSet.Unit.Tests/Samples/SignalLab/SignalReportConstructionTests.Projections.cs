@@ -76,8 +76,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions(engine, boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var firstRequest = Request(false);
@@ -119,8 +118,7 @@ public sealed partial class SignalReportConstructionTests
         var options = ContextOptions("Sqlite", boundary);
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var request = Request(nearest);
@@ -137,7 +135,7 @@ public sealed partial class SignalReportConstructionTests
             s_qualifiedPathGrain,
             properties
                 .Select(property => property.Name)
-                .OrderBy(name => name));
+                .OrderBy(name => name, StringComparer.Ordinal));
 
         Assert.All(properties, property => Assert.True(property.PropertyType.IsValueType));
         var measurementJoin = Assert.Single(
@@ -158,10 +156,10 @@ public sealed partial class SignalReportConstructionTests
             call => call.Method.DeclaringType == typeof(Queryable)
                 && call.Method.Name == nameof(Queryable.Distinct)
                 && call
-                        .Method
-                        .GetGenericArguments()[0].Name is "MeasurementRow"
-                    or "MeasuredContribution"
-                    or "DefinedContribution");
+                    .Method
+                    .GetGenericArguments()[0].Name is "MeasurementRow"
+                or "MeasuredContribution"
+                or "DefinedContribution");
 
         Assert.Equal(0, boundary.ConnectionStarts);
         Assert.Equal(0, boundary.Commands.Created);

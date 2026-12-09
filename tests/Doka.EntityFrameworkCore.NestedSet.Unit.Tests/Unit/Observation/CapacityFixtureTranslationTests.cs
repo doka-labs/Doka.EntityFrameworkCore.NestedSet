@@ -17,24 +17,24 @@ public sealed class CapacityFixtureTranslationTests
         await using var context = new TreeContext(services.Options);
 
         // Act
-        var failure =
-            await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                CompositionCapacityProfiles.BalanceAsync(
-                    context,
-                    100_001,
-                    cancellationToken: TestContext.Current.CancellationToken));
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => CompositionCapacityProfiles.BalanceAsync(
+                context,
+                100_001,
+                cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         var core = Assert.IsType<CoreOptionsExtension>(services.Options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Equal("Query construction attempted asynchronous database I/O.", failure.Message);
         Assert.Equal(1, boundary.ConnectionStarts);
     }
 
-    /// <summary>The former minimum setter is rejected before I/O instead of silently evaluating client-side.</summary>
+    /// <summary>An unsupported minimum setter is rejected before I/O instead of evaluating client-side.</summary>
     [Fact]
     public async Task ExecuteUpdateAsync_UnsupportedMinimumSetter_FailsBeforeDatabaseIo()
     {
@@ -59,8 +59,9 @@ public sealed class CapacityFixtureTranslationTests
         // Assert
         var core = Assert.IsType<CoreOptionsExtension>(services.Options.FindExtension<CoreOptionsExtension>());
         Assert.NotNull(core.InternalServiceProvider);
-        Assert.Equal(WarningBehavior.Throw, core.WarningsConfiguration.GetBehavior(
-            CoreEventId.ManyServiceProvidersCreatedWarning));
+        Assert.Equal(
+            WarningBehavior.Throw,
+            core.WarningsConfiguration.GetBehavior(CoreEventId.ManyServiceProvidersCreatedWarning));
 
         Assert.Contains("could not be translated", failure.Message, StringComparison.Ordinal);
         Assert.Equal(0, boundary.ConnectionStarts);
@@ -90,7 +91,11 @@ public sealed class CapacityFixtureTranslationTests
             cancellationToken: TestContext.Current.CancellationToken);
 
         await using var context = database.CreateContext();
-        await CapacitySeed.SeedAsync(context, nodes, deep: false, corrupt: false,
+        await CapacitySeed.SeedAsync(
+            context,
+            nodes,
+            deep: false,
+            corrupt: false,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
@@ -138,11 +143,12 @@ public sealed class CapacityFixtureTranslationTests
     )
     {
         // WHY: An owned provider avoids EF's global count heuristic even after many other test models.
-        return OwnedModelTestServices<TreeContext>.Create(new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlServer(
-                "Server=localhost;Database=capacity_translation;Integrated Security=true",
-                provider => provider.UseNestedSets())
-            .AddInterceptors(boundary)
-            .Options);
+        return OwnedModelTestServices<TreeContext>.Create(
+            new DbContextOptionsBuilder<TreeContext>()
+                .UseSqlServer(
+                    "Server=localhost;Database=capacity_translation;Integrated Security=true",
+                    provider => provider.UseNestedSets())
+                .AddInterceptors(boundary)
+                .Options);
     }
 }

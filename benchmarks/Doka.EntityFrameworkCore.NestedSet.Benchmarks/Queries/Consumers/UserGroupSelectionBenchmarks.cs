@@ -20,26 +20,44 @@ public class UserGroupSelectionBenchmarks : IDatabaseBenchmark, IAsyncDisposable
 
     /// <summary>Gets or sets the actual group count; users remain a fixed separate payload population.</summary>
     [ParamsSource(nameof(NodeCounts))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Nodes { get; set; }
 
     /// <summary>Gets or sets the shape of the measured group branch attached to the sample's management root.</summary>
     [ParamsSource(nameof(Shapes))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkShape Shape { get; set; }
 
     /// <summary>Gets or sets the single group tree; the separate user hierarchy is application payload.</summary>
     [Params(1)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Trees { get; set; }
 
     /// <summary>Gets or sets the empty tracker used by scalar selection.</summary>
     [Params(0)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Tracked { get; set; }
 
     /// <summary>Gets or sets the actual number of visible own memberships selected by the request.</summary>
     [Params(1, 16, 100, 1_000)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Origins { get; set; }
 
     /// <summary>Gets or sets the number of same-candidate metadata comparisons.</summary>
     [Params(1, 4, 16)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Matches { get; set; }
 
     /// <summary>Gets or sets the complete person-selection semantics used by every measured path.</summary>
@@ -47,6 +65,9 @@ public class UserGroupSelectionBenchmarks : IDatabaseBenchmark, IAsyncDisposable
         BenchmarkPersonSelection.RequireUnique,
         BenchmarkPersonSelection.HighestBusinessPriority,
         BenchmarkPersonSelection.SecondPerson)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkPersonSelection Selection { get; set; }
 
     /// <summary>Gets node populations from the unchanged launcher configuration.</summary>
@@ -56,30 +77,29 @@ public class UserGroupSelectionBenchmarks : IDatabaseBenchmark, IAsyncDisposable
     public static IEnumerable<BenchmarkShape> Shapes => BenchmarkRunOptions.Current.Shapes;
 
     /// <summary>Gets the actual request-level and per-origin outcome for functional benchmark verification.</summary>
-    internal SupervisorResolutionBatch Result =>
-        _result ?? throw new InvalidOperationException("The supervisor query did not run.");
+    internal SupervisorResolutionBatch Result
+        => _result ?? throw new InvalidOperationException("The supervisor query did not run.");
 
     /// <summary>Maps the public benchmark case to the unchanged sample-owned selection contract.</summary>
-    private SupervisorSelection PersonSelection =>
-        Selection switch
-        {
-            BenchmarkPersonSelection.RequireUnique => SupervisorSelection.RequireUnique,
-            BenchmarkPersonSelection.HighestBusinessPriority => SupervisorSelection.HighestBusinessPriority,
-            BenchmarkPersonSelection.SecondPerson => SupervisorSelection.NthPerson(2),
-            _ => throw new ArgumentOutOfRangeException(nameof(Selection)),
-        };
+    private SupervisorSelection PersonSelection => Selection switch
+    {
+        BenchmarkPersonSelection.RequireUnique => SupervisorSelection.RequireUnique,
+        BenchmarkPersonSelection.HighestBusinessPriority => SupervisorSelection.HighestBusinessPriority,
+        BenchmarkPersonSelection.SecondPerson => SupervisorSelection.NthPerson(2),
+        _ => throw new ArgumentOutOfRangeException(nameof(Selection)),
+    };
 
     /// <summary>Rejects operation outside the native benchmark lifecycle.</summary>
-    private UserGroupContext Context =>
-        _context ?? throw new InvalidOperationException("Initialize the group benchmark first.");
+    private UserGroupContext Context
+        => _context ?? throw new InvalidOperationException("Initialize the group benchmark first.");
 
     /// <summary>Requires a completed actual sample seed.</summary>
-    private SupervisorScenarioFixture Data =>
-        _data ?? throw new InvalidOperationException("Prepare the group dataset first.");
+    private SupervisorScenarioFixture Data
+        => _data ?? throw new InvalidOperationException("Prepare the group dataset first.");
 
     /// <summary>Requires the privately captured explicit consumer request.</summary>
-    private SupervisorRequest Request =>
-        _request ?? throw new InvalidOperationException("Prepare the group request first.");
+    private SupervisorRequest Request
+        => _request ?? throw new InvalidOperationException("Prepare the group request first.");
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

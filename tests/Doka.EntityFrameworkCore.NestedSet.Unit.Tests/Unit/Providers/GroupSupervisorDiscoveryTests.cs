@@ -20,9 +20,8 @@ public sealed class GroupSupervisorDiscoveryTests
     )
     {
         // Arrange
-        var method = typeof(GroupSupervisorTests)
-            .GetMethod(
-                nameof(GroupSupervisorTests.FollowOriginalPathAsync_ReadUncommitted_IsRejectedBeforeReading))!;
+        var method = typeof(GroupSupervisorTests).GetMethod(
+            nameof(GroupSupervisorTests.FollowOriginalPathAsync_ReadUncommitted_IsRejectedBeforeReading))!;
 
         var attribute = Assert.Single(method.GetCustomAttributes<FactAttribute>());
 

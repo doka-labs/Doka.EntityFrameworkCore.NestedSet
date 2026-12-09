@@ -1,8 +1,8 @@
 ---
 id: D-008
 status: implemented
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Provider contracts, structural index ownership, and optional SafeMigrations integration"
@@ -159,6 +159,7 @@ values. Opaque predicates and other unproven conversions do not inherit those ap
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 - 2026-11-19: Separated nullable-parent catalog and eligibility controls from ordinary plan observations; retained exact results, rejection controls, and session restoration without changing runtime planner settings.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -170,11 +171,11 @@ values. Opaque predicates and other unproven conversions do not inherit those ap
 - [PostgreSQL eligibility rejection and session controls](../../tests/Doka.EntityFrameworkCore.NestedSet.PostgreSql.Tests/Indexes/NullableParentIndexTests.EligibilityControl.cs)
 - [Index ownership tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Configuration/IndexConventionTests.PostgreSqlParents.cs)
 - [Provider capabilities](../../src/Doka.EntityFrameworkCore.NestedSet/Providers)
-- [Ordinary migration tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests)
-- [Optional adapter tests](../../tests/Doka.EntityFrameworkCore.NestedSet.SafeMigrations.Tests)
-- [SQL Server integer-upgrade regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.SafeMigrations.Tests/Integration/Lifecycle/SafeMigrationTests.SqlServerIntegerUpgrades.cs)
-- [Migration contract](../../docs/migrations.md)
-- [Pinned support matrix](../../docs/support-and-qualification.md)
+- [Ordinary migration tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations)
+- [Optional adapter tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SafeMigrations)
+- [SQL Server integer-upgrade regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Migrations/SqlServerSafeMigrationTests.SqlServerIntegerUpgrades.cs)
+- [Migration contract](../guides/migrations.md)
+- [Pinned support matrix](../support-and-qualification.md)
 - [Central package versions](../../Directory.Packages.props)
 
 ### Sources

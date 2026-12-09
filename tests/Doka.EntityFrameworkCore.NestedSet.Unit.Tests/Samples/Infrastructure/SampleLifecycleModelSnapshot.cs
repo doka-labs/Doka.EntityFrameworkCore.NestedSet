@@ -2,6 +2,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Samples;
 
 /// <summary>Keeps pending-model verification enabled for the fixture's real migration chain.</summary>
 [DbContext(typeof(SampleLifecycleContext))]
+[UsedImplicitly]
 public sealed class SampleLifecycleModelSnapshot : ModelSnapshot
 {
     /// <inheritdoc />

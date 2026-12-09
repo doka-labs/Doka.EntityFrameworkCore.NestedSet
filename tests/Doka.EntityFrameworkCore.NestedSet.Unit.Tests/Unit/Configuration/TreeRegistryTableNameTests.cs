@@ -4,25 +4,23 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed partial class TreeRegistryTableNameTests
 {
     /// <summary>Provides names at each limit, including multibyte names only PostgreSQL measures in bytes.</summary>
-    public static TheoryData<string, string> FittingNames =>
-        new()
-        {
-            { "SqlServer", new string('a', 128) },
-            { "MySql", new string('a', 64) },
-            { "MySql", new string('a', 63) + "\u00e4" },
-            { "Postgres", new string('a', 63) },
-            { "Postgres", new string('a', 61) + "\u00e4" },
-        };
+    public static TheoryData<string, string> FittingNames => new()
+    {
+        { "SqlServer", new string('a', 128) },
+        { "MySql", new string('a', 64) },
+        { "MySql", new string('a', 63) + "\u00e4" },
+        { "Postgres", new string('a', 63) },
+        { "Postgres", new string('a', 61) + "\u00e4" },
+    };
 
     /// <summary>Provides names one unit beyond each limit, with the expected diagnostic parts.</summary>
-    public static TheoryData<string, string, string, string> ExceedingNames =>
-        new()
-        {
-            { "SqlServer", new string('a', 129), "129 characters", "allows 128" },
-            { "MySql", new string('a', 65), "65 characters", "allows 64" },
-            { "Postgres", new string('a', 64), "64 bytes", "allows 63" },
-            { "Postgres", new string('a', 62) + "\u00e4", "64 bytes", "allows 63" },
-        };
+    public static TheoryData<string, string, string, string> ExceedingNames => new()
+    {
+        { "SqlServer", new string('a', 129), "129 characters", "allows 128" },
+        { "MySql", new string('a', 65), "65 characters", "allows 64" },
+        { "Postgres", new string('a', 64), "64 bytes", "allows 63" },
+        { "Postgres", new string('a', 62) + "\u00e4", "64 bytes", "allows 63" },
+    };
 
     /// <summary>Keeps the exact generated name when no explicit name is configured.</summary>
     [Fact]
@@ -101,6 +99,9 @@ public sealed partial class TreeRegistryTableNameTests
         using var context = Create(modelBuilder => Map<FirstNode>(modelBuilder, "Firsts", name));
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert
@@ -144,6 +145,9 @@ public sealed partial class TreeRegistryTableNameTests
         });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var error = Record.Exception(() => _ = context.Model);
 
         // Assert

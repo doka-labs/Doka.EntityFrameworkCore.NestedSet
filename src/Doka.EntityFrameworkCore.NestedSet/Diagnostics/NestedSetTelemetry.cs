@@ -4,6 +4,9 @@ namespace Doka.EntityFrameworkCore.NestedSet.Diagnostics;
 internal static partial class NestedSetTelemetry
 {
     /// <summary>Flows operation-local counters across asynchronous database continuations.</summary>
+
+    // WHY: Row, batch and lock counters are recorded deep inside storage and feature code that also runs
+    // unobserved; threading the state through every signature would widen internal APIs for telemetry only.
     private static readonly AsyncLocal<OperationState?> s_current = new();
 
     /// <summary>The process-wide source whose lifetime is owned by the library.</summary>
@@ -17,8 +20,7 @@ internal static partial class NestedSetTelemetry
     {
         // WHY: Generic collector defaults group positive subsecond durations together; these boundaries use seconds.
         // A shared, fixed-size recommendation limits aggregation memory while collectors retain override control.
-        HistogramBucketBoundaries =
-            [0.0001, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],
+        HistogramBucketBoundaries = [0.0001, 0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],
     };
 
     /// <summary>The wall-clock duration of a complete public operation, including transaction cleanup.</summary>

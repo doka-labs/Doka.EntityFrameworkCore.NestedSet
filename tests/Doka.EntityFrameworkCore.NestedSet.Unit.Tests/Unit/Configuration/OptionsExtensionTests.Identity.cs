@@ -100,10 +100,6 @@ public sealed partial class OptionsExtensionTests
         Assert.Equal(0, boundary.Commands.Created);
     }
 
-
-
-
-
     /// <summary>Exact native assembly identity is checked even when a foreign provider has the same name.</summary>
     [Fact]
     public void ValidateOptions_EqualNativeAssemblyNames_CannotSatisfyAdapterValidation()
@@ -187,9 +183,8 @@ public sealed partial class OptionsExtensionTests
     private static Assembly? ResolveSharedDependency(
         AssemblyLoadContext context,
         AssemblyName name
-    )
-        => AssemblyLoadContext.Default.Assemblies.SingleOrDefault(assembly =>
-            AssemblyName.ReferenceMatchesDefinition(assembly.GetName(), name));
+    ) => AssemblyLoadContext.Default.Assemblies.SingleOrDefault(assembly
+        => AssemblyName.ReferenceMatchesDefinition(assembly.GetName(), name));
 
     /// <summary>Owns one genuine adapter assembly loaded separately from the default runtime identity.</summary>
     private sealed class ForeignAdapter : IDisposable

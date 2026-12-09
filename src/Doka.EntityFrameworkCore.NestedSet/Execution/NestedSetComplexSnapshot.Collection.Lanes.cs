@@ -47,8 +47,8 @@ internal sealed partial class NestedSetComplexSnapshot
         }
 
         /// <summary>Removes temporary staging capacity after the actual CLR containers are reachable again.</summary>
-        internal void RestoreCapacity() =>
-            NestedSetComplexEntryAccess.Capacity(Owner, _property, _currentCount, _originalCount);
+        internal void RestoreCapacity()
+            => NestedSetComplexEntryAccess.Capacity(Owner, _property, _currentCount, _originalCount);
 
         /// <summary>Restores hidden scalar intent while its temporary containers are accessible.</summary>
         internal void RestoreHiddenProperties()
@@ -63,7 +63,8 @@ internal sealed partial class NestedSetComplexSnapshot
             // ReSharper disable once LoopCanBeConvertedToQuery
             for (var index = 0; index < _hiddenProperties.Count; index++)
             {
-                _hiddenProperties[index].Restore();
+                _hiddenProperties[index]
+                    .Restore();
             }
         }
 
@@ -77,7 +78,8 @@ internal sealed partial class NestedSetComplexSnapshot
                 // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var index = 0; index < _hiddenProperties.Count; index++)
                 {
-                    _hiddenProperties[index].RestoreClrValue();
+                    _hiddenProperties[index]
+                        .RestoreClrValue();
                 }
             }
 
@@ -88,7 +90,8 @@ internal sealed partial class NestedSetComplexSnapshot
                 // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var index = 0; index < _rawScalars.Count; index++)
                 {
-                    _rawScalars[index].Restore();
+                    _rawScalars[index]
+                        .Restore();
                 }
             }
         }
@@ -163,7 +166,8 @@ internal sealed partial class NestedSetComplexSnapshot
                 // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var index = 0; index < _hiddenProperties.Count; index++)
                 {
-                    _hiddenProperties[index].Verify();
+                    _hiddenProperties[index]
+                        .Verify();
                 }
             }
 
@@ -174,7 +178,8 @@ internal sealed partial class NestedSetComplexSnapshot
                 // ReSharper disable once LoopCanBeConvertedToQuery
                 for (var index = 0; index < _rawScalars.Count; index++)
                 {
-                    _rawScalars[index].Verify();
+                    _rawScalars[index]
+                        .Verify();
                 }
             }
         }

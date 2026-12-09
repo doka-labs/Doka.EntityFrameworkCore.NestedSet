@@ -31,7 +31,10 @@ public sealed class BinaryProviderComparerTests
         Assert.NotSame(first, second);
         Assert.True(equal);
         Assert.Equal(firstHash, secondHash);
-        Assert.Equal(ConnectionState.Closed, context.Database.GetDbConnection().State);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
     }
 
     /// <summary>Equality examines prefix, suffix and length even when bounded structural hashes collide.</summary>
@@ -87,9 +90,7 @@ public sealed class BinaryProviderComparerTests
 
         // Assert
         Assert.False(equal);
-        Assert.Equal(
-            StructuralComparisons.StructuralEqualityComparer.GetHashCode(firstBytes),
-            operations.Hash(first));
+        Assert.Equal(StructuralComparisons.StructuralEqualityComparer.GetHashCode(firstBytes), operations.Hash(first));
 
         Assert.Equal(
             StructuralComparisons.StructuralEqualityComparer.GetHashCode(secondBytes),
@@ -168,8 +169,7 @@ public sealed class BinaryProviderComparerTests
     {
         // Arrange
         using var context = new BinaryContext();
-        var property = context.Model.FindEntityType(typeof(BinaryNode))!
-            .FindProperty(nameof(BinaryNode.Converted))!;
+        var property = context.Model.FindEntityType(typeof(BinaryNode))!.FindProperty(nameof(BinaryNode.Converted))!;
 
         var comparer = new NestedSetProviderComparer<BinaryIdentity>(property);
         var first = new BinaryIdentity(null, 10);
@@ -216,8 +216,7 @@ public sealed class BinaryProviderComparerTests
     {
         // Arrange
         using var context = new BinaryContext();
-        var property = context.Model.FindEntityType(typeof(BinaryNode))!
-            .FindProperty(nameof(BinaryNode.Native))!;
+        var property = context.Model.FindEntityType(typeof(BinaryNode))!.FindProperty(nameof(BinaryNode.Native))!;
 
         var comparer = new NestedSetProviderComparer<object>(property);
 
@@ -312,14 +311,14 @@ public sealed class BinaryProviderComparerTests
     /// <summary>Exposes independent native and converter-backed binary properties.</summary>
     private sealed class BinaryNode
     {
-        /// <summary>Gets or sets the scalar model key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the scalar model key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the native binary provider value.</summary>
-        public byte[] Native { get; set; } = [];
+        /// <summary>Gets or initializes the native binary provider value.</summary>
+        public byte[] Native { get; init; } = [];
 
-        /// <summary>Gets or sets the reference identity normalized by its converter.</summary>
-        public BinaryIdentity Converted { get; set; } = new([], 0);
+        /// <summary>Gets or initializes the reference identity normalized by its converter.</summary>
+        public BinaryIdentity Converted { get; init; } = new([], 0);
     }
 
     /// <summary>Separates model equality from the binary provider representation.</summary>
@@ -327,6 +326,9 @@ public sealed class BinaryProviderComparerTests
     /// <param name="Tag">Model-only identity data omitted by the configured converter.</param>
     private sealed record BinaryIdentity(
         byte[]? Bytes,
+
+        // WHY: Tag only distinguishes model values in record equality, which the converter must ignore.
+        // ReSharper disable once NotAccessedPositionalProperty.Local
         int Tag
     );
 }

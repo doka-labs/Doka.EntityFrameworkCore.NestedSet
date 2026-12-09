@@ -1,8 +1,8 @@
 ---
 id: D-002
 status: superseded
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Shipping package dependency direction and public responsibility"
@@ -91,13 +91,14 @@ decision.
 - 2026-10-26: D-020 replaces the single-EF-package layout with four native integrations while retaining the ORM-independent core and common EF algorithms.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
 - [Pure core project](../../src/Doka.NestedSet/Doka.NestedSet.csproj)
 - [EF integration project](../../src/Doka.EntityFrameworkCore.NestedSet/Doka.EntityFrameworkCore.NestedSet.csproj)
 - [Core tests](../../tests/Doka.NestedSet.Tests)
-- [Package consumer gate](../../eng/verify-package-consumer.sh)
+- Package consumer gate (`eng/verify-package-consumer.sh`, removed under D-024)
 - [Implementation design](D-020-provider-owned-runtime-packages.md)
 
 ### Sources

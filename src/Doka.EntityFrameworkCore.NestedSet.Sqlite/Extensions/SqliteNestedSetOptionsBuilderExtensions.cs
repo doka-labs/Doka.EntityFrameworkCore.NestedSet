@@ -10,7 +10,9 @@ public static class SqliteNestedSetOptionsBuilderExtensions
     /// Enables the hierarchy engine through the selected native provider builder.
     /// </summary>
     /// <param name="optionsBuilder">The native provider options builder being configured.</param>
-    extension(SqliteDbContextOptionsBuilder optionsBuilder)
+    extension(
+        SqliteDbContextOptionsBuilder optionsBuilder
+    )
     {
         /// <summary>Registers the common hierarchy engine and its matching Sqlite adapter.</summary>
         /// <returns>The same native provider builder for further configuration.</returns>

@@ -12,7 +12,9 @@ public static class NestedSetNodeExtensions
     /// <param name="node">
     /// The node whose hierarchy relationships are compared.
     /// </param>
-    extension<TNodeKey, TTreeId>(INestedSetNode<TNodeKey, TTreeId> node)
+    extension<TNodeKey, TTreeId>(
+        INestedSetNode<TNodeKey, TTreeId> node
+    )
         where TNodeKey : notnull
         where TTreeId : notnull
     {
@@ -62,7 +64,9 @@ public static class NestedSetNodeExtensions
     /// <param name="node">
     /// The node whose hierarchy relationships are compared.
     /// </param>
-    extension<TNodeKey, TTreeId, TScope>(IScopedNestedSetNode<TNodeKey, TTreeId, TScope> node)
+    extension<TNodeKey, TTreeId, TScope>(
+        IScopedNestedSetNode<TNodeKey, TTreeId, TScope> node
+    )
         where TNodeKey : notnull
         where TTreeId : notnull
         where TScope : notnull

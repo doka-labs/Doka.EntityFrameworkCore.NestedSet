@@ -6,11 +6,14 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <summary>
 /// Observes live typed parent and structural reads through the exact nullable/converted property model.
 /// </summary>
+
+// WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.
+// ReSharper disable once ClassWithVirtualMembersNeverInherited.Global
 public class TypedPropertyReadMeasurementBenchmarks : IDisposable
 {
     private ReadContext _context = null!;
-    private PropertyValues _values = null!;
     private ReadProperties _properties = null!;
+    private PropertyValues _values = null!;
 
     /// <summary>Releases owned fixture resources independently of semantic verification.</summary>
     public void Dispose()
@@ -38,6 +41,9 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
 
         var context = _context;
         _context = null!;
+
+        // WHY: Dispose also runs after a failed or skipped GlobalSetup, before its field is assigned.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         context?.Dispose();
     }
 
@@ -46,16 +52,18 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
     public void Setup()
     {
         _context = new ReadContext();
-        var entry = _context.Attach(new ReadNode
-        {
-            Id = 1,
-            IntegerParent = 0,
-            StructParent = new ValueKey(0),
-            Left = 1,
-            Right = 2,
-            Depth = 3,
-            Position = 4,
-        });
+        var entry = _context.Attach(
+            new ReadNode
+            {
+                Id = 1,
+                IntegerParent = 0,
+                StructParent = new ValueKey(0),
+                Left = 1,
+                Right = 2,
+                Depth = 3,
+                Position = 4,
+            });
+
         _values = entry.CurrentValues;
         _properties = new ReadProperties(entry.Metadata);
         VerifyWorkload();
@@ -68,7 +76,10 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
     {
         var integer = NestedSetParent<int>.Read(_values, _properties.IntegerParent);
         var converted = NestedSetParent<ValueKey>.Read(_values, _properties.StructParent);
-        var sum = integer.HasValue && converted.HasValue ? 1L : 0L;
+        var sum = integer.HasValue && converted.HasValue
+            ? 1L
+            : 0L;
+
         sum += NestedSetTypedValue<long>.Read(_values, _properties.Left);
         sum += NestedSetTypedValue<long>.Read(_values, _properties.Right);
         sum += NestedSetTypedValue<int>.Read(_values, _properties.Depth);
@@ -80,7 +91,8 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
     /// <summary>Checks exact live values without accepting or rejecting measured allocation counts.</summary>
     public void VerifyWorkload()
     {
-        if (ReadRoles() != 11 || _context.ChangeTracker.AutoDetectChangesEnabled)
+        if (ReadRoles() != 11
+            || _context.ChangeTracker.AutoDetectChangesEnabled)
         {
             throw new InvalidOperationException("The typed property-read workload changed.");
         }
@@ -139,16 +151,16 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
     private sealed class ReadContext : TrackingMeasurementContext<ReadContext>
     {
         /// <summary>Names the optional shadow parent.</summary>
-        internal const string ShadowParent = "ShadowParent";
+        private const string ShadowParent = "ShadowParent";
 
         /// <summary>Names the dictionary entity mapping.</summary>
-        internal const string SharedEntity = "TypedPropertyReadShared";
+        private const string SharedEntity = "TypedPropertyReadShared";
 
         /// <summary>Names the required dictionary key.</summary>
-        internal const string SharedKey = "Id";
+        private const string SharedKey = "Id";
 
         /// <summary>Names the optional dictionary parent.</summary>
-        internal const string SharedParent = "ParentId";
+        private const string SharedParent = "ParentId";
 
         /// <summary>Creates a model-only context with automatic detection disabled for explicit live reads.</summary>
         internal ReadContext()
@@ -168,15 +180,11 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
 
             node.Property<int?>(ShadowParent);
 
-            var valueConverter =
-                new ValueConverter<ValueKey, long>(
-                    value => value.Value,
-                    value => new ValueKey(value));
+            var valueConverter = new ValueConverter<ValueKey, long>(value => value.Value, value => new ValueKey(value));
 
-            var referenceConverter =
-                new ValueConverter<ReferenceKey?, string?>(
-                    value => ToProvider(value),
-                    value => FromProvider(value));
+            var referenceConverter = new ValueConverter<ReferenceKey?, string?>(
+                value => ToProvider(value),
+                value => FromProvider(value));
 
             node
                 .Property(value => value.StructParent)
@@ -272,73 +280,71 @@ public class TypedPropertyReadMeasurementBenchmarks : IDisposable
         /// <inheritdoc />
         public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Value);
 
+        // WHY: Both domain operators deliberately ignore their operands; the reads must not invoke them.
+        // ReSharper disable UnusedParameter.Local
         /// <summary>Deliberately reports every pair equal; presence must not invoke this domain operator.</summary>
-        public static bool operator==(
+        public static bool operator ==(
             ReferenceKey? first,
             ReferenceKey? second
-        )
-        {
-            return true;
-        }
+        ) => true;
 
         /// <summary>Deliberately hides all inequality; parent presence must ignore this domain operator.</summary>
-        public static bool operator!=(
+        public static bool operator !=(
             ReferenceKey? first,
             ReferenceKey? second
-        )
-        {
-            return false;
-        }
+        ) => false;
+
+        // ReSharper restore UnusedParameter.Local
     }
 
     /// <summary>Exposes ordinary structural values and all supported optional parent shapes.</summary>
     private sealed class ReadNode
     {
-        /// <summary>Gets or sets the assigned row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the assigned row identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the optional integer parent.</summary>
-        public int? IntegerParent { get; set; }
+        /// <summary>Gets or initializes the optional integer parent.</summary>
+        public int? IntegerParent { get; init; }
 
-        /// <summary>Gets or sets the optional Guid parent.</summary>
-        public Guid? GuidParent { get; set; }
+        /// <summary>Gets or initializes the optional Guid parent.</summary>
+        public Guid? GuidParent { get; init; }
 
-        /// <summary>Gets or sets the optional string parent.</summary>
-        public string? ReferenceParent { get; set; }
+        /// <summary>Gets or initializes the optional string parent.</summary>
+        public string? ReferenceParent { get; init; }
 
-        /// <summary>Gets or sets the optional converted reference parent.</summary>
-        public ReferenceKey? ConvertedReferenceParent { get; set; }
+        /// <summary>Gets or initializes the optional converted reference parent.</summary>
+        public ReferenceKey? ConvertedReferenceParent { get; init; }
 
-        /// <summary>Gets or sets the optional operator-free value parent.</summary>
-        public ValueKey? StructParent { get; set; }
+        /// <summary>Gets or initializes the optional operator-free value parent.</summary>
+        public ValueKey? StructParent { get; init; }
 
-        /// <summary>Gets or sets the left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 
     /// <summary>Retains EF's supported required key with nullable CLR storage.</summary>
     private sealed class NullableKeyNode
     {
-        /// <summary>Gets or sets the required identity with nullable CLR storage.</summary>
-        public int? Id { get; set; }
+        /// <summary>Gets or initializes the required identity with nullable CLR storage.</summary>
+        public int? Id { get; init; }
 
-        /// <summary>Gets or sets the optional parent using the same CLR storage shape.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional parent using the same CLR storage shape.</summary>
+        public int? ParentId { get; init; }
     }
 
     /// <summary>Uses conventional temporary integer key generation.</summary>
     private sealed class TemporaryKeyNode
     {
-        /// <summary>Gets or sets the generated row identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the generated row identity.</summary>
+        public int Id { get; init; }
     }
 }

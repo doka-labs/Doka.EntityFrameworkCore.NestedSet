@@ -151,8 +151,11 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
         private readonly byte _fields;
         private readonly long _left;
         private readonly byte _membership;
+        private readonly object? _parent;
         private readonly long _position;
         private readonly long _right;
+        private readonly object? _scope;
+        private readonly object? _treeId;
 
         // WHY: Detached inputs may contain null or sentinel values that are not valid runtime identities.
         // Sparse metadata-shaped snapshots preserve exact rollback values; active Scope, TreeId and Parent stay typed.
@@ -172,23 +175,14 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
         {
             _fields = fields;
             _membership = membership;
-            Scope = scope;
-            TreeId = treeId;
-            Parent = parent;
+            _scope = scope;
+            _treeId = treeId;
+            _parent = parent;
             _left = left;
             _right = right;
             _depth = depth;
             _position = position;
         }
-
-        /// <summary>Gets the original non-sentinel Scope, or null when Scope used its sentinel.</summary>
-        internal object? Scope { get; }
-
-        /// <summary>Gets the original non-sentinel TreeId, or null when TreeId used its sentinel.</summary>
-        internal object? TreeId { get; }
-
-        /// <summary>Gets the original non-sentinel Parent, or null when Parent used its sentinel.</summary>
-        internal object? Parent { get; }
 
         /// <summary>Distinguishes an originally absent structural key from a present null or sentinel.</summary>
         internal bool IsMissing(
@@ -207,17 +201,17 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
         /// <summary>Returns the captured Scope representation, including null, or the mapped sentinel.</summary>
         internal object? ScopeOr(
             object? sentinel
-        ) => ValueOr(1 << 0, Scope, sentinel);
+        ) => ValueOr(1 << 0, _scope, sentinel);
 
         /// <summary>Returns the captured TreeId representation, including null, or the mapped sentinel.</summary>
         internal object? TreeIdOr(
             object? sentinel
-        ) => ValueOr(1 << 1, TreeId, sentinel);
+        ) => ValueOr(1 << 1, _treeId, sentinel);
 
         /// <summary>Returns the captured Parent representation, including null, or the mapped sentinel.</summary>
         internal object? ParentOr(
             object? sentinel
-        ) => ValueOr(1 << 2, Parent, sentinel);
+        ) => ValueOr(1 << 2, _parent, sentinel);
 
         /// <summary>Returns the captured left representation, including null, or the mapped sentinel.</summary>
         internal object? LeftOr(

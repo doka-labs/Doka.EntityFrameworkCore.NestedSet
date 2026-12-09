@@ -1,12 +1,10 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Maps an opted-in indexed hierarchy with real owned and ordinary navigation identifiers.</summary>
-/// <param name="options">The fixture-owned provider connection and observers.</param>
-internal sealed class NativeIndexedContext
-    : DbContext
+internal sealed class NativeIndexedContext : DbContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
-    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
+    /// <param name="options">The fixture-owned provider connection and observers.</param>
     public NativeIndexedContext(
         DbContextOptions<NativeIndexedContext> options
     ) : base(options) { }

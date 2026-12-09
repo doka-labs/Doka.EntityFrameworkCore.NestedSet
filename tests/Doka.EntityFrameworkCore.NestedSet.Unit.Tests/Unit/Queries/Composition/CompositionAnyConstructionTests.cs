@@ -35,8 +35,7 @@ public sealed class CompositionAnyConstructionTests
         // service cache. This test observes expression construction only, including direct-edge sources.
         await using var provider = services.BuildServiceProvider();
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var hierarchy = context
@@ -153,8 +152,7 @@ public sealed class CompositionAnyConstructionTests
     private static bool CallerAllowsEdge(
         int parent,
         int child
-    )
-        => throw new InvalidOperationException($"The caller rule for edge {parent}/{child} must remain deferred.");
+    ) => throw new InvalidOperationException($"The caller rule for edge {parent}/{child} must remain deferred.");
 
     /// <summary>Collects only standard predicate existence calls and the exact caller-rule marker.</summary>
     private sealed class AnyObserver : ExpressionVisitor

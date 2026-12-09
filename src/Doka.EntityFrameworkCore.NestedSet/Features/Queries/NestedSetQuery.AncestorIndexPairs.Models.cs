@@ -17,8 +17,8 @@ internal sealed partial class NestedSetQuery<TEntity>
             };
 
         /// <summary>Omits unconfigured Scope while aligning the native unscoped candidate columns.</summary>
-        internal static readonly Expression<Func<IndexedAncestorCoordinates, IndexedAncestorCoordinates>> Own = owner =>
-            new IndexedAncestorCoordinates
+        internal static readonly Expression<Func<IndexedAncestorCoordinates, IndexedAncestorCoordinates>> Own = owner
+            => new IndexedAncestorCoordinates
             {
                 Key = owner.Key,
                 Tree = owner.Tree,

@@ -50,10 +50,10 @@ internal sealed class SignalMaterializationRows<T> : IAsyncEnumerable<T>
     /// <summary>Retains only its current position and contributes lifecycle totals at disposal.</summary>
     private sealed class Reader : IAsyncEnumerator<T>
     {
-        private readonly T[] _values;
+        private readonly CancellationToken _cancellationToken;
         private readonly SignalMaterializationRows<T> _owner;
         private readonly bool _suspend;
-        private readonly CancellationToken _cancellationToken;
+        private readonly T[] _values;
         private int _index;
 
         /// <summary>Owns one position while borrowing the enclosing source's stable row array.</summary>

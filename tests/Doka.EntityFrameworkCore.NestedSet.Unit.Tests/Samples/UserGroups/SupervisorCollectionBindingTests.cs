@@ -18,8 +18,7 @@ public sealed class SupervisorCollectionBindingTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<UserGroupContext>(
-                ModelCompatibilityDatabase.Options<UserGroupContext>(engine))
-            .AddInterceptors(boundary, boundary.Commands);
+            ModelCompatibilityDatabase.Options<UserGroupContext>(engine)).AddInterceptors(boundary, boundary.Commands);
 
         await using var context = new UserGroupContext(options.Options);
         var request = new SupervisorRequest

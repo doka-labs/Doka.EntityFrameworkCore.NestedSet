@@ -106,6 +106,9 @@ public sealed partial class IndexConventionTests
             });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => context.Model);
 
         // Assert
@@ -171,8 +174,7 @@ public sealed partial class IndexConventionTests
         // Assert
         var left = Assert.Single(
             entity.GetIndexes(),
-            index => index.Properties.Count > 2
-                && index.Properties[2].Name == nameof(IndexNode.Left));
+            index => index.Properties.Count > 2 && index.Properties[2].Name == nameof(IndexNode.Left));
 
         Assert.Equal("UsefulLeft", left.Name);
         Assert.Null(left.GetFilter());
@@ -220,8 +222,7 @@ public sealed partial class IndexConventionTests
         // Assert
         var left = Assert.Single(
             entity.GetIndexes(),
-            index => index.Properties.Count > 2
-                && index.Properties[2].Name == nameof(IndexNode.Left));
+            index => index.Properties.Count > 2 && index.Properties[2].Name == nameof(IndexNode.Left));
 
         Assert.Equal("UserLeft", left.Name);
         Assert.Equal(
@@ -350,8 +351,8 @@ public sealed partial class IndexConventionTests
         .Model
         .FindEntityType(typeof(IndexNode))!
         .GetIndexes()
-        .Single(index =>
-            index.Name is not null
+        .Single(index
+            => index.Name is not null
             && index.Properties.Contains(index.DeclaringEntityType.FindProperty(nameof(IndexNode.TreeId))!))
         .GetDatabaseName()!;
 }

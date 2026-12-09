@@ -76,5 +76,4 @@ internal static partial class NativeCompositionQueries
 
         return query;
     }
-
 }

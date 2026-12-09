@@ -1,8 +1,8 @@
 ---
 id: D-019
 status: implemented
-date: 2026-11-21
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Optional generated nonleaf indexes and exact public Doka source binding for selected ancestor queries"
@@ -152,7 +152,7 @@ SafeMigrations Core/all four adapters 10.6.0. Their package metadata resolves
 the earlier compatibility pin decision: the MySQL adapter requires Doka
 `[10.6.2,10.7.0)`. Its fresh 2026-10-25 local public-graph run passed 11,726
 cases with zero failures and 2,072 explicit native SQL Server ARM exclusions.
-The [provider record](../qualification/provider-migrations.md#published-runtime-qualification-2026-10-25)
+The [provider record](../support-and-qualification.md#evidence-boundaries)
 keeps these nine projects separate from earlier private passes and native x64 CI.
 
 For an eligible Doka query, the library binds only the exact public
@@ -376,10 +376,10 @@ query, its visibility proof, or parameter values across operations.
 
 ### Confirmation
 
-The [query qualification](../qualification/query-composition.md#optional-ancestor-access)
+The [query qualification](../support-and-qualification.md#evidence-boundaries)
 records historical native read/write/storage controls, binary provenance,
 negative outcomes and mixed costs. The
-[provider/migration qualification](../qualification/provider-migrations.md)
+[provider/migration qualification](../support-and-qualification.md#evidence-boundaries)
 separates corrected local owner packages, actual schema/data/history/replay
 and the remaining native x64 SQL Server boundary. Implemented
 status refers to this NestedSet contract, not provider publication or a hosted
@@ -476,12 +476,14 @@ informational diagnosis when that path is actually requested.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
+- 2026-12-09: Updated the link to the collector-sensitive collection after its file was renamed; the decision is unchanged.
 
 ### Implementation References
 
 - [Ordinary strict ancestor source bounds](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQuery.AncestorPairs.cs)
 - [Unindexed source-boundary and selection controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Queries/Composition/IndependentAncestorEnvelopeTests.cs)
-- [Mixed-direction native capacity profiles](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Performance/CompositionCapacityProfiles.Mixed.cs)
+- [Mixed-direction native capacity profiles](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Performance/CompositionCapacityProfiles.Mixed.cs)
 - [Exact deferred query dispatch](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetDeferredQuery.cs)
 - [Strict/inclusive markers](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetDeferredQuery.Ancestors.cs)
 - [Source-preserving filter markers](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetDeferredQuery.Filters.cs)
@@ -512,21 +514,21 @@ informational diagnosis when that path is actually requested.
 - [Operation-local endpoint resolver](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQueryEndpoint.Resolver.cs)
 - [Stable metadata eligibility](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQueryEndpoint.Stability.cs)
 - [Visibility proof controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Queries/Composition/CompositionVisibilityTraversalTests.cs)
-- [Existing isolated measurement collection](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Infrastructure/TestCollections.cs)
-- [Ordinary migration tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Integration/AncestorIndexMigrationTests.cs)
-- [Compiled model tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Integration/AncestorIndexCompiledModelTests.cs)
-- [Generated-value lifecycle tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Integration/AncestorIndexLifecycleTests.cs)
-- [Generated signed-boundary insert and upgrade tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Integration/AncestorIndexBoundaryTests.cs)
-- [Optional adapter tests](../../tests/Doka.EntityFrameworkCore.NestedSet.SafeMigrations.Tests/Integration/Indexes/AncestorIndexSafeMigrationTests.cs)
-- [Semantic and composition tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Models/AncestorIndexQueryTests.cs)
-- [Original containment oracle for malformed split intervals](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Models/AncestorIndexQueryTests.MalformedBounds.cs)
-- [Shared signed-domain malformed interval oracle](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Models/MalformedIntervalTestSupport.cs)
+- [Existing isolated measurement collection](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Infrastructure/CollectorSensitiveLifetimeIsolation.cs)
+- [Ordinary migration tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexMigrationTests.cs)
+- [Compiled model tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexCompiledModelTests.cs)
+- [Generated-value lifecycle tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexLifecycleTests.cs)
+- [Generated signed-boundary insert and upgrade tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexBoundaryTests.cs)
+- [Optional adapter tests](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Migrations/AncestorIndexSafeMigrationTests.cs)
+- [Semantic and composition tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Models/AncestorIndexQueryTests.cs)
+- [Original containment oracle for malformed split intervals](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Models/AncestorIndexQueryTests.MalformedBounds.cs)
+- [Shared signed-domain malformed interval oracle](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Models/MalformedIntervalTestSupport.cs)
 - [Released-provider malformed downward query controls](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Querying/Composition/MalformedSubtreeTestBase.cs)
-- [Generated property-bag identity and exact recovery tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Querying/Composition/Models/AncestorIndexQueryTests.GeneratedBags.cs)
+- [Generated property-bag identity and exact recovery tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Querying/Composition/Models/AncestorIndexQueryTests.GeneratedBags.cs)
 - [Persistent native ancestor work controls](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Querying/Composition/Performance/AncestorIndexWorkTestBase.cs)
-- [Post-structural-write generated refresh recovery tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Migrations.Tests/Integration/AncestorIndexLifecycleTests.LateRollback.cs)
+- [Post-structural-write generated refresh recovery tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexLifecycleTests.LateRollback.cs)
 - [Ancestor-index contract and native prerequisites](../configuration.md#optional-ancestor-index)
-- [Historical local and native qualification (2026-10-19)](../qualification/query-composition.md#optional-ancestor-access)
+- [Historical local and native qualification (2026-10-19)](../support-and-qualification.md#evidence-boundaries)
 - [Performance boundaries](../performance.md#optional-ancestor-index-and-shared-source-boundaries)
 
 

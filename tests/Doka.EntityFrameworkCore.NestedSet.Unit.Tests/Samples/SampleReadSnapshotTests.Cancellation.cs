@@ -62,8 +62,7 @@ public sealed partial class SampleReadSnapshotTests
         using var stop = new CancellationTokenSource();
         await using var connection = new CancelingSnapshotConnection(stop);
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>()
-                .UseSqlite(connection)
+            new DbContextOptionsBuilder<SampleLifecycleContext>().UseSqlite(connection)
                 .Options);
 
         if (alreadyOpen)
@@ -112,8 +111,7 @@ public sealed partial class SampleReadSnapshotTests
     }
 
     /// <summary>Injects cancellation immediately after the real synchronous driver begin has completed.</summary>
-    private sealed class CancelingSnapshotConnection
-        : SqliteConnection
+    private sealed class CancelingSnapshotConnection : SqliteConnection
     {
         private readonly CancellationTokenSource _stop;
 

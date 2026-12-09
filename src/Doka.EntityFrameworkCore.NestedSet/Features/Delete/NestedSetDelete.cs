@@ -37,6 +37,9 @@ internal sealed class NestedSetDelete<TEntity, TKey, TTreeId, TScope>
         _executor,
         async operationCancellationToken =>
         {
+            // WHY: The operation is one state machine of awaited set-based updates whose expression trees stay
+            // inline so the translated queries and cache keys keep their exact shape. Async helpers for the awaited
+            // steps would allocate one more state machine per helper and deletion.
             var source = await _store
                 .FindAsync(key, operationCancellationToken)
                 .ConfigureAwait(false);
@@ -102,27 +105,27 @@ internal sealed class NestedSetDelete<TEntity, TKey, TTreeId, TScope>
                 .TrackRows(
                     _store
                         .Nodes
-                        .Where(node => EF.Property<long>(node, _store.Map.Right) > source.Left)
+                        .Where(row => EF.Property<long>(row, _store.Map.Right) > source.Left)
                         .ExecuteUpdateAsync(
                             setters => setters
                                 .SetProperty(
                                     _store.Property<int>(_store.Map.Depth),
-                                    node => EF.Property<long>(node, _store.Map.Left) > source.Left
-                                        && EF.Property<long>(node, _store.Map.Right) < source.Right
-                                            ? EF.Property<int>(node, _store.Map.Depth) - 1
-                                            : EF.Property<int>(node, _store.Map.Depth))
+                                    row => EF.Property<long>(row, _store.Map.Left) > source.Left
+                                        && EF.Property<long>(row, _store.Map.Right) < source.Right
+                                            ? EF.Property<int>(row, _store.Map.Depth) - 1
+                                            : EF.Property<int>(row, _store.Map.Depth))
                                 .SetProperty(
                                     _store.Property<long>(_store.Map.Left),
-                                    node => EF.Property<long>(node, _store.Map.Left) > source.Right
-                                        ? EF.Property<long>(node, _store.Map.Left) - 2
-                                        : EF.Property<long>(node, _store.Map.Left) > source.Left
-                                            ? EF.Property<long>(node, _store.Map.Left) - 1
-                                            : EF.Property<long>(node, _store.Map.Left))
+                                    row => EF.Property<long>(row, _store.Map.Left) > source.Right
+                                        ? EF.Property<long>(row, _store.Map.Left) - 2
+                                        : EF.Property<long>(row, _store.Map.Left) > source.Left
+                                            ? EF.Property<long>(row, _store.Map.Left) - 1
+                                            : EF.Property<long>(row, _store.Map.Left))
                                 .SetProperty(
                                     _store.Property<long>(_store.Map.Right),
-                                    node => EF.Property<long>(node, _store.Map.Right) > source.Right
-                                        ? EF.Property<long>(node, _store.Map.Right) - 2
-                                        : EF.Property<long>(node, _store.Map.Right) - 1),
+                                    row => EF.Property<long>(row, _store.Map.Right) > source.Right
+                                        ? EF.Property<long>(row, _store.Map.Right) - 2
+                                        : EF.Property<long>(row, _store.Map.Right) - 1),
                             operationCancellationToken))
                 .ConfigureAwait(false);
 

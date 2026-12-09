@@ -15,8 +15,7 @@ public sealed partial class CompositionBindingExpressionTests
 
         await using var services = Services(options.Options);
         await using var context = new SnapshotBindingContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         await context.Database.EnsureCreatedAsync(CancellationToken.None);
@@ -130,28 +129,28 @@ public sealed partial class CompositionBindingExpressionTests
     /// <summary>Uses ordinary CLR geometry and binary identities without additional hierarchy semantics.</summary>
     private sealed class SnapshotBindingNode
     {
-        /// <summary>Gets or sets the node identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the node identity.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the mutable application scope identity.</summary>
-        public byte[] Scope { get; set; } = [];
+        /// <summary>Gets or initializes the mutable application scope identity.</summary>
+        public byte[] Scope { get; init; } = [];
 
-        /// <summary>Gets or sets the mutable stable tree identity.</summary>
-        public byte[] Tree { get; set; } = [];
+        /// <summary>Gets or initializes the mutable stable tree identity.</summary>
+        public byte[] Tree { get; init; } = [];
 
-        /// <summary>Gets or sets the nullable direct parent.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the nullable direct parent.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the interval start.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the interval start.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the interval end.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the interval end.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the maintained depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the maintained depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the maintained sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the maintained sibling position.</summary>
+        public long Position { get; init; }
     }
 }

@@ -6,9 +6,8 @@ public abstract partial class NativeCollationTestBase
     private static (string Scope, int Id, Guid TreeId, int? Parent, long Left, long Right, int Depth, long Position,
         string Name) ScopeSnapshot(
             BroadScopeNode node
-        )
-        => (node.Scope.Value, node.Id, node.TreeId, node.ParentId,
-            node.Left, node.Right, node.Depth, node.Position, node.Name);
+        ) => (node.Scope.Value, node.Id, node.TreeId, node.ParentId, node.Left, node.Right, node.Depth, node.Position,
+        node.Name);
 
     /// <summary>Reads every persisted value in this test's independently assigned node-key range.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>

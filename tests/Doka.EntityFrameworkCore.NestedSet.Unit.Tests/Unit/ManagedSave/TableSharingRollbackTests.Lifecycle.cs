@@ -51,15 +51,13 @@ public sealed partial class TableSharingRollbackTests
         rootUpdate.SetStoreGeneratedValue(rootKey.Metadata, 42, setModified: false);
         var propagated = detailUpdate.HasStoreGeneratedValue(detailKey.Metadata);
         rootUpdate.SetStoreGeneratedValue(
-            rootEntry
-                .Property(VersionProperty)
+            rootEntry.Property(VersionProperty)
                 .Metadata,
             new byte[] { 9 },
             setModified: false);
 
         detailUpdate.SetStoreGeneratedValue(
-            detailEntry
-                .Property(VersionProperty)
+            detailEntry.Property(VersionProperty)
                 .Metadata,
             new byte[] { 9 },
             setModified: false);
@@ -176,15 +174,14 @@ public sealed partial class TableSharingRollbackTests
     private static IUpdateEntry Update(
         DbContext context,
         object entity
-    )
-        => context
-            .GetService<IUpdateAdapterFactory>()
-            .Create()
-            .Entries
-            .Single(entry => ReferenceEquals(
-                entry.ToEntityEntry()
-                    .Entity,
-                entity));
+    ) => context
+        .GetService<IUpdateAdapterFactory>()
+        .Create()
+        .Entries
+        .Single(entry => ReferenceEquals(
+            entry.ToEntityEntry()
+                .Entity,
+            entity));
 
     /// <summary>Seeds the shared shadow token through public current/original APIs without a pending flag.</summary>
     private static void SeedVersion(
@@ -201,14 +198,13 @@ public sealed partial class TableSharingRollbackTests
     /// <summary>Reads exact flags independently of an entry's Modified state.</summary>
     private static string[] ModifiedProperties(
         IUpdateEntry entry
-    )
-        => entry
-            .EntityType
-            .GetProperties()
-            .Where(entry.IsModified)
-            .Select(property => property.Name)
-            .OrderBy(name => name, StringComparer.Ordinal)
-            .ToArray();
+    ) => entry
+        .EntityType
+        .GetProperties()
+        .Where(entry.IsModified)
+        .Select(property => property.Name)
+        .OrderBy(name => name, StringComparer.Ordinal)
+        .ToArray();
 
     /// <summary>Checks both aliases' current/original shadow token and its modification flag.</summary>
     private static void AssertVersion(

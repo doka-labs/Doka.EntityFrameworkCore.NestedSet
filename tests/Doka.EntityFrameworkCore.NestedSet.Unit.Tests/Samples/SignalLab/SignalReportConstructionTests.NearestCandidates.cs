@@ -15,9 +15,10 @@ public sealed partial class SignalReportConstructionTests
     )
     {
         // Arrange
-        var factory = typeof(SignalReportBuilder)
-            .GetMethod("NearestOwnerCandidate", BindingFlags.NonPublic | BindingFlags.Static)!
-            .CreateDelegate<Func<Guid, LambdaExpression>>();
+        var factory =
+            typeof(SignalReportBuilder).GetMethod(
+                "NearestOwnerCandidate",
+                BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<Guid, LambdaExpression>>();
 
         var firstType = Guid.NewGuid();
         var secondType = sameType
@@ -58,8 +59,7 @@ public sealed partial class SignalReportConstructionTests
                 .Right);
 
         var secondSlot = Assert.IsAssignableFrom<MemberExpression>(
-            Assert
-                .IsAssignableFrom<BinaryExpression>(second.Body)
+            Assert.IsAssignableFrom<BinaryExpression>(second.Body)
                 .Right);
 
         Assert.NotSame(

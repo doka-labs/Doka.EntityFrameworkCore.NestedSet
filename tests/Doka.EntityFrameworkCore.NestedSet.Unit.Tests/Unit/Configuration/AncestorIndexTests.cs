@@ -84,8 +84,8 @@ public sealed partial class AncestorIndexTests
             3,
             entity
                 .GetIndexes()
-                .Count(index => index.Properties.Any(property => property.Name == "TreeId")
-                    && !index.Properties.Contains(flag)));
+                .Count(candidate => candidate.Properties.Any(property => property.Name == "TreeId")
+                    && !candidate.Properties.Contains(flag)));
     }
 
     /// <summary>Ordinary models receive neither the extra property nor its write and storage cost.</summary>
@@ -143,8 +143,7 @@ public sealed partial class AncestorIndexTests
         var entity = Configure(model);
         entity.HasNestedSet(builder => builder.HasAncestorIndex("OldFlag"));
         entity.Property<bool>("OldFlag");
-        var userIndex = entity
-            .HasIndex("Scope", "OldFlag", "TreeId", "Right", "Left", "Id")
+        var userIndex = entity.HasIndex("Scope", "OldFlag", "TreeId", "Right", "Left", "Id")
             .Metadata;
 
         // Act
@@ -179,8 +178,7 @@ public sealed partial class AncestorIndexTests
         var flag = context
             .GetService<IDesignTimeModel>()
             .Model
-            .FindEntityType(typeof(AncestorNode))!
-            .FindProperty(nameof(AncestorNode.NonLeaf))!;
+            .FindEntityType(typeof(AncestorNode))!.FindProperty(nameof(AncestorNode.NonLeaf))!;
 
         // Assert
         Assert.False(flag.IsShadowProperty());

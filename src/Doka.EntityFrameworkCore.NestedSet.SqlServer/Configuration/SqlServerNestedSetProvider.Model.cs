@@ -4,6 +4,8 @@ internal sealed partial class SqlServerNestedSetProvider
 {
     /// <inheritdoc />
 
+    // WHY: Regular and delimited identifiers both allow 1 through 128 characters, so a longer registry name is
+    // reported while the model is built instead of when the server rejects the first DDL statement.
     // https://learn.microsoft.com/en-us/sql/relational-databases/databases/database-identifiers
     internal override int? MaxIdentifierLength => 128;
 
@@ -27,7 +29,7 @@ internal sealed partial class SqlServerNestedSetProvider
     {
         "SqlServer:Include" => annotation.Value is string[],
         "SqlServer:Clustered" or "SqlServer:Online" => annotation.Value is bool,
-        "SqlServer:FillFactor" => annotation.Value is int and >= 1 and <= 100,
+        "SqlServer:FillFactor" => annotation.Value is >= 1 and <= 100,
         "SqlServer:SortInTempDb" => annotation.Value is bool,
         _ => false,
     };

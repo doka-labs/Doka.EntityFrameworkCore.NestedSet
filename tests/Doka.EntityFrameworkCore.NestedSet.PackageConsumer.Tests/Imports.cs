@@ -1,0 +1,17 @@
+global using System;
+global using System.Collections.Concurrent;
+global using System.Collections.Generic;
+global using System.Collections.Immutable;
+global using System.Diagnostics;
+global using System.IO;
+global using System.IO.Compression;
+global using System.Linq;
+global using System.Reflection.Metadata;
+global using System.Reflection.PortableExecutable;
+global using System.Security.Cryptography;
+global using System.Text.Json;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using System.Xml.Linq;
+global using JetBrains.Annotations;
+global using Xunit;

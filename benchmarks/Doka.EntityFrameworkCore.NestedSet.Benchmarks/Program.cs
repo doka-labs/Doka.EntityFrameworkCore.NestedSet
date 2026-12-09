@@ -153,9 +153,9 @@ public static class Program
                         .ToArray();
 
                     var valid = summaries.Length > 0
-                        && summaries.All(summary => !summary.HasCriticalValidationErrors
-                            && summary.Reports.Length > 0
-                            && summary.Reports.All(report => report.Success && report.ResultStatistics is not null));
+                        && summaries.All(summary
+                            => summary is { HasCriticalValidationErrors: false, Reports.Length: > 0 }
+                            && summary.Reports.All(report => report is { Success: true, ResultStatistics: not null }));
 
                     await BenchmarkProvenance.WriteAsync(
                         options,

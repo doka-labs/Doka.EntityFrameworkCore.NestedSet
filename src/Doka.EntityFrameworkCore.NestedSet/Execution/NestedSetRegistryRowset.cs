@@ -1,5 +1,3 @@
-using System.Data.Common;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
 /// <summary>Supplies provider-neutral mapped rowset values without owning native SQL syntax.</summary>

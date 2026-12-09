@@ -8,8 +8,8 @@ public class QueryBenchmarks : DatabaseBenchmark
     private List<BenchmarkNode>? _result;
 
     /// <summary>Gets the materialized query result for effect verification.</summary>
-    internal List<BenchmarkNode> Result =>
-        _result ?? throw new InvalidOperationException("Invalid benchmark result: query was not executed.");
+    internal List<BenchmarkNode> Result
+        => _result ?? throw new InvalidOperationException("Invalid benchmark result: query was not executed.");
 
     /// <summary>Materializes the complete first tree, including application payload.</summary>
     [Benchmark]

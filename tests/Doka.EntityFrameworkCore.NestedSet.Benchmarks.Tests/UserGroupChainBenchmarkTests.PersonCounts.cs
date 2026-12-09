@@ -27,7 +27,9 @@ public sealed partial class UserGroupChainBenchmarkTests
         var person = benchmark.Data.People[1];
         var group = benchmark.Data.Groups[6];
         var step = benchmark.Request.Steps[0];
-        var role = Assert.IsType<MembershipRoleFilter>(step.Roles).RoleId;
+        var role = Assert.IsType<MembershipRoleFilter>(step.Roles)
+            .RoleId;
+
         var route = await context
             .MembershipMetadatas
             .Where(value => value.TenantId == tenant && value.UserId == person)
@@ -39,31 +41,34 @@ public sealed partial class UserGroupChainBenchmarkTests
             .Where(value => value.TenantId == tenant && value.UserId != person)
             .ExecuteDeleteAsync(TestContext.Current.CancellationToken);
 
-        context.UserGroupMemberships.Add(new UserGroupMembership
-        {
-            TenantId = tenant,
-            UserId = person,
-            UserGroupId = group,
-            LeadershipPriority = 10,
-        });
+        context.UserGroupMemberships.Add(
+            new UserGroupMembership
+            {
+                TenantId = tenant,
+                UserId = person,
+                UserGroupId = group,
+                LeadershipPriority = 10,
+            });
 
-        context.MembershipRoles.Add(new MembershipRole
-        {
-            TenantId = tenant,
-            UserId = person,
-            UserGroupId = group,
-            RoleId = role,
-        });
+        context.MembershipRoles.Add(
+            new MembershipRole
+            {
+                TenantId = tenant,
+                UserId = person,
+                UserGroupId = group,
+                RoleId = role,
+            });
 
-        context.MembershipMetadatas.Add(new MembershipMetadata
-        {
-            TenantId = tenant,
-            UserId = person,
-            UserGroupId = group,
-            GroupTypeId = 1,
-            FieldCode = "Route",
-            Value = route,
-        });
+        context.MembershipMetadatas.Add(
+            new MembershipMetadata
+            {
+                TenantId = tenant,
+                UserId = person,
+                UserGroupId = group,
+                GroupTypeId = 1,
+                FieldCode = "Route",
+                Value = route,
+            });
 
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         context.ChangeTracker.Clear();
@@ -77,18 +82,22 @@ public sealed partial class UserGroupChainBenchmarkTests
             StartGroupId = benchmark.Request.StartGroupId,
             SearchStart = step.SearchStart,
             Roles = step.Roles,
-            Groups = new AllEligibleGroups([1]),
+            Groups = new AllEligibleGroups(1),
             Matches = step.Matches,
             OnDay = step.OnDay,
         };
 
         var request = benchmark.Request with
         {
-            Steps = [step with
-            {
-                Groups = new AllEligibleGroups([1]),
-                Selection = selection,
-            }],
+            Steps =
+            [
+                step with
+                {
+                    Groups = new AllEligibleGroups(1),
+                    Selection = selection,
+                },
+            ],
+
             // WHY: All retains two path nodes plus two two-row terminal results; the reader needs four rows.
             MaxResultRows = limit,
         };
@@ -121,18 +130,28 @@ public sealed partial class UserGroupChainBenchmarkTests
             return;
         }
 
-        Assert.Equal(all ? 2 : 1, reference.Branches.Count);
+        Assert.Equal(
+            all
+                ? 2
+                : 1,
+            reference.Branches.Count);
+
         Assert.All(
             reference.Branches,
             branch =>
             {
                 Assert.Equal(SupervisorChainStatus.ReachedRequestedHop, branch.Status);
-                Assert.Equal(person, Assert.Single(branch.Hops).Evidence.CandidateUserId);
+                Assert.Equal(
+                    person,
+                    Assert.Single(branch.Hops)
+                        .Evidence.CandidateUserId);
             });
     }
 
     /// <summary>Counts source/catalog, origin, and evidence transport independently of logical path output.</summary>
     private static int ReferenceRowKind(
         object row
-    ) => (int)row.GetType().GetProperty("Kind")!.GetValue(row)!;
+    ) => (int)row
+        .GetType()
+        .GetProperty("Kind")!.GetValue(row)!;
 }

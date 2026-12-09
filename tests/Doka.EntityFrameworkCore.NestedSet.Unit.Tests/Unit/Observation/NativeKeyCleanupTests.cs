@@ -87,7 +87,8 @@ public sealed class NativeKeyCleanupTests
         else
         {
             Assert.Collection(
-                Assert.IsType<AggregateException>(actual).InnerExceptions,
+                Assert.IsType<AggregateException>(actual)
+                    .InnerExceptions,
                 failure => Assert.Same(original, failure),
                 failure => Assert.Same(cleanupFailure, failure));
         }
@@ -100,7 +101,10 @@ public sealed class NativeKeyCleanupTests
     )
     {
         var context = new CleanupContext(
-            new DbContextOptionsBuilder<CleanupContext>().UseSqlite(connection).AddInterceptors(probe).Options);
+            new DbContextOptionsBuilder<CleanupContext>()
+                .UseSqlite(connection)
+                .AddInterceptors(probe)
+                .Options);
 
         FunctionalTestContextPolicy.Configure(context);
 
@@ -111,7 +115,9 @@ public sealed class NativeKeyCleanupTests
     private static Task<int> CountOwnedTablesAsync(
         DbContext context,
         CancellationToken cancellationToken
-    ) => context.Database.SqlQueryRaw<int>(
+    ) => context
+        .Database
+        .SqlQueryRaw<int>(
             "SELECT COUNT(*) AS Value FROM sqlite_master WHERE type = 'table' "
             + "AND name IN ('CleanupFirst', 'CleanupSecond')")
         .SingleAsync(cancellationToken);
@@ -133,12 +139,17 @@ public sealed class NativeKeyCleanupTests
 
             foreach (var table in tables)
             {
-                modelBuilder.SharedTypeEntity<Dictionary<string, object>>(table, entity =>
-                {
-                    entity.ToTable(table);
-                    entity.Property<int>("Id").ValueGeneratedNever();
-                    entity.HasKey("Id");
-                });
+                modelBuilder.SharedTypeEntity<Dictionary<string, object>>(
+                    table,
+                    entity =>
+                    {
+                        entity.ToTable(table);
+                        entity
+                            .Property<int>("Id")
+                            .ValueGeneratedNever();
+
+                        entity.HasKey("Id");
+                    });
             }
         }
     }
@@ -172,7 +183,8 @@ public sealed class NativeKeyCleanupTests
                 Cancelable |= cancellationToken.CanBeCanceled;
                 HasCommandLimit |= command.CommandTimeout != 0;
 
-                if (Attempts == 1 && Failure is not null)
+                if (Attempts == 1
+                    && Failure is not null)
                 {
                     throw Failure;
                 }

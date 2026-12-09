@@ -33,9 +33,11 @@ public sealed class DerivedRowVersionFixture : IAsyncLifetime
         await using var source = _database.CreateContext();
         var builder = new DbContextOptionsBuilder<DerivedRowVersionContext>()
             .ConfigureTestWarnings()
-            .UseSqlServer(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets());
+            .UseSqlServer(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets());
 
         if (interceptor is not null)
         {

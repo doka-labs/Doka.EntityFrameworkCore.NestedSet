@@ -105,11 +105,11 @@ public sealed class AncestorIndexHydrationJoinTests
             : "STRAIGHT_JOIN";
 
         return $"""
-                SELECT `source`.`Id` AS `Source`, `owner`.`Id` AS `Owner`, 0 AS `Distance`
-                FROM `modes` AS `m`
-                STRAIGHT_JOIN `candidates` AS `c` ON 1 = 1
-                {sourceJoin} {payload} AS `source` ON 1 = 1
-                {ownerJoin} {payload} AS `owner` ON 1 = 1
-                """;
+            SELECT `source`.`Id` AS `Source`, `owner`.`Id` AS `Owner`, 0 AS `Distance`
+            FROM `modes` AS `m`
+            STRAIGHT_JOIN `candidates` AS `c` ON 1 = 1
+            {sourceJoin} {payload} AS `source` ON 1 = 1
+            {ownerJoin} {payload} AS `owner` ON 1 = 1
+            """;
     }
 }

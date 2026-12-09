@@ -9,8 +9,9 @@ public sealed partial class SaveValidationLifetimeTests
     // WHY: Subsequent saves overwrite the guard and can hide a retained closure. Inspect the existing typed
     // context state directly so success, failure, cancellation and pool reuse must release that exact guard.
     private static readonly ConditionalWeakTable<DbContext, NestedSetSaveChanges.SaveState> s_states =
-        (ConditionalWeakTable<DbContext, NestedSetSaveChanges.SaveState>)typeof(NestedSetSaveChanges)
-            .GetField("s_contexts", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        (ConditionalWeakTable<DbContext, NestedSetSaveChanges.SaveState>)typeof(NestedSetSaveChanges).GetField(
+            "s_contexts",
+            BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
 
     /// <summary>Every asynchronous exit restores the exact validation action that preceded the boundary.</summary>
     /// <param name="outcome">The underlying save's success, failure, or cancellation result.</param>
@@ -28,7 +29,7 @@ public sealed partial class SaveValidationLifetimeTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
         using var stop = new CancellationTokenSource();
         var state = StateFor(context);
         Action? previous = existingGuard
@@ -67,12 +68,12 @@ public sealed partial class SaveValidationLifetimeTests
     {
         // Arrange
         await using var services = new ServiceCollection()
-            .AddPooledDbContextFactory<HierarchyChangeDetectionTests.SnapshotContext>(
+            .AddPooledDbContextFactory<HierarchyChangeDetectionModel.SnapshotContext>(
                 options => options.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets()),
                 poolSize: 1)
             .BuildServiceProvider();
 
-        var factory = services.GetRequiredService<IDbContextFactory<HierarchyChangeDetectionTests.SnapshotContext>>();
+        var factory = services.GetRequiredService<IDbContextFactory<HierarchyChangeDetectionModel.SnapshotContext>>();
 
         // Act
         var result = await ObservePoolReuseAsync(
@@ -114,7 +115,7 @@ public sealed partial class SaveValidationLifetimeTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
         context.ChangeTracker.AutoDetectChangesEnabled = automatic;
         var state = StateFor(context);
         Action? previous = existingGuard
@@ -150,12 +151,12 @@ public sealed partial class SaveValidationLifetimeTests
     {
         // Arrange
         await using var services = new ServiceCollection()
-            .AddPooledDbContextFactory<HierarchyChangeDetectionTests.SnapshotContext>(
+            .AddPooledDbContextFactory<HierarchyChangeDetectionModel.SnapshotContext>(
                 options => options.UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets()),
                 poolSize: 1)
             .BuildServiceProvider();
 
-        var factory = services.GetRequiredService<IDbContextFactory<HierarchyChangeDetectionTests.SnapshotContext>>();
+        var factory = services.GetRequiredService<IDbContextFactory<HierarchyChangeDetectionModel.SnapshotContext>>();
 
         // Act
         var result = await ObserveSynchronousPoolReuseAsync(
@@ -177,7 +178,7 @@ public sealed partial class SaveValidationLifetimeTests
 
     /// <summary>Changes the detection setting deliberately so omission of cleanup cannot pass unnoticed.</summary>
     private static SynchronousObservation ObserveSynchronousBoundary(
-        HierarchyChangeDetectionTests.SnapshotContext context,
+        HierarchyChangeDetectionModel.SnapshotContext context,
         string outcome
     )
     {
@@ -227,12 +228,12 @@ public sealed partial class SaveValidationLifetimeTests
     /// <param name="outcome">The synthetic success, failure or cancellation case.</param>
     /// <param name="cancellationToken">The caller's cancellation token for this fixture operation.</param>
     private static async Task<SynchronousPoolObservation> ObserveSynchronousPoolReuseAsync(
-        IDbContextFactory<HierarchyChangeDetectionTests.SnapshotContext> factory,
+        IDbContextFactory<HierarchyChangeDetectionModel.SnapshotContext> factory,
         string outcome,
         CancellationToken cancellationToken
     )
     {
-        HierarchyChangeDetectionTests.SnapshotContext initial;
+        HierarchyChangeDetectionModel.SnapshotContext initial;
         NestedSetSaveChanges.SaveState originalState;
         SynchronousObservation first;
 
@@ -261,7 +262,7 @@ public sealed partial class SaveValidationLifetimeTests
     /// <param name="stop">The separate source controlling cancellation within the observed save boundary.</param>
     /// <param name="cancellationToken">The caller's cancellation token for this fixture operation.</param>
     private static async Task<BoundaryObservation> ObserveBoundaryAsync(
-        HierarchyChangeDetectionTests.SnapshotContext context,
+        HierarchyChangeDetectionModel.SnapshotContext context,
         string outcome,
         CancellationTokenSource stop,
         CancellationToken cancellationToken
@@ -304,13 +305,13 @@ public sealed partial class SaveValidationLifetimeTests
     /// <param name="outcome">The synthetic success, failure or cancellation case.</param>
     /// <param name="cancellationToken">The caller's cancellation token for this fixture operation.</param>
     private static async Task<PoolObservation> ObservePoolReuseAsync(
-        IDbContextFactory<HierarchyChangeDetectionTests.SnapshotContext> factory,
+        IDbContextFactory<HierarchyChangeDetectionModel.SnapshotContext> factory,
         string outcome,
         CancellationToken cancellationToken
     )
     {
         using var stop = new CancellationTokenSource();
-        HierarchyChangeDetectionTests.SnapshotContext initial;
+        HierarchyChangeDetectionModel.SnapshotContext initial;
         NestedSetSaveChanges.SaveState originalState;
         BoundaryObservation first;
 

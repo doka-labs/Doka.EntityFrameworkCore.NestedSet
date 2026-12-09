@@ -107,8 +107,12 @@ public sealed partial class DatabaseBenchmarkTests
         // Act
         await feature();
 
+        // WHY: VerifyAsync is the benchmark's independent oracle for the executed operation.
+        var oracle =
+            await Record.ExceptionAsync(() => prepared.Benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await prepared.Benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         var nodes = await prepared
             .Fixture
             .Context
@@ -161,8 +165,8 @@ public sealed partial class DatabaseBenchmarkTests
             TestContext.Current.CancellationToken);
 
         // Act
-        var error = await Record.ExceptionAsync(() =>
-            prepared.Benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+        var error = await Record.ExceptionAsync(()
+            => prepared.Benchmark.VerifyAsync(TestContext.Current.CancellationToken));
 
         // Assert
         Assert.IsType<InvalidOperationException>(error);
@@ -337,8 +341,11 @@ public sealed partial class DatabaseBenchmarkTests
         // Act
         await benchmark.Root();
 
+        // WHY: VerifyAsync is the benchmark's independent oracle for the executed operation.
+        var oracle = await Record.ExceptionAsync(() => benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         var inserted = await prepared
             .Fixture
             .Context

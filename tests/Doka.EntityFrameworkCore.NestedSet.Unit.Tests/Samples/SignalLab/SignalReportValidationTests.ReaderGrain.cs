@@ -29,8 +29,8 @@ public sealed partial class SignalReportValidationTests
 
         var grain = snapshot
             .AnchorIds
-            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal =>
-                snapshot.Sources.Select(source => (Anchor: anchor, Channel: signal, Source: source))))
+            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal
+                => snapshot.Sources.Select(source => (Anchor: anchor, Channel: signal, Source: source))))
             .ToArray();
 
         var rows = grain
@@ -99,9 +99,7 @@ public sealed partial class SignalReportValidationTests
 
         SignalReportTotal[] rows = [Total(anchor, signal, source, 7)];
         var expected = Enumerable
-            .Repeat(
-                new SignalReportCell(anchor, signal, source, true, 7),
-                repetitions * repetitions * repetitions)
+            .Repeat(new SignalReportCell(anchor, signal, source, true, 7), repetitions * repetitions * repetitions)
             .ToArray();
 
         var probe = new ReaderProbe();

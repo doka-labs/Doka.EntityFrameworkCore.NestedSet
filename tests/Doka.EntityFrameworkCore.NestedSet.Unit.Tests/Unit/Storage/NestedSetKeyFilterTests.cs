@@ -261,8 +261,7 @@ public sealed class NestedSetKeyFilterTests
     )
     {
         var options = new DbContextOptionsBuilder<KeyFilterContext>()
-            .UseNpgsql(
-                "Host=localhost;Database=key_filter_metadata;Username=unused;Password=unused")
+            .UseNpgsql("Host=localhost;Database=key_filter_metadata;Username=unused;Password=unused")
             .UseInternalServiceProvider(provider)
             .Options;
 
@@ -316,23 +315,25 @@ public sealed class NestedSetKeyFilterTests
     /// <summary>Separates native and converted properties while retaining real Npgsql array support.</summary>
     private sealed class KeyFilterNode
     {
-        /// <summary>Gets or sets the native integer principal key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the native integer principal key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the integer value stored as text.</summary>
-        public int Converted { get; set; }
+        /// <summary>Gets or initializes the integer value stored as text.</summary>
+        public int Converted { get; init; }
 
-        /// <summary>Gets or sets a string value stored through an explicit case-normalizing converter.</summary>
-        public string ConvertedText { get; set; } = string.Empty;
+        /// <summary>Gets or initializes a string value stored through an explicit case-normalizing converter.</summary>
+        public string ConvertedText { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets a provider-native array value.</summary>
-        public int[] Array { get; set; } = [];
+        /// <summary>Gets or initializes a provider-native array value.</summary>
+        public int[] Array { get; init; } = [];
 
-        /// <summary>Gets or sets a nullable direct reference independently of the ordinary key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes a nullable direct reference independently of the ordinary key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets an immutable converted value that deliberately has no equality operators.</summary>
-        public OperatorFreeKey OperatorFree { get; set; }
+        /// <summary>
+        /// Gets or initializes an immutable converted value that deliberately has no equality operators.
+        /// </summary>
+        public OperatorFreeKey OperatorFree { get; init; }
     }
 
     /// <summary>Exposes value equality without operator overloads for metadata-aware SQL comparison.</summary>

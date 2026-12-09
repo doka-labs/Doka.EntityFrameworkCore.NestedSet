@@ -17,8 +17,7 @@ public sealed partial class SqlServerPathFailureTranslationTests
         var options = ModelCompatibilityDatabase.Options<NamedPathContext>("SqlServer");
         await using var services = NestedSetTestAdapters.BuildServices(options);
         await using var context = new NamedPathContext(
-            new DbContextOptionsBuilder<NamedPathContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<NamedPathContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         var mapping = scoped

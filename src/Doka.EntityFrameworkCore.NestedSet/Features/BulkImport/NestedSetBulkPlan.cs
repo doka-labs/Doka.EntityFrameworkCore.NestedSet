@@ -42,29 +42,8 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
     {
         _store = store;
         _knownTracked = knownTracked;
-        _hasInputNavigations = store
-            .Map
-            .EntityType
-            .GetDerivedTypesInclusive()
-            .Any(type => type
-                    .GetNavigations()
-                    .Any()
-                || type
-                    .GetSkipNavigations()
-                    .Any());
-
-        _generatedProperties = NestedSetRefreshProperties
-            .Generated(store.Map.EntityType)
-            .Where(property => property != store.Map.KeyProperty
-                && property != store.Map.ScopeProperty
-                && property != store.Map.TreeIdProperty
-                && property != store.Map.ParentProperty
-                && property != store.Map.LeftProperty
-                && property != store.Map.RightProperty
-                && property != store.Map.DepthProperty
-                && property != store.Map.PositionProperty
-                && !property.IsShadowProperty())
-            .ToArray();
+        _hasInputNavigations = HasNavigations(store.Map.EntityType);
+        _generatedProperties = GeneratedPayloadProperties(store.Map);
 
         // WHY: Resolve generated CLR access before writes. Rollback must not recreate detached EF entries or
         // discover an unsupported metadata setter only after the database has assigned caller-owned values.
@@ -94,9 +73,62 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
             store.Map.ParentProperty,
             keyProperty));
 
+        AddForest(roots, keyProperty, cancellationToken);
+        Width = checked((long)Nodes.Count * 2);
+    }
+
+    /// <summary>Gets each input entity once, with compact structural state and its parent index.</summary>
+    internal List<Node> Nodes { get; } = [];
+
+    /// <summary>Gets the indices of new sibling roots at the destination.</summary>
+    internal List<int> Roots { get; } = [];
+
+    /// <summary>Gets the single interval width reserved for the whole import.</summary>
+    internal long Width { get; }
+
+    /// <summary>Checks whether any type of the hierarchy declares a navigation that input could populate.</summary>
+    private static bool HasNavigations(
+        IEntityType entityType
+    ) => entityType
+        .GetDerivedTypesInclusive()
+        .Any(type => type
+                .GetNavigations()
+                .Any()
+            || type
+                .GetSkipNavigations()
+                .Any());
+
+    /// <summary>Selects generated CLR payload properties, excluding every structural role.</summary>
+    private static IProperty[] GeneratedPayloadProperties(
+        NestedSetMapping<TEntity, TKey, TScope> map
+    ) => NestedSetRefreshProperties
+        .Generated(map.EntityType)
+        .Where(property => property != map.KeyProperty
+            && property != map.ScopeProperty
+            && property != map.TreeIdProperty
+            && property != map.ParentProperty
+            && property != map.LeftProperty
+            && property != map.RightProperty
+            && property != map.DepthProperty
+            && property != map.PositionProperty
+            && !property.IsShadowProperty())
+        .ToArray();
+
+    /// <summary>Flattens the input branches in preorder into nodes, rejecting repeated or invalid entities.</summary>
+    /// <param name="roots">The immutable branch roots requested for this import.</param>
+    /// <param name="keyProperty">The mapped primary key property.</param>
+    /// <param name="cancellationToken">The token checked once per node.</param>
+    /// <exception cref="NestedSetException">An entity repeats, is tracked or reuses an assigned key.</exception>
+    private void AddForest(
+        IReadOnlyList<NestedSetBranch<TEntity>> roots,
+        IProperty keyProperty,
+        CancellationToken cancellationToken
+    )
+    {
         var pending = new Stack<(NestedSetBranch<TEntity> Branch, int Parent)>();
         var seen = new HashSet<TEntity>(ReferenceEqualityComparer.Instance);
-        var assignedKeys = new HashSet<TKey>(store.Map.KeyComparer);
+        var assignedKeys = new HashSet<TKey>(_store.Map.KeyComparer);
+
         for (var index = roots.Count - 1; index >= 0; index--)
         {
             ArgumentNullException.ThrowIfNull(roots[index]);
@@ -115,11 +147,18 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
                     "Each imported entity must occur exactly once in the forest.");
             }
 
-            var inputType = store.Map.EntityType.HasSharedClrType
-                ? store.Map.EntityType
-                : store.Context.Model.FindRuntimeEntityType(item.Branch.Entity.GetType()) ?? store.Map.EntityType;
+            var inputType = _store.Map.EntityType.HasSharedClrType
+                ? _store.Map.EntityType
+                : _store.Context.Model.FindRuntimeEntityType(item.Branch.Entity.GetType()) ?? _store.Map.EntityType;
 
-            RequireDetached(item.Branch.Entity, knownTracked, inputType);
+            if (_knownTracked.Contains(item.Branch.Entity))
+            {
+                throw new NestedSetException(
+                    NestedSetErrorCode.InvalidImport,
+                    "Every imported entity must be detached.");
+            }
+
+            RequireNoPopulatedNavigations(item.Branch.Entity, inputType);
             var key = NestedSetTypedValue<TKey>.Read(item.Branch.Entity, keyProperty);
 
             var assignedKey = NestedSetInsertionValues.HasAssignedKey(keyProperty, item.Branch.Entity, key);
@@ -133,7 +172,7 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
 
             var node = new Node(
                 item.Branch.Entity,
-                store.Map,
+                _store.Map,
                 item.Parent,
                 item.Parent < 0
                     ? 0
@@ -157,18 +196,7 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
                 pending.Push((item.Branch.Children[index], nodeIndex));
             }
         }
-
-        Width = checked((long)Nodes.Count * 2);
     }
-
-    /// <summary>Gets each input entity once, with compact structural state and its parent index.</summary>
-    internal List<Node> Nodes { get; } = [];
-
-    /// <summary>Gets the indices of new sibling roots at the destination.</summary>
-    internal List<int> Roots { get; } = [];
-
-    /// <summary>Gets the single interval width reserved for the whole import.</summary>
-    internal long Width { get; }
 
     /// <summary>Captures existing hierarchy identities once for all branches in one insertion boundary.</summary>
     /// <param name="context">The context whose pre-import tracked entries must remain present.</param>

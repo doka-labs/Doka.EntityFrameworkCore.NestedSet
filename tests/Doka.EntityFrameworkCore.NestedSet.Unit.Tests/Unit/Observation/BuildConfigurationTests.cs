@@ -18,17 +18,29 @@ public sealed class BuildConfigurationTests
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         using var probe = await BuildConfigurationProbe.CreateAsync(cancellationToken);
-        var ambient = environmentOverride ? Path.Combine(probe.ProjectDirectory, "ambient") : null;
-        var requested = globalOverride ? Path.Combine(probe.ProjectDirectory, "explicit") : null;
+        var ambient = environmentOverride
+            ? Path.Combine(probe.ProjectDirectory, "ambient")
+            : null;
+
+        var requested = globalOverride
+            ? Path.Combine(probe.ProjectDirectory, "explicit")
+            : null;
 
         // Act
         using var result = await probe.EvaluateArtifactsAsync(ambient, requested, cancellationToken);
 
         // Assert
         var properties = result.RootElement.GetProperty("Properties");
-        var projectDirectory = Assert.IsType<string>(properties.GetProperty("MSBuildProjectDirectory").GetString());
+        var projectDirectory = Assert.IsType<string>(
+            properties
+                .GetProperty("MSBuildProjectDirectory")
+                .GetString());
+
         var expected = requested ?? Path.Combine(projectDirectory, "artifacts");
-        var actual = properties.GetProperty("ArtifactsPath").GetString();
+        var actual = properties
+            .GetProperty("ArtifactsPath")
+            .GetString();
+
         Assert.Equal(expected, Path.GetFullPath(Assert.IsType<string>(actual)));
     }
 
@@ -55,8 +67,18 @@ public sealed class BuildConfigurationTests
         using var result = await probe.EvaluateAsync(["-getItem:Compile"], cancellationToken);
 
         // Assert
-        var source = Assert.Single(result.RootElement.GetProperty("Items").GetProperty("Compile").EnumerateArray());
-        Assert.Equal("Included.cs", source.GetProperty("Identity").GetString());
+        var source = Assert.Single(
+            result
+                .RootElement
+                .GetProperty("Items")
+                .GetProperty("Compile")
+                .EnumerateArray());
+
+        Assert.Equal(
+            "Included.cs",
+            source
+                .GetProperty("Identity")
+                .GetString());
     }
 
     /// <summary>Only the explicit audit run treats advisory or audit-service warnings as errors.</summary>
@@ -74,7 +96,10 @@ public sealed class BuildConfigurationTests
         string[] arguments =
         [
             "-getProperty:WarningsAsErrors,WarningsNotAsErrors",
-            "-p:DokaAuditPipeline=" + (strict ? "true" : "false"),
+            "-p:DokaAuditPipeline="
+            + (strict
+                ? "true"
+                : "false"),
         ];
 
         // Act
@@ -82,8 +107,14 @@ public sealed class BuildConfigurationTests
 
         // Assert
         var properties = result.RootElement.GetProperty("Properties");
-        var errors = properties.GetProperty("WarningsAsErrors").GetString()!.Split(';');
-        var warnings = properties.GetProperty("WarningsNotAsErrors").GetString()!.Split(';');
+        var errors = properties
+            .GetProperty("WarningsAsErrors")
+            .GetString()!.Split(';');
+
+        var warnings = properties
+            .GetProperty("WarningsNotAsErrors")
+            .GetString()!.Split(';');
+
         string[] codes = ["NU1900", "NU1901", "NU1902", "NU1903", "NU1904", "NU1905"];
 
         foreach (var code in codes)
@@ -113,7 +144,10 @@ public sealed class BuildConfigurationTests
         string[] arguments =
         [
             "-getProperty:RestorePackagesWithLockFile,RestoreLockedMode",
-            "-p:ContinuousIntegrationBuild=" + (continuousIntegration ? "true" : "false"),
+            "-p:ContinuousIntegrationBuild="
+            + (continuousIntegration
+                ? "true"
+                : "false"),
             "-p:RuntimeIdentifier=" + runtimeIdentifier,
         ];
 
@@ -122,30 +156,18 @@ public sealed class BuildConfigurationTests
 
         // Assert
         var properties = result.RootElement.GetProperty("Properties");
-        Assert.Equal("true", properties.GetProperty("RestorePackagesWithLockFile").GetString());
-        Assert.Equal(locked, properties.GetProperty("RestoreLockedMode").GetString() == "true");
-    }
-
-    /// <summary>Qualified builds redirect this nonshipping graph to its owned lock copy.</summary>
-    [Fact]
-    public async Task RestoreLocks_QualificationRoot_RedirectsTheNonshippingProjectLock()
-    {
-        // Arrange
-        var cancellationToken = TestContext.Current.CancellationToken;
-        using var probe = await BuildConfigurationProbe.CreateAsync(cancellationToken);
-        var root = Path.Combine(probe.ProjectDirectory, "owned-locks");
-
-        // Act
-        using var result = await probe.EvaluateAsync(
-            ["-getProperty:NuGetLockFilePath", "-p:NestedSetReleaseLockRoot=" + root, "-getItem:Compile"],
-            cancellationToken);
-
-        // Assert
-        var actual = result.RootElement.GetProperty("Properties").GetProperty("NuGetLockFilePath").GetString();
-        Assert.NotNull(actual);
         Assert.Equal(
-            Path.Combine(root, "Boundary", "packages.lock.json"),
-            Path.GetFullPath(actual));
+            "true",
+            properties
+                .GetProperty("RestorePackagesWithLockFile")
+                .GetString());
+
+        Assert.Equal(
+            locked,
+            properties
+                .GetProperty("RestoreLockedMode")
+                .GetString()
+            == "true");
     }
 
     /// <summary>A machine or parent feed cannot become an implicit restore source.</summary>

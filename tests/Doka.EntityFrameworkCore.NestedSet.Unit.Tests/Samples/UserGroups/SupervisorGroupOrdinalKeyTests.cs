@@ -26,8 +26,9 @@ public sealed class SupervisorGroupOrdinalKeyTests
     {
         // Arrange
         await using var context = new UserGroupContext(
-            new DbContextOptionsBuilder<UserGroupContext>()
-                .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+            new DbContextOptionsBuilder<UserGroupContext>().UseSqlite(
+                    "Data Source=:memory:",
+                    provider => provider.UseNestedSets())
                 .Options);
 
         await context.Database.OpenConnectionAsync(CancellationToken.None);

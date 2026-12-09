@@ -2,7 +2,7 @@
 id: D-011
 status: implemented
 date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Internal source ownership and test layout in the EF Core package"

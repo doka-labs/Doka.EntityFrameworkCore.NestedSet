@@ -17,8 +17,8 @@ public sealed class SqlServerTestPlatformTests
         var architecture = Architecture.X64;
 
         // Act
-        var exception = Record.Exception(() =>
-            SqlServerTestPlatform.BeforeDatabaseTest("SqlServer", architecture, continuousIntegration));
+        var exception = Record.Exception(()
+            => SqlServerTestPlatform.BeforeDatabaseTest("SqlServer", architecture, continuousIntegration));
 
         // Assert
         Assert.Null(exception);
@@ -67,8 +67,8 @@ public sealed class SqlServerTestPlatformTests
         const bool continuousIntegration = true;
 
         // Act
-        var exception = Record.Exception(() =>
-            SqlServerTestPlatform.BeforeDatabaseTest("SqlServer", architecture, continuousIntegration));
+        var exception = Record.Exception(()
+            => SqlServerTestPlatform.BeforeDatabaseTest("SqlServer", architecture, continuousIntegration));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -96,8 +96,8 @@ public sealed class SqlServerTestPlatformTests
         var architecture = Architecture.Arm64;
 
         // Act
-        var exception = Record.Exception(() =>
-            SqlServerTestPlatform.BeforeDatabaseTest(engine, architecture, continuousIntegration));
+        var exception = Record.Exception(()
+            => SqlServerTestPlatform.BeforeDatabaseTest(engine, architecture, continuousIntegration));
 
         // Assert
         Assert.Null(exception);

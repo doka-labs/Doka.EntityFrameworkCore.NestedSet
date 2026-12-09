@@ -12,15 +12,21 @@ public class CompositionExecutionBenchmarks : DatabaseBenchmark
 
     /// <summary>Gets or sets the anchor count, capped by the prepared first tree's population.</summary>
     [Params(1, 10, 100, 1_000)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Anchors { get; set; }
 
     /// <summary>Gets or sets the number of selective payload nodes, capped by the first tree's population.</summary>
     [Params(1, 100)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int PayloadRows { get; set; }
 
     /// <summary>Gets the actual grouped scalar output for independent functional benchmark tests.</summary>
-    internal IReadOnlyList<CompositionBenchmarkTotal> Result =>
-        _result ?? throw new InvalidOperationException("The composition query did not run.");
+    internal IReadOnlyList<CompositionBenchmarkTotal> Result
+        => _result ?? throw new InvalidOperationException("The composition query did not run.");
 
     /// <summary>Prepares both equivalent query expressions after the ordinary isolated database seed.</summary>
     /// <param name="cancellationToken">Cancellation for the operation's preparation or verification work.</param>

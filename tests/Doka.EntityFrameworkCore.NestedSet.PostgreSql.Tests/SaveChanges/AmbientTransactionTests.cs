@@ -34,10 +34,10 @@ public sealed class AmbientTransactionTests : ProviderTest,
         var options = SaveBoundaryTestSupport.Options(setup, probe)
             .Options;
 
-        var saved = 0;
+        int saved;
 
         // Act
-        using (var transaction = new TransactionScope(
+        using (new TransactionScope(
             TransactionScopeOption.Required,
             new TransactionOptions
             {

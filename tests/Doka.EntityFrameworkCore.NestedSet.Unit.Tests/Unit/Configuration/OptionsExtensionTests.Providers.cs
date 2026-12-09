@@ -108,8 +108,9 @@ public sealed partial class OptionsExtensionTests
     public void UseSqlServer_ConflictingAdapterRegistration_IsRejected()
     {
         // Arrange
-        var builder = new DbContextOptionsBuilder<EnabledContext>()
-            .UseSqlite("Data Source=:memory:", sqlite => sqlite.UseNestedSets());
+        var builder = new DbContextOptionsBuilder<EnabledContext>().UseSqlite(
+            "Data Source=:memory:",
+            sqlite => sqlite.UseNestedSets());
 
         var selected = builder.Options.FindExtension<NestedSetOptionsExtension>();
 
@@ -185,8 +186,7 @@ public sealed partial class OptionsExtensionTests
     {
         // Arrange
         var adapter = NestedSetTestAdapters.ForEngine(engine);
-        var options = new DbContextOptionsBuilder()
-            .UseSqlite("Data Source=:memory:")
+        var options = new DbContextOptionsBuilder().UseSqlite("Data Source=:memory:")
             .Options;
 
         // Act
@@ -200,12 +200,11 @@ public sealed partial class OptionsExtensionTests
     /// <summary>Creates actual callback options with a fail-fast I/O observer.</summary>
     private static DbContextOptions<InitializationProbeContext> ProbeOptions(
         CompositionIoBoundary boundary
-    )
-        => new DbContextOptionsBuilder<InitializationProbeContext>()
-            .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", sqlite => sqlite.UseNestedSets())
-            .AddInterceptors(boundary, boundary.Commands)
-            .Options;
+    ) => new DbContextOptionsBuilder<InitializationProbeContext>()
+        .ConfigureTestWarnings()
+        .UseSqlite("Data Source=:memory:", sqlite => sqlite.UseNestedSets())
+        .AddInterceptors(boundary, boundary.Commands)
+        .Options;
 
     /// <summary>Supplies valid inert connection text for provider initialization without I/O.</summary>
     private static string Connection(
@@ -214,8 +213,7 @@ public sealed partial class OptionsExtensionTests
     {
         "MySql" or "MariaDb" => "Server=127.0.0.1;Database=adapter_contract;User ID=unused;Pooling=false",
         "PostgreSql" => "Host=127.0.0.1;Database=adapter_contract;Username=unused;Pooling=false",
-        "SqlServer" =>
-            "Server=127.0.0.1;Database=adapter_contract;User ID=unused;Password=unused;"
+        "SqlServer" => "Server=127.0.0.1;Database=adapter_contract;User ID=unused;Password=unused;"
             + "TrustServerCertificate=true;Pooling=false",
         "Sqlite" => "Data Source=:memory:",
         _ => throw new ArgumentOutOfRangeException(nameof(engine)),

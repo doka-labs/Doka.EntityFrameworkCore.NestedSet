@@ -18,17 +18,20 @@ public class ProjectionReplacementBenchmarks
         Validate();
     }
 
-    /// <summary>Builds the former intermediate lambda before the actual substitution.</summary>
+    /// <summary>Builds an intermediate lambda and inlines it, the baseline for direct substitution.</summary>
     /// <returns>The selected source argument.</returns>
     [Benchmark(Baseline = true)]
     public Expression SyntheticLambda() => NestedSetQueryExpressions.Inline(
-        Expression.Lambda(_selector.Body, _selector.Parameters[0]), _projection.Body);
+        Expression.Lambda(_selector.Body, _selector.Parameters[0]),
+        _projection.Body);
 
     /// <summary>Replaces the one parameter without building an intermediate lambda.</summary>
     /// <returns>The selected source argument.</returns>
     [Benchmark]
     public Expression Replace() => NestedSetQueryExpressions.Replace(
-        _selector.Body, _selector.Parameters[0], _projection.Body);
+        _selector.Body,
+        _selector.Parameters[0],
+        _projection.Body);
 
     /// <summary>Rejects differences in the selected lexical argument independently of observed values.</summary>
     [GlobalCleanup]

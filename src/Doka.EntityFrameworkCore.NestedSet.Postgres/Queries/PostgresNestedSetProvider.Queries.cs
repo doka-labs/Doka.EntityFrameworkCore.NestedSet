@@ -6,8 +6,8 @@ internal sealed partial class PostgresNestedSetProvider
     internal override bool UsesQueryAnchorKeyset => true;
 
     /// <inheritdoc />
-    internal override NestedSetNearestQueryStrategy NearestQueryStrategy =>
-        NestedSetNearestQueryStrategy.ProjectedDepth;
+    internal override NestedSetNearestQueryStrategy NearestQueryStrategy
+        => NestedSetNearestQueryStrategy.ProjectedDepth;
 
     /// <inheritdoc />
     internal override bool SupportsTrackedKeyCollection(

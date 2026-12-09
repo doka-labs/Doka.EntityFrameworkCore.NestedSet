@@ -8,11 +8,11 @@ public sealed class SqliteInstructionBudgetTests : ProviderTest,
     IClassFixture<ProviderFixture<ProviderResources, SqliteEngine>>
 {
     private const string FiniteRead = """
-                                      WITH RECURSIVE numbers(Value) AS (
-                                          SELECT 1 UNION ALL SELECT Value + 1 FROM numbers WHERE Value < 1000
-                                      )
-                                      SELECT SUM(Value) FROM numbers;
-                                      """;
+        WITH RECURSIVE numbers(Value) AS (
+            SELECT 1 UNION ALL SELECT Value + 1 FROM numbers WHERE Value < 1000
+        )
+        SELECT SUM(Value) FROM numbers;
+        """;
 
     private const string QuadraticRead = """
         WITH RECURSIVE numbers(Value) AS (

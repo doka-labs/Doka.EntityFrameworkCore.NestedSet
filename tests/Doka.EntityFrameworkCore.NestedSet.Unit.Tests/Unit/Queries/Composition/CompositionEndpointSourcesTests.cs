@@ -208,9 +208,7 @@ public sealed class CompositionEndpointSourcesTests
         var first = context.Set<CompositionGuardNode>(CompositionGuardContext.FirstMapping);
         var second = context.Set<CompositionGuardNode>(CompositionGuardContext.SecondMapping);
         var trap = new QueryGetterTrap(first);
-        var source = second.SelectMany(
-            payload => trap.Query,
-            (payload, node) => new { Node = node });
+        var source = second.SelectMany(payload => trap.Query, (payload, node) => new { Node = node });
 
         // Act
         var error = Record.Exception(() => Filter(hierarchy, source, row => row.Node, operation));
@@ -230,15 +228,8 @@ public sealed class CompositionEndpointSourcesTests
         string operation
     ) => operation switch
     {
-        "path" => hierarchy.WherePathEdges(
-            source,
-            endpoint,
-            endpoint,
-            (row, parent, child) => parent.Id != child.Id),
-        "any" => hierarchy.WhereAnyAncestorOrSelf(
-            source,
-            endpoint,
-            (row, owner) => owner.Id > 0),
+        "path" => hierarchy.WherePathEdges(source, endpoint, endpoint, (row, parent, child) => parent.Id != child.Id),
+        "any" => hierarchy.WhereAnyAncestorOrSelf(source, endpoint, (row, owner) => owner.Id > 0),
         "nearest" => hierarchy.WhereNearestAncestorOrSelf(
             source,
             endpoint,
@@ -250,14 +241,12 @@ public sealed class CompositionEndpointSourcesTests
     /// <summary>Records application getter execution that must not occur during endpoint validation.</summary>
     private sealed class QueryGetterTrap
     {
-        private readonly IQueryable<CompositionGuardNode> _query;
-
         /// <summary>Retains a valid query behind a deliberately observable application getter.</summary>
         internal QueryGetterTrap(
             IQueryable<CompositionGuardNode> query
         )
         {
-            _query = query;
+            Query = query;
         }
 
         /// <summary>Gets the number of property accesses performed by the guard.</summary>
@@ -270,7 +259,7 @@ public sealed class CompositionEndpointSourcesTests
             {
                 Reads++;
 
-                return _query;
+                return field;
             }
         }
     }

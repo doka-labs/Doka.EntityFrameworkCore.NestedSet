@@ -18,6 +18,9 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
         CancellationToken cancellationToken
     )
     {
+        // WHY: The remaining lines are the awaited destination, wave-save and finalization loops of one state
+        // machine; staging and wave bookkeeping are separate methods. Async helpers for the awaited loops would
+        // allocate one more state machine per helper and import.
         var order = NestedSetMapping<TEntity, TKey, TScope>.For(_context, _entityType)
             .Order;
 
@@ -57,33 +60,14 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
                 cancellationToken.ThrowIfCancellationRequested();
                 active.Clear();
                 expected.Clear();
-                var remaining = NestedSetBatch.MaximumRows;
-
-                while (remaining > 0
-                    && treeIndex < prepared.Length)
-                {
-                    var tree = prepared[treeIndex];
-                    var count = Math.Min(remaining, tree.Plan.Nodes.Count - treeOffset);
-                    tree.Plan.StageBatch(tree.Destination, treeOffset, count, callbackWrites, cancellationToken);
-                    active.Add(tree);
-
-                    // WHY: Authorize exactly the staged slice of the current tree in the shared payload wave.
-                    // ReSharper disable once ForCanBeConvertedToForeach
-                    // ReSharper disable once LoopCanBeConvertedToQuery
-                    for (var index = treeOffset; index < treeOffset + count; index++)
-                    {
-                        expected.Add(tree.Plan.Nodes[index].Entity);
-                    }
-
-                    treeOffset += count;
-                    remaining -= count;
-
-                    if (treeOffset == tree.Plan.Nodes.Count)
-                    {
-                        treeIndex++;
-                        treeOffset = 0;
-                    }
-                }
+                var staged = StageWave(
+                    prepared,
+                    ref treeIndex,
+                    ref treeOffset,
+                    active,
+                    expected,
+                    callbackWrites,
+                    cancellationToken);
 
                 // WHY: Independent one-node trees must share payload saves too. The wave guard authorizes the
                 // exact union of staged roots while each plan still verifies its own typed tree coordinates.
@@ -94,18 +78,7 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
                     _context,
                     active.SelectMany(tree => tree.Plan.ManagedEntities),
                     () => RequireSavedWave(active, knownTracked, expected),
-                    () =>
-                    {
-                        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
-                        // ReSharper disable once ForCanBeConvertedToForeach
-                        // ReSharper disable once LoopCanBeConvertedToQuery
-                        for (int treeIndex2 = 0, treeCount = active.Count; treeIndex2 < treeCount; treeIndex2++)
-                        {
-                            var tree = active[treeIndex2];
-
-                            tree.Plan.RefreshInsertionIdentities();
-                        }
-                    }))
+                    () => RefreshInsertionIdentities(active)))
                 {
                     try
                     {
@@ -122,23 +95,14 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
                     introducedEntities = managedSave.PersistedEntities;
                 }
 
-                RequireSavedWave(active, knownTracked, expected);
-                NestedSetTelemetry.RecordRowsAffected(NestedSetBatch.MaximumRows - remaining);
-                NestedSetTelemetry.RecordBatch();
-                callbackWrites.RecordSavedRelationships(
-                    active.SelectMany(tree => tree.Plan.ActiveIdentities),
+                CompleteWave(
+                    active,
+                    knownTracked,
+                    expected,
+                    staged,
+                    callbackWrites,
                     introducedEntries,
                     introducedEntities);
-
-                // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
-                // ReSharper disable once ForCanBeConvertedToForeach
-                // ReSharper disable once LoopCanBeConvertedToQuery
-                for (int treeIndex3 = 0, treeCount2 = active.Count; treeIndex3 < treeCount2; treeIndex3++)
-                {
-                    var tree = active[treeIndex3];
-
-                    tree.Plan.CompleteBatch();
-                }
             }
         }
         finally
@@ -152,6 +116,109 @@ internal sealed partial class NestedSetForestInsert<TEntity, TKey, TTreeId, TSco
                 .Insertion
                 .FinalizePreparedAsync(tree.Plan, tree.Destination, null, cancellationToken)
                 .ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Stages the next payload wave of at most one batch across consecutive trees.</summary>
+    /// <param name="prepared">The validated tree plans with resolved destinations.</param>
+    /// <param name="treeIndex">The current tree, advanced past every completely staged tree.</param>
+    /// <param name="treeOffset">The first unstaged node of the current tree, advanced by the staged slice.</param>
+    /// <param name="active">Receives every tree that takes part in this wave.</param>
+    /// <param name="expected">Receives exactly the staged entities this wave may save.</param>
+    /// <param name="callbackWrites">The shared rollback log for accepted application callback writes.</param>
+    /// <param name="cancellationToken">The token checked while staging.</param>
+    /// <returns>The number of staged nodes.</returns>
+    private static int StageWave(
+        PreparedTree[] prepared,
+        ref int treeIndex,
+        ref int treeOffset,
+        List<PreparedTree> active,
+        HashSet<TEntity> expected,
+        NestedSetCallbackWrites callbackWrites,
+        CancellationToken cancellationToken
+    )
+    {
+        var remaining = NestedSetBatch.MaximumRows;
+
+        while (remaining > 0
+            && treeIndex < prepared.Length)
+        {
+            var tree = prepared[treeIndex];
+            var count = Math.Min(remaining, tree.Plan.Nodes.Count - treeOffset);
+            tree.Plan.StageBatch(tree.Destination, treeOffset, count, callbackWrites, cancellationToken);
+            active.Add(tree);
+
+            // WHY: Authorize exactly the staged slice of the current tree in the shared payload wave.
+            // ReSharper disable once ForCanBeConvertedToForeach
+            // ReSharper disable once LoopCanBeConvertedToQuery
+            for (var index = treeOffset; index < treeOffset + count; index++)
+            {
+                expected.Add(tree.Plan.Nodes[index].Entity);
+            }
+
+            treeOffset += count;
+            remaining -= count;
+
+            if (treeOffset == tree.Plan.Nodes.Count)
+            {
+                treeIndex++;
+                treeOffset = 0;
+            }
+        }
+
+        return NestedSetBatch.MaximumRows - remaining;
+    }
+
+    /// <summary>Refreshes the insertion identities of every tree in the saved wave.</summary>
+    private static void RefreshInsertionIdentities(
+        List<PreparedTree> active
+    )
+    {
+        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (int treeIndex = 0, treeCount = active.Count; treeIndex < treeCount; treeIndex++)
+        {
+            var tree = active[treeIndex];
+
+            tree.Plan.RefreshInsertionIdentities();
+        }
+    }
+
+    /// <summary>Verifies a saved wave, records it and completes the batch of every participating plan.</summary>
+    /// <param name="active">The trees of the saved wave.</param>
+    /// <param name="knownTracked">The immutable hierarchy identity baseline captured before import.</param>
+    /// <param name="expected">The staged entities this wave was allowed to save.</param>
+    /// <param name="staged">The number of nodes staged in this wave.</param>
+    /// <param name="callbackWrites">The shared rollback log for accepted application callback writes.</param>
+    /// <param name="introducedEntries">The entries the managed save persisted.</param>
+    /// <param name="introducedEntities">The entities the managed save persisted.</param>
+    private void CompleteWave(
+        List<PreparedTree> active,
+        HashSet<TEntity> knownTracked,
+        HashSet<TEntity> expected,
+        int staged,
+        NestedSetCallbackWrites callbackWrites,
+        IReadOnlySet<IUpdateEntry> introducedEntries,
+        IReadOnlySet<object> introducedEntities
+    )
+    {
+        RequireSavedWave(active, knownTracked, expected);
+        NestedSetTelemetry.RecordRowsAffected(staged);
+        NestedSetTelemetry.RecordBatch();
+        callbackWrites.RecordSavedRelationships(
+            active.SelectMany(tree => tree.Plan.ActiveIdentities),
+            introducedEntries,
+            introducedEntities);
+
+        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (int treeIndex = 0, treeCount = active.Count; treeIndex < treeCount; treeIndex++)
+        {
+            var tree = active[treeIndex];
+
+            tree.Plan.CompleteBatch();
         }
     }
 

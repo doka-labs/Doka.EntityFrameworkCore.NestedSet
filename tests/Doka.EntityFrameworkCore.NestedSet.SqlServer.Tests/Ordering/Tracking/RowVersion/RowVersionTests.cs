@@ -72,6 +72,7 @@ public sealed class RowVersionTests : ProviderTest, IClassFixture<ProviderFixtur
         await using var context = await _fixture.ResetAsync(
             cancellationToken: TestContext.Current.CancellationToken,
             readCommittedSnapshot: false);
+
         var tree = context
             .NestedSet<SqlServerVersionNode>()
             .ForScope(1);

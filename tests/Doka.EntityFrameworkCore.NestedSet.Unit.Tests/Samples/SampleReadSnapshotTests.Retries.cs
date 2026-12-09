@@ -29,8 +29,7 @@ public sealed partial class SampleReadSnapshotTests
         services.AddScoped<IExecutionStrategyFactory, SnapshotRetryingStrategyFactory>();
         await using var provider = services.BuildServiceProvider();
         await using var context = new SampleLifecycleContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         // WHY: The caller holds the in-memory database open independently of each owned read transaction.
@@ -102,8 +101,7 @@ public sealed partial class SampleReadSnapshotTests
     }
 
     /// <summary>Installs one narrowly defined transient retry through EF's public strategy registration.</summary>
-    private sealed class SnapshotRetryingStrategyFactory
-        : IExecutionStrategyFactory
+    private sealed class SnapshotRetryingStrategyFactory : IExecutionStrategyFactory
     {
         private readonly ExecutionStrategyDependencies _dependencies;
 
@@ -120,8 +118,7 @@ public sealed partial class SampleReadSnapshotTests
     }
 
     /// <summary>Retries only the deliberate first-read failure, without timing or arbitrary retries in tests.</summary>
-    private sealed class SnapshotRetryingStrategy
-        : ExecutionStrategy
+    private sealed class SnapshotRetryingStrategy : ExecutionStrategy
     {
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public SnapshotRetryingStrategy(

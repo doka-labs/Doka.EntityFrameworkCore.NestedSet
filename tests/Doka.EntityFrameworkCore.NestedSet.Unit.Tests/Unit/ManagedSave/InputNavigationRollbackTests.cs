@@ -76,21 +76,88 @@ public sealed partial class InputNavigationRollbackTests
                 .State);
     }
 
-    /// <summary>Only fully validated owned graphs may have their initially empty ordinary links reset.</summary>
-    /// <param name="populatedForeignReference">Whether the owned payload starts with an invalid foreign link.</param>
+    /// <summary>A fully validated owned graph has its initially empty ordinary link set and then reset.</summary>
     /// <param name="changePayload">Whether the caller changes mapped application data before rollback.</param>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task StageBatch_OwnedGraphRollback_RespectsValidationBoundary(
-        bool populatedForeignReference,
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StageBatch_ValidatedOwnedGraphRollback_ResetsTheStagedLink(
         bool changePayload
     )
     {
         // Arrange
         await using var context = new RollbackContext();
+        var graph = ArrangeOwnedGraph(context, populatedForeignReference: false);
+
+        // Act
+        graph.Plan.StageBatch(graph.Destination, 0, 1, graph.Writes, CancellationToken.None);
+        var ownerAfterStage = graph.Payload.Owner;
+
+        if (changePayload)
+        {
+            // WHY: Ordinary application edits remain caller-owned across the rollback.
+            graph.Payload.Value = "Application edit";
+        }
+
+        graph.Plan.Restore();
+        graph.Writes.Restore();
+
+        // Assert
+        Assert.Same(graph.ExistingOwner, ownerAfterStage);
+        AssertOwnedGraphRestored(context, graph, changePayload);
+    }
+
+    /// <summary>A graph with an invalid foreign link is rejected and its link is never reset.</summary>
+    /// <param name="changePayload">Whether the caller changes mapped application data before rollback.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task StageBatch_ForeignOwnedGraphRollback_IsRejectedWithoutResettingTheLink(
+        bool changePayload
+    )
+    {
+        // Arrange
+        await using var context = new RollbackContext();
+        var graph = ArrangeOwnedGraph(context, populatedForeignReference: true);
+
+        // Act
+        var error = Record.Exception(() => graph.Plan.StageBatch(
+            graph.Destination,
+            0,
+            1,
+            graph.Writes,
+            CancellationToken.None));
+
+        var ownerAfterStage = graph.Payload.Owner;
+
+        if (changePayload)
+        {
+            // WHY: Ordinary application edits remain caller-owned even if graph validation rejected staging.
+            graph.Payload.Value = "Application edit";
+        }
+
+        graph.Plan.Restore();
+        graph.Writes.Restore();
+
+        // Assert
+        Assert.Equal(
+            NestedSetErrorCode.InvalidImport,
+            Assert.IsType<NestedSetException>(error)
+                .Code);
+
+        Assert.Same(graph.OriginalForeignOwner, ownerAfterStage);
+        AssertOwnedGraphRestored(context, graph, changePayload);
+    }
+
+    /// <summary>Creates one owned import graph whose payload links an existing or a foreign owner.</summary>
+    /// <param name="context">The context tracking the existing owner.</param>
+    /// <param name="populatedForeignReference">Whether the owned payload starts with an invalid foreign link.</param>
+    /// <returns>The prepared bulk plan and every object whose state the rollback must preserve.</returns>
+    private static OwnedGraph ArrangeOwnedGraph(
+        RollbackContext context,
+        bool populatedForeignReference
+    )
+    {
         var existingOwner = new RollbackOwner { Id = 7 };
         context.Attach(existingOwner);
         var originalForeignOwner = populatedForeignReference
@@ -110,10 +177,6 @@ public sealed partial class InputNavigationRollbackTests
         };
 
         payload.Root = input;
-        var originalOwnerId = payload.OwnerId;
-        var payloadProperty = context.Model.FindEntityType(typeof(RollbackPayload))!
-            .FindProperty(nameof(RollbackPayload.Value));
-
         var store = new NestedSetStore<RollbackNode, int, Guid, NestedSetNoScope>(
             context,
             context.Model.FindEntityType(typeof(RollbackNode))!,
@@ -130,65 +193,64 @@ public sealed partial class InputNavigationRollbackTests
             new NestedSetPlacementResolver<RollbackNode, int, Guid, NestedSetNoScope>.Destination(1, default, 0, 0);
 
         plan.PrepareGeometry(destination, null, CancellationToken.None);
-        var writes = new NestedSetCallbackWrites();
 
-        // Act
-        var error = Record.Exception(() => plan.StageBatch(destination, 0, 1, writes, CancellationToken.None));
-        var ownerAfterStage = payload.Owner;
+        return new OwnedGraph(
+            existingOwner,
+            originalForeignOwner,
+            payload,
+            input,
+            payload.OwnerId,
+            plan,
+            destination,
+            new NestedSetCallbackWrites());
+    }
 
-        if (changePayload)
-        {
-            // WHY: Ordinary application edits remain caller-owned even if graph validation rejected staging.
-            payload.Value = "Application edit";
-        }
+    /// <summary>Asserts the restored graph links, the caller-owned payload and the unchanged tracker state.</summary>
+    /// <param name="context">The context of the rolled-back graph.</param>
+    /// <param name="graph">The rolled-back graph.</param>
+    /// <param name="changePayload">Whether the caller changed mapped application data before rollback.</param>
+    private static void AssertOwnedGraphRestored(
+        RollbackContext context,
+        OwnedGraph graph,
+        bool changePayload
+    )
+    {
+        var payloadProperty =
+            context.Model.FindEntityType(typeof(RollbackPayload))!.FindProperty(nameof(RollbackPayload.Value));
 
-        plan.Restore();
-        writes.Restore();
-
-        // Assert
-        if (populatedForeignReference)
-        {
-            Assert.Equal(
-                NestedSetErrorCode.InvalidImport,
-                Assert.IsType<NestedSetException>(error)
-                    .Code);
-
-            Assert.Same(originalForeignOwner, ownerAfterStage);
-        }
-        else
-        {
-            Assert.Null(error);
-            Assert.Same(existingOwner, ownerAfterStage);
-        }
-
-        Assert.Same(payload, input.Payload);
-        Assert.Same(input, payload.Root);
-        Assert.Same(originalForeignOwner, payload.Owner);
-        Assert.Equal(originalOwnerId, payload.OwnerId);
+        Assert.Same(graph.Payload, graph.Input.Payload);
+        Assert.Same(graph.Input, graph.Payload.Root);
+        Assert.Same(graph.OriginalForeignOwner, graph.Payload.Owner);
+        Assert.Equal(graph.OriginalOwnerId, graph.Payload.OwnerId);
         Assert.NotNull(payloadProperty);
         Assert.False(payloadProperty.IsShadowProperty());
         Assert.NotNull(payloadProperty.PropertyInfo!.SetMethod);
-        Assert.Equal(changePayload ? "Application edit" : "Caller payload", payload.Value);
+        Assert.Equal(
+            changePayload
+                ? "Application edit"
+                : "Caller payload",
+            graph.Payload.Value);
+
         Assert.Equal(
             EntityState.Detached,
-            context.Entry(input)
+            context.Entry(graph.Input)
                 .State);
 
         Assert.Equal(
             EntityState.Detached,
-            context.Entry(payload)
+            context.Entry(graph.Payload)
                 .State);
 
         Assert.Equal(
             EntityState.Unchanged,
-            context.Entry(existingOwner)
+            context.Entry(graph.ExistingOwner)
                 .State);
 
-        if (originalForeignOwner is not null)
+        if (graph.OriginalForeignOwner is not null)
         {
             Assert.Equal(
                 EntityState.Detached,
-                context.Entry(originalForeignOwner)
+                context.Entry(graph.OriginalForeignOwner)
                     .State);
         }
 
@@ -198,4 +260,24 @@ public sealed partial class InputNavigationRollbackTests
             context.Database.GetDbConnection()
                 .State);
     }
+
+    /// <summary>Holds one owned import graph, its prepared plan and the state the rollback must preserve.</summary>
+    /// <param name="ExistingOwner">The tracked owner of a valid graph.</param>
+    /// <param name="OriginalForeignOwner">The untracked foreign owner of an invalid graph, if any.</param>
+    /// <param name="Payload">The owned payload.</param>
+    /// <param name="Input">The imported root.</param>
+    /// <param name="OriginalOwnerId">The payload's owner key before staging.</param>
+    /// <param name="Plan">The prepared bulk plan.</param>
+    /// <param name="Destination">The placement of the imported root.</param>
+    /// <param name="Writes">The callback write journal.</param>
+    private sealed record OwnedGraph(
+        RollbackOwner ExistingOwner,
+        RollbackOwner? OriginalForeignOwner,
+        RollbackPayload Payload,
+        RollbackNode Input,
+        int? OriginalOwnerId,
+        NestedSetBulkPlan<RollbackNode, int, Guid, NestedSetNoScope> Plan,
+        NestedSetPlacementResolver<RollbackNode, int, Guid, NestedSetNoScope>.Destination Destination,
+        NestedSetCallbackWrites Writes
+    );
 }

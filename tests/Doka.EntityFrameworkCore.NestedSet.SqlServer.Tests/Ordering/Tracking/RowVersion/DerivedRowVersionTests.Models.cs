@@ -25,14 +25,12 @@ public sealed partial class DerivedRowVersionTests
         internal List<string> Commands { get; } = [];
 
         /// <inheritdoc />
-        public override ValueTask<
-                InterceptionResult<DbDataReader>>
-            ReaderExecutingAsync(
-                DbCommand command,
-                CommandEventData eventData,
-                InterceptionResult<DbDataReader> result,
-                CancellationToken cancellationToken = default
-            )
+        public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command,
+            CommandEventData eventData,
+            InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default
+        )
         {
             if (FailBulkRefresh
                 && command.CommandText.Contains(

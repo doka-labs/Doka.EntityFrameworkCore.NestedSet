@@ -16,8 +16,8 @@ internal static partial class Program
         "rollback" => RollbackScenario.RunAsync(configuration, details, output, cancellationToken),
         "rejected" => RejectedScenario.RunAsync(configuration, details, output, cancellationToken),
         "supervisors" => SupervisorScenario.RunAsync(configuration, details, output, cancellationToken),
-        "team-supervisors" or "group-level-supervisors" or "ancestor-selection" or "supervisor-chain"
-            => GroupSupervisorScenario.RunAsync(configuration, scenario, details, output, cancellationToken),
+        "team-supervisors" or "group-level-supervisors" or "ancestor-selection" or "supervisor-chain" =>
+            GroupSupervisorScenario.RunAsync(configuration, scenario, details, output, cancellationToken),
         _ => throw new ArgumentException("Unknown UserGroups scenario.", nameof(scenario)),
     };
 

@@ -4,6 +4,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Storage;
 /// <typeparam name="TValue">The exact expression type, including nullable metadata types.</typeparam>
 internal static class NestedSetTypedEquality<TValue>
 {
+    // WHY: The equality shape is resolved for TValue; the generic static class is the per-type cache.
+    // ReSharper disable once StaticMemberInGenericType
     private static readonly Func<Expression, Expression, Expression> s_equal = CreateEquality();
 
     /// <summary>Builds native equality without requiring a converted struct to declare an equality operator.</summary>
@@ -25,12 +27,10 @@ internal static class NestedSetTypedEquality<TValue>
             {
                 // WHY: The probe already resolved the operator. Retain that exact method so repeated builds
                 // preserve native/lifted equality without rediscovering operators through reflection.
-                return (left,
-                    right) => Expression.Equal(left, right, liftToNull: false, method);
+                return (left, right) => Expression.Equal(left, right, liftToNull: false, method);
             }
 
-            return static (left,
-                right) => Expression.Equal(left, right);
+            return static (left, right) => Expression.Equal(left, right);
         }
         catch (InvalidOperationException)
         {
@@ -48,8 +48,7 @@ internal static class NestedSetTypedEquality<TValue>
             {
                 // WHY: EF translates concrete Equals(TValue) to database equality for converted structs even
                 // when their CLR type implements IEquatable<TValue> without defining operator ==.
-                return (left,
-                    right) => Expression.Call(left, equals, right);
+                return (left, right) => Expression.Call(left, equals, right);
             }
 
             // WHY: An operator-free struct can expose only Equals(object). This erasure exists solely inside the
@@ -63,8 +62,7 @@ internal static class NestedSetTypedEquality<TValue>
 
             // WHY: The exact framework overload is stable and already known; name-based Expression.Call would
             // repeat reflection and overload discovery for every equality node.
-            return (left,
-                right) => Expression.Call(
+            return (left, right) => Expression.Call(
                 objectEquals,
                 Expression.Convert(left, typeof(object)),
                 Expression.Convert(right, typeof(object)));

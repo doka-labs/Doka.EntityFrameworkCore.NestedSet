@@ -1,18 +1,20 @@
 <Project>
+
   <PropertyGroup Label="Target framework and build outputs">
     <TargetFramework>net10.0</TargetFramework>
     <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
     <IncludeProjectNameInArtifactsPaths>true</IncludeProjectNameInArtifactsPaths>
     <UseArtifactsIntermediateOutput>true</UseArtifactsIntermediateOutput>
-    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
-    <!-- WHY: Artifacts output must not make stale project-local or BenchmarkDotNet sources build inputs. -->
+
+    <!-- WHY: With artifacts output, legacy project-local bin/obj folders and BenchmarkDotNet's
+         working-directory artifacts are no longer covered by the default excludes. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**;**/BenchmarkDotNet.Artifacts/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <PropertyGroup Label="Compiler and analysis">
-    <LangVersion>latestMajor</LangVersion>
-    <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <AnalysisLevel>latest-Recommended</AnalysisLevel>
@@ -20,28 +22,34 @@
   </PropertyGroup>
 
   <PropertyGroup Label="CI and release isolation">
+    <!-- WHY: MSBuild evaluates properties in file order; the locked-mode condition below must already see this
+         value, or GITHUB_ACTIONS alone would not enable locked restores. -->
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <PropertyGroup Label="Dependency restore and audit">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <!-- WHY: Local dependency edits update reviewed locks; CI rejects drift in every platform-neutral graph. -->
+
+    <!-- WHY: Locally, NuGet updates the locks and the change shows up in the diff. CI enforces them.
+         RID-specific restores need packages that the platform-neutral locks do not record. -->
     <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true' and '$(RuntimeIdentifier)' == ''">true</RestoreLockedMode>
-    <!-- WHY: Qualification restores every project against owned lock copies without changing reviewed source locks. -->
-    <NuGetLockFilePath Condition="'$(NestedSetReleaseLockRoot)' != ''">$(NestedSetReleaseLockRoot)/$(MSBuildProjectName)/packages.lock.json</NuGetLockFilePath>
+
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
-    <!-- WHY: New advisories or unavailable audit metadata are warnings during ordinary work. Explicit audit
-         runs still require complete trustworthy evidence before publishing or accepting a security result. -->
+
+    <!-- WHY: Newly published advisories or an unreachable audit source must not fail regular builds
+         without a source change. A dedicated audit run promotes them with -p:DokaAuditPipeline=true. -->
     <DokaNuGetAuditCodes>NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</DokaNuGetAuditCodes>
-    <WarningsNotAsErrors Condition="'$(DokaAuditPipeline)' != 'true'">$(WarningsNotAsErrors);$(DokaNuGetAuditCodes)</WarningsNotAsErrors>
     <WarningsAsErrors Condition="'$(DokaAuditPipeline)' == 'true'">$(WarningsAsErrors);$(DokaNuGetAuditCodes)</WarningsAsErrors>
+    <WarningsNotAsErrors Condition="'$(DokaAuditPipeline)' != 'true'">$(WarningsNotAsErrors);$(DokaNuGetAuditCodes)</WarningsNotAsErrors>
   </PropertyGroup>
 
   <PropertyGroup Label="Project defaults">
+    <!-- WHY: Tests, benchmarks and samples are build-only; src/Directory.Build.props enables packages and XML docs. -->
     <IsPackable>false</IsPackable>
-    <!-- WHY: Only publishable src projects need XML API docs; src/Directory.Build.props enables them. -->
+
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+
 </Project>

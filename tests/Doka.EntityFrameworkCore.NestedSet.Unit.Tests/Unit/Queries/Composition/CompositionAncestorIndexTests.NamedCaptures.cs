@@ -27,8 +27,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var mapping = scoped
@@ -110,8 +109,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new CompositionGuardContext(
-            new DbContextOptionsBuilder<CompositionGuardContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<CompositionGuardContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var tree = context
@@ -128,18 +126,15 @@ public sealed partial class CompositionAncestorIndexTests
 
         if (shape is "embedded" or "modifier")
         {
-            Expression<Func<CompositionGuardNode, CompositionGuardNode, bool>> match =
-                (node, other) => other.Id == node.Id;
+            Expression<Func<CompositionGuardNode, CompositionGuardNode, bool>> match = (node, other)
+                => other.Id == node.Id;
 
             var exists = Expression.Call(
                 typeof(Queryable),
                 nameof(Queryable.Any),
                 [typeof(CompositionGuardNode)],
                 source.Expression,
-                Expression.Quote(
-                    Expression.Lambda<Func<CompositionGuardNode, bool>>(
-                        match.Body,
-                        match.Parameters[1])));
+                Expression.Quote(Expression.Lambda<Func<CompositionGuardNode, bool>>(match.Body, match.Parameters[1])));
 
             selected = Expression.Lambda<Func<CompositionGuardNode, bool>>(exists, match.Parameters[0]);
         }

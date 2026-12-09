@@ -1,4 +1,5 @@
 using System.Collections;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -184,7 +185,10 @@ public sealed partial class ComplexTopologyRollbackTests
 
         var collection = entry.ComplexCollection(nameof(TopologyPayload.Rows));
         var originalLane = entry.State == EntityState.Deleted;
-        var items = rows
+
+        // WHY: IList callers can store a null slot despite the element annotation, so each slot is read as nullable.
+        IEnumerable<TopologyItem?> slots = rows;
+        var items = slots
             .Select((item, index) =>
             {
                 if (item is null)
@@ -258,10 +262,7 @@ public sealed partial class ComplexTopologyRollbackTests
             Assert.Equal(expected.State, element.State);
             AssertScalar(element.Property(nameof(TopologyItem.Text)), expected.Text);
             Assert.Equal(expected.Text.Current, rows[index].Text);
-            AssertDetails(
-                element.ComplexProperty(nameof(TopologyItem.Details)),
-                rows[index].Details,
-                expected.Details);
+            AssertDetails(element.ComplexProperty(nameof(TopologyItem.Details)), rows[index].Details, expected.Details);
 
             AssertEdgeLeaves(
                 element.ComplexCollection(nameof(TopologyItem.Leaves)),

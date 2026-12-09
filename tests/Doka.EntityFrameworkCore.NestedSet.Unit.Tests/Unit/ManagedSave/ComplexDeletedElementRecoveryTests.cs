@@ -43,6 +43,9 @@ public sealed partial class ComplexDeletedElementRecoveryTests
         if (detectCallback)
         {
             // WHY: EF's detection can itself reject this graph. Recovery must succeed after a partial pass too.
+            // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+            // disposable is disposed only after this call has returned.
+            // ReSharper disable once AccessToDisposedClosure
             _ = Record.Exception(() => context.ChangeTracker.DetectChanges());
         }
 
@@ -114,9 +117,7 @@ public sealed partial class ComplexDeletedElementRecoveryTests
         Assert.Equal(EntityState.Added, restoredState);
         Assert.Contains(
             "Pending",
-            await StoredRowsAsync(
-                context,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await StoredRowsAsync(context, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>Addresses each retiring entry through its own instance after a callback shifted its ordinal.</summary>

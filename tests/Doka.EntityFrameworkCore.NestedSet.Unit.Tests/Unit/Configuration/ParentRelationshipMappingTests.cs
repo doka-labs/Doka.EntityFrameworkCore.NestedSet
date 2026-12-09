@@ -1,43 +1,58 @@
-using MappingNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeNode;
+using MappingNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeNode;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Distinguishes supported Parent relationships from implicit unique structural constraints.</summary>
 public sealed class ParentRelationshipMappingTests
 {
-    /// <summary>The ordinary EF one-to-one convention remains subject to the structural-index prohibition.</summary>
-    /// <param name="unique">Whether EF convention creates a unique Parent foreign-key index.</param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task For_ParentRelationship_RespectsStructuralIndexContract(
-        bool unique
-    )
+    /// <summary>The ordinary EF convention with a non-unique Parent index maps the Parent relationship.</summary>
+    [Fact]
+    public async Task For_NonUniqueParentRelationship_MapsTheParentForeignKey()
     {
         // Arrange
-        await using var context = new ParentMappingContext(unique);
+        await using var context = new ParentMappingContext(false);
         var metadata = context.Model.FindEntityType(typeof(MappingNode))!;
 
         // Act
-        var error = Record.Exception(() => NestedSetMapping<MappingNode, int, int>.For(context, metadata));
+        var mapping = NestedSetMapping<MappingNode, int, int>.For(context, metadata);
 
         // Assert
         var foreignKey = Assert.Single(metadata.GetForeignKeys());
-        Assert.Equal(unique, foreignKey.IsUnique);
+        Assert.False(foreignKey.IsUnique);
         Assert.Equal(
             [nameof(MappingNode.Scope), nameof(MappingNode.ParentId)],
             foreignKey.Properties.Select(property => property.Name));
 
-        if (unique)
-        {
-            var rejection = Assert.IsType<InvalidOperationException>(error);
-            Assert.Equal("Unique nested-set structural indexes and keys are unsupported.", rejection.Message);
-        }
-        else
-        {
-            Assert.Null(error);
-        }
+        Assert.Equal(nameof(MappingNode.ParentId), mapping.ParentProperty.Name);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
+    }
 
+    /// <summary>The ordinary EF one-to-one convention remains subject to the structural-index prohibition.</summary>
+    [Fact]
+    public async Task For_UniqueParentRelationship_IsRejected()
+    {
+        // Arrange
+        await using var context = new ParentMappingContext(true);
+        var metadata = context.Model.FindEntityType(typeof(MappingNode))!;
+
+        // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
+        var error = Record.Exception(() => NestedSetMapping<MappingNode, int, int>.For(context, metadata));
+
+        // Assert
+        var foreignKey = Assert.Single(metadata.GetForeignKeys());
+        Assert.True(foreignKey.IsUnique);
+        Assert.Equal(
+            [nameof(MappingNode.Scope), nameof(MappingNode.ParentId)],
+            foreignKey.Properties.Select(property => property.Name));
+
+        var rejection = Assert.IsType<InvalidOperationException>(error);
+        Assert.Equal("Unique nested-set structural indexes and keys are unsupported.", rejection.Message);
         Assert.Equal(
             ConnectionState.Closed,
             context.Database.GetDbConnection()

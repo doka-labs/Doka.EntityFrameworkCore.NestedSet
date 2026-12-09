@@ -83,9 +83,9 @@ public sealed class CancellationContractTests
             .Where(method => !method.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
                 && !IsFrameworkContract(method)
                 && IsAsyncResult(method.ReturnType)
-                && !method
+                && method
                     .GetParameters()
-                    .Any(parameter => parameter.ParameterType == typeof(CancellationToken)))
+                    .All(parameter => parameter.ParameterType != typeof(CancellationToken)))
             .Select(method => $"{method.DeclaringType}.{method.Name}")
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -103,11 +103,9 @@ public sealed class CancellationContractTests
         using var cancellation = new CancellationTokenSource();
         var command = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         var trackedSeparately = false;
-        using var listener = new ActivityListener
-        {
-            ShouldListenTo = source => source.Name == NestedSetDiagnostics.ActivitySourceName,
-            Sample = (ref _) => ActivitySamplingResult.AllData,
-        };
+        using var listener = new ActivityListener();
+        listener.ShouldListenTo = source => source.Name == NestedSetDiagnostics.ActivitySourceName;
+        listener.Sample = (ref _) => ActivitySamplingResult.AllData;
 
         ActivitySource.AddActivityListener(listener);
 
@@ -144,11 +142,9 @@ public sealed class CancellationContractTests
         using var cancellation = new CancellationTokenSource();
         var command = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
         var failure = new OperationCanceledException(cancellation.Token);
-        using var listener = new ActivityListener
-        {
-            ShouldListenTo = source => source.Name == NestedSetDiagnostics.ActivitySourceName,
-            Sample = (ref _) => ActivitySamplingResult.AllData,
-        };
+        using var listener = new ActivityListener();
+        listener.ShouldListenTo = source => source.Name == NestedSetDiagnostics.ActivitySourceName;
+        listener.Sample = (ref _) => ActivitySamplingResult.AllData;
 
         ActivitySource.AddActivityListener(listener);
 
@@ -204,17 +200,15 @@ public sealed class CancellationContractTests
     public async Task SaveNestedSetChangesAsync_OmittedToken_IsRejected()
     {
         // Arrange
-        var method = typeof(NestedSetDbContextExtensions)
-            .GetMethod(nameof(NestedSetDbContextExtensions.SaveNestedSetChangesAsync))!;
+        var method =
+            typeof(NestedSetDbContextExtensions).GetMethod(
+                nameof(NestedSetDbContextExtensions.SaveNestedSetChangesAsync))!;
 
         // WHY: Binder rejection precedes method execution; no context or save delegate should be consumed.
         object?[] arguments = [null, false, null, Type.Missing];
 
         // Act
-        var exception = await Record.ExceptionAsync(async () =>
-        {
-            await (Task<int>)method.Invoke(null, arguments)!;
-        });
+        var exception = await Record.ExceptionAsync(async () => { await (Task<int>)method.Invoke(null, arguments)!; });
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -335,8 +329,9 @@ public sealed class CancellationContractTests
     {
         /// <summary>Registers the SQLite adapter while keeping the model free of persistence work.</summary>
         internal TokenContext() : base(
-            new DbContextOptionsBuilder<TokenContext>()
-                .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+            new DbContextOptionsBuilder<TokenContext>().UseSqlite(
+                    "Data Source=:memory:",
+                    provider => provider.UseNestedSets())
                 .Options) { }
     }
 }

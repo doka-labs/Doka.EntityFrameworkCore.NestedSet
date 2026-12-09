@@ -124,9 +124,7 @@ public abstract class DokaCacheTestBase : ProviderTest
                     ? node.Id - 1
                     : node.Id - 2;
 
-                Assert.Equal(
-                    (position * 2 + 2, position * 2 + 3, position),
-                    (node.Left, node.Right, node.Position));
+                Assert.Equal((position * 2 + 2, position * 2 + 3, position), (node.Left, node.Right, node.Position));
             });
     }
 }

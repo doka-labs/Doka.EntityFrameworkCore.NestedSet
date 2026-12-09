@@ -25,14 +25,13 @@ public sealed partial class SignalReportValidationTests
 
         var totals = snapshot
             .AnchorIds
-            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal =>
-                snapshot.Sources.Select(source => Total(
-                    anchor,
-                    signal,
-                    source,
-                    source == CapturePort.Pulse
-                        ? 0
-                        : 13))))
+            .SelectMany(anchor => snapshot.ChannelIds.SelectMany(signal => snapshot.Sources.Select(source => Total(
+                anchor,
+                signal,
+                source,
+                source == CapturePort.Pulse
+                    ? 0
+                    : 13))))
             .ToArray();
 
         var probe = new ReaderProbe();

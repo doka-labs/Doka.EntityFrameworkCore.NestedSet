@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.UnchangedForeignKeyRollbackModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -62,19 +63,19 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         entry.Property(value => value.Name)
             .IsModified = true;
 
-        var update = Update(context, node);
-        var victimUpdate = Update(context, victim);
-        var originalUpdate = Update(context, original);
-        var transientUpdate = Update(context, transient);
-        var intermediateUpdate = Update(context, intermediate);
+        var update = FindUpdate(context, node);
+        var victimUpdate = FindUpdate(context, victim);
+        var originalUpdate = FindUpdate(context, original);
+        var transientUpdate = FindUpdate(context, transient);
+        var intermediateUpdate = FindUpdate(context, intermediate);
         var updates = context
             .GetService<IUpdateAdapterFactory>()
             .Create();
 
         var reference = entry.Metadata.FindNavigation(nameof(RollbackNode.Owner))!;
         var key = reference.ForeignKey;
-        var installedBefore = Installed(update, key);
-        var victimInstalled = Installed(victimUpdate, key);
+        var installedBefore = ReadInstalled(update, key);
+        var victimInstalled = ReadInstalled(victimUpdate, key);
 
         // WHY: Only the actual candidate belongs to this snapshot. A wrong intermediate traversal cannot
         // rely on another entry snapshot to hide native victim-stealing or restore its lost unique reference.
@@ -107,8 +108,8 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         entry.Property(value => value.OwnerId)
             .IsModified = false;
 
-        var victimAfterCallback = Installed(victimUpdate, key);
-        var hiddenInstalled = Installed(update, key);
+        var victimAfterCallback = ReadInstalled(victimUpdate, key);
+        var hiddenInstalled = ReadInstalled(update, key);
 
         // Act
         snapshot.Restore();
@@ -117,13 +118,13 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         Assert.True(key.IsUnique);
         Assert.Equal(victimInstalled, victimAfterCallback);
         Assert.Equal(key.PrincipalKey.Properties.Select(transientUpdate.GetCurrentValue), hiddenInstalled);
-        Assert.Equal(installedBefore, Installed(update, key));
+        Assert.Equal(installedBefore, ReadInstalled(update, key));
         Assert.Same(original, node.Owner);
         Assert.Same(node, original.UniqueNode);
         Assert.Null(transient.UniqueNode);
         Assert.Contains(update, updates.GetDependents(originalUpdate, key));
         Assert.DoesNotContain(update, updates.GetDependents(transientUpdate, key));
-        Assert.Equal(victimInstalled, Installed(victimUpdate, key));
+        Assert.Equal(victimInstalled, ReadInstalled(victimUpdate, key));
         Assert.Equal(intermediate.Scope, victim.OwnerScope);
         Assert.Equal(intermediate.Id, victim.OwnerId);
         Assert.Same(intermediate, victim.Owner);
@@ -178,8 +179,8 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         var node = members[0];
         var entry = context.Entry(node);
         var property = entry.Property(value => value.OwnerId);
-        var update = Update(context, node);
-        var owner = Update(context, original);
+        var update = FindUpdate(context, node);
+        var owner = FindUpdate(context, original);
         var key = entry.Metadata.FindNavigation(nameof(RollbackNode.Owner))!.ForeignKey;
         var snapshot = NestedSetTrackerSnapshot.Capture(context, [update]);
 
@@ -264,13 +265,13 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         entry.Property(value => value.Name)
             .IsModified = true;
 
-        var update = Update(context, node);
-        var generatedUpdate = Update(context, generated);
+        var update = FindUpdate(context, node);
+        var generatedUpdate = FindUpdate(context, generated);
         var property = entry.Property(value => value.OwnerId);
         var generatedProperty = generatedEntry.Property(value => value.Id);
         var reference = entry.Metadata.FindNavigation(nameof(RollbackNode.Owner))!;
         var key = reference.ForeignKey;
-        var valuesBefore = Installed(update, key);
+        var valuesBefore = ReadInstalled(update, key);
         var currentBefore = property.CurrentValue;
         var originalBefore = property.OriginalValue;
         var clrBefore = node.OwnerId;
@@ -295,7 +296,7 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         Assert.Equal(clrBefore, node.OwnerId);
         Assert.True(property.IsTemporary);
         Assert.True(generatedProperty.IsTemporary);
-        Assert.Equal(valuesBefore, Installed(update, key));
+        Assert.Equal(valuesBefore, ReadInstalled(update, key));
         Assert.Same(generated, node.Owner);
         Assert.Same(generated, update.GetRelationshipSnapshotValue(reference));
         Assert.Contains(

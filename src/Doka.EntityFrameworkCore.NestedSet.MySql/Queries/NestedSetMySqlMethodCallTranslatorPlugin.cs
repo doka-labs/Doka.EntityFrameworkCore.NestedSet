@@ -44,7 +44,7 @@ internal sealed class NestedSetMySqlMethodCallTranslatorPlugin : IMethodCallTran
         {
             if (method.DeclaringType is not { IsConstructedGenericType: true } declaringType
                 || declaringType.GetGenericTypeDefinition() != typeof(NestedSetNativePointRange<>)
-                || method.Name != nameof(NestedSetNativePointRange<int>.Contains)
+                || method.Name != nameof(NestedSetNativePointRange<>.Contains)
                 || arguments.Count != 2
                 || arguments[0].TypeMapping is not { } mapping)
             {
@@ -65,8 +65,8 @@ internal sealed class NestedSetMySqlMethodCallTranslatorPlugin : IMethodCallTran
     /// <summary>Preserves column collation while isolating candidate equality from constant folding.</summary>
     private sealed class NativeScopeTranslator : IMethodCallTranslator
     {
-        private readonly ISqlExpressionFactory _sql;
         private readonly RelationalTypeMapping _integerMapping;
+        private readonly ISqlExpressionFactory _sql;
 
         /// <summary>Retains the SQL factory and integer mapping needed by native string comparisons.</summary>
         internal NativeScopeTranslator(
@@ -88,7 +88,7 @@ internal sealed class NestedSetMySqlMethodCallTranslatorPlugin : IMethodCallTran
         {
             if (method.DeclaringType is not { IsConstructedGenericType: true } declaringType
                 || declaringType.GetGenericTypeDefinition() != typeof(NestedSetNativeScopeEquality<>)
-                || method.Name != nameof(NestedSetNativeScopeEquality<int>.Equal)
+                || method.Name != nameof(NestedSetNativeScopeEquality<>.Equal)
                 || arguments.Count != 2
                 || arguments[0].TypeMapping is not { } mapping
                 || (mapping.Converter?.ProviderClrType ?? mapping.ClrType) != typeof(string))

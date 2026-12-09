@@ -8,7 +8,10 @@ internal static partial class NestedSetModelValidator
         IConventionProperty[] roles
     )
     {
-        if (roles.Distinct().Count() != roles.Length)
+        if (roles
+                .Distinct()
+                .Count()
+            != roles.Length)
         {
             throw new InvalidOperationException(
                 $"Nested-set entity '{entity.Name}' requires a different property for every structural role.");
@@ -35,7 +38,8 @@ internal static partial class NestedSetModelValidator
             AssignableOnInsert(scope, entity, NestedSetPropertyRoles.Scope);
         }
 
-        if (!parent.IsNullable || ModelType(parent) != ModelType(nodeKey))
+        if (!parent.IsNullable
+            || ModelType(parent) != ModelType(nodeKey))
         {
             throw new InvalidOperationException(
                 $"Nested-set entity '{entity.Name}' requires a nullable Parent property with the NodeKey model type.");
@@ -71,14 +75,16 @@ internal static partial class NestedSetModelValidator
         IConventionProperty position
     )
     {
-        foreach (var (property, role) in new[]
-            {
-                (parent, NestedSetPropertyRoles.Parent),
-                (left, NestedSetPropertyRoles.Left),
-                (right, NestedSetPropertyRoles.Right),
-                (depth, NestedSetPropertyRoles.Depth),
-                (position, NestedSetPropertyRoles.Position),
-            })
+        ReadOnlySpan<(IConventionProperty Property, string Role)> roles =
+        [
+            (parent, NestedSetPropertyRoles.Parent),
+            (left, NestedSetPropertyRoles.Left),
+            (right, NestedSetPropertyRoles.Right),
+            (depth, NestedSetPropertyRoles.Depth),
+            (position, NestedSetPropertyRoles.Position),
+        ];
+
+        foreach (var (property, role) in roles)
         {
             Writable(property, entity, role);
         }

@@ -3,12 +3,14 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests;
 /// <summary>Retains the exact capacity adapters and request variants independently of numerical measurements.</summary>
 public sealed class CapacityConsumerMeasurementTests
 {
-    /// <summary>All former view-backed Signal, supervisor, initial-chain and rank constructions remain deferred.</summary>
+    /// <summary>All view-backed Signal, supervisor, initial-chain and rank constructions remain deferred.</summary>
     /// <param name="engine">The real provider dialect used for adapted key and union-literal mapping.</param>
     [Theory]
     [InlineData(BenchmarkEngine.MySql)]
     [InlineData(BenchmarkEngine.MariaDb)]
-    public async Task Construct_ActualCapacityAdapters_RetainsAllRequests(BenchmarkEngine engine)
+    public async Task Construct_ActualCapacityAdapters_RetainsAllRequests(
+        BenchmarkEngine engine
+    )
     {
         // Arrange
         var benchmark = new CapacityConsumerConstructionBenchmarks { Engine = engine };
@@ -17,17 +19,20 @@ public sealed class CapacityConsumerMeasurementTests
         try
         {
             // Act
-            var queries = CapacityConsumerConstructionBenchmarks.Cases.Select(value =>
-            {
-                benchmark.Case = value;
-                benchmark.PrepareRequest();
+            var queries = CapacityConsumerConstructionBenchmarks
+                .Cases
+                .Select(value =>
+                {
+                    benchmark.Case = value;
+                    benchmark.PrepareRequest();
 
-                return benchmark.Construct();
-            }).ToArray();
+                    return benchmark.Construct();
+                })
+                .ToArray();
 
             // Assert
             Assert.Equal(32, queries.Length);
-            Assert.All(queries, query => Assert.NotNull(query));
+            Assert.All(queries, Assert.NotNull);
         }
         finally
         {
@@ -43,7 +48,7 @@ public sealed class CapacityConsumerMeasurementTests
         var benchmark = new CapacityConsumerConstructionBenchmarks
         {
             Engine = BenchmarkEngine.SqliteMemory,
-            Case = new("Unknown", 100_001, 1, 1, false),
+            Case = new CapacityConsumerCase("Unknown", 100_001, 1, 1, false),
         };
 
         try

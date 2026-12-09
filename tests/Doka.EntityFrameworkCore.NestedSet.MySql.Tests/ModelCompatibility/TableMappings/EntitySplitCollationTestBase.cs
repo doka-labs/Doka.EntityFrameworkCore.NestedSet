@@ -213,18 +213,11 @@ public abstract partial class EntitySplitCollationTestBase : ProviderTest
 
         Assert.Equal(
             before,
-            await TreeSnapshotsAsync(
-                context,
-                scope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await TreeSnapshotsAsync(context, scope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             registryBefore,
-            await RegistrySnapshotsAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistrySnapshotsAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.True(
             (await hierarchy
@@ -297,18 +290,11 @@ public abstract partial class EntitySplitCollationTestBase : ProviderTest
 
         Assert.Equal(
             before,
-            await TreeSnapshotsAsync(
-                context,
-                scope,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await TreeSnapshotsAsync(context, scope, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(
             registryBefore,
-            await RegistrySnapshotsAsync(
-                context,
-                treeId,
-                cancellationToken: TestContext.Current.CancellationToken));
+            await RegistrySnapshotsAsync(context, treeId, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.True(
             (await hierarchy
@@ -323,11 +309,10 @@ public abstract partial class EntitySplitCollationTestBase : ProviderTest
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     private Task<EntitySplitCollationContext> CreateContextAsync(
         CancellationToken cancellationToken
-    ) =>
-        _fixture.CreateContextAsync<EntitySplitCollationContext>(
-            Engine,
-            static options => new EntitySplitCollationContext(options),
-            cancellationToken: cancellationToken);
+    ) => _fixture.CreateContextAsync<EntitySplitCollationContext>(
+        Engine,
+        static options => new EntitySplitCollationContext(options),
+        cancellationToken: cancellationToken);
 
     /// <summary>Creates distinctive input values so exact rollback cannot be mistaken for a default reset.</summary>
     private static EntitySplitCollationNode RejectedInput(

@@ -51,7 +51,7 @@ internal sealed partial class NestedSetTrackerSnapshot
     /// <returns>A snapshot that can restore the entries after a later rollback, even when EF accepted them.</returns>
     internal static NestedSetTrackerSnapshot Capture(
         DbContext context,
-        IEnumerable<IUpdateEntry> entries
+        [InstantHandle] IEnumerable<IUpdateEntry> entries
     )
     {
         var tracker = context.ChangeTracker;

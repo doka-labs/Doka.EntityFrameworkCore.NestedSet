@@ -43,8 +43,8 @@ internal static partial class NestedSetDeferredQuery
         [NotParameterized] string entityName,
         [NotParameterized] bool treeBound
     )
-        where TEntity : class =>
-        throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
+        where TEntity : class
+        => throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
 
     /// <summary>Marks inclusive ancestors without parameterizing strategy or exact mapping identity.</summary>
     [UsedImplicitly]
@@ -56,8 +56,8 @@ internal static partial class NestedSetDeferredQuery
         [NotParameterized] string entityName,
         [NotParameterized] bool treeBound
     )
-        where TEntity : class =>
-        throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
+        where TEntity : class
+        => throw new InvalidOperationException("A deferred hierarchy marker must be expanded by UseNestedSets().");
 
     /// <summary>Chooses the existing provider strategy using only EF-normalized arguments.</summary>
     [UsedImplicitly]

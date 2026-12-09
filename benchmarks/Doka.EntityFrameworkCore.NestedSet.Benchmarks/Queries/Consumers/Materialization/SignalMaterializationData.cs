@@ -89,15 +89,13 @@ internal sealed record SignalMaterializationData(
 
         var grain = request
             .AnchorIds
-            .SelectMany(anchor =>
-                request.ChannelIds.SelectMany(channel =>
-                    request.Sources.Select(source => (Anchor: anchor, Channel: channel, Source: source))))
+            .SelectMany(anchor => request.ChannelIds.SelectMany(channel
+                => request.Sources.Select(source => (Anchor: anchor, Channel: channel, Source: source))))
             .ToArray();
 
         var totals = grain
             .Take(totalCount)
-            .Select((key,
-                index) => new SignalReportTotal
+            .Select((key, index) => new SignalReportTotal
             {
                 AnchorId = key.Anchor,
                 ChannelId = key.Channel,

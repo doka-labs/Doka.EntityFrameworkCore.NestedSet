@@ -6,12 +6,11 @@ public class CrossTreeMoveBenchmarks : DatabaseBenchmark
     private bool _moved;
 
     /// <inheritdoc />
-    public override IEnumerable<int> TreeCounts =>
-        BenchmarkRunOptions
-            .Current
-            .TreeCounts
-            .Select(count => Math.Max(2, count))
-            .Distinct();
+    public override IEnumerable<int> TreeCounts => BenchmarkRunOptions
+        .Current
+        .TreeCounts
+        .Select(count => Math.Max(2, count))
+        .Distinct();
 
     /// <summary>Moves the complete first tree beneath the second root.</summary>
     [Benchmark]

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup Label="Provider package metadata">
-    <IsPackable>true</IsPackable>
     <Description>Nested-set hierarchy integration for the Sqlite Entity Framework Core provider.</Description>
-    <PackageTags>efcore;nested-set;tree;hierarchy;sqlite</PackageTags>
+    <PackageTags>entity-framework-core;entityframeworkcore;efcore;ef;orm;nested-set;tree;hierarchy;sqlite</PackageTags>
   </PropertyGroup>
 
   <ItemGroup Label="Common hierarchy and native provider">
@@ -15,4 +15,5 @@
       <DependentUpon>../SqliteNestedSetProvider.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

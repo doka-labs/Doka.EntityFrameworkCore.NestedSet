@@ -17,11 +17,11 @@ public sealed class TrackerMembershipDeltaTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
         context.ChangeTracker.CascadeDeleteTiming = CascadeTiming.OnSaveChanges;
         context.ChangeTracker.DeleteOrphansTiming = CascadeTiming.OnSaveChanges;
-        var owner = new HierarchyChangeDetectionTests.ProbeOwner { Id = 7 };
-        var original = HierarchyChangeDetectionTests.CreateNode();
+        var owner = new HierarchyChangeDetectionModel.ProbeOwner { Id = 7 };
+        var original = HierarchyChangeDetectionModel.CreateNode();
         owner.ScopeNodes.Add(original);
         context.Attach(owner);
         var ownerEntry = context.Entry(owner);
@@ -34,7 +34,7 @@ public sealed class TrackerMembershipDeltaTests
         var nativeBefore = ownerUpdate.GetRelationshipSnapshotValue(navigation);
         var collection = owner.ScopeNodes;
         var snapshot = NestedSetTrackerSnapshot.Capture(context, []);
-        var member = HierarchyChangeDetectionTests.CreateNode(2);
+        var member = HierarchyChangeDetectionModel.CreateNode(2);
         member.TreeId = Guid.NewGuid();
         owner.ScopeNodes.Add(member);
         context.Attach(member);
@@ -62,10 +62,7 @@ public sealed class TrackerMembershipDeltaTests
         Assert.Same(afterFirst, ownerUpdate.GetRelationshipSnapshotValue(navigation));
         Assert.Same(original, Assert.Single(Assert.IsAssignableFrom<ISet<object>>(afterFirst)));
         Assert.Same(collection, owner.ScopeNodes);
-        Assert.Collection(
-            owner.ScopeNodes,
-            node => Assert.Same(original, node),
-            node => Assert.Same(member, node));
+        Assert.Collection(owner.ScopeNodes, node => Assert.Same(original, node), node => Assert.Same(member, node));
 
         Assert.Equal("Pending owner payload", owner.Payload);
         Assert.Equal(EntityState.Modified, ownerEntry.State);
@@ -164,8 +161,7 @@ public sealed class TrackerMembershipDeltaTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -194,8 +190,8 @@ public sealed class TrackerMembershipDeltaTests
     /// <summary>Provides nullable caller storage so EF captures a genuine absent collection slot.</summary>
     private sealed class NullSlotOwner
     {
-        /// <summary>Gets or sets the fixed ordinary principal key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed ordinary principal key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the collection independently of EF's native relationship snapshot.</summary>
         public List<NullSlotMember>? Members { get; set; }
@@ -204,13 +200,13 @@ public sealed class TrackerMembershipDeltaTests
     /// <summary>Uses actual ordinary FK fixup without hierarchy configuration or database I/O.</summary>
     private sealed class NullSlotMember
     {
-        /// <summary>Gets or sets the fixed ordinary dependent key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed ordinary dependent key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the tracked principal key.</summary>
-        public int OwnerId { get; set; }
+        /// <summary>Gets or initializes the tracked principal key.</summary>
+        public int OwnerId { get; init; }
 
-        /// <summary>Gets or sets the reference populated by native EF fixup.</summary>
-        public NullSlotOwner? Owner { get; set; }
+        /// <summary>Gets or initializes the reference populated by native EF fixup.</summary>
+        public NullSlotOwner? Owner { get; init; }
     }
 }

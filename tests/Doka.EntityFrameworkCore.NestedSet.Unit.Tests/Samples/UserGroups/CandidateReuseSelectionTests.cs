@@ -71,7 +71,7 @@ public sealed class CandidateReuseSelectionTests
             .Where(row => row.CandidateUserId == 30)
             .ToArray();
 
-        var expectedCursor = expectedEvidence.First(row => row.Distance == 3 && row.LeadershipPriority == 5);
+        var expectedCursor = expectedEvidence.First(row => row is { Distance: 3, LeadershipPriority: 5 });
 
         // Act
         var result = SupervisorSelectionRules.Select(7, candidates, SupervisorSelection.HighestBusinessPriority);
@@ -283,14 +283,13 @@ public sealed class CandidateReuseSelectionTests
         int person,
         int distance,
         int priority
-    )
-        => new()
-        {
-            SourceUserId = 42,
-            StartGroupId = 7,
-            FoundGroupId = 100 - distance,
-            CandidateUserId = person,
-            Distance = distance,
-            LeadershipPriority = priority,
-        };
+    ) => new()
+    {
+        SourceUserId = 42,
+        StartGroupId = 7,
+        FoundGroupId = 100 - distance,
+        CandidateUserId = person,
+        Distance = distance,
+        LeadershipPriority = priority,
+    };
 }

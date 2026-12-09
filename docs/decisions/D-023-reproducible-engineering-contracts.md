@@ -1,7 +1,7 @@
 ---
 id: D-023
 status: implemented
-date: 2026-11-21
+date: 2026-12-09
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Repository-owned engineering contracts, reproducible qualification, and 
 supersedes: []
 superseded-by: []
 amends: [D-001, D-013, D-017, D-022]
-amended-by: []
+amended-by: [D-024, D-025]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -92,8 +92,8 @@ The existing VSTest runner and Code Coverage 18.12.0 complementary partition
 remain. The 2026-11-21 independent and current NestedSet lifetime controls
 reproduce the observable unloading failure under 18.12.0 while both product
 controls pass uninstrumented; D-013 retains the required boundary. This does
-not attribute the original 18.11.0 roots to 18.12.0. A different template's
-MTP/Coverlet choice does not establish equivalent
+not attribute the original 18.11.0 roots to 18.12.0. A move to the Microsoft
+Testing Platform with Coverlet would not by itself establish equivalent
 Rider discovery, collectible lifetime, coverage, or result selection. Public and
 reflection roles receive conditional IDE annotations from a private build-only
 reference; the attributes and package do not become runtime payload.
@@ -128,7 +128,7 @@ duplicated test inventories do not become a second contract store.
 - Check generated/native functional-fixture command settings and application-context isolation on all engines; retain deliberate timeout-error controls.
 - Run affected native MySQL/MariaDB/PostgreSQL/SQLite suites and qualify SQL Server on a supported x64 host. An ARM metadata pass is not native SQL Server evidence.
 - Run source-matched diagnostic BenchmarkDotNet and allocation controls for changed hotpaths; retain unfavorable measurements and existing deep-tree work bounds without a timing gate.
-- Run `bash eng/validate-adrs.sh` and expect valid decision history and manual navigation; verify links and ASCII separately.
+- Run `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` and the same image with `index check --profile doka docs/decisions` from the repository root; expect `0 finding(s)` from both, including valid decision history, resolving local links and a generated index that matches the records. Check ASCII separately with `LC_ALL=C grep -rn '[^ -~]' docs/decisions/*.md` and expect no output.
 
 Local verification covers the solution build, style/import checks, compatibility,
 discovery, package boundaries, and affected native provider controls. Diagnostic
@@ -175,6 +175,9 @@ adds no new Python framework or automatic hardware-dependent performance gate.
 - 2026-11-19: Status changed from accepted to implemented.
 - 2026-11-19: Local implementation verification completed, including full diagnostic before/after measurements on MariaDB and MySQL. Native x64 SQL Server and hosted qualification are not claimed.
 - 2026-11-21: Updated the collector reference to 18.12.0 and recorded the repeated unloading controls under D-013. The observable failure persists with instrumentation; the uninstrumented product controls pass. Complementary partitions, original implementation evidence and re-evaluation requirements remain unchanged; no new GC-root diagnosis or hosted qualification is claimed.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Updated the decision record check in Confirmation after D-024 removed `eng/validate-adrs.sh`, and rephrased the Coverlet sentence so that it no longer refers to a template outside this repository; the decision is unchanged.
+- 2026-12-09: D-025 amended this decision: the tests run on xunit.v3 under the Microsoft Testing Platform and measure coverage with coverlet.MTP instead of the VSTest runner with Code Coverage 18.12.0. The complementary uninstrumented `CollectorSensitive` selection remains.
 
 ### Implementation References
 

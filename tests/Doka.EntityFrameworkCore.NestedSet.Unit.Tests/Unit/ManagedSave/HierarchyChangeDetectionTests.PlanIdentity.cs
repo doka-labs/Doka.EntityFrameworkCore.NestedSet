@@ -1,4 +1,6 @@
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionPlanAccess;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -84,8 +86,7 @@ public sealed partial class HierarchyChangeDetectionTests
         entry.Property(value => value.Name)
             .IsModified = true;
 
-        var property = entry
-            .Property<long>("ShadowPosition")
+        var property = entry.Property<long>("ShadowPosition")
             .Metadata;
 
         var update = UpdateEntry(context, entry.Entity);
@@ -120,8 +121,7 @@ public sealed partial class HierarchyChangeDetectionTests
             .IsModified = true;
 
         var update = UpdateEntry(context, entry.Entity);
-        var property = entry
-            .Property(value => value.Id)
+        var property = entry.Property(value => value.Id)
             .Metadata;
 
         update.SetStoreGeneratedValue(property, 1, setModified: false);
@@ -149,8 +149,7 @@ public sealed partial class HierarchyChangeDetectionTests
             .IsModified = true;
 
         var update = UpdateEntry(context, entry.Entity);
-        var property = entry
-            .Property(value => value.Id)
+        var property = entry.Property(value => value.Id)
             .Metadata;
 
         update.SetStoreGeneratedValue(property, 1, setModified: false);
@@ -178,8 +177,7 @@ public sealed partial class HierarchyChangeDetectionTests
             .IsModified = true;
 
         var update = UpdateEntry(context, entry.Entity);
-        var property = entry
-            .Property(value => value.Id)
+        var property = entry.Property(value => value.Id)
             .Metadata;
 
         update.SetStoreGeneratedValue(property, 2, setModified: false);
@@ -204,8 +202,7 @@ public sealed partial class HierarchyChangeDetectionTests
         var node = CreateNode();
         var entry = context.Attach(node);
         var update = UpdateEntry(context, node);
-        var property = entry
-            .Property(value => value.Id)
+        var property = entry.Property(value => value.Id)
             .Metadata;
 
         update.SetStoreGeneratedValue(property, 1, setModified: false);

@@ -87,6 +87,10 @@ public sealed partial class UserSupervisorCommandTests
 
         // Act
         var error = await Record.ExceptionAsync(() => RunAsync(process, stop.Token));
+
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var associationError = Record.Exception(() => _ = process.Id);
 
         // Assert
@@ -113,6 +117,10 @@ public sealed partial class UserSupervisorCommandTests
 
         // Act
         var error = await Record.ExceptionAsync(() => RunAsync(process, TestContext.Current.CancellationToken));
+
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var associationError = Record.Exception(() => _ = process.Id);
 
         // Assert
@@ -131,8 +139,8 @@ public sealed partial class UserSupervisorCommandTests
         CancellationToken cancellationToken
     )
     {
-        using var output = new StringWriter();
-        using var error = new StringWriter();
+        await using var output = new StringWriter();
+        await using var error = new StringWriter();
         var exitCode = await UserGroupsProgram.RunAsync(
             arguments.ToArray(),
             output,

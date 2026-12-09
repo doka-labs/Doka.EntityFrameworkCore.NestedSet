@@ -33,9 +33,11 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<IdentityContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new IdentityContext(options);
@@ -88,6 +90,8 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
 
         void Mutate()
         {
+            // WHY: EF Core raises this save event only from SaveChanges on this context, before disposal.
+            // ReSharper disable once AccessToDisposedClosure
             var entry = context
                 .ChangeTracker
                 .Entries<ScalarNode>()
@@ -112,9 +116,11 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<IdentityContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new IdentityContext(options);
@@ -174,9 +180,11 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<IdentityContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new IdentityContext(options);
@@ -195,8 +203,8 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
                 return;
             }
 
-            var first = context
-                .ChangeTracker
+            var tracker = args.Entry.Context.ChangeTracker;
+            var first = tracker
                 .Entries<ScalarNode>()
                 .Single(entry => entry.Entity.Id == 1)
                 .Entity;
@@ -205,7 +213,7 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
 
             if (intermediate)
             {
-                context.ChangeTracker.DetectChanges();
+                tracker.DetectChanges();
                 first.Id = 100;
 
                 throw new InvalidOperationException("tracking-intermediate");

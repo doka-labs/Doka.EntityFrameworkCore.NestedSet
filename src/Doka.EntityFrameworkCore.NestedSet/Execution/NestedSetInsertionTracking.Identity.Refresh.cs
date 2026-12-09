@@ -47,6 +47,7 @@ internal static partial class NestedSetInsertionTracking
             _values[index] = values;
             _clrValues[index] = clrValues;
         }
+
         /// <summary>Snapshots one changed key's native and CLR values using exact comparer semantics.</summary>
         private (object?[] Values, object?[] ClrValues, bool Mutable) CaptureKeyValues(
             IKey key
@@ -73,13 +74,10 @@ internal static partial class NestedSetInsertionTracking
                             .GetGetter()
                             .GetClrValueUsingContainingEntity(_entry.Entity));
 
-                mutable |= current is not null
-                    && !property.ClrType.IsValueType
-                    && !ReferenceEquals(current, snapshot);
+                mutable |= current is not null && !property.ClrType.IsValueType && !ReferenceEquals(current, snapshot);
             }
 
             return (values, clrValues, mutable);
         }
-
     }
 }

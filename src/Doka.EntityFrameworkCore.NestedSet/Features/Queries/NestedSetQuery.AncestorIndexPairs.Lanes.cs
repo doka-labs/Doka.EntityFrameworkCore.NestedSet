@@ -21,7 +21,67 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: A false generated flag gives Right <= Left + 1. With the four original integral
         // containment comparisons, any matching positive-width leaf has exactly the source bounds.
         // Joining those coordinates selects only requested leaves rather than the leaf population.
-        var leaves = _descriptor.Scope is null
+        var leaves = JoinRequestedLeaves(leaf, sources);
+
+        // WHY: Both joins contribute additional EF identifiers. Deduplicate the same five native
+        // owner columns before adding mode constants, so UNION retains aligned nonempty identities
+        // for future collection projections. Equal bounds never merge different physical node keys.
+        var candidates = SelectIndexedMatchingCoordinates(SelectIndexedOwnCoordinates(nonLeaf), nonLeaf: true)
+            .Union(SelectIndexedMatchingCoordinates(SelectIndexedOwnCoordinates(leaves), nonLeaf: false));
+
+        // WHY: Under the four original comparisons, a false owner can match only a positive
+        // width-one source. Its generated false flag plus positive width proves that condition
+        // without signed addition, so nonleaf and malformed sources never enter the leaf mode.
+        var sourceLanes = SelectIndexedMatchingCoordinates(sources, nonLeaf: true)
+            .Union(
+                SelectIndexedMatchingCoordinates(
+                    sources.Where(source => !source.NonLeaf && source.Right > source.Left),
+                    nonLeaf: false));
+
+        var candidateParameter = Expression.Parameter(
+            typeof(IQueryable<AncestorIndexMatchingCoordinates>),
+            "candidateOwners");
+
+        var sharedCandidates = _nodes.Provider.CreateQuery<AncestorIndexMatchingCoordinates>(candidateParameter);
+
+        var matches = MatchIndexedInclusiveCandidates(sourceLanes, sharedCandidates);
+        var result = HydrateIndexedInclusivePairs(matches);
+
+        // WHY: The actual mapped aliases keep the original public containment contract under
+        // the query's existing database consistency boundary, after structural prefiltering.
+        result = WhereIndexedMappedAncestorContainment(
+            result,
+            pair => pair.Source,
+            pair => pair.Related,
+            includeSelf: true);
+
+        var compose =
+            Expression.Lambda<Func<IQueryable<AncestorIndexMatchingCoordinates>, IQueryable<AncestorIndexMappedPair>>>(
+                result.Expression,
+                candidateParameter);
+
+        // WHY: The outer selected-source binding has already verified this adapter primitive.
+        // The dependent candidate definition refers to that lexical source, so it is completed
+        // once before pair fanout rather than fencing an output-sized population or actual payload.
+        if (!_capabilities.TryBindSource(candidates, compose, out var bound))
+        {
+            throw new NotSupportedException(
+                "The indexed ancestor candidate requires the selected adapter's completed-source primitive.");
+        }
+
+        return bound;
+    }
+
+    /// <summary>Selects the leaf coordinates that exactly equal a requested source interval.</summary>
+    /// <param name="leaf">The positive-width leaf coordinates.</param>
+    /// <param name="sources">The selected source coordinates.</param>
+    /// <returns>The requested leaves, matched on scope when mapped, tree and both bounds.</returns>
+    private IQueryable<IndexedAncestorCoordinates> JoinRequestedLeaves(
+        IQueryable<IndexedAncestorCoordinates> leaf,
+        IQueryable<IndexedAncestorCoordinates> sources
+    )
+    {
+        return _descriptor.Scope is null
             ? leaf.Join(
                 sources,
                 owner => new
@@ -54,28 +114,17 @@ internal sealed partial class NestedSetQuery<TEntity>
                     source.Right,
                 },
                 (owner, source) => owner);
+    }
 
-        // WHY: Both joins contribute additional EF identifiers. Deduplicate the same five native
-        // owner columns before adding mode constants, so UNION retains aligned nonempty identities
-        // for future collection projections. Equal bounds never merge different physical node keys.
-        var candidates = SelectIndexedMatchingCoordinates(SelectIndexedOwnCoordinates(nonLeaf), nonLeaf: true)
-            .Union(SelectIndexedMatchingCoordinates(SelectIndexedOwnCoordinates(leaves), nonLeaf: false));
-
-        // WHY: Under the four original comparisons, a false owner can match only a positive
-        // width-one source. Its generated false flag plus positive width proves that condition
-        // without signed addition, so nonleaf and malformed sources never enter the leaf mode.
-        var sourceLanes = SelectIndexedMatchingCoordinates(sources, nonLeaf: true)
-            .Union(
-                SelectIndexedMatchingCoordinates(
-                    sources.Where(source => !source.NonLeaf && source.Right > source.Left),
-                    nonLeaf: false));
-
-        var candidateParameter = Expression.Parameter(
-            typeof(IQueryable<AncestorIndexMatchingCoordinates>),
-            "candidateOwners");
-
-        var sharedCandidates = _nodes.Provider.CreateQuery<AncestorIndexMatchingCoordinates>(candidateParameter);
-
+    /// <summary>Joins each source lane to the completed candidates of its mode and prefilters containment.</summary>
+    /// <param name="sourceLanes">The selected sources in their nonleaf and leaf matching modes.</param>
+    /// <param name="sharedCandidates">The completed owner candidates.</param>
+    /// <returns>The structurally containing source and candidate pairs.</returns>
+    private IQueryable<AncestorIndexCoordinatePair> MatchIndexedInclusiveCandidates(
+        IQueryable<AncestorIndexMatchingCoordinates> sourceLanes,
+        IQueryable<AncestorIndexMatchingCoordinates> sharedCandidates
+    )
+    {
         // WHY: Only this edge fixes source-mode availability before candidate lookup. Ordering
         // the full statement also constrains unrelated payload/consumer joins and regresses their plans.
         var matches = _descriptor.Scope is null
@@ -119,11 +168,19 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: Rejecting temporary structural candidates before mapped payload hydration avoids
         // one primary-key lookup for every nonmatching source/candidate combination in a forest.
         // The final actual aliases retain the complete original comparisons as well.
-        matches = matches.Where(pair => pair.Related.Left <= pair.Source.Left
+        return matches.Where(pair => pair.Related.Left <= pair.Source.Left
             && pair.Related.Right >= pair.Source.Right
             && pair.Source.Left < pair.Related.Right
             && pair.Source.Right > pair.Related.Left);
+    }
 
+    /// <summary>Hydrates both endpoints of every structural match through their own native identity.</summary>
+    /// <param name="matches">The structurally containing source and candidate pairs.</param>
+    /// <returns>The mapped source and owner pairs.</returns>
+    private IQueryable<AncestorIndexMappedPair> HydrateIndexedInclusivePairs(
+        IQueryable<AncestorIndexCoordinatePair> matches
+    )
+    {
         var keyName = _descriptor.NodeKey.Name;
         var treeName = _descriptor.TreeId.Name;
         var scopeName = _descriptor.Scope?.Name;
@@ -169,7 +226,7 @@ internal sealed partial class NestedSetQuery<TEntity>
                     Source = node,
                 });
 
-        var result = scopeName is null
+        return scopeName is null
             ? JoinIndexedInclusiveOwners(
                 selected,
                 match => new
@@ -196,30 +253,6 @@ internal sealed partial class NestedSetQuery<TEntity>
                     Scope = (object?)EF.Property<object>(node, scopeName),
                     Tree = EF.Property<object>(node, treeName),
                 });
-
-        // WHY: The actual mapped aliases keep the original public containment contract under
-        // the query's existing database consistency boundary, after structural prefiltering.
-        result = WhereIndexedMappedAncestorContainment(
-            result,
-            pair => pair.Source,
-            pair => pair.Related,
-            includeSelf: true);
-
-        var compose =
-            Expression.Lambda<Func<IQueryable<AncestorIndexMatchingCoordinates>, IQueryable<AncestorIndexMappedPair>>>(
-                result.Expression,
-                candidateParameter);
-
-        // WHY: The outer selected-source binding has already verified this adapter primitive.
-        // The dependent candidate definition refers to that lexical source, so it is completed
-        // once before pair fanout rather than fencing an output-sized population or actual payload.
-        if (!_capabilities.TryBindSource(candidates, compose, out var bound))
-        {
-            throw new NotSupportedException(
-                "The indexed ancestor candidate requires the selected adapter's completed-source primitive.");
-        }
-
-        return bound;
     }
 
     /// <summary>

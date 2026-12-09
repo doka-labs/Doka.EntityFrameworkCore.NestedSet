@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.Samples;
 
 /// <summary>Checks independent reader and visited-state counters before any retained chain allocation.</summary>
-
 public sealed class SupervisorChainBudgetTests
 {
     /// <summary>Each counter accepts its capacity, then rejects without consuming another budget.</summary>

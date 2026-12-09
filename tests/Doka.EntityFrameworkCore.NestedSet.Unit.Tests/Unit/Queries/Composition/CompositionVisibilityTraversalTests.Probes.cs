@@ -10,6 +10,8 @@ public sealed partial class CompositionVisibilityTraversalTests
     {
         private readonly bool _rejectSecondVisit;
 
+        private bool _observing;
+
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public QueryMethodProbe(
             bool rejectSecondVisit
@@ -17,8 +19,6 @@ public sealed partial class CompositionVisibilityTraversalTests
         {
             _rejectSecondVisit = rejectSecondVisit;
         }
-
-        private bool _observing;
 
         /// <summary>Gets the number of metadata inspections after the source was constructed.</summary>
         internal int DeclaringTypeReads { get; private set; }
@@ -76,7 +76,7 @@ public sealed partial class CompositionVisibilityTraversalTests
         }
 
         /// <summary>Retains an actual Where call whose predicate can contain a controlled test extension.</summary>
-        internal MethodCallExpression Where(
+        internal MethodCallExpression CreateObservedWhere(
             Expression source,
             Expression predicate
         )
@@ -107,8 +107,7 @@ public sealed partial class CompositionVisibilityTraversalTests
         /// <inheritdoc />
         public override MethodInfo MakeGenericMethod(
             params Type[] typeArguments
-        )
-            => s_where.MakeGenericMethod(typeArguments);
+        ) => s_where.MakeGenericMethod(typeArguments);
 
         /// <inheritdoc />
         public override object[] GetCustomAttributes(
@@ -119,8 +118,7 @@ public sealed partial class CompositionVisibilityTraversalTests
         public override object[] GetCustomAttributes(
             Type attributeType,
             bool inherit
-        )
-            => s_where.GetCustomAttributes(attributeType, inherit);
+        ) => s_where.GetCustomAttributes(attributeType, inherit);
 
         /// <inheritdoc />
         public override bool IsDefined(
@@ -129,20 +127,21 @@ public sealed partial class CompositionVisibilityTraversalTests
         ) => s_where.IsDefined(attributeType, inherit);
 
         /// <inheritdoc />
-        public override object? Invoke(
+        public override object Invoke(
             object? obj,
             BindingFlags invokeAttr,
             Binder? binder,
             object?[]? parameters,
             CultureInfo? culture
-        )
-            => throw new InvalidOperationException("A deferred visibility proof must never execute this operator.");
+        ) => throw new InvalidOperationException("A deferred visibility proof must never execute this operator.");
     }
 
     /// <summary>Models custom reflection metadata that changes a member's reported type between visits.</summary>
     private sealed class QueryMemberProbe : PropertyInfo
     {
+        private readonly PropertyInfo _property = typeof(MetadataHolder).GetProperty(nameof(MetadataHolder.Allowed))!;
         private readonly bool _rejectSecondVisit;
+        private bool _observing;
 
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
         public QueryMemberProbe(
@@ -151,9 +150,6 @@ public sealed partial class CompositionVisibilityTraversalTests
         {
             _rejectSecondVisit = rejectSecondVisit;
         }
-
-        private readonly PropertyInfo _property = typeof(MetadataHolder).GetProperty(nameof(MetadataHolder.Allowed))!;
-        private bool _observing;
 
         /// <summary>Gets the number of type inspections after expression construction.</summary>
         internal int TypeReads { get; private set; }
@@ -226,8 +222,7 @@ public sealed partial class CompositionVisibilityTraversalTests
         public override object[] GetCustomAttributes(
             Type attributeType,
             bool inherit
-        )
-            => _property.GetCustomAttributes(attributeType, inherit);
+        ) => _property.GetCustomAttributes(attributeType, inherit);
 
         /// <inheritdoc />
         public override bool IsDefined(
@@ -236,14 +231,13 @@ public sealed partial class CompositionVisibilityTraversalTests
         ) => _property.IsDefined(attributeType, inherit);
 
         /// <inheritdoc />
-        public override object? GetValue(
+        public override object GetValue(
             object? obj,
             BindingFlags invokeAttr,
             Binder? binder,
             object?[]? index,
             CultureInfo? culture
-        )
-            => throw new InvalidOperationException("A visibility proof must not read application property values.");
+        ) => throw new InvalidOperationException("A visibility proof must not read application property values.");
 
         /// <inheritdoc />
         public override void SetValue(
@@ -253,8 +247,7 @@ public sealed partial class CompositionVisibilityTraversalTests
             Binder? binder,
             object?[]? index,
             CultureInfo? culture
-        )
-            => throw new InvalidOperationException("A visibility proof must not write application property values.");
+        ) => throw new InvalidOperationException("A visibility proof must not write application property values.");
     }
 
     /// <summary>Exposes a real CLR property whose getter must remain outside deferred syntax analysis.</summary>

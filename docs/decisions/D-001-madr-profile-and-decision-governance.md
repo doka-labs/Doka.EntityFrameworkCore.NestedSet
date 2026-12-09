@@ -1,15 +1,15 @@
 ---
 id: D-001
 status: implemented
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Decision format, ownership, approval integrity, and traceability"
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [D-023]
+amended-by: [D-023, D-024]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -108,14 +108,15 @@ this contract separately; it cannot authorize a decision.
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-19: D-023 amended current maintenance rules; existing decision and approval history are preserved.
+- 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
 
 ### Implementation References
 
 - [Full profile](MADR-PROFILE.md)
 - [Adapted template](adr-template.md)
-- [Repository governance](../../GOVERNANCE.md)
 
 ### Sources
 
+- [Doka Labs governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) (primary source; retrieved 2026-12-08)
 - [MADR 4.0.0 full template](https://github.com/adr/madr/blob/4.0.0/template/adr-template.md) (primary source; retrieved 2026-09-19)
 - [MADR 4.0.0 license](https://github.com/adr/madr/blob/4.0.0/LICENSE) (primary source; retrieved 2026-09-19)

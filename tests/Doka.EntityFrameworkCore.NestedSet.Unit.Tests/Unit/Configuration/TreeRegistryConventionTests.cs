@@ -148,53 +148,53 @@ public sealed class TreeRegistryConventionTests
     /// <summary>Provides converted scoped identity properties for convention verification.</summary>
     private sealed class ScopedNode
     {
-        /// <summary>Gets or sets the node key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the node key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the application partition.</summary>
-        public string Scope { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the application partition.</summary>
+        public string Scope { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the direct parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the direct parent key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 
     /// <summary>Provides an unscoped string TreeId for convention verification.</summary>
     private sealed class UnscopedNode
     {
-        /// <summary>Gets or sets the node key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the node key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public string TreeId { get; set; } = string.Empty;
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public string TreeId { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the direct parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the direct parent key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the left boundary.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the left boundary.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right boundary.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right boundary.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 }

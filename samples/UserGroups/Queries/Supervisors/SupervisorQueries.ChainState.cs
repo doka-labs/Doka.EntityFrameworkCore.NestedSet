@@ -56,9 +56,6 @@ internal static partial class SupervisorQueries
         private int _results;
         private int _visits;
 
-        /// <summary>Gets the explicit consumer limits.</summary>
-        internal SupervisorChainRequest Request { get; }
-
         /// <summary>Retains the immutable validated limits shared by this chain invocation.</summary>
         internal ChainBudget(
             SupervisorChainRequest request
@@ -66,6 +63,9 @@ internal static partial class SupervisorQueries
         {
             Request = request;
         }
+
+        /// <summary>Gets the explicit consumer limits.</summary>
+        internal SupervisorChainRequest Request { get; }
 
         /// <summary>Gets the remaining physical rows before the next reader's SQL overflow probe.</summary>
         internal int RemainingReads => Request.MaxResultRows - _reads;

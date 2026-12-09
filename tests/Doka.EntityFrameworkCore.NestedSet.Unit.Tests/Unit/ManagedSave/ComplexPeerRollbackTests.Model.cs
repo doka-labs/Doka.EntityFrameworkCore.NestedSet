@@ -8,6 +8,9 @@ public sealed partial class ComplexPeerRollbackTests
         /// <summary>Keeps raw CLR edits independent of EF's original values and modification flags.</summary>
         internal PeerContext()
         {
+            // WHY: No context in this test overrides DbContext.ChangeTracker, so the call reaches EF's own
+            // implementation before any derived constructor runs.
+            // ReSharper disable once VirtualMemberCallInConstructor
             ChangeTracker.AutoDetectChangesEnabled = false;
         }
 
@@ -20,8 +23,7 @@ public sealed partial class ComplexPeerRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -105,8 +107,7 @@ public sealed partial class ComplexPeerRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -142,24 +143,24 @@ public sealed partial class ComplexPeerRollbackTests
     /// <summary>Provides the same physical row as its required peer and one independent pending scalar.</summary>
     private sealed class SharingRoot
     {
-        /// <summary>Gets or sets the shared fixed primary key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the shared fixed primary key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the principal's ordinary application payload.</summary>
         public string Name { get; set; } = "Stored root";
 
-        /// <summary>Gets or sets the complex-valued sharing peer in the ordinary model.</summary>
-        public ComplexPeer? Peer { get; set; }
+        /// <summary>Gets or initializes the complex-valued sharing peer in the ordinary model.</summary>
+        public ComplexPeer? Peer { get; init; }
 
-        /// <summary>Gets or sets the key-only sharing peer in the separate fallback model.</summary>
-        public KeyOnlyPeer? KeyPeer { get; set; }
+        /// <summary>Gets or initializes the key-only sharing peer in the separate fallback model.</summary>
+        public KeyOnlyPeer? KeyPeer { get; init; }
     }
 
     /// <summary>Separates optional complex identity, collection identity and raw current payload.</summary>
     private sealed class ComplexPeer
     {
-        /// <summary>Gets or sets the shared row key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the shared row key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the optional principal reference in the table-sharing model.</summary>
         public SharingRoot? Root { get; set; }
@@ -180,8 +181,8 @@ public sealed partial class ComplexPeerRollbackTests
         /// <summary>Gets or sets the required current scalar when the optional instance exists.</summary>
         public string Text { get; set; } = "Stored reference";
 
-        /// <summary>Gets or sets an independently nullable complex scalar.</summary>
-        public string? Code { get; set; } = "Stored code";
+        /// <summary>Gets or initializes an independently nullable complex scalar.</summary>
+        public string? Code { get; init; } = "Stored code";
     }
 
     /// <summary>Provides one mutable complex element and an independently stored nested collection.</summary>
@@ -190,8 +191,8 @@ public sealed partial class ComplexPeerRollbackTests
         /// <summary>Gets or sets the collection element's ordinary scalar.</summary>
         public string Text { get; set; } = "";
 
-        /// <summary>Gets or sets nested complex collection storage inside the outer JSON document.</summary>
-        public List<ComplexTag> Tags { get; set; } = [];
+        /// <summary>Gets or initializes nested complex collection storage inside the outer JSON document.</summary>
+        public List<ComplexTag> Tags { get; init; } = [];
     }
 
     /// <summary>Exposes raw nested complex payload without entity identity or entity state.</summary>
@@ -204,8 +205,8 @@ public sealed partial class ComplexPeerRollbackTests
     /// <summary>Has no scalar that may legally be marked modified to restore the original Unchanged state.</summary>
     private sealed class KeyOnlyPeer
     {
-        /// <summary>Gets or sets the shared fixed primary key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the shared fixed primary key.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets the required table-sharing principal reference.</summary>
         public SharingRoot? Root { get; set; }

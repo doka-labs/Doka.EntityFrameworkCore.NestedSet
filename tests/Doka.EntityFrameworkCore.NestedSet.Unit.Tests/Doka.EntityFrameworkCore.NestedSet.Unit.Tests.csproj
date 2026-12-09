@@ -2,15 +2,32 @@
 
   <PropertyGroup Label="Owned child lifecycle controls">
     <!-- WHY: Functional process-cleanup controls need a real child that waits for caller-owned termination.
-         Normal invocations still delegate to xUnit's public console runner; generated code stays enabled. -->
+         Test runs still delegate to the Microsoft Testing Platform or the xUnit console runner. -->
     <StartupObject>Doka.EntityFrameworkCore.NestedSet.Tests.UnitTestProgram</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="FsCheck.Xunit.v3" />
-    <ProjectReference Include="../Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests.csproj" />
+    <ProjectReference Include="../Doka.EntityFrameworkCore.NestedSet.Specification/Doka.EntityFrameworkCore.NestedSet.Specification.csproj" />
     <ProjectReference Include="../../samples/UserGroups/UserGroups.csproj" Aliases="global,UserGroupsSample" />
     <ProjectReference Include="../../samples/SignalLab/SignalLab.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Shared managed-save workload models">
+    <!-- WHY: The benchmarks measure the same EF mapping shapes. The sources live in benchmarks/Shared, so the
+         benchmark project links them without compiling test classes or referencing a test assembly. -->
+    <Compile Include="../../benchmarks/Shared/ManagedSave/ComplexTopologyGraphRecoveryFixture.cs"
+             Link="Shared/ManagedSave/ComplexTopologyGraphRecoveryFixture.cs" />
+    <Compile Include="../../benchmarks/Shared/ManagedSave/ComplexTopologyRollbackModel.cs"
+             Link="Shared/ManagedSave/ComplexTopologyRollbackModel.cs" />
+    <Compile Include="../../benchmarks/Shared/ManagedSave/HierarchyChangeDetectionModel.cs"
+             Link="Shared/ManagedSave/HierarchyChangeDetectionModel.cs" />
+    <Compile Include="../../benchmarks/Shared/ManagedSave/HierarchyChangeDetectionPlanAccess.cs"
+             Link="Shared/ManagedSave/HierarchyChangeDetectionPlanAccess.cs" />
+    <Compile Include="../../benchmarks/Shared/ManagedSave/ManagedSharingCaptureModel.cs"
+             Link="Shared/ManagedSave/ManagedSharingCaptureModel.cs" />
+    <Compile Include="../../benchmarks/Shared/ManagedSave/UnchangedForeignKeyRollbackModel.cs"
+             Link="Shared/ManagedSave/UnchangedForeignKeyRollbackModel.cs" />
   </ItemGroup>
 
   <ItemGroup Label="IDE file nesting">
@@ -189,4 +206,5 @@
       <DependentUpon>UnicodeIdentityLengthTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

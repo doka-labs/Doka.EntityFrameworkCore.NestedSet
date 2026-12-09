@@ -15,7 +15,14 @@ public sealed class ManagedSavePersistenceSetTests
         using var scope = NestedSetSaveChanges.EnterManagedSave(context, [], static () => { });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var entries = Record.Exception(() => scope.PersistedEntries);
+
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var entities = Record.Exception(() => scope.PersistedEntities);
         var persisted = Record.Exception(scope.RequirePersisted);
 
@@ -88,6 +95,9 @@ public sealed class ManagedSavePersistenceSetTests
         // Act
         using (var inner = NestedSetSaveChanges.EnterManagedSave(context, [], static () => { }))
         {
+            // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+            // disposable is disposed only after this call has returned.
+            // ReSharper disable once AccessToDisposedClosure
             beforeInnerBoundary = Record.Exception(() => inner.PersistedEntries);
             NestedSetSaveChanges.ValidateManagedPersistence(context, []);
             innerEntries = inner.PersistedEntries;
@@ -122,7 +132,9 @@ public sealed class ManagedSavePersistenceSetTests
     {
         // Arrange
         await using var context = CreateContext();
-        using var scope = NestedSetSaveChanges.EnterManagedSave(context, [], static () => { });
+
+        // WHY: The Act phase disposes this scope itself; a using declaration would dispose it a second time.
+        var scope = NestedSetSaveChanges.EnterManagedSave(context, [], static () => { });
         NestedSetSaveChanges.ValidateManagedPersistence(context, []);
 
         // Act
@@ -151,8 +163,19 @@ public sealed class ManagedSavePersistenceSetTests
         using var scope = NestedSetSaveChanges.EnterManagedSave(context, [node], static () => { });
 
         // Act
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var validation = Record.Exception(() => NestedSetSaveChanges.ValidateManagedPersistence(context, []));
+
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var entries = Record.Exception(() => scope.PersistedEntries);
+
+        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
+        // disposable is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
         var entities = Record.Exception(() => scope.PersistedEntities);
 
         // Assert
@@ -182,8 +205,9 @@ public sealed class ManagedSavePersistenceSetTests
     /// <summary>Creates the existing hierarchy fixture with its real persistence guard and manual detection.</summary>
     private static TreeContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         return new TreeContext(options)

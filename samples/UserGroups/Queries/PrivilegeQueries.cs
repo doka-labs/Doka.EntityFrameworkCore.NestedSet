@@ -51,8 +51,8 @@ internal static class PrivilegeQueries
             .NestedSet<UserGroup>()
             .ForScope(tenantId);
 
-        var memberships = context.UserGroupMemberships.Where(membership =>
-            membership.TenantId == tenantId && membership.UserId == userId);
+        var memberships = context.UserGroupMemberships.Where(membership
+            => membership.TenantId == tenantId && membership.UserId == userId);
 
         // WHY: Each own membership anchors a separate tenant/tree path; generic composition owns structural
         // comparisons.
@@ -64,9 +64,7 @@ internal static class PrivilegeQueries
         */
         var applicableGroups = groups.SelectAncestorsOrSelf(
             selected => memberships.Any(membership => membership.UserGroupId == selected.Id),
-            (selected,
-                ancestor,
-                distance) => ancestor.Id);
+            (selected, ancestor, distance) => ancestor.Id);
 
         return CodesForGroups(context, tenantId, applicableGroups)
             .ToListAsync(cancellationToken);

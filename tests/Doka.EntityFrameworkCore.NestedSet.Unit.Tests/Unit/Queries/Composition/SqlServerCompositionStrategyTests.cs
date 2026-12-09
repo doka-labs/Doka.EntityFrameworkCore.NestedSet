@@ -30,13 +30,11 @@ public sealed partial class SqlServerCompositionStrategyTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var options = new DbContextOptionsBuilder<CompositionContext>(
-                ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer"))
-            .AddInterceptors(boundary);
+            ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer")).AddInterceptors(boundary);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var hierarchy = context
@@ -107,16 +105,16 @@ public sealed partial class SqlServerCompositionStrategyTests
         // Arrange
         var boundary = new CompositionIoBoundary();
         var native = engine == "Sqlite"
-            ? new DbContextOptionsBuilder<CompositionContext>()
-                .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+            ? new DbContextOptionsBuilder<CompositionContext>().UseSqlite(
+                    "Data Source=:memory:",
+                    provider => provider.UseNestedSets())
                 .Options
             : ModelCompatibilityDatabase.Options<CompositionContext>(engine);
 
         var options = new DbContextOptionsBuilder<CompositionContext>(native).AddInterceptors(boundary);
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new CompositionContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var query = context
@@ -153,8 +151,7 @@ public sealed partial class SqlServerCompositionStrategyTests
         var options = ModelCompatibilityDatabase.Options<CompositionContext>("SqlServer");
         await using var services = NestedSetTestAdapters.BuildServices(options);
         await using var context = new CompositionContext(
-            new DbContextOptionsBuilder<CompositionContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<CompositionContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         var query = context
@@ -187,15 +184,13 @@ public sealed partial class SqlServerCompositionStrategyTests
         // Arrange
         List<EventData> events = [];
         var options = new DbContextOptionsBuilder<IndexedOwnerContext>(
-                ModelCompatibilityDatabase.Options<IndexedOwnerContext>("SqlServer"))
-            .LogTo(
-                (eventId, _) => eventId.Id == 70_004,
-                events.Add);
+            ModelCompatibilityDatabase.Options<IndexedOwnerContext>("SqlServer")).LogTo(
+            (eventId, _) => eventId.Id == 70_004,
+            events.Add);
 
         await using var services = NestedSetTestAdapters.BuildServices(options.Options);
         await using var context = new IndexedOwnerContext(
-            options
-                .UseInternalServiceProvider(services)
+            options.UseInternalServiceProvider(services)
                 .Options);
 
         var hierarchy = context
@@ -203,9 +198,7 @@ public sealed partial class SqlServerCompositionStrategyTests
             .ForScope(Guid.Empty);
 
         // Act
-        _ = hierarchy.SelectAncestors(
-            node => node.Id == 3,
-            (source, owner, distance) => owner.Id);
+        _ = hierarchy.SelectAncestors(node => node.Id == 3, (source, owner, distance) => owner.Id);
 
         // Assert
         Assert.True(

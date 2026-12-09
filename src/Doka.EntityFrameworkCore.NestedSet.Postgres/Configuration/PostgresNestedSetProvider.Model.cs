@@ -64,7 +64,7 @@ internal sealed partial class PostgresNestedSetProvider
         "Npgsql:IndexMethod" => annotation.Value is "btree",
         "Npgsql:IndexInclude" => annotation.Value is string[],
         "Npgsql:CreatedConcurrently" => annotation.Value is bool,
-        "Npgsql:StorageParameter:fillfactor" => annotation.Value is int and >= 10 and <= 100,
+        "Npgsql:StorageParameter:fillfactor" => annotation.Value is >= 10 and <= 100,
         _ => false,
     };
 }

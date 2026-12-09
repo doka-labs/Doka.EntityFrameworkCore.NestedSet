@@ -3,6 +3,10 @@ namespace Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 /// <summary>Validates application request syntax before constructing any provider query.</summary>
 internal static class SupervisorRequestValidation
 {
+    private const string InvalidGroupRule = "Choose an explicit group rule with a positive one-based rank.";
+
+    private const string InvalidRouting = "Routing requires known Text fields and explicit source/candidate owners.";
+
     /// <summary>
     /// Rejects unknown alternatives, invalid ranks, and invalid field owners without database access.
     /// </summary>
@@ -31,18 +35,20 @@ internal static class SupervisorRequestValidation
                     nameof(request));
         }
 
+        // WHY: Callers can still pass null type lists or matches despite the annotations; reject them as
+        // malformed request arguments instead of failing later with a NullReferenceException.
         switch (request.Groups)
         {
-            case AllEligibleGroups { Types: not null }:
+            case AllEligibleGroups all:
+                _ = all.Types ?? throw new ArgumentException(InvalidGroupRule, nameof(request));
                 break;
-            case NthEligibleGroup { Types: not null, Number: > 0 }:
+            case NthEligibleGroup { Number: > 0 } nth:
+                _ = nth.Types ?? throw new ArgumentException(InvalidGroupRule, nameof(request));
                 break;
             case NthTypeGroupThenValidate { Number: > 0 }:
                 break;
             default:
-                throw new ArgumentException(
-                    "Choose an explicit group rule with a positive one-based rank.",
-                    nameof(request));
+                throw new ArgumentException(InvalidGroupRule, nameof(request));
         }
 
         // WHY: Request validation preserves the first invalid condition in the indexable input order.
@@ -50,10 +56,9 @@ internal static class SupervisorRequestValidation
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var matchIndex = 0; matchIndex < request.Matches.Count; matchIndex++)
         {
-            var match = request.Matches[matchIndex];
+            var match = request.Matches[matchIndex] ?? throw new ArgumentException(InvalidRouting, nameof(request));
 
-            if (match is null
-                || match.SourceOwner is not (MetadataOwner.SourceUser
+            if (match.SourceOwner is not (MetadataOwner.SourceUser
                     or MetadataOwner.SourceMembership
                     or MetadataOwner.SourceGroup)
                 || match.CandidateOwner is not (MetadataOwner.CandidateUser
@@ -62,9 +67,7 @@ internal static class SupervisorRequestValidation
                 || !IsKnownField(match.SourceFieldCode)
                 || !IsKnownField(match.CandidateFieldCode))
             {
-                throw new ArgumentException(
-                    "Routing requires known Text fields and explicit source/candidate owners.",
-                    nameof(request));
+                throw new ArgumentException(InvalidRouting, nameof(request));
             }
         }
     }

@@ -45,6 +45,9 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         CancellationToken cancellationToken
     )
     {
+        // WHY: Most of this method is the awaited operation callback, which runs as one state machine under the
+        // tree lock and transaction. Its synchronous steps are separate methods; moving its awaited steps into
+        // async helpers would allocate one more state machine per helper and insertion.
         ArgumentNullException.ThrowIfNull(entity);
 
         if (!automatic)
@@ -126,8 +129,8 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
                                 .ChangeLongAsync(
                                     _store
                                         .Siblings(destination.Parent)
-                                        .Where(node =>
-                                            EF.Property<long>(node, _store.Map.Position) >= destination.Position),
+                                        .Where(node => EF.Property<long>(node, _store.Map.Position)
+                                            >= destination.Position),
                                     _store.Map.Position,
                                     1,
                                     1,
@@ -135,82 +138,33 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
                                 .ConfigureAwait(false);
                         }
 
-                        var stagedScope = _store.Map.ScopeProperty is { } mappedScope
-                            ? NestedSetTypedValue<TScope>.Snapshot(mappedScope, _store.Scope)
-                            : _store.Scope;
-
-                        var stagedTreeId = NestedSetTypedValue<TTreeId>.Snapshot(
-                            _store.Map.TreeIdProperty,
-                            _store.TreeId);
-
-                        var stagedParent = destination.Parent.Snapshot(_store.Map.ParentProperty);
-
-                        // WHY: Mutable scope or parent values need separate snapshots for expected structure and
-                        // assignment; a callback must not mutate the expectation or the store's own scope array.
-                        if (_store.Map.ScopeProperty is { } scope)
-                        {
-                            NestedSetStructuralValue.Assign(
-                                entry,
-                                scope,
-                                NestedSetTypedValue<TScope>.Snapshot(scope, stagedScope));
-                        }
-
-                        NestedSetStructuralValue.Assign(
-                            entry,
-                            _store.Map.TreeIdProperty,
-                            NestedSetTypedValue<TTreeId>.Snapshot(_store.Map.TreeIdProperty, stagedTreeId));
-
-                        NestedSetStructuralValue.Assign(
-                            entry,
-                            _store.Map.ParentProperty,
-                            stagedParent.Snapshot(_store.Map.ParentProperty)
-                                .BoxedValue);
-
-                        NestedSetStructuralValue.Assign(entry, _store.Map.DepthProperty, destination.Depth);
-                        NestedSetStructuralValue.Assign(entry, _store.Map.PositionProperty, destination.Position);
-                        NestedSetStructuralValue.Assign(entry, _store.Map.LeftProperty, destination.Boundary);
-                        NestedSetStructuralValue.Assign(
-                            entry,
-                            _store.Map.RightProperty,
-                            checked(destination.Boundary + 1));
+                        var (stagedScope, stagedTreeId, stagedParent) = StageStructure(entry, destination);
 
                         TrackInsertionGraph(insertionEntries, callbackWrites);
                         var stagedIdentity = insertionEntries[0].Identity!;
                         IReadOnlySet<IUpdateEntry> introducedEntries;
                         IReadOnlySet<object> introducedEntities;
 
+                        // WHY: The managed save validates the stage from its callback, and the operation repeats
+                        // the same check after the save returns.
+                        void RequireStaged() => RequireSavedStage(
+                            entry,
+                            destination,
+                            stagedIdentity,
+                            hasAssignedKey,
+                            stagedKey,
+                            stagedScope,
+                            stagedTreeId,
+                            stagedParent,
+                            knownTracked);
+
                         // WHY: This one insertion already owns its transaction, lock and structural assignment.
                         // The SaveChanges integration must not interpret it as an unauthorized direct tree addition.
                         using (var managedSave = NestedSetSaveChanges.EnterManagedSave(
                             _store.Context,
                             insertionEntries.Select(candidate => candidate.Entry.Entity),
-                            () => RequireSavedStage(
-                                entry,
-                                destination,
-                                stagedIdentity,
-                                hasAssignedKey,
-                                stagedKey,
-                                stagedScope,
-                                stagedTreeId,
-                                stagedParent,
-                                knownTracked),
-                            persistenceCompleted: () =>
-                            {
-                                // WHY: This operation owns the stable indexed input; retain its established visit
-                                // order.
-                                // ReSharper disable once ForCanBeConvertedToForeach
-                                // ReSharper disable once LoopCanBeConvertedToQuery
-                                for (
-                                    int candidateIndex = 0, candidateCount = insertionEntries.Count;
-                                    candidateIndex < candidateCount;
-                                    candidateIndex++
-                                )
-                                {
-                                    var candidate = insertionEntries[candidateIndex];
-
-                                    candidate.Identity?.Refresh();
-                                }
-                            }))
+                            RequireStaged,
+                            persistenceCompleted: () => RefreshIdentities(insertionEntries)))
                         {
                             var autoSavepoints = _store.Context.Database.AutoSavepointsEnabled;
 
@@ -234,16 +188,7 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
                             introducedEntities = managedSave.PersistedEntities;
                         }
 
-                        RequireSavedStage(
-                            entry,
-                            destination,
-                            stagedIdentity,
-                            hasAssignedKey,
-                            stagedKey,
-                            stagedScope,
-                            stagedTreeId,
-                            stagedParent,
-                            knownTracked);
+                        RequireStaged();
 
                         NestedSetTelemetry.RecordRowsAffected(1);
 
@@ -264,17 +209,7 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
                                 .FindAsync(key, operationCancellationToken)
                                 .ConfigureAwait(false);
 
-                            entry.Property<long>(_store.Map.LeftProperty)
-                                .CurrentValue = saved.Left;
-
-                            entry.Property<long>(_store.Map.RightProperty)
-                                .CurrentValue = saved.Right;
-
-                            entry.Property<int>(_store.Map.DepthProperty)
-                                .CurrentValue = saved.Depth;
-
-                            entry.Property<long>(_store.Map.PositionProperty)
-                                .CurrentValue = saved.Position;
+                            ApplySavedCoordinates(entry, saved);
 
                             // WHY: The move can fire update triggers or change a provider-generated version after
                             // INSERT returned its token. Returning that stale token would break a later attached save.
@@ -315,27 +250,13 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         }
         catch (Exception operationError)
         {
-            List<Exception>? restoreErrors = null;
-
-            try
-            {
-                Restore(entry, insertionEntries, insertionRelationships, original, insertionValues);
-            }
-            catch (Exception restoreError)
-            {
-                (restoreErrors ??= []).Add(restoreError);
-            }
-
-            try
-            {
-                // WHY: EF accepted ordinary callback writes with the INSERT that the transaction rolled back.
-                // Their pending state must not claim that the database still contains those rows.
-                callbackWrites.Restore();
-            }
-            catch (Exception restoreError)
-            {
-                (restoreErrors ??= []).Add(restoreError);
-            }
+            var restoreErrors = RestoreFailedInsertion(
+                entry,
+                insertionEntries,
+                insertionRelationships,
+                original,
+                insertionValues,
+                callbackWrites);
 
             if (restoreErrors is not null)
             {
@@ -346,5 +267,121 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
 
             throw;
         }
+    }
+
+    /// <summary>Assigns the destination's structural values to the staged entry.</summary>
+    /// <param name="entry">The detached node's entry.</param>
+    /// <param name="destination">The resolved destination under the current lock.</param>
+    /// <returns>The expected scope, tree identity and parent, snapshotted apart from the assigned values.</returns>
+    private (TScope Scope, TTreeId TreeId, NestedSetParent<TKey> Parent) StageStructure(
+        EntityEntry<TEntity> entry,
+        NestedSetPlacementResolver<TEntity, TKey, TTreeId, TScope>.Destination destination
+    )
+    {
+        var stagedScope = _store.Map.ScopeProperty is { } mappedScope
+            ? NestedSetTypedValue<TScope>.Snapshot(mappedScope, _store.Scope)
+            : _store.Scope;
+
+        var stagedTreeId = NestedSetTypedValue<TTreeId>.Snapshot(_store.Map.TreeIdProperty, _store.TreeId);
+
+        var stagedParent = destination.Parent.Snapshot(_store.Map.ParentProperty);
+
+        // WHY: Mutable scope or parent values need separate snapshots for expected structure and
+        // assignment; a callback must not mutate the expectation or the store's own scope array.
+        if (_store.Map.ScopeProperty is { } scope)
+        {
+            NestedSetStructuralValue.Assign(entry, scope, NestedSetTypedValue<TScope>.Snapshot(scope, stagedScope));
+        }
+
+        NestedSetStructuralValue.Assign(
+            entry,
+            _store.Map.TreeIdProperty,
+            NestedSetTypedValue<TTreeId>.Snapshot(_store.Map.TreeIdProperty, stagedTreeId));
+
+        NestedSetStructuralValue.Assign(
+            entry,
+            _store.Map.ParentProperty,
+            stagedParent.Snapshot(_store.Map.ParentProperty)
+                .BoxedValue);
+
+        NestedSetStructuralValue.Assign(entry, _store.Map.DepthProperty, destination.Depth);
+        NestedSetStructuralValue.Assign(entry, _store.Map.PositionProperty, destination.Position);
+        NestedSetStructuralValue.Assign(entry, _store.Map.LeftProperty, destination.Boundary);
+        NestedSetStructuralValue.Assign(entry, _store.Map.RightProperty, checked(destination.Boundary + 1));
+
+        return (stagedScope, stagedTreeId, stagedParent);
+    }
+
+    /// <summary>Refreshes every captured insertion identity after EF persisted the graph.</summary>
+    private static void RefreshIdentities(
+        List<(EntityEntry Entry, NestedSetInsertionTracking.Identity? Identity)> insertionEntries
+    )
+    {
+        // WHY: This operation owns the stable indexed input; retain its established visit order.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (int candidateIndex = 0, candidateCount = insertionEntries.Count;
+            candidateIndex < candidateCount;
+            candidateIndex++)
+        {
+            var candidate = insertionEntries[candidateIndex];
+
+            candidate.Identity?.Refresh();
+        }
+    }
+
+    /// <summary>Returns the node with the coordinates that the reordering move persisted.</summary>
+    private void ApplySavedCoordinates(
+        EntityEntry<TEntity> entry,
+        NestedSetNode<TKey> saved
+    )
+    {
+        entry.Property<long>(_store.Map.LeftProperty)
+            .CurrentValue = saved.Left;
+
+        entry.Property<long>(_store.Map.RightProperty)
+            .CurrentValue = saved.Right;
+
+        entry.Property<int>(_store.Map.DepthProperty)
+            .CurrentValue = saved.Depth;
+
+        entry.Property<long>(_store.Map.PositionProperty)
+            .CurrentValue = saved.Position;
+    }
+
+    /// <summary>Restores the CLR graph and the accepted callback writes after a failed insertion.</summary>
+    /// <returns>The restoration failures, or null when both restorations succeeded.</returns>
+    private static List<Exception>? RestoreFailedInsertion(
+        EntityEntry<TEntity> entry,
+        List<(EntityEntry Entry, NestedSetInsertionTracking.Identity? Identity)> insertionEntries,
+        List<(EntityEntry Owner, INavigationBase Navigation, object Entity)> insertionRelationships,
+        Dictionary<IProperty, object?> original,
+        List<NestedSetInsertionValues.Snapshot> insertionValues,
+        NestedSetCallbackWrites callbackWrites
+    )
+    {
+        List<Exception>? restoreErrors = null;
+
+        try
+        {
+            Restore(entry, insertionEntries, insertionRelationships, original, insertionValues);
+        }
+        catch (Exception restoreError)
+        {
+            (restoreErrors ??= []).Add(restoreError);
+        }
+
+        try
+        {
+            // WHY: EF accepted ordinary callback writes with the INSERT that the transaction rolled back.
+            // Their pending state must not claim that the database still contains those rows.
+            callbackWrites.Restore();
+        }
+        catch (Exception restoreError)
+        {
+            (restoreErrors ??= []).Add(restoreError);
+        }
+
+        return restoreErrors;
     }
 }

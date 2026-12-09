@@ -3,8 +3,7 @@ using GroupApp = Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Runs the actual supervisor builders over the same persisted capacity hierarchy.</summary>
-internal sealed class NativeCapacityGroupContext
-    : GroupApp.UserGroupContext
+internal sealed class NativeCapacityGroupContext : GroupApp.UserGroupContext
 {
     /// <summary>Uses the configured model and database connection.</summary>
     /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>

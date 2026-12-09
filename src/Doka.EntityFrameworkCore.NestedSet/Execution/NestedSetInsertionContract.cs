@@ -1,6 +1,3 @@
-using System.Collections.Specialized;
-using System.ComponentModel;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
 /// <summary>Binds the model-free EF insertion seams before options registration can complete.</summary>
@@ -54,13 +51,21 @@ internal sealed partial class NestedSetInsertionContract
 
         FindMap = BindIdentityMap(managerType, manager, nativeManager);
 
-        (Dependents, GetOrCreateDependents, UpdateDependentMap) =
-            BindDependentMaps(managerType, update, manager, nativeEntry, nativeManager);
+        (Dependents, GetOrCreateDependents, UpdateDependentMap) = BindDependentMaps(
+            managerType,
+            update,
+            manager,
+            nativeEntry,
+            nativeManager);
 
         (GetChangedCount, SetChangedCount) = BindChangedCount(managerType, manager, nativeManager);
 
-        (StopTracking, UpdateReferences) =
-            BindTrackingLifecycle(managerType, update, manager, nativeEntry, nativeManager);
+        (StopTracking, UpdateReferences) = BindTrackingLifecycle(
+            managerType,
+            update,
+            manager,
+            nativeEntry,
+            nativeManager);
 
         Setter = BindClrSetter();
 

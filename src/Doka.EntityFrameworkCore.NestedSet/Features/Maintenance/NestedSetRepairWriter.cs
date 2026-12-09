@@ -56,11 +56,12 @@ internal sealed class NestedSetRepairWriter<TEntity, TKey, TTreeId, TScope>
         {
             var repair = repairs[offset + index];
             var slot = index * 5;
-            values[slot] = new NestedSetBatchParameter($"k{index}", _store.Map.Key, repair.Key);
-            values[slot + 1] = new NestedSetBatchParameter($"l{index}", _store.Map.Left, repair.Left);
-            values[slot + 2] = new NestedSetBatchParameter($"r{index}", _store.Map.Right, repair.Right);
-            values[slot + 3] = new NestedSetBatchParameter($"d{index}", _store.Map.Depth, repair.Depth);
-            values[slot + 4] = new NestedSetBatchParameter($"p{index}", _store.Map.Position, repair.Position);
+            var suffix = index.ToString(CultureInfo.InvariantCulture);
+            values[slot] = new NestedSetBatchParameter("k" + suffix, _store.Map.Key, repair.Key);
+            values[slot + 1] = new NestedSetBatchParameter("l" + suffix, _store.Map.Left, repair.Left);
+            values[slot + 2] = new NestedSetBatchParameter("r" + suffix, _store.Map.Right, repair.Right);
+            values[slot + 3] = new NestedSetBatchParameter("d" + suffix, _store.Map.Depth, repair.Depth);
+            values[slot + 4] = new NestedSetBatchParameter("p" + suffix, _store.Map.Position, repair.Position);
         }
 
         return _batch.ExecuteAsync(sql, values, cancellationToken);
@@ -80,9 +81,7 @@ internal sealed class NestedSetRepairWriter<TEntity, TKey, TTreeId, TScope>
         AppendCoordinate(sql, key, _store.Map.Depth, "d", count);
         sql.Append(", ");
         AppendCoordinate(sql, key, _store.Map.Position, "p", count);
-        sql.Append(
-            CultureInfo.InvariantCulture,
-            $" WHERE {_batch.KeyBatchIdentityPredicate} AND {key} IN (");
+        sql.Append(CultureInfo.InvariantCulture, $" WHERE {_batch.KeyBatchIdentityPredicate} AND {key} IN (");
 
         for (var index = 0; index < count; index++)
         {
@@ -91,7 +90,7 @@ internal sealed class NestedSetRepairWriter<TEntity, TKey, TTreeId, TScope>
                 sql.Append(", ");
             }
 
-            sql.Append(_batch.Parameter($"k{index}"));
+            sql.Append(_batch.Parameter("k" + index.ToString(CultureInfo.InvariantCulture)));
         }
 
         sql.Append(')');
@@ -112,9 +111,10 @@ internal sealed class NestedSetRepairWriter<TEntity, TKey, TTreeId, TScope>
         sql.Append(CultureInfo.InvariantCulture, $"{column} = CASE {key}");
         for (var index = 0; index < count; index++)
         {
+            var suffix = index.ToString(CultureInfo.InvariantCulture);
             sql.Append(
                 CultureInfo.InvariantCulture,
-                $" WHEN {_batch.Parameter($"k{index}")} THEN {_batch.Parameter($"{prefix}{index}")}");
+                $" WHEN {_batch.Parameter("k" + suffix)} THEN {_batch.Parameter(prefix + suffix)}");
         }
 
         // WHY: One CASE with many WHEN arms has constant nesting depth and uses only 5 * 64 + 1 parameters.

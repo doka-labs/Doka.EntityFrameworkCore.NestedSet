@@ -1,5 +1,3 @@
-using System.Collections.ObjectModel;
-
 namespace Doka.EntityFrameworkCore.NestedSet;
 
 /// <summary>Describes the structural validity of one exact tree.</summary>

@@ -7,7 +7,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;
 
-    /// <summary>Uses the concrete engine's existing collection-owned model database.</summary>
+    /// <summary>Uses the concrete engine's existing class-owned model database.</summary>
     /// <param name="fixture">The exact provider fixture.</param>
     protected IndependentAncestorEnvelopeTestBase(
         IProviderFixture<ModelCompatibilityDatabase> fixture
@@ -38,9 +38,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
         var query = context
             .NestedSet<CompositionNode>()
             .ForScope(scope)
-            .SelectAncestors(
-                node => node.Id < 0,
-                (source, owner, distance) => owner.Id);
+            .SelectAncestors(node => node.Id < 0, (source, owner, distance) => owner.Id);
 
         // Act
         var rows = await query.ToArrayAsync(CancellationToken.None);
@@ -58,25 +56,22 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
         // Arrange
         var scope = Guid.NewGuid();
         var probe = new CompositionCommandProbe();
-        await using var context =
-            await CompositionTestData.CreateContextAsync(
-                _fixture,
-                Engine,
-                scope,
-                probe,
-                hidden: 2,
-                cancellationToken: TestContext.Current.CancellationToken,
-                closed: null,
-                planProbe: null,
-                chainNodes: null,
-                ownerMode: CompositionTestData.ChainOwnerMode.RootValue);
+        await using var context = await CompositionTestData.CreateContextAsync(
+            _fixture,
+            Engine,
+            scope,
+            probe,
+            hidden: 2,
+            cancellationToken: TestContext.Current.CancellationToken,
+            closed: null,
+            planProbe: null,
+            chainNodes: null,
+            ownerMode: CompositionTestData.ChainOwnerMode.RootValue);
 
         var query = context
             .NestedSet<CompositionNode>()
             .ForScope(scope)
-            .SelectAncestors(
-                node => node.Id == 3,
-                (source, owner, distance) => owner.Id);
+            .SelectAncestors(node => node.Id == 3, (source, owner, distance) => owner.Id);
 
         // Act
         var rows = await query.ToArrayAsync(CancellationToken.None);
@@ -173,6 +168,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
                 cancellationToken: TestContext.Current.CancellationToken,
                 deep: false,
                 corrupt: false);
+
             await QueryPlanTestSupport.RefreshStatisticsAsync<TreeNode>(
                 setup,
                 Engine,
@@ -279,7 +275,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
         if (hasOptimizedPath)
         {
             // WHY: One selected wide-tree leaf has exactly one ancestor. This constant allowance covers
-            // small lookup overhead while rejecting the former 100,001-row scan, independently of elapsed time.
+            // small lookup overhead while rejecting a 100,001-row scan, independently of elapsed time.
             var measured = physical
                 ?? throw new InvalidOperationException(
                     "The installed source-binding and ordered-join APIs require actual work evidence.");

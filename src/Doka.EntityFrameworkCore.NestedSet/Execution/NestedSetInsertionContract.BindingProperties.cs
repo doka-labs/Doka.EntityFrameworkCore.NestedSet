@@ -65,14 +65,12 @@ internal sealed partial class NestedSetInsertionContract
     }
 
     /// <summary>Closes the exact native CollectionSnapshots contract before insertion registration completes.</summary>
-    private (
-        Action<IUpdateEntry, INavigationBase, object> AddCollectionSnapshot,
-        Action<IUpdateEntry, INavigationBase, object> RemoveCollectionSnapshot
-    ) BindCollectionSnapshots(
-        ParameterExpression update,
-        ParameterExpression value,
-        UnaryExpression nativeEntry
-    )
+    private ( Action<IUpdateEntry, INavigationBase, object> AddCollectionSnapshot,
+        Action<IUpdateEntry, INavigationBase, object> RemoveCollectionSnapshot ) BindCollectionSnapshots(
+            ParameterExpression update,
+            ParameterExpression value,
+            UnaryExpression nativeEntry
+        )
     {
         var navigation = Expression.Parameter(typeof(INavigationBase), "navigation");
         var addCollection = RequireMethod(

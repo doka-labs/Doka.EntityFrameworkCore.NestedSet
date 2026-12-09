@@ -11,9 +11,7 @@ public sealed class MutationContextGuardTests : ProviderTest,
     /// <param name="fixture">The immutable SQLite owner; individual tests own their database resources.</param>
     public MutationContextGuardTests(
         ProviderFixture<ProviderResources, SqliteEngine> fixture
-    ) : base(fixture)
-    {
-    }
+    ) : base(fixture) { }
 
     /// <summary>Admits a large clean application tracker without enabling automatic detection.</summary>
     [Fact]
@@ -22,9 +20,11 @@ public sealed class MutationContextGuardTests : ProviderTest,
         // Arrange
         var options = new DbContextOptionsBuilder()
             .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                "Data Source=:memory:",
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StrictOrderingContext(options);
@@ -36,7 +36,7 @@ public sealed class MutationContextGuardTests : ProviderTest,
             .Select(id => new OrderingMarker { Id = id })
             .ToArray();
 
-        context.AttachRange(entries);
+        context.AttachRange(entries.AsEnumerable());
         context.ChangeTracker.AutoDetectChangesEnabled = false;
         var detected = 0;
         context.ChangeTracker.DetectedAllChanges += (_, _) => detected++;
@@ -94,9 +94,11 @@ public sealed class MutationContextGuardTests : ProviderTest,
         // Arrange
         var options = new DbContextOptionsBuilder()
             .ConfigureTestWarnings()
-            .UseSqlite("Data Source=:memory:", provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                "Data Source=:memory:",
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StrictOrderingContext(options);

@@ -133,12 +133,12 @@ public sealed partial class BulkStagingRetentionTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static async Task<(WeakReference<StagingNode> Input, WeakReference<StagingPayload>? Payload,
         Exception? Error, bool Restored)> ImportWithoutRetainingInputAsync(
-            StagingContext context,
-            bool getter,
-            bool tracking,
-            bool payload,
-            CancellationToken cancellationToken
-        )
+        StagingContext context,
+        bool getter,
+        bool tracking,
+        bool payload,
+        CancellationToken cancellationToken
+    )
     {
         var input = new StagingNode
         {
@@ -166,9 +166,8 @@ public sealed partial class BulkStagingRetentionTests
 
         var restored = input is { Scope: 9, ParentId: 999, Left: 17, Right: 18, Depth: 9, Position: 11, Version: 91 };
 
-        return (new WeakReference<StagingNode>(input),
-            input.Payload is { } detail
-                ? new WeakReference<StagingPayload>(detail)
-                : null, error, restored);
+        return (new WeakReference<StagingNode>(input), input.Payload is { } detail
+            ? new WeakReference<StagingPayload>(detail)
+            : null, error, restored);
     }
 }

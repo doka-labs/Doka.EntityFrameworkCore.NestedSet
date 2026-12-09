@@ -7,12 +7,15 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 /// <summary>Observes ordered production anchor resolution with independently materialized unrelated rows.</summary>
 public class TreeIdentityResolutionMeasurementBenchmarks
 {
-    private IList _rows = null!;
     private readonly Guid _source = new("74100000-0000-0000-0000-000000000001");
     private readonly Guid _target = new("74100000-0000-0000-0000-000000000002");
+    private IList _rows = null!;
 
     /// <summary>Gets or sets the original number of unrelated ordinal rows surrounding requested anchors.</summary>
     [Params(0, 63, 2048)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int IgnoredRows { get; set; }
 
     /// <summary>Constructs the exact production row type and binding outside measured resolution.</summary>
@@ -21,10 +24,13 @@ public class TreeIdentityResolutionMeasurementBenchmarks
     {
         _rows = Probe<Guid>.Rows(
         [
-            .. Enumerable.Range(0, IgnoredRows).Select(index => (index + 2, Guid.Empty)),
+            .. Enumerable
+                .Range(0, IgnoredRows)
+                .Select(index => (index + 2, Guid.Empty)),
             (1, _target),
             (0, _source),
         ]);
+
         VerifyWorkload();
     }
 
@@ -37,7 +43,8 @@ public class TreeIdentityResolutionMeasurementBenchmarks
     [GlobalCleanup]
     public void VerifyWorkload()
     {
-        if (Resolve() != (_source, _target) || _rows.Count != IgnoredRows + 2)
+        if (Resolve() != (_source, _target)
+            || _rows.Count != IgnoredRows + 2)
         {
             throw new InvalidOperationException("The production tree-identity resolution workload changed.");
         }
@@ -50,6 +57,8 @@ public class TreeIdentityResolutionMeasurementBenchmarks
     private static class Probe<TTreeId>
         where TTreeId : notnull
     {
+        // WHY: Each closed probe binds its own TTreeId row type, so the value deliberately differs per type argument.
+        // ReSharper disable once StaticMemberInGenericType
         private static readonly Type s_rows;
         private static readonly Func<int, TTreeId, object> s_row;
 

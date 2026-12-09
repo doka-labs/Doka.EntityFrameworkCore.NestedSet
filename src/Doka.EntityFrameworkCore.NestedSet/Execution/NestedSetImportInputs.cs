@@ -15,8 +15,8 @@ internal sealed record NestedSetImportInputs(
     private HashSet<object>? _collectionScratch;
 
     /// <summary>Reuses reference membership storage bounded to still-tracked collection snapshot members.</summary>
-    internal HashSet<object> CollectionScratch =>
-        _collectionScratch ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+    internal HashSet<object> CollectionScratch
+        => _collectionScratch ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
 
     /// <summary>Releases every probed reference after a guard or its owning import scope completes.</summary>
     internal void ClearCollectionScratch() => _collectionScratch?.Clear();
@@ -33,6 +33,27 @@ internal sealed record NestedSetImportInputs(
             .Create();
 
         var entries = updates.Entries.ToArray();
+        var roots = UnexpectedRoots(entries, activeEntries);
+
+        if (roots.Count == 0)
+        {
+            return;
+        }
+
+        var membership = new RootMembership(updates, activeEntries, roots);
+        var selected = entries
+            .Where(membership.Contains)
+            .ToArray();
+
+        Release(selected);
+    }
+
+    /// <summary>Finds tracked known inputs of this root mapping that are not part of the active batch.</summary>
+    private HashSet<IUpdateEntry> UnexpectedRoots(
+        IUpdateEntry[] entries,
+        HashSet<IUpdateEntry> activeEntries
+    )
+    {
         var roots = new HashSet<IUpdateEntry>(ReferenceEqualityComparer.Instance);
 
         foreach (var entry in entries)
@@ -49,17 +70,15 @@ internal sealed record NestedSetImportInputs(
             }
         }
 
-        if (roots.Count == 0)
-        {
-            return;
-        }
+        return roots;
+    }
 
-        var owned = new Dictionary<IUpdateEntry, bool>(ReferenceEqualityComparer.Instance);
-
-        var selected = entries
-            .Where(BelongsToRoot)
-            .ToArray();
-
+    /// <summary>Detaches the selected inputs and their owned payload, collecting every cleanup failure.</summary>
+    /// <exception cref="AggregateException">Any capture, detach or verification step failed.</exception>
+    private static void Release(
+        IUpdateEntry[] selected
+    )
+    {
         var introduced = new List<NestedSetInsertionTracking.Identity>(selected.Length);
         List<Exception>? errors = null;
 
@@ -84,11 +103,14 @@ internal sealed record NestedSetImportInputs(
             }
         }
 
-        foreach (var identity in introduced)
+        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        for (var index = 0; index < introduced.Count; index++)
         {
             try
             {
-                identity.PrepareDetach();
+                introduced[index]
+                    .PrepareDetach();
             }
             catch (Exception error)
             {
@@ -126,31 +148,58 @@ internal sealed record NestedSetImportInputs(
         {
             throw new AggregateException("Import input cleanup failed. Discard the context.", errors);
         }
+    }
 
-        return;
+    /// <summary>Decides whether a tracked entry is an unexpected root or owned payload reachable from one.</summary>
+    /// <remarks>
+    /// The membership test is passed as a delegate and memoizes owned entries across calls, so its state lives in
+    /// one class instance for the whole selection.
+    /// </remarks>
+    private sealed class RootMembership
+    {
+        private readonly HashSet<IUpdateEntry> _activeEntries;
+        private readonly Dictionary<IUpdateEntry, bool> _owned = new(ReferenceEqualityComparer.Instance);
+        private readonly HashSet<IUpdateEntry> _roots;
+        private readonly IUpdateAdapter _updates;
 
-        bool BelongsToRoot(
+        /// <summary>Retains the tracker view and the root set of one cleanup.</summary>
+        /// <param name="updates">The update adapter over the context's state manager.</param>
+        /// <param name="activeEntries">The entries already owned by the active batch.</param>
+        /// <param name="roots">The unexpected known inputs to release.</param>
+        internal RootMembership(
+            IUpdateAdapter updates,
+            HashSet<IUpdateEntry> activeEntries,
+            HashSet<IUpdateEntry> roots
+        )
+        {
+            _updates = updates;
+            _activeEntries = activeEntries;
+            _roots = roots;
+        }
+
+        /// <summary>Returns whether the entry is a root or owned, directly or transitively, by one.</summary>
+        internal bool Contains(
             IUpdateEntry entry
         )
         {
-            if (roots.Contains(entry))
+            if (_roots.Contains(entry))
             {
                 return true;
             }
 
-            if (activeEntries.Contains(entry)
+            if (_activeEntries.Contains(entry)
                 || !entry.EntityType.IsOwned())
             {
                 return false;
             }
 
-            if (owned.TryGetValue(entry, out var known))
+            if (_owned.TryGetValue(entry, out var known))
             {
                 return known;
             }
 
             var ownership = entry.EntityType.FindOwnership()!;
-            var principal = updates.FindPrincipal(entry, ownership);
+            var principal = _updates.FindPrincipal(entry, ownership);
 
             if (principal is null
                 && ownership.DependentToPrincipal is { } reference
@@ -160,8 +209,8 @@ internal sealed record NestedSetImportInputs(
                 principal = contract.FindTrackedEntry(contract.Manager(entry), entity, reference.TargetEntityType);
             }
 
-            var result = principal is not null && BelongsToRoot(principal);
-            owned.Add(entry, result);
+            var result = principal is not null && Contains(principal);
+            _owned.Add(entry, result);
 
             return result;
         }

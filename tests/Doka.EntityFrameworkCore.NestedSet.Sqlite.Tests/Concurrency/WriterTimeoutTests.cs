@@ -135,6 +135,9 @@ public sealed class WriterTimeoutTests : ProviderTest, IClassFixture<ProviderFix
     );
 
     /// <summary>Stores each structural column by value for rollback comparison.</summary>
+
+    // WHY: Rollback assertions compare complete snapshots through the record's value equality.
+    // ReSharper disable NotAccessedPositionalProperty.Local
     private sealed record NodeState(
         int Id,
         Guid TreeId,
@@ -146,11 +149,18 @@ public sealed class WriterTimeoutTests : ProviderTest, IClassFixture<ProviderFix
         int? Parent
     );
 
+    // ReSharper restore NotAccessedPositionalProperty.Local
+
     /// <summary>Stores the typed identity and lifecycle of one tree-registry row.</summary>
+
+    // WHY: Rollback assertions compare complete snapshots through the record's value equality.
+    // ReSharper disable NotAccessedPositionalProperty.Local
     private sealed record RegistryState(
         int Scope,
         Guid TreeId,
         long Revision,
         byte Lifecycle
     );
+
+    // ReSharper restore NotAccessedPositionalProperty.Local
 }

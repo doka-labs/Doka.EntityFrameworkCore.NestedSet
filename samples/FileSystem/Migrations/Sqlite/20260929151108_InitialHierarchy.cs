@@ -3,6 +3,10 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Samples.FileSystem.Migrations.Sqlite;
 
 /// <summary>Creates the SQLite hierarchy tables, registry, constraints, and indexes.</summary>
+
+// WHY: EF Core discovers migrations by reflection. The FileSystem package consumer links this file without
+// JetBrains.Annotations, so a local suppression replaces [UsedImplicitly].
+// ReSharper disable once UnusedType.Global
 public partial class InitialHierarchy : Migration
 {
     /// <inheritdoc />
@@ -18,10 +22,7 @@ public partial class InitialHierarchy : Migration
                 Lifecycle = table.Column<byte>(type: "INTEGER", nullable: false),
                 Revision = table.Column<long>(type: "INTEGER", nullable: false),
             },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_DokaNestedSetTrees_CE8408B3FDD298F9", x => x.TreeId);
-            });
+            constraints: table => { table.PrimaryKey("PK_DokaNestedSetTrees_CE8408B3FDD298F9", x => x.TreeId); });
 
         migrationBuilder.CreateTable(
             name: "Folders",
@@ -54,10 +55,7 @@ public partial class InitialHierarchy : Migration
                     onDelete: ReferentialAction.Restrict);
             });
 
-        migrationBuilder.CreateIndex(
-            name: "IX_Folders_ParentId",
-            table: "Folders",
-            column: "ParentId");
+        migrationBuilder.CreateIndex(name: "IX_Folders_ParentId", table: "Folders", column: "ParentId");
 
         migrationBuilder.CreateIndex(
             name: "IX_NestedSet_A06121AD99644E6A50E54A72",
@@ -85,10 +83,8 @@ public partial class InitialHierarchy : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.DropTable(
-            name: "DokaNestedSetTrees_CE8408B3FDD298F9");
+        migrationBuilder.DropTable(name: "DokaNestedSetTrees_CE8408B3FDD298F9");
 
-        migrationBuilder.DropTable(
-            name: "Folders");
+        migrationBuilder.DropTable(name: "Folders");
     }
 }

@@ -16,9 +16,11 @@ public sealed partial class BulkStagingRetentionTests
         await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder<StagingContext>()
             .ConfigureTestWarnings()
-            .UseSqlite(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseSqlite(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .Options;
 
         await using var context = new StagingContext(options);
@@ -34,7 +36,7 @@ public sealed partial class BulkStagingRetentionTests
         {
             if (arguments.Entry.Entity is StagingNode { Payload: { } payload })
             {
-                observed = context.Entry(payload)
+                observed = arguments.Entry.Context.Entry(payload)
                     .State;
 
                 throw new InjectedCommandException();

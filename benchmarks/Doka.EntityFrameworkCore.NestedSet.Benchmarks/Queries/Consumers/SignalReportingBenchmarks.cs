@@ -17,28 +17,46 @@ public class SignalReportingBenchmarks : IDatabaseBenchmark, IAsyncDisposable
 
     /// <summary>Gets or sets the actual persisted node count, including fifteen sample controls.</summary>
     [ParamsSource(nameof(NodeCounts))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Nodes { get; set; }
 
     /// <summary>Gets or sets the deterministic shape of the added measured branch.</summary>
     [ParamsSource(nameof(Shapes))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkShape Shape { get; set; }
 
     /// <summary>Gets or sets the actual three isolation trees created by the sample dataset.</summary>
     [Params(3)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Trees { get; set; }
 
     /// <summary>Gets or sets the empty tracker required for this scalar reporting comparison.</summary>
     [Params(0)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int Tracked { get; set; }
 
     /// <summary>Gets or sets whether the same metadata uses Any or nearest-before-value semantics.</summary>
     [Params(false, true)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public bool NearestMetadata { get; set; }
 
     /// <summary>
     /// Gets or sets unused allowed values under one requested field to expose catalog transport cost.
     /// </summary>
     [Params(0, 1000)]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public int IrrelevantChoices { get; set; }
 
     /// <summary>Gets the existing launcher's explicitly selected actual node populations.</summary>
@@ -48,12 +66,12 @@ public class SignalReportingBenchmarks : IDatabaseBenchmark, IAsyncDisposable
     public static IEnumerable<BenchmarkShape> Shapes => BenchmarkRunOptions.Current.Shapes;
 
     /// <summary>Gets the actual materialized scalar report for functional benchmark assertions.</summary>
-    internal IReadOnlyList<SignalReportCell> Result =>
-        _result ?? throw new InvalidOperationException("The SignalLab report did not run.");
+    internal IReadOnlyList<SignalReportCell> Result
+        => _result ?? throw new InvalidOperationException("The SignalLab report did not run.");
 
     /// <summary>Rejects use outside the existing native benchmark lifecycle.</summary>
-    internal SignalLabContext Context =>
-        _context ?? throw new InvalidOperationException("Initialize the SignalLab benchmark first.");
+    internal SignalLabContext Context
+        => _context ?? throw new InvalidOperationException("Initialize the SignalLab benchmark first.");
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()

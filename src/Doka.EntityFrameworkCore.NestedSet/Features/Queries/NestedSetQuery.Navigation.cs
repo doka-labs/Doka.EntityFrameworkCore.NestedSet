@@ -21,8 +21,8 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: An anchor-driven join exposes TreeId and boundary ranges to the index planner instead of
         // testing a correlated EXISTS for every candidate row in the application scope.
         return anchor
-            .SelectMany(value => nodes.Where(node =>
-                EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)
+            .SelectMany(value => nodes.Where(node
+                => EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)
                 && EF.Property<long>(node, left) >= EF.Property<long>(value, left)
                 && EF.Property<long>(node, left) <= EF.Property<long>(value, right)
                 && EF.Property<long>(node, right) <= EF.Property<long>(value, right)))
@@ -49,8 +49,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             _nodes,
             parent => EF.Property<object>(parent, key),
             ParentKey(),
-            (parent,
-                child) => new
+            (parent, child) => new
             {
                 Parent = parent,
                 Child = child,
@@ -82,8 +81,8 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: An anchor-driven join exposes TreeId and boundary ranges to the index planner instead of
         // testing a correlated EXISTS for every candidate row in the application scope.
         return anchor
-            .SelectMany(value => nodes.Where(node =>
-                EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)
+            .SelectMany(value => nodes.Where(node
+                => EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)
                 && EF.Property<long>(node, left) > EF.Property<long>(value, left)
                 && EF.Property<long>(node, left) < EF.Property<long>(value, right)
                 && EF.Property<long>(node, right) < EF.Property<long>(value, right)))
@@ -108,8 +107,8 @@ internal sealed partial class NestedSetQuery<TEntity>
         // WHY: An anchor-driven join exposes TreeId and boundary ranges to the index planner instead of
         // testing a correlated EXISTS for every candidate row in the application scope.
         return anchor
-            .SelectMany(value => nodes.Where(node =>
-                EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)
+            .SelectMany(value => nodes.Where(node
+                => EF.Property<object>(node, treeId) == EF.Property<object>(value, treeId)
                 && EF.Property<long>(node, left) < EF.Property<long>(value, left)
                 && EF.Property<long>(node, right) > EF.Property<long>(value, right)))
             .OrderBy(Left());

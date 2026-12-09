@@ -1,12 +1,16 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Npgsql;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.PostgreSql;
 
 public sealed partial class NullableParentIndexTests
 {
-    /// <summary>Required columns alone do not imply partial predicates; typed tree equality does.</summary>
+    /// <summary>
+    /// Before PostgreSQL 19, required columns alone do not imply partial predicates; typed tree equality does on
+    /// every line.
+    /// </summary>
     /// <param name="convertedTree">Whether the Guid TreeId is converted to a text store value.</param>
     [Theory]
     [InlineData(false)]
@@ -20,9 +24,11 @@ public sealed partial class NullableParentIndexTests
         await using var source = database.CreateContext();
         var observer = new TreeEligibilityObserver();
         var options = new DbContextOptionsBuilder<TreeEligibilityContext>()
-            .UseNpgsql(source.Database.GetConnectionString(), provider => provider
-                .CommandTimeout(0)
-                .UseNestedSets())
+            .UseNpgsql(
+                source.Database.GetConnectionString(),
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
             .ReplaceService<IModelCacheKeyFactory, TestModelCacheKeyFactory>()
             .AddInterceptors(observer)
             .Options;
@@ -51,23 +57,31 @@ public sealed partial class NullableParentIndexTests
         // WHY: A scratch table with one index removes competing-cost ambiguity. The RI-shaped query must
         // prove eligibility from its own clauses even though every TreeId is physically required and non-null.
         command.CommandText = $"""
-        CREATE TABLE "{table}" ("Id" int NOT NULL, "Scope" int NOT NULL,
-            "TreeId" {storeType} NOT NULL, "ParentId" int,
-            "Left" bigint NOT NULL, "Right" bigint NOT NULL, "Depth" int NOT NULL, "Position" bigint NOT NULL);
-        CREATE INDEX "{index}" ON "{table}" ("Scope", "TreeId", "Left") WHERE "TreeId" IS NOT NULL;
-        INSERT INTO "{table}" SELECT n, 1, {value},
-            CASE WHEN (n - 1) % 20 = 0 THEN NULL ELSE ((n - 1) / 20) * 20 + 1 END,
-            CASE WHEN (n - 1) % 20 = 0 THEN 1 ELSE ((n - 1) % 20) * 2 END,
-            CASE WHEN (n - 1) % 20 = 0 THEN 40 ELSE ((n - 1) % 20) * 2 + 1 END,
-            CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE 1 END,
-            CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE ((n - 1) % 20) - 1 END
-        FROM generate_series(1, 20000) seed(n);
-        """;
+            CREATE TABLE "{table}" ("Id" int NOT NULL, "Scope" int NOT NULL,
+                "TreeId" {storeType} NOT NULL, "ParentId" int,
+                "Left" bigint NOT NULL, "Right" bigint NOT NULL, "Depth" int NOT NULL, "Position" bigint NOT NULL);
+            CREATE INDEX "{index}" ON "{table}" ("Scope", "TreeId", "Left") WHERE "TreeId" IS NOT NULL;
+            INSERT INTO "{table}" SELECT n, 1, {value},
+                CASE WHEN (n - 1) % 20 = 0 THEN NULL ELSE ((n - 1) / 20) * 20 + 1 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 1 ELSE ((n - 1) % 20) * 2 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 40 ELSE ((n - 1) % 20) * 2 + 1 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE 1 END,
+                CASE WHEN (n - 1) % 20 = 0 THEN 0 ELSE ((n - 1) % 20) - 1 END
+            FROM generate_series(1, 20000) seed(n);
+            """;
 
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+
+        // WHY: Measured on PostgreSQL 19.0: the planner proves the "TreeId" IS NOT NULL predicate from the column's
+        // NOT NULL constraint and reads the RI-shaped query through the partial index; earlier lines cannot prove
+        // it without a clause of the query and scan the table.
+        string[] principalIndexes = ((NpgsqlConnection)context.Database.GetDbConnection()).PostgreSqlVersion.Major >= 19
+            ? [index]
+            : [];
+
         var tree = Guid.Parse("cfcd2084-95d5-65ef-66e7-dff9f98764da");
         var principalQuery = $"SELECT 1 FROM ONLY \"{table}\" x "
-        + "WHERE x.\"Scope\" = @scope AND x.\"Id\" = @key FOR KEY SHARE OF x";
+            + "WHERE x.\"Scope\" = @scope AND x.\"Id\" = @key FOR KEY SHARE OF x";
 
         // Act
         var principalPlan = await ExplainAsync(
@@ -94,7 +108,7 @@ public sealed partial class NullableParentIndexTests
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Empty(IndexNames(principalPlan));
+        Assert.Equal(principalIndexes, IndexNames(principalPlan));
         Assert.Equal(1, ActualRows(principalPlan));
         Assert.Contains(index, IndexNames(observer.Plan!));
         Assert.Equal(20, ActualRows(observer.Plan!));
@@ -195,28 +209,28 @@ public sealed partial class NullableParentIndexTests
     /// <summary>Retains a model Guid tree identity across either native or converted storage.</summary>
     private sealed class TreeEligibilityNode
     {
-        /// <summary>Gets or sets the node key.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the node key.</summary>
+        public int Id { get; init; }
 
-        /// <summary>Gets or sets the scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the typed tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the typed tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional parent key.</summary>
-        public int? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional parent key.</summary>
+        public int? ParentId { get; init; }
 
-        /// <summary>Gets or sets the ordered tree coordinate.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the ordered tree coordinate.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the right coordinate.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the right coordinate.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the persisted depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the persisted depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the persisted sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the persisted sibling position.</summary>
+        public long Position { get; init; }
     }
 }

@@ -26,7 +26,7 @@ internal sealed class BenchmarkFixture : IAsyncDisposable
     internal BenchmarkContext Context { get; }
 
     /// <summary>Gets the complete scenario description.</summary>
-    internal BenchmarkScenario Scenario { get; }
+    private BenchmarkScenario Scenario { get; }
 
     /// <summary>Gets the current independently generated import plan.</summary>
     internal BenchmarkForest Forest { get; private set; }
@@ -35,10 +35,9 @@ internal sealed class BenchmarkFixture : IAsyncDisposable
     internal CommandObservation Counter { get; }
 
     /// <summary>Gets the scope-bound public hierarchy facade.</summary>
-    internal ScopedNestedSet<BenchmarkNode, int> Hierarchy =>
-        Context
-            .NestedSet<BenchmarkNode>()
-            .ForScope(1);
+    internal ScopedNestedSet<BenchmarkNode, int> Hierarchy => Context
+        .NestedSet<BenchmarkNode>()
+        .ForScope(1);
 
     /// <summary>Gets the last key of the first tree, which is always a leaf in the supported shapes.</summary>
     internal int LeafKey => Scenario.Nodes / Scenario.Trees

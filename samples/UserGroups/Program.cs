@@ -67,10 +67,12 @@ internal static partial class Program
                 return 0;
             }
 
+            await using var server = await SampleServer.StartAsync(command.Provider, cancellationToken);
             var configuration = SampleDatabaseConfiguration.Create(
                 "usergroups",
                 command.Provider,
-                sqliteDirectory: sqliteDirectory);
+                server.ConnectionString,
+                sqliteDirectory);
 
             await SampleConsole.WriteLineAsync(output, configuration.Description, cancellationToken);
             await ExecuteAsync(command, configuration, output, cancellationToken);
@@ -90,8 +92,10 @@ internal static partial class Program
             catch (Exception reportingFailure)
             {
                 // WHY: An unavailable caller-owned error sink must retain the original operation failure.
-                throw new AggregateException("The sample failed and error reporting also failed.",
-                    exception, reportingFailure);
+                throw new AggregateException(
+                    "The sample failed and error reporting also failed.",
+                    exception,
+                    reportingFailure);
             }
 
             return 1;
@@ -113,8 +117,10 @@ internal static partial class Program
         }
         catch (Exception reportingFailure)
         {
-            throw new AggregateException("The sample was canceled and error reporting also failed.",
-                failure, reportingFailure);
+            throw new AggregateException(
+                "The sample was canceled and error reporting also failed.",
+                failure,
+                reportingFailure);
         }
 
         return 130;

@@ -145,9 +145,7 @@ public abstract partial class AncestorIndexWorkTestBase
         RequireConsumerOracle(actual, expected);
         var commandCount = commands.CommandCount;
         var sql = capture.Commands[0];
-        var traversals = await NativeTraversalCounterAsync(
-                context,
-                cancellationToken: cancellationToken)
+        var traversals = await NativeTraversalCounterAsync(context, cancellationToken: cancellationToken)
             - traversalsBefore;
 
         var indexAttempts = await MariaSessionCounterAsync(
@@ -247,10 +245,8 @@ public abstract partial class AncestorIndexWorkTestBase
             await QueryPlanTestSupport.WriteEvidenceAsync(
                 Engine + "-ancestor-consumer-" + profile + "-failure",
                 [
-                    exception.ToString(), .. capture.Commands, await FailurePlanAsync(
-                        context,
-                        capture,
-                        cancellationToken: cancellationToken),
+                    exception.ToString(), .. capture.Commands,
+                    await FailurePlanAsync(context, capture, cancellationToken: cancellationToken),
                 ],
                 cancellationToken: cancellationToken);
 

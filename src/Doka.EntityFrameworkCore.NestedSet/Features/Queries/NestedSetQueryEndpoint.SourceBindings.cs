@@ -27,6 +27,10 @@ internal static partial class NestedSetQueryEndpoint
     /// <summary>Associates one lexical query parameter with its input and the input's outer scope.</summary>
     private sealed class SourceBinding
     {
+        private Dictionary<EndpointKey, Resolution?>? _resolutions;
+
+        private bool? _stable;
+
         /// <summary>
         /// Retains one lexical source binding without copying its parent environment.
         /// </summary>
@@ -43,10 +47,6 @@ internal static partial class NestedSetQueryEndpoint
             Source = source;
             Parent = parent;
         }
-
-        private Dictionary<EndpointKey, Resolution?>? _resolutions;
-
-        private bool? _stable;
 
         /// <summary>Gets the query parameter owned by this compose lambda.</summary>
         internal ParameterExpression Parameter { get; }

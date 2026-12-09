@@ -41,7 +41,7 @@ public sealed class SingleInsertScaleTests : ProviderTest,
             .Select(id => new UnrelatedRow { Id = id })
             .ToArray();
 
-        context.AttachRange(markers);
+        context.AttachRange(markers.AsEnumerable());
         var detections = 0;
         context.ChangeTracker.DetectedAllChanges += (_, _) => detections++;
 

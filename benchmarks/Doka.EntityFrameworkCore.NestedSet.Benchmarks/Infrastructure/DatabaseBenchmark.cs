@@ -43,11 +43,11 @@ public abstract class DatabaseBenchmark : IDatabaseBenchmark
     protected virtual bool Seed => true;
 
     /// <summary>Gets the initialized fixture only after the public lifecycle has acquired it.</summary>
-    internal BenchmarkFixture Fixture =>
-        _fixture ?? throw new InvalidOperationException("Initialize the benchmark first.");
+    internal BenchmarkFixture Fixture
+        => _fixture ?? throw new InvalidOperationException("Initialize the benchmark first.");
 
     /// <summary>Gets diagnostic counters after an operation but before verification reads.</summary>
-    internal CommandObservation Observation => Fixture.Counter;
+    private CommandObservation Observation => Fixture.Counter;
 
     /// <summary>Creates the provider configuration and fixture in the isolated benchmark child.</summary>
     /// <remarks>Database creation and seeding complete in iteration preparation.</remarks>

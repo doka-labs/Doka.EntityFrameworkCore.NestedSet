@@ -90,9 +90,7 @@ public sealed partial class SupervisorServerRankTests
     }
 
     /// <summary>Owns each test's EF graph so singleton interceptor identities cannot enter the global cache.</summary>
-    private static ServiceProvider CreateServices(
-        SupervisorCommandProbe? probe = null
-    )
+    private static ServiceProvider CreateServices()
     {
         var services = new ServiceCollection();
         foreach (var extension in Options()
@@ -101,30 +99,35 @@ public sealed partial class SupervisorServerRankTests
             extension.ApplyServices(services);
         }
 
-        if (probe is not null)
-        {
-            // WHY: Register through the owned graph, rather than adding a fresh singleton interceptor to options.
-            // Otherwise each theory case creates a cached internal provider and contaminates unrelated tests.
-            services.AddScoped<IInterceptor>(_ => probe);
-        }
+        // WHY: EF applies materialization interceptors only from the singleton interceptor services of the
+        // internal provider and rejects option-level singleton interceptors with an owned provider.
+        services.AddSingleton<ISingletonInterceptor>(SupervisorMaterializationRouter.Instance);
 
         return services.BuildServiceProvider();
     }
 
     /// <summary>Creates the actual sample context inside the test-owned service scope.</summary>
+    /// <param name="services">The test-owned service scope.</param>
+    /// <param name="probe">The optional per-context command and materialization probe.</param>
     private static UserGroupContext CreateContext(
-        IServiceProvider services
+        IServiceProvider services,
+        SupervisorCommandProbe? probe = null
     )
-        => new(
-            new DbContextOptionsBuilder<UserGroupContext>(Options())
-                .UseInternalServiceProvider(services)
-                .Options);
+    {
+        var options = new DbContextOptionsBuilder<UserGroupContext>(Options()).UseInternalServiceProvider(services);
+        if (probe is not null)
+        {
+            // WHY: The router finds the probe among this context's option interceptors.
+            options.AddInterceptors(probe);
+        }
+
+        return new UserGroupContext(options.Options);
+    }
 
     /// <summary>Uses the actual sample model and standard in-memory SQLite provider configuration.</summary>
-    private static DbContextOptions<UserGroupContext> Options()
-        => new DbContextOptionsBuilder<UserGroupContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
-            .Options;
+    private static DbContextOptions<UserGroupContext> Options() => new DbContextOptionsBuilder<UserGroupContext>()
+        .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        .Options;
 
     /// <summary>Creates only the scalar input consumed by the production rank selector.</summary>
     private static SupervisorCandidate Candidate(

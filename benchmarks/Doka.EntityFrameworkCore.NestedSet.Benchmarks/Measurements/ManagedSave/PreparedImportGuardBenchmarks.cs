@@ -1,11 +1,12 @@
+using System.Data;
 using Doka.EntityFrameworkCore.NestedSet.Features.BulkImport;
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Doka.EntityFrameworkCore.NestedSet.Shared.Structural;
 using Doka.EntityFrameworkCore.NestedSet.Storage;
 using Doka.EntityFrameworkCore.NestedSet.Tests;
-using ProbeNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeNode;
-using ProbeOwner = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.ProbeOwner;
-using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionTests.SnapshotContext;
+using ProbeNode = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeNode;
+using ProbeOwner = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.ProbeOwner;
+using SnapshotContext = Doka.EntityFrameworkCore.NestedSet.Tests.HierarchyChangeDetectionModel.SnapshotContext;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
@@ -13,19 +14,22 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 public class PreparedImportGuardBenchmarks
 {
     private const int BatchSize = 64;
-    private ManagedSaveContextOwner<SnapshotContext>? _owner;
-    private NestedSetSaveChanges.ManagedSaveScope? _managed;
-    private IDisposable? _import;
-    private ProbeOwner _principal = null!;
-    private ProbeNode[] _nodes = null!;
-    private IUpdateEntry _ownerEntry = null!;
-    private INavigation _navigation = null!;
-    private int _tracked;
     private bool _changed;
     private bool _executed;
+    private IDisposable? _import;
+    private NestedSetSaveChanges.ManagedSaveScope? _managed;
+    private INavigation _navigation = null!;
+    private ProbeNode[] _nodes = null!;
+    private ManagedSaveContextOwner<SnapshotContext>? _owner;
+    private IUpdateEntry _ownerEntry = null!;
+    private ProbeOwner _principal = null!;
+    private int _tracked;
 
     /// <summary>Gets or sets an exact wave or completed-snapshot case.</summary>
     [ParamsSource(nameof(Cases))]
+
+    // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.
+    // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public PreparedImportGuardBenchmarkCase Case { get; set; }
 
     /// <summary>Gets every original 64-node wave and both independent completed-snapshot sizes.</summary>
@@ -35,7 +39,7 @@ public class PreparedImportGuardBenchmarks
         {
             foreach (var nodes in new[] { 1_000, 2_000, 4_000, 8_000 })
             {
-                // WHY: Each former measured wave becomes its own BDN case; tracking and prefix advancement
+                // WHY: Each measured wave is its own BenchmarkDotNet case; tracking and prefix advancement
                 // stay outside the measured operation rather than recreating a handwritten sampling loop.
                 // ReSharper disable once ForCanBeConvertedToForeach
                 // ReSharper disable once LoopCanBeConvertedToQuery
@@ -54,7 +58,9 @@ public class PreparedImportGuardBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        if (Case.Nodes <= 0 || Case.Offset < 0 || Case.Offset >= Case.Nodes)
+        if (Case.Nodes <= 0
+            || Case.Offset < 0
+            || Case.Offset >= Case.Nodes)
         {
             throw new ArgumentException("Prepared import wave lies outside its complete collection.", nameof(Case));
         }
@@ -65,12 +71,19 @@ public class PreparedImportGuardBenchmarks
         var entry = context.Entry(_principal);
         entry.State = EntityState.Unchanged;
         _ownerEntry = NestedSetInsertionContract.Instance.Entry(entry);
-        _nodes = Enumerable.Range(1, Case.Nodes).Select(HierarchyChangeDetectionTests.CreateNode).ToArray();
+        _nodes = Enumerable
+            .Range(1, Case.Nodes)
+            .Select(HierarchyChangeDetectionModel.CreateNode)
+            .ToArray();
+
         var metadata = context.Model.FindEntityType(typeof(ProbeNode))!;
         var store = new NestedSetStore<ProbeNode, int, Guid, int>(context, metadata, _principal.Id, _nodes[0].TreeId);
         var root = new NestedSetBranch<ProbeNode>(
             _nodes[0],
-            _nodes.Skip(1).Select(node => new NestedSetBranch<ProbeNode>(node)).ToArray());
+            _nodes
+                .Skip(1)
+                .Select(node => new NestedSetBranch<ProbeNode>(node))
+                .ToArray());
 
         var plan = new NestedSetBulkPlan<ProbeNode, int, Guid, int>(
             store,
@@ -91,7 +104,9 @@ public class PreparedImportGuardBenchmarks
         _navigation = metadata.FindNavigation(nameof(ProbeNode.ScopeOwner))!.Inverse!;
         _managed = NestedSetSaveChanges.EnterManagedSave(context, [], static () => { });
         _import = NestedSetSaveChanges.EnterImportInputs(context, inputs);
-        var completed = Case.CompleteSnapshot ? Case.Nodes : Case.Offset;
+        var completed = Case.CompleteSnapshot
+            ? Case.Nodes
+            : Case.Offset;
 
         // WHY: Completed detached rows remain native reference-set members while future inputs are CLR-only.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -108,7 +123,8 @@ public class PreparedImportGuardBenchmarks
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = Case.Offset; index < Case.Offset + _tracked; index++)
         {
-            context.Entry(_nodes[index]).State = EntityState.Unchanged;
+            context.Entry(_nodes[index])
+                .State = EntityState.Unchanged;
         }
 
         _changed = false;
@@ -135,9 +151,16 @@ public class PreparedImportGuardBenchmarks
             if (!_executed
                 || _changed
                 || _principal.ScopeNodes.Count != Case.Nodes
-                || _owner!.Context.ChangeTracker.Entries().Count() != _tracked + 1
+                || _owner!
+                    .Context
+                    .ChangeTracker
+                    .Entries()
+                    .Count()
+                != _tracked + 1
                 || _owner.Context.ChangeTracker.AutoDetectChangesEnabled
-                || _owner.Context.Database.GetDbConnection().State != System.Data.ConnectionState.Closed)
+                || _owner.Context.Database.GetDbConnection()
+                    .State
+                != ConnectionState.Closed)
             {
                 throw new InvalidOperationException("Prepared-import guard changed its validated wave contract.");
             }

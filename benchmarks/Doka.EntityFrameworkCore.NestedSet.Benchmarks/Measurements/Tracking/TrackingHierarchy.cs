@@ -12,7 +12,10 @@ internal static class TrackingHierarchy
     {
         var node = builder.Entity<Node>();
         node.HasKey(value => value.NodeId);
-        node.Property(value => value.NodeId).ValueGeneratedNever();
+        node
+            .Property(value => value.NodeId)
+            .ValueGeneratedNever();
+
         node.HasNestedSet(mapping => mapping
             .HasNodeKey(value => value.NodeId)
             .HasBounds(value => value.Start, value => value.End)
@@ -35,31 +38,31 @@ internal static class TrackingHierarchy
     /// <summary>Retains the same nine scalar roles and payload as the original wide-plan and guard workload.</summary>
     internal sealed class Node
     {
-        /// <summary>Gets or sets the assigned node identity.</summary>
-        public int NodeId { get; set; }
+        /// <summary>Gets or initializes the assigned node identity.</summary>
+        public int NodeId { get; init; }
 
-        /// <summary>Gets or sets the isolated scope.</summary>
-        public int Tree { get; set; }
+        /// <summary>Gets or initializes the isolated scope.</summary>
+        public int Tree { get; init; }
 
-        /// <summary>Gets or sets the stable tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the stable tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets ordinary application payload.</summary>
-        public string? Payload { get; set; }
+        /// <summary>Gets or initializes ordinary application payload.</summary>
+        public string? Payload { get; init; }
 
-        /// <summary>Gets or sets the lower interval endpoint.</summary>
-        public long Start { get; set; }
+        /// <summary>Gets or initializes the lower interval endpoint.</summary>
+        public long Start { get; init; }
 
-        /// <summary>Gets or sets the upper interval endpoint.</summary>
-        public long End { get; set; }
+        /// <summary>Gets or initializes the upper interval endpoint.</summary>
+        public long End { get; init; }
 
-        /// <summary>Gets or sets the direct parent identity.</summary>
-        public int? Parent { get; set; }
+        /// <summary>Gets or initializes the direct parent identity.</summary>
+        public int? Parent { get; init; }
 
-        /// <summary>Gets or sets zero-based depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes zero-based depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes sibling position.</summary>
+        public long Position { get; init; }
     }
 }

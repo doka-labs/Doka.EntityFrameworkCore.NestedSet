@@ -1,27 +1,26 @@
 # FileSystem
 
-A runnable folder hierarchy using the Doka MySQL/MariaDB provider. MariaDB
-11.8 is the default route; MySQL and a persistent local SQLite file are
+A runnable folder hierarchy using the Doka MySQL/MariaDB provider. MariaDB is
+the default route; MySQL and a persistent local SQLite file are
 optional routes. This sample has no scope, tenant entity, or separate tree
 entity. Each independent tree has its own stable `TreeId`.
 
 Run commands from the repository root with the .NET 10 SDK. See the
-[shared sample setup](../README.md) for database provisioning, endpoint
-overrides, and database ownership.
+[shared sample setup](../README.md#prerequisites) for the database server,
+endpoint overrides, and database ownership.
 
 ## Start, inspect, and repeat
 
-Start the local MariaDB service and provision the sample databases as described
-in the [Docker guide](../../docker/README.md), then run:
+With Docker running, start the sample; it starts its own MariaDB container and
+removes it when the run ends:
 
 ```sh
-docker compose -f docker/compose.yml --profile mariadb up -d --build --wait --wait-timeout 180
-docker compose -f docker/compose.yml exec -T mariadb bash -s < docker/provision-samples.sh
 dotnet run --project samples/FileSystem --configuration Release
 ```
 
-Fresh Docker volumes run provisioning automatically. The explicit provisioning
-command also supplies the databases and grants on an existing volume.
+To keep the results for inspection, run it against a server of
+`docker/compose.yml` as the [shared sample setup](../README.md#prerequisites)
+shows.
 
 All seven independent scenarios run in the documented order. Each creates its
 own small forest through public NestedSet operations and uses a fresh context.
@@ -33,8 +32,8 @@ To focus on one operation:
 dotnet run --project samples/FileSystem --configuration Release -- --scenario rename
 ```
 
-Results remain in `nestedset_sample_filesystem` after success or failure so you
-can inspect them in Rider. A repeated execution is rejected until you explicitly
+On such a server, results remain in `nestedset_sample_filesystem` after success
+or failure so you can inspect them in Rider. A repeated execution is rejected until you explicitly
 request a reset:
 
 ```sh
@@ -121,6 +120,8 @@ differ for every selectable scenario, so `all` has no hidden ordering dependency
 
 ```mermaid
 flowchart TD
+    accTitle: Folder trees
+    accDescr: The main tree System holds Documents with Projects, NestedSet and Notes, and Shared with Public; an independent archive tree holds Archive and NestedSet.
     subgraph Main[Main TreeId]
         S[System] --> D[Documents]
         D --> P[Projects]

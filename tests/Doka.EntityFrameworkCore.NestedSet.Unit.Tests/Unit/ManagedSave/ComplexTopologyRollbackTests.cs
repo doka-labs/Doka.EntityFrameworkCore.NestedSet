@@ -1,3 +1,5 @@
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Restores pre-callback complex topology without losing the caller's prior graph or native state.</summary>

@@ -5,7 +5,7 @@ public sealed partial class EngineTestDiscoveryTests
     /// <summary>Supplies two registrations while the concrete constructor selects its own engine.</summary>
     public sealed class MultiEngineCollectionDefinition :
         ICollectionFixture<ProviderFixture<HarmlessResource, MySqlEngine>>,
-        ICollectionFixture<ProviderFixture<HarmlessResource, MariaDbEngine>> { }
+        ICollectionFixture<ProviderFixture<HarmlessResource, MariaDbEngine>>;
 
     /// <summary>Exercises resource lifetimes without creating a database or container.</summary>
     public sealed class HarmlessResource : IAsyncLifetime
@@ -50,8 +50,10 @@ public sealed partial class EngineTestDiscoveryTests
         public static string Name => "MySQL";
     }
 
+    // WHY: The attributed methods of this class are discovery subjects, not tests. The discovery tests read their
+    // attributes and data rows; the class is abstract, so xUnit never executes them, and each body throws if
+    // anything calls it directly.
     /// <summary>Keeps deliberately failing metadata controls abstract and outside normal Unit discovery.</summary>
-    // WHY: These literal method names are discovery input data, not executable regression-test names.
     public abstract partial class DiscoveryProbe
     {
         private static readonly AsyncLocal<SourceCounter?> s_sourceCalls = new();
@@ -66,10 +68,7 @@ public sealed partial class EngineTestDiscoveryTests
         /// <summary>Provides one default variant and two independently excluded variants.</summary>
         public static IEnumerable<ITheoryDataRow> Rows =>
         [
-            new EngineTheoryDataRow(
-                [17],
-                ["Sqlite"],
-                "SQLite has no server-backed variant in this metadata control."),
+            new EngineTheoryDataRow([17], ["Sqlite"], "SQLite has no server-backed variant in this metadata control."),
             new EngineTheoryDataRow(
                 [29],
                 ["PostgreSql"],
@@ -78,8 +77,8 @@ public sealed partial class EngineTestDiscoveryTests
         ];
 
         /// <summary>Provides a source that must never run for its explicitly excluded method.</summary>
-        public static IEnumerable<ITheoryDataRow> FaultyRows =>
-            throw new InvalidOperationException("An excluded method enumerated its member-data factory.");
+        public static IEnumerable<ITheoryDataRow> FaultyRows
+            => throw new InvalidOperationException("An excluded method enumerated its member-data factory.");
 
         /// <summary>Provides truly empty data as a visible failure control.</summary>
         public static IEnumerable<ITheoryDataRow> EmptyRows => [];
@@ -109,67 +108,67 @@ public sealed partial class EngineTestDiscoveryTests
         [Theory]
         [InlineData(17)]
         [InlineData(29)]
-        public void Ordinary(
+        public void Discover_OrdinaryInlineData_YieldsEveryEngine(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents ordinary inherited static member data with no provider selection contract.</summary>
         [Theory]
         [MemberData(nameof(OrdinaryRows))]
-        public void OrdinaryMember(
+        public void Discover_OrdinaryMemberData_YieldsEveryEngine(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents a shared fact unavailable only on an explicitly named engine.</summary>
         [EngineFact(ExcludedEngines = ["Sqlite"], Reason = "The synthetic fact requires a server engine.")]
-        public void ExcludedFact() => RequireMetadataOnly(0);
+        public void Discover_FactWithExcludedEngine_SkipsThatEngine() => RequireMetadataOnly(0);
 
         /// <summary>Represents a method exclusion that must precede data factory enumeration.</summary>
         [EngineTheory(ExcludedEngines = ["Sqlite"], Reason = "The synthetic theory requires a server engine.")]
         [EngineMemberData(nameof(FaultyRows))]
-        public void ExcludedTheory(
+        public void Discover_TheoryWithExcludedEngine_SkipsDataFactory(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents an independently excluded inline variant with no engine argument.</summary>
         [EngineTheory]
         [EngineInlineData(17, ExcludedEngines = ["Sqlite"], Reason = "The variant requires a server engine.")]
-        public void ConditionalInline(
+        public void Discover_ConditionalInlineData_ExcludesOneVariant(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents inherited member data with default and explicitly excluded variants.</summary>
         [EngineTheory]
         [EngineMemberData(nameof(Rows))]
-        public void Member(
+        public void Discover_EngineMemberData_ExcludesSelectedVariants(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents discoverable member data that must be enumerated exactly once.</summary>
         [EngineTheory]
         [EngineMemberData(nameof(CountingRows))]
-        public void CountedMember(
+        public void Discover_CountedMemberData_EnumeratesOnce(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents member data that xUnit must reserve for execution.</summary>
         [EngineTheory]
         [EngineMemberData(nameof(CountingRows), DisableDiscoveryEnumeration = true)]
-        public void DelayedMember(
+        public void Discover_DelayedMemberData_DefersEnumeration(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents a genuinely empty source whose discovery must retain a visible failure.</summary>
         [EngineTheory]
         [EngineMemberData(nameof(EmptyRows))]
-        public void Empty(
+        public void Discover_EmptyMemberData_RemainsAFailure(
             int value
         ) => RequireMetadataOnly(value);
 
         /// <summary>Represents accidental over-filtering without a corresponding whole-method exclusion.</summary>
         [EngineTheory]
         [EngineMemberData(nameof(OverFilteredRows))]
-        public void OverFiltered(
+        public void Discover_OverFilteredMemberData_RemainsAFailure(
             int value
         ) => RequireMetadataOnly(value);
 

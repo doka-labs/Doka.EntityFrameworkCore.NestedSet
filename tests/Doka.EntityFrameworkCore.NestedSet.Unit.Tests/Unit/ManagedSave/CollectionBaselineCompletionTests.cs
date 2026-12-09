@@ -41,7 +41,7 @@ public sealed class CollectionBaselineCompletionTests
             .Select(id => new NoRelationshipsNode { Id = id })
             .ToArray();
 
-        context.AttachRange(nodes);
+        context.AttachRange(nodes.AsEnumerable());
         var identities = nodes
             .Select(node => NestedSetInsertionTracking.Capture(context.Entry(node)))
             .ToArray();
@@ -55,6 +55,7 @@ public sealed class CollectionBaselineCompletionTests
         var entities = nodes.ToHashSet<object>(ReferenceEqualityComparer.Instance);
 
         var writes = new NestedSetCallbackWrites();
+
         // Act
         writes.RecordSavedRelationships(source, entries, entities);
 
@@ -86,9 +87,7 @@ public sealed class CollectionBaselineCompletionTests
             .Select((identity, index) => (identity, index))
             .ToDictionary(item => item.index, item => item.identity)
             .Values,
-        "projection" => identities
-            .Where(static identity => identity is not null)
-            .Select(static identity => identity),
+        "projection" => identities.Select(static identity => identity),
         "flattened" => new[] { identities }.SelectMany(static batch => batch),
         _ => throw new ArgumentOutOfRangeException(nameof(shape)),
     };
@@ -119,7 +118,7 @@ public sealed class CollectionBaselineCompletionTests
     /// <summary>Models a saved input without introducing relationships.</summary>
     private sealed class NoRelationshipsNode
     {
-        /// <summary>Gets or sets the fixed input identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the fixed input identity.</summary>
+        public int Id { get; init; }
     }
 }

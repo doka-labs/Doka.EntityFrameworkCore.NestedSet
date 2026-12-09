@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WHY: Each sample links the same shared setup sources; an alias per sample keeps their types apart. -->
+  <ItemGroup Label="Samples">
+    <ProjectReference Include="../../samples/FileSystem/FileSystem.csproj" Aliases="FileSystemSample" />
+    <ProjectReference Include="../../samples/SignalLab/SignalLab.csproj" Aliases="SignalLabSample" />
+    <ProjectReference Include="../../samples/UserGroups/UserGroups.csproj" Aliases="UserGroupsSample" />
+  </ItemGroup>
+
+</Project>

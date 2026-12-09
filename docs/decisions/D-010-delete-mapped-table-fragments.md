@@ -1,8 +1,8 @@
 ---
 id: D-010
 status: implemented
-date: 2026-11-19
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Deletion of qualified TPT, table-split, and entity-split hierarchies"
@@ -132,15 +132,16 @@ decision does not introduce domain cascades.
 - 2026-09-28: Confirmed mapping-aware physical deletion, typed captured keys, table-fragment ordering, and mapping and rollback regression specifications against the linked repository evidence.
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
 - [Physical fragment delete](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Delete/NestedSetPhysicalDelete.cs)
 - [Node and subtree deletion](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Delete/NestedSetDelete.cs)
 - [Whole-tree deletion](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Delete/NestedSetTreeDeleter.cs)
-- [Provider and rollback tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/ModelCompatibility/Deletion/MappingDeletionTests.cs)
-- [Inline owned deletion tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/ModelCompatibility/Payloads/OwnedPayloadDeletionTests.cs)
-- [Operation contract](../operations.md)
+- [Provider and rollback tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/ModelCompatibility/Deletion/MappingDeletionTests.cs)
+- [Inline owned deletion tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/ModelCompatibility/Payloads/OwnedPayloadDeletionTests.cs)
+- [Operation contract](../guides/queries-and-mutations.md)
 - [Capacity trade-off](../performance.md)
 
 ### Sources

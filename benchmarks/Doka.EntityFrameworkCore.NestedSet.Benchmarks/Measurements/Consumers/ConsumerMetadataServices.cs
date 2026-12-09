@@ -18,17 +18,18 @@ internal sealed class ConsumerMetadataServices<TContext> : IDisposable, IAsyncDi
     )
     {
         _provider = provider;
-        Options = new DbContextOptionsBuilder<TContext>(options).UseInternalServiceProvider(provider).Options;
+        Options = new DbContextOptionsBuilder<TContext>(options).UseInternalServiceProvider(provider)
+            .Options;
     }
 
     /// <summary>Gets the configured actual provider options without opening a connection.</summary>
     internal DbContextOptions<TContext> Options { get; }
 
     /// <inheritdoc />
-    public void Dispose() => _provider.Dispose();
+    public ValueTask DisposeAsync() => _provider.DisposeAsync();
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync() => _provider.DisposeAsync();
+    public void Dispose() => _provider.Dispose();
 
     /// <summary>Releases the consumer before its provider and preserves both cleanup failures.</summary>
     /// <param name="context">The consumer whose scoped services borrow the owned provider.</param>
@@ -67,7 +68,9 @@ internal sealed class ConsumerMetadataServices<TContext> : IDisposable, IAsyncDi
 
         if (failure is not null)
         {
-            ExceptionDispatchInfo.Capture(failure).Throw();
+            ExceptionDispatchInfo
+                .Capture(failure)
+                .Throw();
         }
     }
 
@@ -85,7 +88,9 @@ internal sealed class ConsumerMetadataServices<TContext> : IDisposable, IAsyncDi
             case "MariaDb":
                 options.UseMySql(
                     "Server=127.0.0.1;Database=consumer_construction;User ID=unused;Pooling=false",
-                    engine == "MySql" ? DatabaseTestTargets.MySql : DatabaseTestTargets.MariaDb,
+                    engine == "MySql"
+                        ? DatabaseTestTargets.MySql
+                        : DatabaseTestTargets.MariaDb,
                     provider => provider.UseNestedSets());
 
                 break;

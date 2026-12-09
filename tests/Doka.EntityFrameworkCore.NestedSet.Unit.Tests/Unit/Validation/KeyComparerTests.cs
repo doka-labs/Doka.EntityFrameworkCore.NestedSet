@@ -9,9 +9,7 @@ public sealed class KeyComparerTests
     {
         // Arrange
         var comparer = new NestedSetKeyComparer<int>(
-            new ValueComparer<int>(
-                (first, second) => first == second,
-                value => value.GetHashCode()));
+            new ValueComparer<int>((first, second) => first == second, value => value.GetHashCode()));
 
         var dictionary = new Dictionary<int, int>(comparer) { [42] = 1 };
 

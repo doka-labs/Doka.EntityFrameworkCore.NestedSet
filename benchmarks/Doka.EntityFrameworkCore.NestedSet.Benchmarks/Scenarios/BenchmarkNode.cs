@@ -9,27 +9,27 @@ public sealed class BenchmarkNode : IScopedNestedSetNode<int, Guid, int>
     /// <summary>Gets or sets the deterministic sibling sort value.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets the one-kibibyte payload materialized by full-entity queries.</summary>
-    public string Payload { get; set; } = string.Empty;
+    /// <summary>Gets or initializes the one-kibibyte payload materialized by full-entity queries.</summary>
+    public string Payload { get; init; } = string.Empty;
 
     /// <inheritdoc />
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     /// <summary>Gets or sets the independent tree identity.</summary>
     public Guid TreeId { get; set; }
 
-    /// <summary>Gets or sets the application partition.</summary>
-    public int Scope { get; set; } = 1;
+    /// <summary>Gets or initializes the application partition.</summary>
+    public int Scope { get; init; } = 1;
 
     /// <inheritdoc />
-    public long Left { get; set; }
+    public long Left { get; init; }
 
     /// <inheritdoc />
-    public long Right { get; set; }
+    public long Right { get; init; }
 
     /// <inheritdoc />
-    public int Depth { get; set; }
+    public int Depth { get; init; }
 
     /// <inheritdoc />
-    public long Position { get; set; }
+    public long Position { get; init; }
 }

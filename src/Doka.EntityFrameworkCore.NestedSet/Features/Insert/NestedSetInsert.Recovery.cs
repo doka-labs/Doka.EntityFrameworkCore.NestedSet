@@ -75,6 +75,37 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
     {
         List<Exception>? failures = null;
 
+        ReleaseTracking(entry, insertionEntries, ref failures);
+        RestoreCallerValues(entry, insertionRelationships, original, insertionValues, ref failures);
+
+        if (entry.State != EntityState.Detached)
+        {
+            try
+            {
+                NestedSetInsertionTracking.Detach(entry);
+            }
+            catch (Exception error)
+            {
+                (failures ??= []).Add(error);
+            }
+        }
+
+        if (failures is not null)
+        {
+            throw new AggregateException("The inserted entity could not be completely restored.", failures);
+        }
+    }
+
+    /// <summary>Detaches the attempt's entries, empties their navigations and audits touched identity maps.</summary>
+    /// <param name="entry">The original detached root entry.</param>
+    /// <param name="insertionEntries">The exact aggregate entries owned by this insertion attempt.</param>
+    /// <param name="failures">Receives every cleanup failure without stopping the remaining steps.</param>
+    private static void ReleaseTracking(
+        EntityEntry entry,
+        List<(EntityEntry Entry, NestedSetInsertionTracking.Identity? Identity)> insertionEntries,
+        ref List<Exception>? failures
+    )
+    {
         try
         {
             DetachInsertionGraph(insertionEntries);
@@ -95,11 +126,9 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
-        for (
-            int candidateIndex = 0, candidateCount = insertionEntries.Count;
+        for (int candidateIndex = 0, candidateCount = insertionEntries.Count;
             candidateIndex < candidateCount;
-            candidateIndex++
-        )
+            candidateIndex++)
         {
             var candidate = insertionEntries[candidateIndex];
 
@@ -126,7 +155,22 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         {
             (failures ??= []).Add(error);
         }
+    }
 
+    /// <summary>Restores the caller's structural values, owned relationships and generated-value snapshots.</summary>
+    /// <param name="entry">The original detached root entry.</param>
+    /// <param name="insertionRelationships">The caller's original owned navigation memberships.</param>
+    /// <param name="original">The independent snapshots of every caller-visible structural role.</param>
+    /// <param name="insertionValues">The independent generated-leaf and owned-identity snapshots.</param>
+    /// <param name="failures">Receives every restoration failure without stopping the remaining steps.</param>
+    private static void RestoreCallerValues(
+        EntityEntry entry,
+        List<(EntityEntry Owner, INavigationBase Navigation, object Entity)> insertionRelationships,
+        Dictionary<IProperty, object?> original,
+        List<NestedSetInsertionValues.Snapshot> insertionValues,
+        ref List<Exception>? failures
+    )
+    {
         foreach (var (property, value) in original)
         {
             try
@@ -170,11 +214,9 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
         // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
-        for (
-            int snapshotIndex = 0, snapshotCount = insertionValues.Count;
+        for (int snapshotIndex = 0, snapshotCount = insertionValues.Count;
             snapshotIndex < snapshotCount;
-            snapshotIndex++
-        )
+            snapshotIndex++)
         {
             var snapshot = insertionValues[snapshotIndex];
 
@@ -186,23 +228,6 @@ internal sealed partial class NestedSetInsert<TEntity, TKey, TTreeId, TScope>
             {
                 (failures ??= []).Add(error);
             }
-        }
-
-        if (entry.State != EntityState.Detached)
-        {
-            try
-            {
-                NestedSetInsertionTracking.Detach(entry);
-            }
-            catch (Exception error)
-            {
-                (failures ??= []).Add(error);
-            }
-        }
-
-        if (failures is not null)
-        {
-            throw new AggregateException("The inserted entity could not be completely restored.", failures);
         }
     }
 }

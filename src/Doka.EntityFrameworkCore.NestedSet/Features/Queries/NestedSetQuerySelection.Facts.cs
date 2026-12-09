@@ -36,6 +36,8 @@ internal sealed partial class NestedSetQuerySelection
         private readonly IModel _model;
         private readonly ParameterExpression _selected;
 
+        private HashSet<IEntityType>? _filteredTypes;
+
         /// <summary>Binds fact-root inspection to the current EF model and selected-node parameter.</summary>
         internal FactSelection(
             IModel model,
@@ -45,8 +47,6 @@ internal sealed partial class NestedSetQuerySelection
             _model = model;
             _selected = selected;
         }
-
-        private HashSet<IEntityType>? _filteredTypes;
 
         /// <summary>Gets whether an unknown or hierarchy-dependent source prevents independent completion.</summary>
         internal bool RequiresCorrelation { get; private set; }

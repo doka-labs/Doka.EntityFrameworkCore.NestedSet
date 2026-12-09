@@ -32,8 +32,7 @@ public sealed partial class SignalReportConstructionTests
 
         await using var provider = CreateServiceProvider(options.Options);
         await using var context = new SignalLabContext(
-            options
-                .UseInternalServiceProvider(provider)
+            options.UseInternalServiceProvider(provider)
                 .Options);
 
         var (first, second) = ParameterRequests(nearest);

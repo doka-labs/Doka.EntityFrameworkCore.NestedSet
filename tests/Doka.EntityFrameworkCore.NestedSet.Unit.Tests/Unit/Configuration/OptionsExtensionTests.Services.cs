@@ -18,8 +18,7 @@ public sealed partial class OptionsExtensionTests
             .Options;
 
         using var provider = NestedSetTestAdapters.BuildServices(options);
-        var isolated = new DbContextOptionsBuilder<EnabledContext>(options)
-            .UseInternalServiceProvider(provider)
+        var isolated = new DbContextOptionsBuilder<EnabledContext>(options).UseInternalServiceProvider(provider)
             .Options;
 
         using var context = new EnabledContext(isolated);

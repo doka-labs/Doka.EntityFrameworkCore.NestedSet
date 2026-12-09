@@ -34,8 +34,8 @@ internal sealed partial class NestedSetComplexSnapshot
         private object? Expected => _replacement ?? _value;
 
         /// <summary>Distinguishes a boxed struct reference from containers with a CLR reference identity.</summary>
-        private bool IsValueContainer =>
-            _value is not null && _property is { IsCollection: false, ComplexType.ClrType.IsValueType: true };
+        private bool IsValueContainer => _value is not null
+            && _property is { IsCollection: false, ComplexType.ClrType.IsValueType: true };
 
         /// <summary>Restores the original list in place before restoring members nested below its ordinals.</summary>
         internal void Restore(

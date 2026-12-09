@@ -30,8 +30,7 @@ public sealed class SampleDatabaseConfigurationTests
         var options = configuration.CreateOptions<SampleLifecycleContext>();
         await using var services = SampleTestServices.Create(options);
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<SampleLifecycleContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         var connection = new MySqlConnectionStringBuilder(
@@ -83,8 +82,8 @@ public sealed class SampleDatabaseConfigurationTests
         var endpoint = ServerEndpoint + $"Database={database};";
 
         // Act
-        var error = Record.Exception(() =>
-            SampleDatabaseConfiguration.Create("filesystem", SampleProvider.MariaDb, endpoint));
+        var error = Record.Exception(()
+            => SampleDatabaseConfiguration.Create("filesystem", SampleProvider.MariaDb, endpoint));
 
         // Assert
         Assert.IsType<ArgumentException>(error);
@@ -117,8 +116,7 @@ public sealed class SampleDatabaseConfigurationTests
         var options = configuration.CreateOptions<SampleLifecycleContext>();
         await using var services = SampleTestServices.Create(options);
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<SampleLifecycleContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         var connection = new SqliteConnectionStringBuilder(
@@ -150,8 +148,7 @@ public sealed class SampleDatabaseConfigurationTests
 
         await using var services = SampleTestServices.Create(options);
         await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<SampleLifecycleContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         var connection = new SqliteConnectionStringBuilder(
@@ -178,8 +175,8 @@ public sealed class SampleDatabaseConfigurationTests
         var directory = Path.Combine(Path.GetTempPath(), "nestedset-sample-configuration");
 
         // Act
-        var error = Record.Exception(() =>
-            SampleDatabaseConfiguration.Create(sample, SampleProvider.Sqlite, ServerEndpoint, directory));
+        var error = Record.Exception(()
+            => SampleDatabaseConfiguration.Create(sample, SampleProvider.Sqlite, ServerEndpoint, directory));
 
         // Assert
         var invalid = Assert.IsType<ArgumentException>(error);

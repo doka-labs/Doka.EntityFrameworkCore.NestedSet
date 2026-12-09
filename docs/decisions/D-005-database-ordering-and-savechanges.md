@@ -1,8 +1,8 @@
 ---
 id: D-005
 status: implemented
-date: 2026-11-21
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Sibling order modes, database comparisons, and SaveChanges coordination"
@@ -192,7 +192,7 @@ hierarchy failure must restore their original tracker state as well as the datab
 currently affected trees would therefore lose unrelated pending or callback changes. This cost is explicit and
 observed through optional BenchmarkDotNet measurements while [tracker recovery controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Execution) retain exact rollback semantics;
 applications should keep the context's tracked graph small for latency-sensitive hierarchy saves. See the
-[performance guide](../../docs/performance.md) for diagnostic measurement boundaries.
+[performance guide](../performance.md) for diagnostic measurement boundaries.
 
 Library-owned insertions save through EF's ordinary pipeline, so application save callbacks still run.
 `UseNestedSets()` replaces the provider's standard `RelationalDatabase` service with a subclass. Each actual
@@ -240,7 +240,7 @@ identical retry and successful persistence. Managed single, subtree and forest
 cases exercise their actual capture boundary. Complete capture and exceptional
 recovery resource checks remain separate from metadata/warmup and successful-save
 measurements. The [manual-detection contract](../configuration.md#manual-change-detection)
-maps these contracts to concrete controls. The [support matrix](../support-and-qualification.md#provider-and-engine-matrix)
+maps these contracts to concrete controls. The [support matrix](../support-and-qualification.md#platform-matrix)
 keeps native SQL Server and hosted qualification boundaries explicit.
 
 EF keeps a generated temporary key in a tracker sidecar while the entity's CLR key remains at its sentinel.
@@ -305,6 +305,7 @@ all supported providers. This internal EF contract must be checked when upgradin
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -313,24 +314,24 @@ all supported providers. This internal EF contract must be checked when upgradin
 - [Tracker recovery contract](../transactions-and-locking.md#tracker-and-complex-value-restoration)
 - [Prepared-import and recovery costs](../performance.md#prepared-imports-and-recovery-costs)
 - [Complex topology controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/ManagedSave/ComplexTopologyRollbackTests.cs)
-- [Complex callback provider controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/SaveChanges/SaveChangesTests.ComplexCallbackRecovery.cs)
+- [Complex callback provider controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges/SaveChangesTests.ComplexCallbackRecovery.cs)
 - [Managed callback sharing closure](../../src/Doka.EntityFrameworkCore.NestedSet/Features/ManagedSave/NestedSetSaveChanges.Sharing.cs)
 - [Procedure/readback proof regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/ManagedSave/PersistedRelationshipProofTests.cs)
 - [Save coordinator](../../src/Doka.EntityFrameworkCore.NestedSet/Features/ManagedSave/NestedSetSaveChanges.cs)
 - [Persistence boundary](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetRelationalDatabase.cs)
-- [Managed save callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/SaveChanges/ManagedSaveCallbackTests.cs)
-- [Managed hierarchy payload regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Insert/ManagedHierarchyPayloadTests.cs)
+- [Managed save callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges/ManagedSaveCallbackTests.cs)
+- [Managed hierarchy payload regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/ManagedHierarchyPayloadTests.cs)
 - [Mapped ordering](../../src/Doka.EntityFrameworkCore.NestedSet/Mapping/NestedSetOrdering.cs)
 - [Ordering components](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Ordering)
-- [Ordering regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Ordering)
-- [Save regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/SaveChanges)
-- [Manual-detection regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/SaveChanges/SaveChangesTests.ManualDetection.cs)
+- [Ordering regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Ordering)
+- [Save regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges)
+- [Manual-detection regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges/SaveChangesTests.ManualDetection.cs)
 - [Read-only role and navigation regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/ManagedSave/HierarchyChangeDetectionTests.cs)
-- [Mixed inheritance managed-save regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/ModelCompatibility/Inheritance/InheritanceTests.ManagedSave.cs)
+- [Mixed inheritance managed-save regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/ModelCompatibility/Inheritance/InheritanceTests.ManagedSave.cs)
 - [Derived rowversion regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Ordering/Tracking/RowVersion/DerivedRowVersionTests.cs)
 - [Subtype-aware scalar refresh](../../src/Doka.EntityFrameworkCore.NestedSet/Features/ManagedSave/NestedSetRefreshProperties.cs)
 - [Tracker snapshot allocation regression](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Execution/TrackerSnapshotTests.cs)
-- [Ordering contract](../../docs/ordering.md)
+- [Ordering contract](../ordering.md)
 
 ### Sources
 

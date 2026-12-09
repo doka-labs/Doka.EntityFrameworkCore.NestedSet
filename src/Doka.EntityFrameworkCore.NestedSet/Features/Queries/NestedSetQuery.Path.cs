@@ -2,7 +2,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 
 internal sealed partial class NestedSetQuery<TEntity>
 {
-    private static readonly MethodInfo s_countPathChildren = MethodOf(
+    private static readonly MethodInfo s_countPathChildren = NestedSetQueryTemplates.MethodOf(
         (Expression<Func<IQueryable<TEntity>, long>>)(nodes => nodes.LongCount(node => true)));
 
     /// <summary>Filters rows by a complete visible path and the caller's direct-edge condition.</summary>
@@ -59,22 +59,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         var row = Expression.Parameter(typeof(TRow), "row");
         var selectedAnchor = NestedSetQueryExpressions.Inline(anchor, row);
         var selectedNode = NestedSetQueryExpressions.Inline(node, row);
-        var upper = Expression.Parameter(typeof(TEntity), "anchor");
-        var lower = Expression.Parameter(typeof(TEntity), "node");
-        Expression? endpointsVisible = null;
-
-        if (!anchorIdentity.IsVisible)
-        {
-            endpointsVisible = Any(_nodes, upper, MatchEndpoint(upper, selectedAnchor));
-        }
-
-        if (!nodeIdentity.IsVisible)
-        {
-            var nodeVisible = Any(_nodes, lower, MatchEndpoint(lower, selectedNode));
-            endpointsVisible = endpointsVisible is null
-                ? nodeVisible
-                : Expression.AndAlso(endpointsVisible, nodeVisible);
-        }
+        var endpointsVisible = EndpointsVisible(anchorIdentity, nodeIdentity, selectedAnchor, selectedNode);
 
         // WHY: Keep endpoint membership in a scalar CASE rather than nesting the path under EXISTS.
         // MySQL otherwise merges each leg's endpoint semijoins into an exponentially costly join search.
@@ -107,6 +92,39 @@ internal sealed partial class NestedSetQuery<TEntity>
         // path proof scalar prevents PostgreSQL from multiplying the same variable-range estimates again
         // and choosing a quadratic payload join. Containment still rejects unrelated supplied endpoints.
         return Composed(source.Where(Expression.Lambda<Func<TRow, bool>>(CorrelatedCondition(condition), row)));
+    }
+
+    /// <summary>Builds the membership proof for endpoints that are not already proven visible.</summary>
+    /// <param name="anchorIdentity">The resolved anchor alias.</param>
+    /// <param name="nodeIdentity">The resolved node alias.</param>
+    /// <param name="selectedAnchor">The anchor selected from the source row.</param>
+    /// <param name="selectedNode">The node selected from the source row.</param>
+    /// <returns>The membership condition, or null when both endpoints are already visible.</returns>
+    private Expression? EndpointsVisible(
+        NestedSetQueryEndpoint.Resolution anchorIdentity,
+        NestedSetQueryEndpoint.Resolution nodeIdentity,
+        Expression selectedAnchor,
+        Expression selectedNode
+    )
+    {
+        var upper = Expression.Parameter(typeof(TEntity), "anchor");
+        var lower = Expression.Parameter(typeof(TEntity), "node");
+        Expression? endpointsVisible = null;
+
+        if (!anchorIdentity.IsVisible)
+        {
+            endpointsVisible = Any(_nodes, upper, MatchEndpoint(upper, selectedAnchor));
+        }
+
+        if (!nodeIdentity.IsVisible)
+        {
+            var nodeVisible = Any(_nodes, lower, MatchEndpoint(lower, selectedNode));
+            endpointsVisible = endpointsVisible is null
+                ? nodeVisible
+                : Expression.AndAlso(endpointsVisible, nodeVisible);
+        }
+
+        return endpointsVisible;
     }
 
     /// <summary>Proves visible direct-edge completeness without materializing hierarchy nodes.</summary>
@@ -155,7 +173,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             // row-aware rules below must still retain their own exact joined count.
             longPath = Expression.Condition(
                 InvalidPathChildren(upper, lower, edgeAllowed, _edges),
-                s_invalidPath,
+                NestedSetQueryTemplates.InvalidPath,
                 distance);
         }
         else
@@ -188,14 +206,20 @@ internal sealed partial class NestedSetQuery<TEntity>
         // Interval counting for each fact made valid broad profiles quadratic in the stored population.
         // Longer paths retain the same visible-edge proof, including hidden and corrupted parent rejection.
         return Expression.Condition(
-            Expression.Equal(distance, s_zeroDistance),
-            Expression.Condition(Expression.Equal(upper, lower), s_zeroDistance, s_invalidPath),
+            Expression.Equal(distance, NestedSetQueryTemplates.ZeroDistance),
             Expression.Condition(
-                Expression.Equal(distance, s_oneEdge),
-                Expression.Condition(direct, s_oneEdge, s_zeroDistance),
+                Expression.Equal(upper, lower),
+                NestedSetQueryTemplates.ZeroDistance,
+                NestedSetQueryTemplates.InvalidPath),
+            Expression.Condition(
+                Expression.Equal(distance, NestedSetQueryTemplates.OneEdge),
+                Expression.Condition(direct, NestedSetQueryTemplates.OneEdge, NestedSetQueryTemplates.ZeroDistance),
                 Expression.Condition(
-                    Expression.Equal(distance, s_twoEdges),
-                    Expression.Condition(twoEdges, s_twoEdges, s_zeroDistance),
+                    Expression.Equal(distance, NestedSetQueryTemplates.TwoEdges),
+                    Expression.Condition(
+                        twoEdges,
+                        NestedSetQueryTemplates.TwoEdges,
+                        NestedSetQueryTemplates.ZeroDistance),
                     longPath)));
     }
 
@@ -218,7 +242,7 @@ internal sealed partial class NestedSetQuery<TEntity>
             identity,
             Expression.Equal(
                 Expression.Convert(Depth(child), typeof(long)),
-                Expression.Add(Expression.Convert(Depth(parent), typeof(long)), s_oneEdge)));
+                Expression.Add(Expression.Convert(Depth(parent), typeof(long)), NestedSetQueryTemplates.OneEdge)));
 
         if (!_treeBound)
         {

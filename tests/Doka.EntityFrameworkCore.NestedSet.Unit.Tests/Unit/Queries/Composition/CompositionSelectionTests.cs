@@ -46,6 +46,9 @@ public sealed class CompositionSelectionTests
             "TextLength" => node => node.Name.Length > 0,
             "CapturedCount" => node => collection.Count > node.Id,
             "CapturedLength" => node => values.Length > node.Id,
+
+            // WHY: This case must contain the Enumerable.Count call itself, not the array's Length property.
+            // ReSharper disable once UseCollectionCountProperty
             "CapturedCountMethod" => node => values.Count() > node.Id,
             "CapturedAnyValue" => node => collection.Any() && node.Id > 0,
             "CapturedContains" => node => Enumerable.Contains(values, node.Id),
@@ -64,6 +67,7 @@ public sealed class CompositionSelectionTests
     }
 
     /// <summary>Exposes deliberately colliding scalar names and genuine collection expressions.</summary>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     private sealed class SelectionNode
     {
         /// <summary>Gets the scalar key used in captured selection predicates.</summary>
@@ -79,6 +83,9 @@ public sealed class CompositionSelectionTests
         public string Name { get; } = string.Empty;
 
         /// <summary>Gets a navigation-like collection referencing the current row.</summary>
+
+        // WHY: Only the predicate shape over the collection is inspected; it never holds rows.
+        // ReSharper disable once CollectionNeverUpdated.Local
         public List<SelectionNode> Children { get; } = [];
 
         /// <summary>Gets an array whose row-dependent length can require collection translation.</summary>

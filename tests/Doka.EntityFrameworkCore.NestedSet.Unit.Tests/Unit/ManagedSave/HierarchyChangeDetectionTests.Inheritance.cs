@@ -51,7 +51,7 @@ public sealed partial class HierarchyChangeDetectionTests
         var foreignKey = nodeEntry
             .Metadata
             .GetForeignKeys()
-            .Single(key => key.Properties.Count == 1 && key.Properties[0].Name == nameof(InheritedScopeNode.Scope));
+            .Single(key => key.Properties is [{ Name: nameof(InheritedScopeNode.Scope) }]);
 
         Assert.Equal(typeof(InheritedScopeBase), foreignKey.DeclaringEntityType.ClrType);
     }

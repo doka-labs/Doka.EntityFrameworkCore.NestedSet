@@ -56,12 +56,12 @@ public sealed class ManualDetectionSaveBenchmarkTests
                     saveBenchmark.MarkedOrder,
                 (ManualDetectionSaveBenchmarks saveBenchmark, nameof(ManualDetectionSaveBenchmarks.MarkedParent)) =>
                     saveBenchmark.MarkedParent,
-                (ManualDetectionInsertBenchmarks insert, nameof(ManualDetectionInsertBenchmarks.SingleChild)) =>
-                    insert.SingleChild,
-                (ManualDetectionInsertBenchmarks insert, nameof(ManualDetectionInsertBenchmarks.Subtree)) =>
-                    insert.Subtree,
-                (ManualDetectionInsertBenchmarks insert, nameof(ManualDetectionInsertBenchmarks.Forest)) =>
-                    insert.Forest,
+                (ManualDetectionInsertBenchmarks insert, nameof(ManualDetectionInsertBenchmarks.SingleChild)) => insert
+                    .SingleChild,
+                (ManualDetectionInsertBenchmarks insert, nameof(ManualDetectionInsertBenchmarks.Subtree)) => insert
+                    .Subtree,
+                (ManualDetectionInsertBenchmarks insert, nameof(ManualDetectionInsertBenchmarks.Forest)) => insert
+                    .Forest,
                 _ => throw new ArgumentOutOfRangeException(nameof(operation)),
             };
 

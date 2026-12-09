@@ -67,8 +67,6 @@ internal static class OwnedChildProbe
             {
                 throw new InvalidOperationException($"Owned child exited with {process.ExitCode}: {error}");
             }
-
-            return;
         }
         catch (Exception failure)
         {
@@ -136,5 +134,4 @@ internal static class OwnedChildProbe
             throw;
         }
     }
-
 }

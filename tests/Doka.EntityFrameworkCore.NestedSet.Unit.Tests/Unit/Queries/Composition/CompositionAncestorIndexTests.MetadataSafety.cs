@@ -38,17 +38,14 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var model = context.Model;
         var probe = new MetadataReadProbe();
         var payload = MetadataPayload(kind, custom: true, probe);
         var decision = MetadataDecision(WrapMetadataPayload(payload, parent));
-        var facts = FactSelection(
-            context.Set<SelectionFact>(),
-            (node, fact) => fact.NodeId == node.Id);
+        var facts = FactSelection(context.Set<SelectionFact>(), (node, fact) => fact.NodeId == node.Id);
 
         var scalar = Expression.Lambda<Func<CompositionNode, bool>>(decision, facts.Parameters);
         var combined = Expression.Lambda<Func<CompositionNode, bool>>(
@@ -66,8 +63,8 @@ public sealed partial class CompositionAncestorIndexTests
         probe.Arm();
 
         // Act
-        var syntaxError = Record.Exception(() =>
-            usesQueryOperators = NestedSetQuerySelection.UsesQueryOperators(scalar));
+        var syntaxError =
+            Record.Exception(() => usesQueryOperators = NestedSetQuerySelection.UsesQueryOperators(scalar));
 
         var selectionError = Record.Exception(() => requiresCorrelation =
             NestedSetQuerySelection.RequiresAncestorDecorrelation(combined, model, out factSelection));
@@ -109,17 +106,14 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var model = context.Model;
         var probe = new MetadataReadProbe();
         var payload = MetadataPayload(kind, custom: false, probe);
         var decision = MetadataDecision(WrapMetadataPayload(payload, parent));
-        var facts = FactSelection(
-            context.Set<SelectionFact>(),
-            (node, fact) => fact.NodeId == node.Id);
+        var facts = FactSelection(context.Set<SelectionFact>(), (node, fact) => fact.NodeId == node.Id);
 
         var scalar = Expression.Lambda<Func<CompositionNode, bool>>(decision, facts.Parameters);
         var combined = Expression.Lambda<Func<CompositionNode, bool>>(
@@ -163,8 +157,7 @@ public sealed partial class CompositionAncestorIndexTests
 
         await using var provider = SelectionServices(options);
         await using var context = new IndexCompositionContext(
-            new DbContextOptionsBuilder<IndexCompositionContext>(options)
-                .UseInternalServiceProvider(provider)
+            new DbContextOptionsBuilder<IndexCompositionContext>(options).UseInternalServiceProvider(provider)
                 .Options);
 
         var model = context.Model;
@@ -176,9 +169,7 @@ public sealed partial class CompositionAncestorIndexTests
             Expression.Constant(1, typeof(object)));
 
         var decision = MetadataDecision(WrapMetadataPayload(dynamic, parent));
-        var facts = FactSelection(
-            context.Set<SelectionFact>(),
-            (node, fact) => fact.NodeId == node.Id);
+        var facts = FactSelection(context.Set<SelectionFact>(), (node, fact) => fact.NodeId == node.Id);
 
         var scalar = Expression.Lambda<Func<CompositionNode, bool>>(decision, facts.Parameters);
         var combined = Expression.Lambda<Func<CompositionNode, bool>>(
@@ -193,8 +184,8 @@ public sealed partial class CompositionAncestorIndexTests
         probe.Arm();
 
         // Act
-        var syntaxError = Record.Exception(() =>
-            usesQueryOperators = NestedSetQuerySelection.UsesQueryOperators(scalar));
+        var syntaxError =
+            Record.Exception(() => usesQueryOperators = NestedSetQuerySelection.UsesQueryOperators(scalar));
 
         var selectionError = Record.Exception(() => requiresCorrelation =
             NestedSetQuerySelection.RequiresAncestorDecorrelation(combined, model, out factSelection));
@@ -257,8 +248,7 @@ public sealed partial class CompositionAncestorIndexTests
     /// <summary>Embeds each scalar payload into a Boolean predicate without executing or compiling it.</summary>
     private static BinaryExpression MetadataDecision(
         Expression payload
-    )
-        => payload.Type == typeof(int)
-            ? Expression.Equal(payload, Expression.Constant(0))
-            : Expression.ReferenceNotEqual(payload, Expression.Constant(null, payload.Type));
+    ) => payload.Type == typeof(int)
+        ? Expression.Equal(payload, Expression.Constant(0))
+        : Expression.ReferenceNotEqual(payload, Expression.Constant(null, payload.Type));
 }

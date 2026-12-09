@@ -67,8 +67,7 @@ public sealed partial class BulkIdentityRetentionTests
                 [new NestedSetTreeImport<ScalarNode, Guid>(Guid.Empty, new NestedSetBranch<ScalarNode>(node))],
                 cancellationToken));
 
-        return (new WeakReference<ScalarNode>(node), error,
-            node.Id
+        return (new WeakReference<ScalarNode>(node), error, node.Id
             == (generated
                 ? 0
                 : 3)

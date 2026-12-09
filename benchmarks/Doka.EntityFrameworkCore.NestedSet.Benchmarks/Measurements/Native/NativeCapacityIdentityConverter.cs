@@ -6,8 +6,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 internal sealed class NativeCapacityIdentityConverter : ValueConverter<Guid, int>
 {
     /// <summary>Creates EF's parameterless converter for the restricted fixture identity domain.</summary>
-    public NativeCapacityIdentityConverter()
-        : base(
-            value => NativeCapacityConsumerModel.Integer(value),
-            value => NativeCapacityConsumerModel.Identity(value)) { }
+    public NativeCapacityIdentityConverter() : base(
+        value => NativeCapacityConsumerModel.Integer(value),
+        value => NativeCapacityConsumerModel.Identity(value)) { }
 }

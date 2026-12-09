@@ -29,8 +29,8 @@ internal static class ProviderQueryLifetime
         }
         else
         {
-            Expression<Func<IQueryable<int>, IQueryable<int>>> compose =
-                rows => rows.Where(value => value > request.Minimum);
+            Expression<Func<IQueryable<int>, IQueryable<int>>> compose = rows
+                => rows.Where(value => value > request.Minimum);
 
             adapter.TryBindSource(source, compose, out query);
             selector = compose;
@@ -63,11 +63,14 @@ internal static class ProviderQueryLifetime
             .DefineType("CollectibleRow", TypeAttributes.Public);
 
         builder.DefineDefaultConstructor(MethodAttributes.Public);
-        var row = builder.CreateTypeInfo()!.AsType();
+        var row = builder
+            .CreateTypeInfo()
+            .AsType();
+
         var probe = new ProviderQueryProbe();
-        var compose = typeof(ProviderQueryLifetime)
-            .GetMethod(nameof(ComposeTyped), BindingFlags.Static | BindingFlags.NonPublic)!
-            .MakeGenericMethod(row);
+        var compose =
+            typeof(ProviderQueryLifetime).GetMethod(nameof(ComposeTyped), BindingFlags.Static | BindingFlags.NonPublic)!
+                .MakeGenericMethod(row);
 
         var query = compose.Invoke(null, [probe, orderedJoin, position])!;
 

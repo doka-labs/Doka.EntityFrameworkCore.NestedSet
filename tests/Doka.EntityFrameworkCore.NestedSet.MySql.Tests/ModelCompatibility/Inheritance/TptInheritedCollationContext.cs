@@ -1,20 +1,19 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Leaves ancestor identity facets unset while the leaf supplies Doka's inherited table collation.</summary>
-internal sealed class TptInheritedCollationContext
-    : NestedSetDbContext
+internal sealed class TptInheritedCollationContext : NestedSetDbContext
 {
-    /// <summary>Uses the configured model and database connection.</summary>
-    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
-    public TptInheritedCollationContext(
-        DbContextOptions<TptInheritedCollationContext> options
-    ) : base(options) { }
-
     /// <summary>Names the ancestor table that owns every nested-set structural column.</summary>
     internal const string StructuralTable = "TptInheritedCollationStructuralNodes";
 
     /// <summary>Names the concrete leaf table that owns its application payload.</summary>
     internal const string PayloadTable = "TptInheritedCollationPayloadNodes";
+
+    /// <summary>Uses the configured model and database connection.</summary>
+    /// <param name="options">The exact Entity Framework options supplied by the fixture.</param>
+    public TptInheritedCollationContext(
+        DbContextOptions<TptInheritedCollationContext> options
+    ) : base(options) { }
 
     /// <inheritdoc />
     protected override void OnModelCreating(

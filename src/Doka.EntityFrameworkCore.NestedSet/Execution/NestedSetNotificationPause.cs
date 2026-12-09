@@ -1,6 +1,3 @@
-using System.Collections.Specialized;
-using System.ComponentModel;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
 /// <summary>Pauses only EF's handlers while rollback restores a captured notification graph.</summary>

@@ -4,7 +4,6 @@ public sealed partial class UnicodeIdentityLengthTests
 {
     /// <summary>Counts ASCII, BMP and surrogate-pair inputs as Unicode scalars.</summary>
     /// <param name="input">Eight Unicode scalar values exercising ASCII, BMP and surrogate paths.</param>
-
     [Theory]
     [InlineData("abcdefgh")]
     [InlineData("\u00e4\u03a9\u4e2d\u00f1\u0416\u00e9\u3042\u20ac")]

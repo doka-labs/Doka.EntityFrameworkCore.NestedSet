@@ -11,7 +11,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Ordinary));
+        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine));
         var collection = new XunitTestCollection(
             method.TestClass.TestCollection.TestAssembly,
             typeof(MultiEngineCollectionDefinition),
@@ -42,7 +42,10 @@ public sealed partial class EngineTestDiscoveryTests
             ? [typeof(IProviderFixture)]
             : Type.EmptyTypes;
 
-        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Ordinary), types);
+        var method = CreateTestMethod(
+            "MySql",
+            nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
+            types);
 
         // Act
         var error = Record.Exception(() => EngineTestSelection.ResolveEngine(method.TestClass.Class));
@@ -63,7 +66,10 @@ public sealed partial class EngineTestDiscoveryTests
             typeof(ProviderFixture<HarmlessResource, MariaDbEngine>),
         ];
 
-        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Ordinary), types);
+        var method = CreateTestMethod(
+            "MySql",
+            nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
+            types);
 
         // Act
         var error = Record.Exception(() => EngineTestSelection.ResolveEngine(method.TestClass.Class));
@@ -78,8 +84,11 @@ public sealed partial class EngineTestDiscoveryTests
     public void ResolveEngine_ForeignConstructorFixture_IsRejected()
     {
         // Arrange
-        Type[] types = [ typeof(ProviderFixture<HarmlessResource, MySqlEngine>) ];
-        var method = CreateTestMethod("Sqlite", nameof(DiscoveryProbe.Ordinary), types);
+        Type[] types = [typeof(ProviderFixture<HarmlessResource, MySqlEngine>)];
+        var method = CreateTestMethod(
+            "Sqlite",
+            nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
+            types);
 
         // Act
         var error = Record.Exception(() => EngineTestSelection.ResolveEngine(method.TestClass.Class));
@@ -94,8 +103,11 @@ public sealed partial class EngineTestDiscoveryTests
     public void ResolveEngine_UnknownFixtureMarker_IsRejected()
     {
         // Arrange
-        Type[] types = [ typeof(ProviderFixture<HarmlessResource, UnknownEngine>) ];
-        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Ordinary), types);
+        Type[] types = [typeof(ProviderFixture<HarmlessResource, UnknownEngine>)];
+        var method = CreateTestMethod(
+            "MySql",
+            nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine),
+            types);
 
         // Act
         var error = Record.Exception(() => EngineTestSelection.ResolveEngine(method.TestClass.Class));

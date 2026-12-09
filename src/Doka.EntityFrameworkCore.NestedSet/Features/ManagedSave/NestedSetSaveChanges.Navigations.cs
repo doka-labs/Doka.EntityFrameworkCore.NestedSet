@@ -118,6 +118,7 @@ internal static partial class NestedSetSaveChanges
             return false;
         }
 
+        // WHY: Without a snapshot, an empty revisitable collection also returns before any set is built.
         // ReSharper disable once PossibleMultipleEnumeration
         if (snapshot is null
             && !items.Any())
@@ -125,9 +126,12 @@ internal static partial class NestedSetSaveChanges
             return false;
         }
 
+        // WHY: Only a changed, non-empty collection reaches this final read into a reference set.
         // ReSharper disable once PossibleMultipleEnumeration
         var members = items.ToHashSet(ReferenceEqualityComparer.Instance);
 
+        // WHY: The loop stops at the first member that changes the hierarchy; a filtering query would split the
+        // added-member condition from the per-member EF tracking lookup that decides the result.
         // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
         foreach (var member in members)
         {

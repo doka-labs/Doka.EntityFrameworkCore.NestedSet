@@ -153,8 +153,9 @@ public sealed class BulkPlanPropertyTests
     /// </summary>
     private static TreeContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<TreeContext>()
-            .UseSqlite("Data Source=:memory:", provider => provider.UseNestedSets())
+        var options = new DbContextOptionsBuilder<TreeContext>().UseSqlite(
+                "Data Source=:memory:",
+                provider => provider.UseNestedSets())
             .Options;
 
         return new TreeContext(options);
@@ -304,8 +305,8 @@ public sealed class BulkPlanPropertyTests
             }
 
             Assert.Equal(
-                nodes.Values.Count(other =>
-                    bounds.Contains(new NestedSetBounds(other.Geometry.Left, other.Geometry.Right))),
+                nodes.Values.Count(other
+                    => bounds.Contains(new NestedSetBounds(other.Geometry.Left, other.Geometry.Right))),
                 bounds.DescendantCount);
         }
     }

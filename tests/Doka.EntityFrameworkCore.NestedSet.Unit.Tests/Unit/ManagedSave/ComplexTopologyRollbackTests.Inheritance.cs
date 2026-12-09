@@ -144,8 +144,7 @@ public sealed partial class ComplexTopologyRollbackTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        )
-            => optionsBuilder.UseSqlite("Data Source=:memory:");
+        ) => optionsBuilder.UseSqlite("Data Source=:memory:");
 
         /// <inheritdoc />
         protected override void OnModelCreating(
@@ -177,14 +176,14 @@ public sealed partial class ComplexTopologyRollbackTests
     /// <summary>Declares mapped complex storage inherited by the actual tracked derived CLR entity.</summary>
     private abstract class InheritedDocumentBase
     {
-        /// <summary>Gets or sets the base-declared fixed identity.</summary>
-        public int Id { get; set; }
+        /// <summary>Gets or initializes the base-declared fixed identity.</summary>
+        public int Id { get; init; }
 
         /// <summary>Gets or sets ordinary inherited application payload.</summary>
         public string Marker { get; set; } = "Stored inherited marker";
 
-        /// <summary>Gets or sets the optional JSON graph declared on the entity base.</summary>
-        public OptionalDocument? Document { get; set; }
+        /// <summary>Gets or initializes the optional JSON graph declared on the entity base.</summary>
+        public OptionalDocument? Document { get; init; }
     }
 
     /// <summary>Supplies distinct runtime entity metadata while inheriting the base complex-property mapping.</summary>

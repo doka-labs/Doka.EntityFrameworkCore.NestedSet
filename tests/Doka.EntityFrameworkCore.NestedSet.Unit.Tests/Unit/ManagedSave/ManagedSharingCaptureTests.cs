@@ -1,5 +1,6 @@
 using Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave;
 using Microsoft.EntityFrameworkCore.Update;
+using static Doka.EntityFrameworkCore.NestedSet.Tests.ManagedSharingCaptureModel;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -110,8 +111,7 @@ public sealed partial class ManagedSharingCaptureTests
 
         Assert.Equal(
             "Raw unmarked caller payload",
-            rawPeer.GetCurrentValue(
-                rawPeer.EntityType.FindProperty(nameof(SharingRoot.Payload))!));
+            rawPeer.GetCurrentValue(rawPeer.EntityType.FindProperty(nameof(SharingRoot.Payload))!));
 
         AssertUnchanged(context, before);
     }

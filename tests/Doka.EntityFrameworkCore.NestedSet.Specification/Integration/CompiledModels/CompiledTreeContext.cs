@@ -1,0 +1,133 @@
+namespace Doka.EntityFrameworkCore.NestedSet.Tests;
+
+/// <summary>Exercises captured collations with generated runtime metadata and a forbidden rebuilding path.</summary>
+public class CompiledTreeContext : NestedSetDbContext
+{
+    /// <summary>Whether this runtime context rejects accidental design-model reconstruction.</summary>
+    private readonly bool _rejectModelBuilding;
+
+    /// <summary>Creates the design-time context used to regenerate the checked-in compiled test model.</summary>
+    public CompiledTreeContext() : this(
+        new DbContextOptionsBuilder<CompiledTreeContext>()
+            .ConfigureTestWarnings()
+            .UseSqlite(
+                "Data Source=:memory:",
+                provider => provider
+                    .CommandTimeout(0)
+                    .UseNestedSets())
+            .Options,
+        false) { }
+
+    /// <summary>Creates a context with an explicit generated model and optional reconstruction guard.</summary>
+    /// <param name="options">Provider and explicit runtime-model configuration.</param>
+    /// <param name="rejectModelBuilding">Whether any model construction is a test failure.</param>
+    public CompiledTreeContext(
+        DbContextOptions<CompiledTreeContext> options,
+        bool rejectModelBuilding
+    ) : this((DbContextOptions)options, rejectModelBuilding) { }
+
+    /// <summary>Shares the same domain model with provider-specific generated-model contexts.</summary>
+    /// <param name="options">The derived context's real provider configuration.</param>
+    /// <param name="rejectModelBuilding">Whether this runtime instance requires a generated model.</param>
+    protected CompiledTreeContext(
+        DbContextOptions options,
+        bool rejectModelBuilding
+    ) : base(options)
+    {
+        _rejectModelBuilding = rejectModelBuilding;
+    }
+
+    /// <inheritdoc />
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder
+    )
+    {
+        if (_rejectModelBuilding)
+        {
+            throw new InvalidOperationException("The compiled runtime model must not be rebuilt.");
+        }
+
+        if (Database.IsNpgsql())
+        {
+            // WHY: PostgreSQL requires an explicit nondeterministic ICU collation for case-insensitive key aliases.
+            modelBuilder.HasCollation(
+                "nestedset_compiled_ci",
+                locale: "und-u-ks-level2",
+                provider: "icu",
+                deterministic: false);
+        }
+
+        var keyCollation = Database.IsSqlite()
+            ? "NOCASE"
+            : Database.IsNpgsql()
+                ? "nestedset_compiled_ci"
+                : Database.IsSqlServer()
+                    ? "Latin1_General_100_CI_AS"
+                    : "utf8mb4_unicode_ci";
+
+        var parentCollation = Database.IsSqlite()
+            ? "BINARY"
+            : Database.IsNpgsql()
+                ? "C"
+                : Database.IsSqlServer()
+                    ? "Latin1_General_100_BIN2"
+                    : "utf8mb4_bin";
+
+        var anchor = modelBuilder.Entity<CompiledScope>();
+        anchor
+            .ToTable("CompiledScopes")
+            .Property(row => row.Id)
+            .HasMaxLength(64)
+            .UseCollation(keyCollation)
+            .ValueGeneratedNever();
+
+        var node = modelBuilder.Entity<CompiledFolder>();
+        node
+            .ToTable("CompiledFolders")
+            .Property(row => row.Id)
+            .HasMaxLength(64)
+            .UseCollation(keyCollation)
+            .ValueGeneratedNever();
+
+        node
+            .Property(row => row.ParentId)
+            .HasMaxLength(64)
+            .UseCollation(parentCollation);
+
+        node
+            .Property(row => row.Scope)
+            .HasMaxLength(64)
+            .UseCollation(keyCollation);
+
+        if (Database.ProviderName == DatabaseTestTargets.MySqlProviderName)
+        {
+            // WHY: The real generated Doka model must capture a known physical table default as well as explicit
+            // key/parent column collations; runtime-only tests prohibit rebuilding the design metadata.
+            node.HasAnnotation(RelationalAnnotationNames.Collation, keyCollation);
+            node
+                .Property(row => row.Scope)
+                .UseCollation(null);
+        }
+
+        node
+            .Property(row => row.Name)
+            .HasMaxLength(128);
+
+        node.HasNestedSet(builder => builder
+            .HasTreeId(row => row.TreeId)
+            .HasScope(row => row.Scope)
+            .HasParent(row => row.ParentId)
+            .OrderBy(row => row.Name));
+
+        var numeric = modelBuilder.Entity<CompiledNumber>();
+        numeric
+            .ToTable("CompiledNumbers")
+            .Property(row => row.Id)
+            .ValueGeneratedNever();
+
+        numeric.HasNestedSet(builder => builder
+            .HasTreeId(row => row.TreeId)
+            .HasScope(row => row.Scope)
+            .HasParent(row => row.ParentId));
+    }
+}

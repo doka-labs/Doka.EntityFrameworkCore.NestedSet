@@ -1,3 +1,5 @@
+using static Doka.EntityFrameworkCore.NestedSet.Tests.UnchangedForeignKeyRollbackModel;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public sealed partial class UnchangedForeignKeyRollbackTests
@@ -11,24 +13,30 @@ public sealed partial class UnchangedForeignKeyRollbackTests
     {
         Assert.Equal(frame.Values.Installed, frame.Values.Current);
         Assert.Equal(frame.Values.Original, frame.Values.Current);
-        Assert.All(frame.Values.Modified, modified => Assert.False(modified));
+        Assert.All(frame.Values.Modified, Assert.False);
         Assert.True(hidden.Bucket);
         Assert.Equal(
             frame.Reference.ForeignKey.PrincipalKey.Properties.Select(frame.TransientUpdate.GetCurrentValue),
             hidden.Installed);
-        Assert.Equal(frame.Values.Installed, Installed(frame.Update, frame.Reference.ForeignKey));
+
+        Assert.Equal(frame.Values.Installed, ReadInstalled(frame.Update, frame.Reference.ForeignKey));
         Assert.Equal(
             frame.Values.Original,
             frame.Reference.ForeignKey.Properties.Select(frame.Update.GetOriginalValue));
+
         Assert.Equal(
             frame.Values.Installed,
             frame.Reference.ForeignKey.Properties.Select(frame.Update.GetCurrentValue));
+
         Assert.Same(frame.Membership.Reference, graph.Node.Owner);
         Assert.Same(frame.Membership.InstalledReference, frame.Update.GetRelationshipSnapshotValue(frame.Reference));
     }
 
     /// <summary>Checks exact raw ordering and independent native inverse memberships.</summary>
     private static void AssertForeignKeyMembership(
+
+        // WHY: This Assert helper reads the parameter only inside assertions, which is its whole purpose.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         in PendingForeignKeyGraph graph,
         in ForeignKeyFrame frame,
         bool originallyNull
@@ -39,18 +47,23 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         Assert.Same(frame.Membership.TransientCollection, graph.Transient.Nodes);
         Assert.Equal(frame.Membership.TransientMembers, graph.Transient.Nodes, ReferenceEqualityComparer.Instance);
         Assert.True(
-            frame.Membership.NativeOriginal
+            frame
+                .Membership
+                .NativeOriginal
                 .ToHashSet(ReferenceEqualityComparer.Instance)
                 .SetEquals(Members(frame.OriginalUpdate, frame.Inverse)));
 
         Assert.True(
-            frame.Membership.NativeTransient
+            frame
+                .Membership
+                .NativeTransient
                 .ToHashSet(ReferenceEqualityComparer.Instance)
                 .SetEquals(Members(frame.TransientUpdate, frame.Inverse)));
 
         Assert.Equal(
             !originallyNull,
-            frame.Updates
+            frame
+                .Updates
                 .GetDependents(frame.OriginalUpdate, frame.Reference.ForeignKey)
                 .Contains(frame.Update));
 
@@ -91,7 +104,7 @@ public sealed partial class UnchangedForeignKeyRollbackTests
         if (composite)
         {
             var reviewerReference = graph.Entry.Metadata.FindNavigation(nameof(RollbackNode.Reviewer))!;
-            var reviewerUpdate = Update(context, graph.Reviewer);
+            var reviewerUpdate = FindUpdate(context, graph.Reviewer);
 
             Assert.Same(graph.Reviewer, graph.Node.Reviewer);
             Assert.Same(graph.Reviewer, frame.Update.GetRelationshipSnapshotValue(reviewerReference));

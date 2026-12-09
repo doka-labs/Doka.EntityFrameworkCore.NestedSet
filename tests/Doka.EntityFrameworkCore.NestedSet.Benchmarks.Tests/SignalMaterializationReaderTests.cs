@@ -51,10 +51,7 @@ public sealed class SignalMaterializationReaderTests
         await cancellation.CancelAsync();
 
         // Act
-        var error = await Record.ExceptionAsync(async () =>
-        {
-            await reader.MoveNextAsync();
-        });
+        var error = await Record.ExceptionAsync(async () => { await reader.MoveNextAsync(); });
 
         await reader.DisposeAsync();
 
@@ -76,14 +73,15 @@ public sealed class SignalMaterializationReaderTests
         // Arrange
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
+        var canceledToken = cancellation.Token;
         var rows = new SignalMaterializationRows<int>([1], true);
 
         // Act
-        var error = Record.Exception(() => rows.GetAsyncEnumerator(cancellation.Token));
+        var error = Record.Exception(() => rows.GetAsyncEnumerator(canceledToken));
 
         // Assert
         var canceled = Assert.IsType<OperationCanceledException>(error, exactMatch: false);
-        Assert.Equal(cancellation.Token, canceled.CancellationToken);
+        Assert.Equal(canceledToken, canceled.CancellationToken);
         Assert.Equal(0, rows.Enumerations);
         Assert.Equal(0, rows.Disposals);
     }

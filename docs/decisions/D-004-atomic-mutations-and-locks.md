@@ -1,8 +1,8 @@
 ---
 id: D-004
 status: implemented
-date: 2026-11-21
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-08
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Mutation atomicity, caller transactions, typed tree locks, retries, and failure ownership"
@@ -491,6 +491,7 @@ keeps capture-time incompatibility and rollback-only failure distinct.
 - 2026-11-21: Distinguished the versioned EF 10.0.14 source/runtime record from the current servicing baseline. Preserved its original source links and recovery contract; a dependency update alone does not qualify every permitted EF patch.
 
 - 2026-11-21: Aligned current unchanged-path allocation guidance with the owner's explicit D-015 measurement separation. Exact transaction, tracker, relationship, and rollback controls remain blocking; earlier dated allocation and approval records remain historical.
+- 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
 
 ### Implementation References
 
@@ -515,21 +516,21 @@ keeps capture-time incompatibility and rollback-only failure distinct.
 - [Insertion recovery semantics](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/InsertionIdentityTests.Recovery.cs)
 - [Insertion startup and native map contracts](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Configuration/InsertionReflectionContractTests.cs)
 - [Provider-result boundary](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetRelationalDatabase.cs)
-- [Single insertion callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Insert)
-- [Single detachment rollback and retry](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Insert/SingleInsertGuardTests.Detachment.cs)
-- [Single initialization cleanup](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Insert/SingleInsertGuardTests.Initialization.cs)
-- [Legitimate identity collision recovery](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Insert/SingleInsertGuardTests.Collision.cs)
+- [Single insertion callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert)
+- [Single detachment rollback and retry](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/SingleInsertGuardTests.Detachment.cs)
+- [Single initialization cleanup](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/SingleInsertGuardTests.Initialization.cs)
+- [Legitimate identity collision recovery](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/SingleInsertGuardTests.Collision.cs)
 - [Bulk native identity regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/BulkImport/BulkIdentityRetentionTests.cs)
 - [Failed tracking recovery regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests/BulkImport/BulkStagingRetentionTests.cs)
 - [Typed registry convention](../../src/Doka.EntityFrameworkCore.NestedSet/Infrastructure/NestedSetInfrastructureConvention.cs)
 - [Tree identity purge](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Maintenance/NestedSetTreeRegistryPurger.cs)
-- [Retry tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Transactions/RetryBoundaryTests.cs)
-- [Tree-registry concurrency tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Concurrency/TreeRegistry)
-- [Tree identity purge tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Mutations/Facade/NestedSetMutationFacadeTests.Purge.cs)
-- [Registry rename tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/ModelCompatibility/TableMappings/RegistryMigrationProviderTests.cs)
-- [Transaction guide](../../docs/transactions-and-locking.md)
-- [Full-size failure and cancellation controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification.Tests/Integration/Capacity/CapacityTests.cs)
-- [Registry migration guide](../../docs/migrations.md)
+- [Retry tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Transactions/RetryBoundaryTests.cs)
+- [Tree-registry concurrency tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/TreeRegistry)
+- [Tree identity purge tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Mutations/Facade/NestedSetMutationFacadeTests.Purge.cs)
+- [Registry rename tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/ModelCompatibility/TableMappings/RegistryMigrationProviderTests.cs)
+- [Transaction guide](../transactions-and-locking.md)
+- [Full-size failure and cancellation controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Capacity/CapacityTests.cs)
+- [Registry migration guide](../guides/migrations.md)
 
 ### Sources
 

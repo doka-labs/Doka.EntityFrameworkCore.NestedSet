@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore.Update;
-using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyContext;
-using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyDetails;
-using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyItem;
-using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyLeaf;
-using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackTests.TopologyPayload;
+using TopologyContext = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyContext;
+using TopologyDetails = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyDetails;
+using TopologyItem = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyItem;
+using TopologyLeaf = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyLeaf;
+using TopologyPayload = Doka.EntityFrameworkCore.NestedSet.Tests.ComplexTopologyRollbackModel.TopologyPayload;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -76,22 +76,21 @@ public sealed partial class ComplexRecoveryCompositionTests
     private static TopologyItem Item(
         string name,
         int? leaves
-    )
-        => new()
+    ) => new()
+    {
+        Text = name,
+        Details = new TopologyDetails
         {
-            Text = name,
-            Details = new TopologyDetails
-            {
-                Text = $"{name} details",
-                Code = $"{name} code",
-            },
-            Leaves = leaves is null
-                ? null
-                : Enumerable
-                    .Range(0, leaves.Value)
-                    .Select(index => new TopologyLeaf { Text = $"{name} leaf {index}" })
-                    .ToList(),
-        };
+            Text = $"{name} details",
+            Code = $"{name} code",
+        },
+        Leaves = leaves is null
+            ? null
+            : Enumerable
+                .Range(0, leaves.Value)
+                .Select(index => new TopologyLeaf { Text = $"{name} leaf {index}" })
+                .ToList(),
+    };
 
     /// <summary>Applies two operations so ordinal movement and nested membership interact in one callback.</summary>
     private static void Mutate(
@@ -171,8 +170,7 @@ public sealed partial class ComplexRecoveryCompositionTests
         {
             case "outerEmptyThenNestedAdd":
                 payload.Rows!.Single(item => item.Text == "Pending item")
-                    .Leaves!
-                    .Add(new TopologyLeaf { Text = "Callback nested leaf" });
+                    .Leaves!.Add(new TopologyLeaf { Text = "Callback nested leaf" });
 
                 payload.Rows!.Reverse();
                 break;
@@ -221,13 +219,12 @@ public sealed partial class ComplexRecoveryCompositionTests
     private static IUpdateEntry Write(
         DbContext context,
         object entity
-    )
-        => context
-            .GetService<IUpdateAdapterFactory>()
-            .Create()
-            .Entries
-            .Single(entry => ReferenceEquals(
-                entry.ToEntityEntry()
-                    .Entity,
-                entity));
+    ) => context
+        .GetService<IUpdateAdapterFactory>()
+        .Create()
+        .Entries
+        .Single(entry => ReferenceEquals(
+            entry.ToEntityEntry()
+                .Entity,
+            entity));
 }

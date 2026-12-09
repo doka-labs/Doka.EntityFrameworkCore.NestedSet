@@ -10,16 +10,13 @@ public sealed partial class SqlServerCompositionStrategyTests
         var options = ModelCompatibilityDatabase.Options<CoordinateBoundsContext>("SqlServer");
         await using var services = NestedSetTestAdapters.BuildServices(options);
         await using var context = new CoordinateBoundsContext(
-            new DbContextOptionsBuilder<CoordinateBoundsContext>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<CoordinateBoundsContext>(options).UseInternalServiceProvider(services)
                 .Options);
 
         var query = context
             .NestedSet<CoordinateBoundsNode>()
             .ForScope(7)
-            .SelectAncestors(
-                node => node.Depth >= 1,
-                (source, owner, distance) => owner.Id);
+            .SelectAncestors(node => node.Depth >= 1, (source, owner, distance) => owner.Id);
 
         // Act
         var sql = query.ToQueryString();
@@ -65,22 +62,18 @@ public sealed partial class SqlServerCompositionStrategyTests
         var options = ModelCompatibilityDatabase.Options<NativeOwnerKeyContext<TKey>>("SqlServer");
         await using var services = NestedSetTestAdapters.BuildServices(options);
         await using var context = new NativeOwnerKeyContext<TKey>(
-            new DbContextOptionsBuilder<NativeOwnerKeyContext<TKey>>(options)
-                .UseInternalServiceProvider(services)
+            new DbContextOptionsBuilder<NativeOwnerKeyContext<TKey>>(options).UseInternalServiceProvider(services)
                 .Options);
 
         return context
             .NestedSet<NativeOwnerKeyNode<TKey>>()
             .ForScope(7)
-            .SelectAncestors(
-                node => node.Depth >= 1,
-                (source, owner, distance) => owner.Id)
+            .SelectAncestors(node => node.Depth >= 1, (source, owner, distance) => owner.Id)
             .ToQueryString();
     }
 
     /// <summary>Maps only native identity roles needed to qualify owner-first key translation.</summary>
-    private sealed class NativeOwnerKeyContext<TKey>
-        : DbContext
+    private sealed class NativeOwnerKeyContext<TKey> : DbContext
         where TKey : class
     {
         /// <summary>Initializes the test probe with its explicit dependencies.</summary>
@@ -135,28 +128,28 @@ public sealed partial class SqlServerCompositionStrategyTests
     private sealed class NativeOwnerKeyNode<TKey>
         where TKey : class
     {
-        /// <summary>Gets or sets the native node identity.</summary>
-        public required TKey Id { get; set; }
+        /// <summary>Gets or initializes the native node identity.</summary>
+        public required TKey Id { get; init; }
 
-        /// <summary>Gets or sets the independent scope.</summary>
-        public int Scope { get; set; }
+        /// <summary>Gets or initializes the independent scope.</summary>
+        public int Scope { get; init; }
 
-        /// <summary>Gets or sets the exact tree identity.</summary>
-        public Guid TreeId { get; set; }
+        /// <summary>Gets or initializes the exact tree identity.</summary>
+        public Guid TreeId { get; init; }
 
-        /// <summary>Gets or sets the optional native parent identity.</summary>
-        public TKey? ParentId { get; set; }
+        /// <summary>Gets or initializes the optional native parent identity.</summary>
+        public TKey? ParentId { get; init; }
 
-        /// <summary>Gets or sets the opening bound.</summary>
-        public long Left { get; set; }
+        /// <summary>Gets or initializes the opening bound.</summary>
+        public long Left { get; init; }
 
-        /// <summary>Gets or sets the closing bound.</summary>
-        public long Right { get; set; }
+        /// <summary>Gets or initializes the closing bound.</summary>
+        public long Right { get; init; }
 
-        /// <summary>Gets or sets the structural depth.</summary>
-        public int Depth { get; set; }
+        /// <summary>Gets or initializes the structural depth.</summary>
+        public int Depth { get; init; }
 
-        /// <summary>Gets or sets the sibling position.</summary>
-        public long Position { get; set; }
+        /// <summary>Gets or initializes the sibling position.</summary>
+        public long Position { get; init; }
     }
 }

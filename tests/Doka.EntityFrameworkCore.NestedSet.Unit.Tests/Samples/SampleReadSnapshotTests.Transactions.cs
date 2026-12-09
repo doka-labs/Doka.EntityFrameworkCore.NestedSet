@@ -126,7 +126,13 @@ public sealed partial class SampleReadSnapshotTests
             context,
             async callbackCancellationToken =>
             {
+                // WHY: SampleReadSnapshot.RunAsync awaits the callback before it returns, and the captured
+                // disposable is disposed only after Record.ExceptionAsync has returned.
+                // ReSharper disable once AccessToDisposedClosure
                 native = (SqliteTransaction)context.Database.CurrentTransaction!.GetDbTransaction();
+
+                // WHY: The read callback runs inside Record.ExceptionAsync, before the context is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 _ = await context
                     .Sentinels
                     .AsNoTracking()
@@ -137,6 +143,8 @@ public sealed partial class SampleReadSnapshotTests
 
                 if (cancel)
                 {
+                    // WHY: The callback runs before RunAsync returns, so stop is still alive here.
+                    // ReSharper disable once AccessToDisposedClosure
                     await stop.CancelAsync();
                     callbackCancellationToken.ThrowIfCancellationRequested();
                 }
@@ -183,112 +191,6 @@ public sealed partial class SampleReadSnapshotTests
 
         Assert.Equal(
             ConnectionState.Closed,
-            context.Database.GetDbConnection()
-                .State);
-    }
-
-    /// <summary>Every read outcome preserves the caller's live transaction and preceding application writes.</summary>
-    /// <param name="completion">The deliberate report outcome inside an already active caller transaction.</param>
-    /// <returns>A task completing after transaction ownership has been checked.</returns>
-    [Theory]
-    [InlineData("success")]
-    [InlineData("failure")]
-    [InlineData("cancellation")]
-    public async Task RunAsync_CallerTransaction_RemainsOwnedByCaller(
-        string completion
-    )
-    {
-        // Arrange
-        await using var directory = new SampleLifecycleDirectory();
-        var observer = new SnapshotTransactionObserver();
-        await using var context = ObservedContext(directory, observer);
-        await SampleLifecycleDirectory.SeedAsync(context, "persisted", CancellationToken.None);
-        await using var caller = await context.Database.BeginTransactionAsync(
-            IsolationLevel.Serializable,
-            CancellationToken.None);
-
-        await context.Database.ExecuteSqlRawAsync(
-            "UPDATE SampleSentinels SET Value = 'caller-change' WHERE Id = 1",
-            CancellationToken.None);
-
-        observer.Reset();
-        using var stop = new CancellationTokenSource();
-        var failure = new SnapshotReadException();
-        var reads = 0;
-        string? result = null;
-        string? valueRead = null;
-        var readToken = CancellationToken.None;
-
-        // Act
-        var error = await Record.ExceptionAsync(async () =>
-        {
-            result = await SampleReadSnapshot.RunAsync(
-                context,
-                async callbackCancellationToken =>
-                {
-                    readToken = callbackCancellationToken;
-                    valueRead = await context
-                        .Sentinels
-                        .AsNoTracking()
-                        .Select(row => row.Value)
-                        .SingleAsync(callbackCancellationToken);
-
-                    reads++;
-
-                    if (completion == "failure")
-                    {
-                        throw failure;
-                    }
-
-                    if (completion == "cancellation")
-                    {
-                        await stop.CancelAsync();
-                        callbackCancellationToken.ThrowIfCancellationRequested();
-                    }
-
-                    return valueRead;
-                },
-                stop.Token);
-        });
-
-        // Assert
-        switch (completion)
-        {
-            case "success":
-                Assert.Null(error);
-                Assert.Equal("caller-change", result);
-                break;
-            case "failure":
-                Assert.Same(failure, error);
-                break;
-            case "cancellation":
-                Assert.Equal(
-                    stop.Token,
-                    Assert.IsAssignableFrom<OperationCanceledException>(error)
-                        .CancellationToken);
-
-                break;
-        }
-
-        Assert.Equal(1, reads);
-        Assert.Equal("caller-change", valueRead);
-        Assert.Equal(stop.Token, readToken);
-        Assert.Equal(0, observer.Started);
-        Assert.Equal(0, observer.Attached);
-        Assert.Equal(0, observer.Committed);
-        Assert.Same(caller, context.Database.CurrentTransaction);
-        Assert.Same(
-            context.Database.GetDbConnection(),
-            caller.GetDbTransaction()
-                .Connection);
-
-        Assert.Equal(
-            IsolationLevel.Serializable,
-            caller.GetDbTransaction()
-                .IsolationLevel);
-
-        Assert.Equal(
-            ConnectionState.Open,
             context.Database.GetDbConnection()
                 .State);
     }

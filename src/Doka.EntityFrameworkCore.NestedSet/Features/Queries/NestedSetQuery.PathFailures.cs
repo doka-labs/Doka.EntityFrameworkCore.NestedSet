@@ -2,10 +2,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 
 internal sealed partial class NestedSetQuery<TEntity>
 {
-
-    private static readonly MethodInfo s_firstPathFailure = MethodOf(
-        (Expression<Func<IQueryable<long?>, long?>>)(failures => failures.FirstOrDefault()));
-
     /// <summary>Rejects paths whose interior blocks or endpoint fringes contain an invalid direct child.</summary>
     private BinaryExpression InvalidPathChildren(
         Expression upper,
@@ -31,84 +27,30 @@ internal sealed partial class NestedSetQuery<TEntity>
         var lowerBlock = CoordinateBlockStart(lowerLeft, width);
         var upperEndpoint = VisibleCoordinateEndpoint(upper);
         var lowerEndpoint = VisibleCoordinateEndpoint(lower);
-        Expression interior;
-        Expression upperFringe;
-        Expression lowerFringe;
+        LambdaExpression interiorRights = _descriptor.Scope is null
+            ? s_unscopedInteriorFailureRights
+            : s_scopedInteriorFailureRights;
 
-        if (_descriptor.Scope is { } scope)
-        {
-            var scopeName = Expression.Constant(scope.Name);
-            interior = NestedSetQueryExpressions.Inline(
-                s_scopedInteriorFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperBlock,
-                lowerBlock,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
+        LambdaExpression fringeRights = _descriptor.Scope is null
+            ? s_unscopedFringeFailureRights
+            : s_scopedFringeFailureRights;
 
-            upperFringe = NestedSetQueryExpressions.Inline(
-                s_scopedFringeFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
+        // WHY: The scoped templates take the scope name before the shared tree and coordinate names.
+        Expression[] names = _descriptor.Scope is { } scope
+            ? [Expression.Constant(scope.Name), treeName, leftName, rightName]
+            : [treeName, leftName, rightName];
 
-            lowerFringe = NestedSetQueryExpressions.Inline(
-                s_scopedFringeFailureRights,
-                lowerEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
-        }
-        else
-        {
-            interior = NestedSetQueryExpressions.Inline(
-                s_unscopedInteriorFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperBlock,
-                lowerBlock,
-                treeName,
-                leftName,
-                rightName);
+        var interior = NestedSetQueryExpressions.Inline(
+            interiorRights,
+            [upperEndpoint, failures.Expression, width, upperBlock, lowerBlock, .. names]);
 
-            upperFringe = NestedSetQueryExpressions.Inline(
-                s_unscopedFringeFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                treeName,
-                leftName,
-                rightName);
+        var upperFringe = NestedSetQueryExpressions.Inline(
+            fringeRights,
+            [upperEndpoint, failures.Expression, width, upperLeft, lowerLeft, .. names]);
 
-            lowerFringe = NestedSetQueryExpressions.Inline(
-                s_unscopedFringeFailureRights,
-                lowerEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                treeName,
-                leftName,
-                rightName);
-        }
+        var lowerFringe = NestedSetQueryExpressions.Inline(
+            fringeRights,
+            [lowerEndpoint, failures.Expression, width, upperLeft, lowerLeft, .. names]);
 
         // WHY: In a valid nested set, a failure with upper.Left < Left <= lower.Left lies on this path
         // exactly when its Right >= lower.Right. MAX Right is therefore a complete existence proof.
@@ -116,15 +58,15 @@ internal sealed partial class NestedSetQuery<TEntity>
         // Same-block fringes may overlap harmlessly because only existence, not a count, is observed.
         var lowerRight = Expression.Convert(Bound(lower, _descriptor.Right), typeof(long?));
         var interiorViolation = Expression.GreaterThanOrEqual(
-            Expression.Call(s_maximumNullableCoordinate, interior),
+            Expression.Call(NestedSetQueryTemplates.MaximumNullableCoordinate, interior),
             lowerRight);
 
         var upperViolation = Expression.GreaterThanOrEqual(
-            Expression.Call(s_maximumNullableCoordinate, upperFringe),
+            Expression.Call(NestedSetQueryTemplates.MaximumNullableCoordinate, upperFringe),
             lowerRight);
 
         var lowerViolation = Expression.GreaterThanOrEqual(
-            Expression.Call(s_maximumNullableCoordinate, lowerFringe),
+            Expression.Call(NestedSetQueryTemplates.MaximumNullableCoordinate, lowerFringe),
             lowerRight);
 
         // WHY: Three independent grouped relations cost a constant number of visible-node passes,
@@ -150,7 +92,7 @@ internal sealed partial class NestedSetQuery<TEntity>
                 Contains(parent, child, includeSelf: false),
                 Expression.Equal(
                     Expression.Convert(Depth(child), typeof(long)),
-                    Expression.Add(Expression.Convert(Depth(parent), typeof(long)), s_oneEdge))));
+                    Expression.Add(Expression.Convert(Depth(parent), typeof(long)), NestedSetQueryTemplates.OneEdge))));
 
         if (edgeAllowed is not null)
         {
@@ -161,8 +103,7 @@ internal sealed partial class NestedSetQuery<TEntity>
                 NestedSetQueryExpressions.Inline(edgeAllowed, edgeAllowed.Parameters[0], parent, child));
         }
 
-        return _nodes.Where(
-            Expression.Lambda<Func<TEntity, bool>>(Expression.Not(Any(edges, edge, valid)), invalid));
+        return _nodes.Where(Expression.Lambda<Func<TEntity, bool>>(Expression.Not(Any(edges, edge, valid)), invalid));
     }
 
     /// <summary>Fences invalid-child points before testing each path's exact coordinate window.</summary>
@@ -228,7 +169,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         // rebuilding the completed points for every row. In the measured plans a scalar TOP(1) remained a
         // lazy correlated lookup that short paths skipped and long paths answered from the completed points.
         var found = Expression.Call(
-            s_firstPathFailure,
+            NestedSetQueryTemplates.FirstPathFailure,
             points
                 .Where(Expression.Lambda<Func<PathFailurePoint, bool>>(onPath, point))
                 .Select(failure => (long?)1L)
@@ -239,8 +180,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         static MemberAssignment Field(
             string member,
             Expression value
-        )
-            => Expression.Bind(typeof(PathFailurePoint).GetProperty(member)!, value);
+        ) => Expression.Bind(typeof(PathFailurePoint).GetProperty(member)!, value);
     }
 
     /// <summary>Carries native identity and the exact interval of one invalid child across the fence.</summary>

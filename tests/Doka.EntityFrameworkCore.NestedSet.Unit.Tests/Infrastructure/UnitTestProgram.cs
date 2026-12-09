@@ -1,13 +1,15 @@
+using Doka.EntityFrameworkCore.NestedSet.Unit.Tests;
+using Xunit.MicrosoftTestingPlatform;
 using Xunit.Runner.InProc.SystemConsole;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
-/// <summary>Runs exact private lifecycle controls before runner initialization, or the ordinary xUnit runner.</summary>
+/// <summary>Runs exact private lifecycle controls before runner initialization, or the ordinary test runner.</summary>
 internal static class UnitTestProgram
 {
     /// <summary>Routes only the two owned-process controls outside the normal test runner.</summary>
     /// <param name="args">The lifecycle arguments or unchanged xUnit command-line arguments.</param>
-    /// <returns>The deliberate control status or ordinary xUnit process exit code.</returns>
+    /// <returns>The deliberate control status or ordinary test process exit code.</returns>
     public static async Task<int> Main(
         string[] args
     )
@@ -26,6 +28,13 @@ internal static class UnitTestProgram
             await Console.Error.WriteLineAsync(marker.AsMemory(), CancellationToken.None);
 
             return 7;
+        }
+
+        // WHY: The same dispatch as the entry point that xUnit generates: dotnet test and the IDE start the test
+        // application as a Microsoft Testing Platform server; a direct start uses the xUnit console runner.
+        if (args.Any(argument => argument is "--server" or "--internal-msbuild-node"))
+        {
+            return await TestPlatformTestFramework.RunAsync(args, SelfRegisteredExtensions.AddSelfRegisteredExtensions);
         }
 
         return await ConsoleRunner.Run(args);

@@ -1,8 +1,4 @@
-# Deployment and recovery runbook
-
-This runbook owns operational preparation, diagnosis, and recovery for a
-NestedSet deployment. It assumes the application already has database backup,
-restore, monitoring, and change-management procedures.
+# Deployment and recovery
 
 ## Before deployment
 
@@ -55,72 +51,97 @@ assignments into public issues.
 
 ## Routing table
 
-| Symptom | Immediate action | Next evidence |
-| --- | --- | --- |
-| Migration fails | Stop rollout; preserve migration SQL and provider error | Physical catalog and migration history |
-| `TreeNotFound` | Stop the command; reconcile node rows and the exact typed registry identity | Migration and registry lifecycle evidence |
-| `TreeIdUnavailable` | Select a genuinely new identity or reconcile the active/tombstoned tree | Registry lifecycle evidence |
-| `TreeIdNotTombstoned` | Stop purge; the selected identity is active | Tree contents and registry lifecycle evidence |
-| `ConcurrentTreeIdentity` | Reload the anchor in a new read and re-evaluate the requested mutation | Original and current TreeId within the same Scope |
-| `InvalidStructure` | Stop hierarchy writers for the affected tree | Full validation and recent writer inventory |
-| Deadlock or lock timeout | Allow failed transaction to roll back; do not weaken locking | Lock graph, transaction duration, global lock order |
-| Commit exception/connection loss | Treat outcome as unknown | New-context read by stable application identity |
-| Cross-scope result | Treat as a security and integrity incident | Minimal query/mapping reproducer and affected versions |
-| Slow mutation | Preserve correctness; compare command/row counts and plan | Scope shape, indexes, statistics, lock wait |
-| Ordered save rejected | Stop retry loop; inspect context integration and sync/async path | Tracked entries and save override |
-| Bulk restoration fails | Discard context | Original and restoration exceptions plus database state |
+| Symptom | Case |
+| --- | --- |
+| Migration fails | [Migration recovery](#migration-recovery) |
+| `TreeNotFound` for a tree the application expects | [Structural corruption](#structural-corruption) |
+| `TreeIdUnavailable`, `TreeIdNotTombstoned`, or a growing registry | [Registry growth and controlled TreeId purge](#registry-growth-and-controlled-treeid-purge) |
+| `InvalidStructure` or validation issues | [Structural corruption](#structural-corruption) |
+| Deadlock, lock timeout, or `LockAcquisitionFailed` | [Lock contention and deadlocks](#lock-contention-and-deadlocks) |
+| Commit exception or connection loss during commit | [Unknown commit outcome](#unknown-commit-outcome) |
+| Slow mutation or query | [Performance regression](#performance-regression) |
 
 ## Registry growth and controlled TreeId purge
 
-Tombstones are retained by default because they prevent a delayed command from
-silently creating a new logical tree under an old identity. Registry growth is
-therefore expected to follow the number of deleted or merged trees.
+**Detect.** Creating a tree fails with `TreeIdUnavailable`, a purge fails with
+`TreeIdNotTombstoned`, or the registry table grows with the number of deleted
+or merged trees. Tombstones are retained by default because they prevent a
+delayed command from silently creating a new logical tree under an old
+identity.
 
-Before purging one identity:
+**Collect evidence.** The complete Scope and TreeId in a protected audit
+record, the registry row and the hierarchy rows of that identity read through
+a new context, and the application rules that govern reuse.
 
-1. authorize the administrative action separately from ordinary tree writes;
-2. preserve the complete Scope and TreeId in a protected audit record;
-3. prove that application retention and external-reference rules permit reuse;
-4. confirm no delayed command, message, cache entry, or backup workflow can
-   still address the retired generation;
-5. call `PurgeTreeIdAsync(treeId, cancellationToken)` through a fresh context;
-6. record the transaction outcome and the operator identity; and
-7. query the registry and hierarchy through a new context before permitting
-   reuse.
+**Act.**
 
-The operation locks the exact tombstone and independently verifies that no
-hierarchy node remains, including nodes hidden by application query filters. It
-rejects missing identities, active rows, unsupported lifecycle values, and a
-damaged tombstone that still owns nodes. Do not delete registry rows with raw
-SQL. A failure preserves the tombstone for investigation.
+1. Authorize the administrative action separately from ordinary tree writes.
+2. Prove that application retention and external-reference rules permit
+   reuse, and that no delayed command, message, cache entry or backup
+   workflow can still address the retired identity.
+3. Call `PurgeTreeIdAsync(treeId, cancellationToken)` through a fresh
+   context.
+4. Record the transaction outcome and the operator identity.
 
-If commit acknowledgement is lost, treat the purge outcome as unknown. A fresh
-context must determine whether the tombstone remains before any reuse attempt.
+The operation locks the exact tombstone and verifies that no hierarchy node
+remains, including nodes hidden by application query filters. It rejects
+missing identities, active rows, unsupported lifecycle values and a damaged
+tombstone that still owns nodes; a failure preserves the tombstone for
+investigation. Do not delete registry rows with raw SQL. If the commit
+acknowledgement is lost, follow [Unknown commit outcome](#unknown-commit-outcome)
+before any reuse.
+
+**Verify.** A new context finds no registry row and no hierarchy row for the
+identity before it is used again.
 
 ## Unknown commit outcome
 
-Never retry the same command automatically after a commit acknowledgement
-failure.
+**Detect.** A commit throws or the connection is lost while a transaction
+that contained hierarchy writes was committing.
 
-1. Dispose the failed context and connection.
-2. Open a new context.
-3. Locate the command through an application idempotency/audit identity.
-4. Read the hierarchy and related domain rows.
-5. Validate every affected exact tree.
-6. Determine whether the intended final state exists.
-7. Complete, compensate, or retry as a new explicit command.
+**Collect evidence.** The application idempotency or audit identity of the
+command, the provider error, and the affected Scope and TreeIds.
 
-If the application lacks a stable command identity, record that operational
-gap. NestedSet cannot infer whether external side effects belong to the same
+**Act.**
+
+1. Do not retry the same command automatically; dispose the failed context
+   and connection.
+2. Open a new context and locate the command through its application
+   identity.
+3. Read the hierarchy and related domain rows and validate every affected
+   tree.
+4. Complete, compensate or retry as a new explicit command.
+
+If the application lacks a stable command identity, record that gap;
+NestedSet cannot infer whether external side effects belong to the same
 logical command.
+
+**Verify.** The intended final state exists exactly once, and full
+validation of every affected tree reports no issue.
 
 ## Structural corruption
 
-Stop all hierarchy writers for the affected tree. Direct SQL and secondary ORM
-writers must stop as well.
+**Detect.** An operation fails with `InvalidStructure`, validation reports
+issues, or a tree the application expects is missing with `TreeNotFound`.
+
+**Collect evidence.** A backup of the affected data, the full validation
+report of the tree, and the recent migrations, direct SQL, triggers and
+maintenance that wrote the hierarchy tables.
+
+**Act.**
+
+1. Stop all hierarchy writers of the affected tree, including direct SQL and
+   other ORMs.
+2. Run full validation and repair missing parents, cycles, duplicate keys or
+   wrong business parents in the application data first; `RebuildAsync`
+   cannot repair them.
+3. Run `PlanRebuildAsync`, and when it reports a repairable adjacency, run
+   `RebuildAsync` in a controlled transaction.
 
 ```mermaid
 flowchart TD
+    accTitle: Structural repair
+    accDescr: Stop the writers, back up, validate, repair the adjacency until it is valid, rebuild in a controlled transaction, validate again, and roll back or restore when issues remain.
     A[Stop writers for exact tree] --> B[Back up affected data]
     B --> C[Run full tree validation]
     C --> D{Adjacency valid?}
@@ -133,26 +154,22 @@ flowchart TD
     H -- Yes --> J[Verify domain counts and resume writers]
 ```
 
-`RebuildAsync` repairs bounds, depth, and position from adjacency. It cannot
-repair missing parents, cycles, duplicate keys, or an incorrect business
-parent. Never delete validation failures merely to let rebuild proceed.
+`RebuildAsync` repairs bounds, depth and position from adjacency. Never delete
+validation failures merely to let rebuild proceed. Retain before and after
+counts, validation issues, repair commands, transaction result and operator
+identity in the application's incident system.
 
-Retain before/after counts, validation issues, repair commands, transaction
-result, and operator identity in the application's incident system.
+**Verify.** Full validation reports no issue, and domain row counts and
+representative relationships are correct.
 
 ## Lock contention and deadlocks
 
-Check:
+**Detect.** Operations fail with deadlocks, lock timeouts or
+`LockAcquisitionFailed`, or `nestedset.lock.wait.duration` rises.
 
-- whether transactions include remote calls or user interaction;
-- whether application tables and tree-registry locks are acquired in one global
-  order;
-- whether most writers target one hot TreeId;
-- whether every writer uses the NestedSet tree-registry protocol;
-- whether SQLite's expected single-writer boundary is being exceeded; and
-- whether missing indexes or stale statistics widened locked scans.
-
-For MariaDB 11.8, inspect the live lock graph while the wait is active:
+**Collect evidence.** The lock graph of the database while the wait is
+active, transaction durations, and the order in which writers acquire
+application and registry locks. On MariaDB the live lock graph is:
 
 ```sql
 SELECT locked_table, locked_index, waiting_lock_mode, blocking_lock_mode,
@@ -160,42 +177,68 @@ SELECT locked_table, locked_index, waiting_lock_mode, blocking_lock_mode,
 FROM sys.innodb_lock_waits;
 ```
 
-The [MariaDB lock-wait view](https://mariadb.com/docs/server/reference/system-tables/sys-schema/sys-schema-views/innodb_lock_waits-and-xinnodb_lock_waits-sys-schema-views)
-distinguishes a typed tree-registry wait from contention on the node table's
-primary, alternate, or foreign-key index. In the latter case, different
-TreeIds do not imply independent physical index locks. Check recently reused
-node keys and long-lived MVCC readers before changing the tree-lock protocol.
-Keep raw query text and identifiers in the protected incident record.
+Expected: one row per waiting lock. The
+[MariaDB lock-wait view](https://mariadb.com/docs/server/reference/system-tables/sys-schema/sys-schema-views/innodb_lock_waits-and-xinnodb_lock_waits-sys-schema-views)
+distinguishes a typed tree-registry wait from contention on the primary,
+alternate or foreign-key index of the node table; in the latter case
+different TreeIds do not imply independent physical index locks. Keep raw
+query text and identifiers in the protected incident record.
 
-Fix the root cause. Do not bypass the registry lock, split one mutation into
-independently committed statements, or lower correctness isolation to hide the
-symptom.
+**Act.**
+
+1. Check whether transactions include remote calls or user interaction,
+   whether application tables and registry locks are acquired in one global
+   order, whether most writers target one hot TreeId, whether every writer
+   uses the library, whether SQLite's single writer is exceeded, and whether
+   missing indexes or stale statistics widened locked scans.
+2. Fix the root cause. Do not bypass the registry lock, split one mutation
+   into independently committed statements, or lower isolation to hide the
+   symptom.
+
+**Verify.** Lock waits return to their usual level and the failed operations
+succeed when repeated as new units of work.
 
 ## Migration recovery
 
-If a migration fails before application traffic:
+**Detect.** A migration fails before application traffic.
 
-1. stop the deployment;
-2. inspect migration history and physical catalog independently;
-3. determine which statements committed under the provider's DDL behavior;
-4. restore or apply a reviewed forward repair;
-5. re-run the migration lifecycle from a known fixture; and
-6. repeat the deployment smoke and validation.
+**Collect evidence.** The migration SQL, the provider error, the migration
+history and the physical catalog.
 
-Do not mark migration history manually until the physical schema exactly
-matches the migration. SafeMigrations is optional and has its own rejection and
-replay contract; identify whether the ordinary or optional path produced the
-failure.
+**Act.**
+
+1. Stop the deployment.
+2. Determine which statements committed under the DDL behavior of the
+   provider.
+3. Restore, or apply a reviewed forward repair; do not mark migration
+   history manually until the physical schema matches the migration.
+4. Identify whether the ordinary EF Core path or the optional SafeMigrations
+   path produced the failure; SafeMigrations has its own rejection and replay
+   contract.
+5. Run the migration again from a known fixture.
+
+**Verify.** History and catalog match the reviewed model, and the smoke
+scenario of [Before deployment](#before-deployment) passes.
 
 ## Performance regression
 
-Reproduce on controlled hardware before calling a timing change a product
-regression. Compare source/package bytes, engine/provider versions, schema,
-indexes, statistics, data shape, command count, affected rows, lock wait, and
-actual plan.
+**Detect.** A mutation or query takes clearly longer than before, or lock
+waits rise without more writers.
 
-Repository benchmarks are local diagnostic tools. GitHub runner timing is not
-an acceptance baseline. See [Performance and capacity](../performance.md).
+**Collect evidence.** Source and package versions, engine and provider
+versions, schema, indexes, statistics, data shape, command count, affected
+rows, lock waits and the actual plan.
+
+**Act.**
+
+1. Reproduce on controlled hardware before calling a timing change a product
+   regression.
+2. Compare command counts, affected rows and plans first; see
+   [Performance and capacity](../performance.md).
+3. Report a reproduced regression with that evidence.
+
+**Verify.** The reproduction shows the same command counts and plans as the
+reference, or the regression is reported with its evidence.
 
 ## Resume criteria
 

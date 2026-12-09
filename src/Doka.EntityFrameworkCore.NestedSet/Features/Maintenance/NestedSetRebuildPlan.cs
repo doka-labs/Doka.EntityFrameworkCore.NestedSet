@@ -1,5 +1,3 @@
-using System.Collections.ObjectModel;
-
 namespace Doka.EntityFrameworkCore.NestedSet;
 
 /// <summary>Describes the deterministic writes a rebuild would perform without changing the database.</summary>

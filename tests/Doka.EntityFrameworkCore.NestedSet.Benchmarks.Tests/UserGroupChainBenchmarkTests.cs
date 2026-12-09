@@ -60,12 +60,15 @@ public sealed partial class UserGroupChainBenchmarkTests
         // Act
         await ExecuteAsync(benchmark, reference, TestContext.Current.CancellationToken);
 
+        // WHY: VerifyAsync is the benchmark's independent path oracle for the executed chain.
+        var oracle = await Record.ExceptionAsync(() => benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         var branch = Assert.Single(benchmark.Result.Branches);
         Assert.Equal(SupervisorChainStatus.ReachedRequestedHop, branch.Status);
         Assert.Equal(hops, branch.Hops.Count);
-        Assert.Equal(benchmark.Data.Groups[8 - hops], branch.Hops[branch.Hops.Count - 1].Evidence.FoundGroupId);
+        Assert.Equal(benchmark.Data.Groups[8 - hops], branch.Hops[^1].Evidence.FoundGroupId);
         Assert.All(
             branch.Hops,
             hop =>
@@ -104,8 +107,11 @@ public sealed partial class UserGroupChainBenchmarkTests
         // Act
         await ExecuteAsync(benchmark, reference, TestContext.Current.CancellationToken);
 
+        // WHY: VerifyAsync is the benchmark's independent path oracle for the executed chain.
+        var oracle = await Record.ExceptionAsync(() => benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         var branch = Assert.Single(benchmark.Result.Branches);
         Assert.Equal(expected, branch.Status.ToString());
         Assert.Equal(expected != "LimitExceeded", benchmark.Result.Complete);
@@ -133,8 +139,11 @@ public sealed partial class UserGroupChainBenchmarkTests
         // Act
         await ExecuteAsync(benchmark, reference, TestContext.Current.CancellationToken);
 
+        // WHY: VerifyAsync is the benchmark's independent path oracle for the executed chain.
+        var oracle = await Record.ExceptionAsync(() => benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         var branch = Assert.Single(benchmark.Result.Branches);
         Assert.Equal(SupervisorChainStatus.ReachedRequestedHop, branch.Status);
         Assert.Equal(
@@ -167,8 +176,11 @@ public sealed partial class UserGroupChainBenchmarkTests
         // Act
         await ExecuteAsync(benchmark, reference, TestContext.Current.CancellationToken);
 
+        // WHY: VerifyAsync is the benchmark's independent path oracle for the executed chain.
+        var oracle = await Record.ExceptionAsync(() => benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         Assert.Equal(
             reexpand,
             benchmark

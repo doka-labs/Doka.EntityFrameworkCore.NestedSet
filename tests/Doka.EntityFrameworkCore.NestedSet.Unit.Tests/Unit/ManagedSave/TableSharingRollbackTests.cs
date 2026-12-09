@@ -180,12 +180,10 @@ public sealed partial class TableSharingRollbackTests
         detail.Count = 8;
         var rootUpdate = Update(context, root);
         var detailUpdate = Update(context, detail);
-        var rootVersion = rootEntry
-            .Property(VersionProperty)
+        var rootVersion = rootEntry.Property(VersionProperty)
             .Metadata;
 
-        var detailVersion = detailEntry
-            .Property(VersionProperty)
+        var detailVersion = detailEntry.Property(VersionProperty)
             .Metadata;
 
         var beforeState = detailUpdate.EntityState;

@@ -28,13 +28,13 @@ public sealed class ForeignKeyCaptureScaleTests
     )
     {
         // Arrange
-        await using var context = new HierarchyChangeDetectionTests.SnapshotContext();
-        var owner = new HierarchyChangeDetectionTests.ProbeOwner { Id = 7 };
+        await using var context = new HierarchyChangeDetectionModel.SnapshotContext();
+        var owner = new HierarchyChangeDetectionModel.ProbeOwner { Id = 7 };
         var entities = Enumerable
             .Range(1, nodes)
             .Select(id =>
             {
-                var node = HierarchyChangeDetectionTests.CreateNode(id);
+                var node = HierarchyChangeDetectionModel.CreateNode(id);
                 node.TreeId = Guid.NewGuid();
 
                 return node;

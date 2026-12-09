@@ -11,8 +11,6 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
     where TTreeId : notnull
     where TScope : notnull
 {
-    private IQueryable<TEntity>? _nodes;
-
     /// <summary>Binds structural operations to one resolved mapping and stable tree identity.</summary>
     /// <param name="context">The caller-owned context.</param>
     /// <param name="entityType">The exact ordinary or named shared hierarchy mapping.</param>
@@ -67,7 +65,7 @@ internal sealed partial class NestedSetStore<TEntity, TKey, TTreeId, TScope>
     internal NestedSetMapping<TEntity, TKey, TScope> Map { get; }
 
     /// <summary>Gets the correctly named EF set for this exact hierarchy mapping.</summary>
-    internal DbSet<TEntity> Set => NestedSetEntityAccess<TEntity>.Set(Context, Map.EntityType);
+    private DbSet<TEntity> Set => NestedSetEntityAccess<TEntity>.Set(Context, Map.EntityType);
 
     /// <summary>Gets the snapshotted scope assigned to inserted entities.</summary>
     internal TScope Scope { get; }

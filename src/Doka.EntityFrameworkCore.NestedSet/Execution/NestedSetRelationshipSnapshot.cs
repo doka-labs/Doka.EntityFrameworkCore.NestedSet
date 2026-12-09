@@ -266,8 +266,8 @@ internal sealed partial class NestedSetRelationshipSnapshot
     {
         if (_pendingBuckets is not null)
         {
-            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
             // WHY: Visit the stable pending bucket journal without changing its captured membership.
+            // ReSharper disable once ForeachCanBeConvertedToQueryUsingAnotherGetEnumerator
             // ReSharper disable once ForCanBeConvertedToForeach
             // ReSharper disable once LoopCanBeConvertedToQuery
             for (var bucketIndex = 0; bucketIndex < _pendingBuckets.Count; bucketIndex++)

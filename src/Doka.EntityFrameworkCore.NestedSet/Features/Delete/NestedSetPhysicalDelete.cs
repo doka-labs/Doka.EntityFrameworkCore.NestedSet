@@ -142,7 +142,7 @@ internal sealed class NestedSetPhysicalDelete<TEntity, TKey, TTreeId, TScope>
                             $"Primary key '{property.Name}' is absent from table '{table.Name}'.");
 
                     var mapping = column.PropertyMappings.First(value => value.Property == property);
-                    var name = $"key{index}";
+                    var name = "key" + index.ToString(CultureInfo.InvariantCulture);
                     statement.Append(sql.DelimitIdentifier(column.Name));
                     statement.Append(" = ");
                     statement.Append(sql.GenerateParameterName(name));
@@ -296,6 +296,8 @@ internal sealed class NestedSetPhysicalDelete<TEntity, TKey, TTreeId, TScope>
                     typeof(object)))
                 .ToArray<Expression>();
 
+            // WHY: A composite primary key has model-defined arity and runtime-typed components, so each key
+            // vector is a heterogeneous row that only the per-table type mappings convert into parameters.
             var projection = Expression.Lambda<Func<TEntity, object?[]>>(
                 Expression.NewArrayInit(typeof(object), values),
                 parameter);
@@ -320,8 +322,8 @@ internal sealed class NestedSetPhysicalDelete<TEntity, TKey, TTreeId, TScope>
 
             while (pending.Count > 0)
             {
-                var next = pending.FirstOrDefault(table => pending.All(other =>
-                    ReferenceEquals(other, table)
+                var next = pending.FirstOrDefault(table => pending.All(other
+                    => ReferenceEquals(other, table)
                     || other.ForeignKeyConstraints.All(foreignKey => !ReferenceEquals(
                         foreignKey.PrincipalTable,
                         table))));

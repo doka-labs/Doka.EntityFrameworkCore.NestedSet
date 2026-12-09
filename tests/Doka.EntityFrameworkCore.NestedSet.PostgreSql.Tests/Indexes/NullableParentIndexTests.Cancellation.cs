@@ -48,6 +48,7 @@ public sealed partial class NullableParentIndexTests
         acquire.Parameters.AddWithValue("key", (long)lockKey);
         await acquire.ExecuteNonQueryAsync(runnerToken);
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(runnerToken);
+        var executionToken = cancellation.Token;
         Exception? operationFailure = null;
 
         try
@@ -55,26 +56,26 @@ public sealed partial class NullableParentIndexTests
             // Act
             // WHY: The observer and protected shutdown share this operation; convert its ValueTask once
             // so both can safely inspect/join the same completion without consuming a ValueTask twice.
-            var execution = Record.ExceptionAsync(() => ExplainGenericAsync(
-                context,
-                name,
-                "SELECT pg_advisory_lock($1)",
-                false,
-                lockKey.ToString(CultureInfo.InvariantCulture),
-                true,
-                cancellation.Token)).AsTask();
+            var execution = Record
+                .ExceptionAsync(() => ExplainGenericAsync(
+
+                    // WHY: The delegate reads the context when started; the finally block joins it before disposal.
+                    // ReSharper disable once AccessToDisposedClosure
+                    context,
+                    name,
+                    "SELECT pg_advisory_lock($1)",
+                    false,
+                    lockKey.ToString(CultureInfo.InvariantCulture),
+                    true,
+                    executionToken))
+                .AsTask();
 
             Exception? exception = null;
             Exception? observationFailure = null;
 
             try
             {
-                await WaitForPreparedExecutionLockAsync(
-                    blocker,
-                    subject.ProcessID,
-                    name,
-                    execution,
-                    runnerToken);
+                await WaitForPreparedExecutionLockAsync(blocker, subject.ProcessID, name, execution, runnerToken);
                 await cancellation.CancelAsync();
                 exception = await execution;
             }
@@ -113,7 +114,9 @@ public sealed partial class NullableParentIndexTests
         Exception? observationFailure
     )
     {
-        List<Exception>? failures = observationFailure is null ? null : [observationFailure];
+        List<Exception>? failures = observationFailure is null
+            ? null
+            : [observationFailure];
 
         try
         {
@@ -135,7 +138,9 @@ public sealed partial class NullableParentIndexTests
 
         if (failures is { Count: 1 })
         {
-            ExceptionDispatchInfo.Capture(failures[0]).Throw();
+            ExceptionDispatchInfo
+                .Capture(failures[0])
+                .Throw();
         }
         else if (failures is not null)
         {
@@ -155,6 +160,7 @@ public sealed partial class NullableParentIndexTests
         await using var command = observer.CreateCommand();
         command.CommandText = "SELECT EXISTS (SELECT 1 FROM pg_stat_activity "
             + "WHERE pid = @pid AND wait_event_type = 'Lock' AND strpos(query, @name) > 0)";
+
         command.Parameters.AddWithValue("pid", processId);
         command.Parameters.AddWithValue("name", statementName);
 
@@ -168,7 +174,9 @@ public sealed partial class NullableParentIndexTests
 
                 if (failure is not null)
                 {
-                    ExceptionDispatchInfo.Capture(failure).Throw();
+                    ExceptionDispatchInfo
+                        .Capture(failure)
+                        .Throw();
                 }
 
                 throw new InvalidOperationException("The prepared query completed before reaching its owned lock.");

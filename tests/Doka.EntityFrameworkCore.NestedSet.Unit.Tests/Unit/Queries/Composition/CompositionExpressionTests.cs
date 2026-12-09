@@ -49,10 +49,7 @@ public sealed class CompositionExpressionTests
         // Arrange
         var outer = Expression.Parameter(typeof(int), "value");
         var inner = Expression.Parameter(typeof(int), "value");
-        var original = Any(
-            2,
-            inner,
-            Expression.Equal(Expression.Add(outer, inner), Expression.Constant(3)));
+        var original = Any(2, inner, Expression.Equal(Expression.Add(outer, inner), Expression.Constant(3)));
 
         // Act
         var replaced = NestedSetQueryExpressions.Replace(original, outer, Expression.Constant(input));
@@ -74,7 +71,9 @@ public sealed class CompositionExpressionTests
 
         // Act
         var synthetic = NestedSetQueryExpressions.Inline(
-            Expression.Lambda(selector.Body, selector.Parameters[0]), projection.Body);
+            Expression.Lambda(selector.Body, selector.Parameters[0]),
+            projection.Body);
+
         var replacement = NestedSetQueryExpressions.Replace(selector.Body, selector.Parameters[0], projection.Body);
 
         // Assert

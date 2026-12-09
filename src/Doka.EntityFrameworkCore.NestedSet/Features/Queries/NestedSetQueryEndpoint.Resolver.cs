@@ -3,11 +3,19 @@ namespace Doka.EntityFrameworkCore.NestedSet.Features.Queries;
 internal static partial class NestedSetQueryEndpoint
 {
     /// <summary>Traces an endpoint without copying a completed source into each lexical reference.</summary>
-    private struct EndpointResolver
+    /// <remarks>
+    /// One instance serves one endpoint resolution. Its lexical environment and caches change while the cursor
+    /// peels operators, so it is a class rather than a mutable struct whose copies would split that state.
+    /// </remarks>
+    private sealed partial class EndpointResolver
     {
         private readonly Expression _boundSource;
-        private readonly MethodInfo? _sourceBindingMethod;
         private readonly MethodInfo? _orderedJoinMethod;
+        private readonly MethodInfo? _sourceBindingMethod;
+
+        private SourceBinding? _bindings;
+        private Dictionary<(MethodCallExpression Call, SourceBinding? Parent), SourceBinding>? _sourceBindings;
+        private SourceStability? _stability;
 
         /// <summary>
         /// Retains the exact visible source and validated provider operators for lexical resolution.
@@ -25,10 +33,6 @@ internal static partial class NestedSetQueryEndpoint
             _sourceBindingMethod = sourceBindingMethod;
             _orderedJoinMethod = orderedJoinMethod;
         }
-
-        private SourceBinding? _bindings;
-        private SourceStability? _stability;
-        private Dictionary<(MethodCallExpression Call, SourceBinding? Parent), SourceBinding>? _sourceBindings;
 
         /// <summary>
         /// Follows only the selected projection and verified lexical bindings to an actual entity root.
@@ -50,44 +54,7 @@ internal static partial class NestedSetQueryEndpoint
 
                 if (source is ParameterExpression parameter)
                 {
-                    for (var binding = _bindings; binding is not null; binding = binding.Parent)
-                    {
-                        if (!ReferenceEquals(binding.Parameter, parameter))
-                        {
-                            continue;
-                        }
-
-                        var stability = _stability ??= new SourceStability();
-                        var cacheable = binding.CanReuse(stability) && stability.Allows(endpoint);
-
-                        if (cacheable && binding.TryGet(row, endpoint, visible, out var cached))
-                        {
-                            return cached;
-                        }
-
-                        var current = _bindings;
-                        _bindings = binding.Parent;
-
-                        try
-                        {
-                            // WHY: The input is outside the compose lambda's scope. Restoring its parent
-                            // environment also handles nested lambdas that reuse a ParameterExpression instance.
-                            var result = Resolve(binding.Source, row, endpoint, visible);
-
-                            if (cacheable)
-                            {
-                                binding.Set(row, endpoint, visible, result);
-                            }
-
-                            return result;
-                        }
-                        finally
-                        {
-                            _bindings = current;
-                        }
-                    }
-
-                    return null;
+                    return ResolveParameter(parameter, row, endpoint, visible);
                 }
 
                 if (source is EntityQueryRootExpression root)
@@ -128,53 +95,12 @@ internal static partial class NestedSetQueryEndpoint
                         continue;
                     }
 
-                    var projection = Lambda(call.Arguments[3]);
-                    var selected = Substitute(row, endpoint, projection.Body);
-
-                    // WHY: Both ancestor endpoints are hydrated from this exact visible hierarchy root,
-                    // regardless of the later fact-selection strategy. Captured facts never supply an endpoint.
-                    for (var index = 0; index < 2; index++)
-                    {
-                        if (NestedSetQueryExpressions.References(selected, projection.Parameters[index]))
-                        {
-                            return Resolve(call.Arguments[0], projection.Parameters[index], selected, visible);
-                        }
-                    }
-
-                    return null;
+                    return ResolveAncestorMarker(call, row, endpoint, visible);
                 }
 
                 if (IsValidatedProviderMethod(call, _sourceBindingMethod))
                 {
-                    var compose = Lambda(call.Arguments[1]);
-                    var previous = _bindings;
-                    _sourceBindings ??=
-                        new Dictionary<(MethodCallExpression, SourceBinding?), SourceBinding>(
-                            SourceBindingComparer.Instance);
-
-                    var key = (call, previous);
-
-                    if (!_sourceBindings.TryGetValue(key, out var binding))
-                    {
-                        binding = new SourceBinding(compose.Parameters[0], call.Arguments[0], previous);
-                        _sourceBindings.Add(key, binding);
-                    }
-
-                    // WHY: Different endpoint members can revisit the same binder through separate set
-                    // branches. Reuse that exact lexical scope so its per-endpoint results survive the
-                    // revisit; recreating every inner scope would expand a compact shared-source DAG.
-                    _bindings = binding;
-
-                    try
-                    {
-                        // WHY: A binder parameter denotes its completed original input, not an unrelated query
-                        // variable. Keep this association lexical so nested bindings cannot leak into other legs.
-                        return Resolve(compose.Body, row, endpoint, visible);
-                    }
-                    finally
-                    {
-                        _bindings = previous;
-                    }
+                    return ResolveSourceBinding(call, row, endpoint, visible);
                 }
 
                 // WHY: This exact configured public operator preserves ordinary inner-join aliases.
@@ -186,110 +112,12 @@ internal static partial class NestedSetQueryEndpoint
 
                 if (call.Method.DeclaringType == typeof(Queryable))
                 {
-                    switch (call.Method.Name)
+                    if (!AdvanceQueryable(call, ref source, ref row, ref endpoint, visible, out var result))
                     {
-                        case nameof(Queryable.Select):
-                            {
-                                var projection = Lambda(call.Arguments[1]);
-                                var selected = Substitute(row, endpoint, projection.Body);
-
-                                source = call.Arguments[0];
-                                row = projection.Parameters[0];
-                                endpoint = selected;
-                                continue;
-                            }
-                        case nameof(Queryable.Join):
-                        case nameof(Queryable.GroupJoin):
-                        case nameof(Queryable.LeftJoin):
-                        case nameof(Queryable.RightJoin):
-                            {
-                                return ResolveJoin(call, row, endpoint, visible);
-                            }
-                        case nameof(Queryable.SelectMany) when call.Arguments.Count == 2:
-                            {
-                                var collection = Lambda(call.Arguments[1]);
-
-                                source = collection.Body;
-                                continue;
-                            }
-                        case nameof(Queryable.SelectMany) when call.Arguments.Count == 3:
-                            {
-                                var collection = Lambda(call.Arguments[1]);
-                                var projection = Lambda(call.Arguments[2]);
-                                var selected = Substitute(row, endpoint, projection.Body);
-
-                                // WHY: The result selector identifies its actual source binding. An inner endpoint
-                                // must not walk an unrelated outer projection chain or inspect its captured query.
-                                var outer = NestedSetQueryExpressions.References(selected, projection.Parameters[0])
-                                    ? Resolve(call.Arguments[0], projection.Parameters[0], selected, visible)
-                                    : null;
-
-                                if (outer != null)
-                                {
-                                    return outer;
-                                }
-
-                                if (NestedSetQueryExpressions.References(selected, projection.Parameters[1]))
-                                {
-                                    source = collection.Body;
-                                    row = projection.Parameters[1];
-                                    endpoint = selected;
-                                    continue;
-                                }
-
-                                return null;
-                            }
-                        case nameof(Queryable.Concat):
-                        case nameof(Queryable.Union):
-                        case nameof(Queryable.Intersect):
-                        case nameof(Queryable.Except):
-                            {
-                                var left = Resolve(call.Arguments[0], row, endpoint, visible);
-                                var right = Resolve(call.Arguments[1], row, endpoint, visible);
-
-                                return left is { } leftResult
-                                    && right is { } rightResult
-                                    && ReferenceEquals(leftResult.EntityType, rightResult.EntityType)
-                                        ? leftResult with { IsVisible = leftResult.IsVisible && rightResult.IsVisible }
-                                        : null;
-                            }
-                        case nameof(Queryable.OfType):
-                            {
-                                var actual = Resolve(call.Arguments[0], row, endpoint, visible);
-                                var narrowed = actual?.EntityType.Model.FindEntityType(
-                                    call
-                                        .Method
-                                        .GetGenericArguments()[0]);
-
-                                // WHY: OfType narrows a base query to a concrete TPC hierarchy; passing the base
-                                // metadata through would reject the same mapped alias accepted by Set<Derived>().
-                                return actual is { } resolved
-                                    && narrowed is not null
-                                    && resolved.EntityType.IsAssignableFrom(narrowed)
-                                        ? resolved with { EntityType = narrowed }
-                                        : actual;
-                            }
-                        case nameof(Queryable.DefaultIfEmpty):
-                            {
-                                var actual = Resolve(call.Arguments[0], row, endpoint, visible);
-
-                                return actual is { } resolved
-                                    ? resolved with { IsVisible = false }
-                                    : null;
-                            }
-                        case nameof(Queryable.Cast):
-                        case nameof(Queryable.Where):
-                        case nameof(Queryable.OrderBy):
-                        case nameof(Queryable.OrderByDescending):
-                        case nameof(Queryable.ThenBy):
-                        case nameof(Queryable.ThenByDescending):
-                        case nameof(Queryable.Skip):
-                        case nameof(Queryable.Take):
-                        case nameof(Queryable.Distinct):
-                        case nameof(Queryable.AsQueryable):
-                            source = call.Arguments[0];
-                            continue;
+                        return result;
                     }
+
+                    continue;
                 }
 
                 // WHY: Tracking, filter and relational query tags preserve the entity shape. Do not inspect every
@@ -305,47 +133,252 @@ internal static partial class NestedSetQueryEndpoint
             }
         }
 
-        /// <summary>
-        /// Resolves one five-argument join projection while preserving optional-side membership rules.
-        /// </summary>
-        private Resolution? ResolveJoin(
+        /// <summary>Resolves a lexical binder parameter through the input of its innermost matching binding.</summary>
+        private Resolution? ResolveParameter(
+            ParameterExpression parameter,
+            ParameterExpression row,
+            Expression endpoint,
+            bool visible
+        )
+        {
+            for (var binding = _bindings; binding is not null; binding = binding.Parent)
+            {
+                if (!ReferenceEquals(binding.Parameter, parameter))
+                {
+                    continue;
+                }
+
+                var stability = _stability ??= new SourceStability();
+                var cacheable = binding.CanReuse(stability) && stability.Allows(endpoint);
+
+                if (cacheable && binding.TryGet(row, endpoint, visible, out var cached))
+                {
+                    return cached;
+                }
+
+                var current = _bindings;
+                _bindings = binding.Parent;
+
+                try
+                {
+                    // WHY: The input is outside the compose lambda's scope. Restoring its parent
+                    // environment also handles nested lambdas that reuse a ParameterExpression instance.
+                    var result = Resolve(binding.Source, row, endpoint, visible);
+
+                    if (cacheable)
+                    {
+                        binding.Set(row, endpoint, visible, result);
+                    }
+
+                    return result;
+                }
+                finally
+                {
+                    _bindings = current;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Resolves an ancestor-pair marker through the hierarchy source of its selected endpoint.</summary>
+        private Resolution? ResolveAncestorMarker(
             MethodCallExpression call,
             ParameterExpression row,
             Expression endpoint,
             bool visible
         )
         {
-            // WHY: Comparer overloads have a sixth argument after the result selector. A CLR comparer
-            // cannot define this relational endpoint; reject it instead of casting it as a lambda.
-            if (call.Arguments.Count != 5)
-            {
-                return null;
-            }
-
-            var projection = Lambda(call.Arguments[4]);
+            var projection = Lambda(call.Arguments[3]);
             var selected = Substitute(row, endpoint, projection.Body);
-            var outer = NestedSetQueryExpressions.References(selected, projection.Parameters[0])
-                ? Resolve(call.Arguments[0], projection.Parameters[0], selected, visible)
-                : null;
 
-            // WHY: Only ordinary outer joins synthesize null aliases. The verified provider operator
-            // is an inner join and retains the same real-endpoint visibility as ordinary Join.
-            if (outer is { } outerResult)
+            // WHY: Both ancestor endpoints are hydrated from this exact visible hierarchy root,
+            // regardless of the later fact-selection strategy. Captured facts never supply an endpoint.
+            for (var index = 0; index < 2; index++)
             {
-                return call.Method.DeclaringType == typeof(Queryable) && call.Method.Name == nameof(Queryable.RightJoin)
-                    ? outerResult with { IsVisible = false }
-                    : outerResult;
+                if (NestedSetQueryExpressions.References(selected, projection.Parameters[index]))
+                {
+                    return Resolve(call.Arguments[0], projection.Parameters[index], selected, visible);
+                }
             }
 
-            var inner = NestedSetQueryExpressions.References(selected, projection.Parameters[1])
-                ? Resolve(call.Arguments[1], projection.Parameters[1], selected, visible)
-                : null;
+            return null;
+        }
 
-            return inner is { } innerResult
-                && call.Method.DeclaringType == typeof(Queryable)
-                && call.Method.Name == nameof(Queryable.LeftJoin)
-                    ? innerResult with { IsVisible = false }
-                    : inner;
+        /// <summary>Resolves the compose body of the verified provider operator within its lexical binding.</summary>
+        private Resolution? ResolveSourceBinding(
+            MethodCallExpression call,
+            ParameterExpression row,
+            Expression endpoint,
+            bool visible
+        )
+        {
+            var compose = Lambda(call.Arguments[1]);
+            var previous = _bindings;
+            _sourceBindings ??=
+                new Dictionary<(MethodCallExpression, SourceBinding?), SourceBinding>(SourceBindingComparer.Instance);
+
+            var key = (call, previous);
+
+            if (!_sourceBindings.TryGetValue(key, out var binding))
+            {
+                binding = new SourceBinding(compose.Parameters[0], call.Arguments[0], previous);
+                _sourceBindings.Add(key, binding);
+            }
+
+            // WHY: Different endpoint members can revisit the same binder through separate set
+            // branches. Reuse that exact lexical scope so its per-endpoint results survive the
+            // revisit; recreating every inner scope would expand a compact shared-source DAG.
+            _bindings = binding;
+
+            try
+            {
+                // WHY: A binder parameter denotes its completed original input, not an unrelated query
+                // variable. Keep this association lexical so nested bindings cannot leak into other legs.
+                return Resolve(compose.Body, row, endpoint, visible);
+            }
+            finally
+            {
+                _bindings = previous;
+            }
+        }
+
+        /// <summary>Applies one standard queryable operator to the cursor or resolves it to a final result.</summary>
+        /// <param name="call">The standard queryable operator call.</param>
+        /// <param name="source">The cursor source, replaced when the operator passes its endpoint through.</param>
+        /// <param name="row">The cursor row parameter, replaced by a projection's input parameter.</param>
+        /// <param name="endpoint">The cursor endpoint, replaced by the projected alias.</param>
+        /// <param name="visible">Whether the endpoint already proved the exact visible source.</param>
+        /// <param name="result">The final resolution when the operator does not advance the cursor.</param>
+        /// <returns><see langword="true" /> when the cursor advanced and the walk continues.</returns>
+        private bool AdvanceQueryable(
+            MethodCallExpression call,
+            ref Expression source,
+            ref ParameterExpression row,
+            ref Expression endpoint,
+            bool visible,
+            out Resolution? result
+        )
+        {
+            result = null;
+
+            switch (call.Method.Name)
+            {
+                case nameof(Queryable.Select):
+                    {
+                        var projection = Lambda(call.Arguments[1]);
+                        var selected = Substitute(row, endpoint, projection.Body);
+
+                        source = call.Arguments[0];
+                        row = projection.Parameters[0];
+                        endpoint = selected;
+
+                        return true;
+                    }
+                case nameof(Queryable.Join):
+                case nameof(Queryable.GroupJoin):
+                case nameof(Queryable.LeftJoin):
+                case nameof(Queryable.RightJoin):
+                    {
+                        result = ResolveJoin(call, row, endpoint, visible);
+
+                        return false;
+                    }
+                case nameof(Queryable.SelectMany) when call.Arguments.Count == 2:
+                    {
+                        var collection = Lambda(call.Arguments[1]);
+
+                        source = collection.Body;
+
+                        return true;
+                    }
+                case nameof(Queryable.SelectMany) when call.Arguments.Count == 3:
+                    {
+                        return AdvanceSelectMany(call, ref source, ref row, ref endpoint, visible, out result);
+                    }
+                case nameof(Queryable.Concat):
+                case nameof(Queryable.Union):
+                case nameof(Queryable.Intersect):
+                case nameof(Queryable.Except):
+                    {
+                        result = ResolveSetOperation(call, row, endpoint, visible);
+
+                        return false;
+                    }
+                case nameof(Queryable.OfType):
+                    {
+                        result = ResolveOfType(call, row, endpoint, visible);
+
+                        return false;
+                    }
+                case nameof(Queryable.DefaultIfEmpty):
+                    {
+                        result = Resolve(call.Arguments[0], row, endpoint, visible) is { } resolved
+                            ? resolved with { IsVisible = false }
+                            : null;
+
+                        return false;
+                    }
+                case nameof(Queryable.Cast):
+                case nameof(Queryable.Where):
+                case nameof(Queryable.OrderBy):
+                case nameof(Queryable.OrderByDescending):
+                case nameof(Queryable.ThenBy):
+                case nameof(Queryable.ThenByDescending):
+                case nameof(Queryable.Skip):
+                case nameof(Queryable.Take):
+                case nameof(Queryable.Distinct):
+                case nameof(Queryable.AsQueryable):
+                    source = call.Arguments[0];
+
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Follows a result-selector SelectMany into the leg that supplies the selected endpoint.</summary>
+        /// <param name="call">The three-argument SelectMany call.</param>
+        /// <param name="source">The cursor source, replaced by the collection when the inner leg supplies it.</param>
+        /// <param name="row">The cursor row parameter, replaced by the result selector's inner parameter.</param>
+        /// <param name="endpoint">The cursor endpoint, replaced by the selected alias.</param>
+        /// <param name="visible">Whether the endpoint already proved the exact visible source.</param>
+        /// <param name="result">The outer leg's resolution when the outer leg supplies the endpoint.</param>
+        /// <returns><see langword="true" /> when the cursor advanced into the collection.</returns>
+        private bool AdvanceSelectMany(
+            MethodCallExpression call,
+            ref Expression source,
+            ref ParameterExpression row,
+            ref Expression endpoint,
+            bool visible,
+            out Resolution? result
+        )
+        {
+            result = null;
+            var collection = Lambda(call.Arguments[1]);
+            var projection = Lambda(call.Arguments[2]);
+            var selected = Substitute(row, endpoint, projection.Body);
+
+            // WHY: The result selector identifies its actual source binding. An inner endpoint
+            // must not walk an unrelated outer projection chain or inspect its captured query.
+            if (NestedSetQueryExpressions.References(selected, projection.Parameters[0])
+                && Resolve(call.Arguments[0], projection.Parameters[0], selected, visible) is { } outer)
+            {
+                result = outer;
+
+                return false;
+            }
+
+            if (!NestedSetQueryExpressions.References(selected, projection.Parameters[1]))
+            {
+                return false;
+            }
+
+            source = collection.Body;
+            row = projection.Parameters[1];
+            endpoint = selected;
+
+            return true;
         }
     }
 }

@@ -9,8 +9,8 @@ internal static class BenchmarkLifecycle
         Task action
     )
     {
-        // ReSharper disable once AsyncMethodWithSynchronousTaskResult
         // WHY: BDN iteration hooks lack the global hooks' AwaitHelper; Task-returning methods cannot bind to Action.
+        // ReSharper disable once AsyncMethodWithSynchronousTaskResult
         action
             .GetAwaiter()
             .GetResult();
@@ -22,7 +22,7 @@ internal static class BenchmarkLifecycle
     /// <param name="cancellationToken">Cancellation for the operation's preparation or verification work.</param>
     internal static async Task InitializeAsync(
         IAsyncDisposable resource,
-        Func<CancellationToken, Task> initialize,
+        [InstantHandle] Func<CancellationToken, Task> initialize,
         CancellationToken cancellationToken
     )
     {
