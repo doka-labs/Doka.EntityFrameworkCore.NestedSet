@@ -245,10 +245,11 @@ public sealed class PreparedOwnerImportBenchmarkTests
 
         // Act
         var error = Record.Exception(benchmark.Initialize);
+        var contextError = Record.Exception(() => _ = benchmark.Context);
 
         // Assert
         Assert.IsType<ArgumentException>(error);
-        Assert.Throws<InvalidOperationException>(() => _ = benchmark.Context);
+        Assert.IsType<InvalidOperationException>(contextError);
     }
 
     /// <summary>Builds the declared native fixture without changing the process-wide benchmark environment.</summary>

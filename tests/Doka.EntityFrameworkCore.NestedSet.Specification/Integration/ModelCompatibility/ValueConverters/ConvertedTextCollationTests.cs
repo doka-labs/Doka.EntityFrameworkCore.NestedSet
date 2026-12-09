@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Protects principal-key equality across custom and built-in text converters.</summary>
-[Collection("Model compatibility")]
 public abstract partial class ConvertedTextCollationTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;
@@ -13,59 +12,6 @@ public abstract partial class ConvertedTextCollationTests : ProviderTest
     ) : base(fixture)
     {
         _fixture = fixture.Value;
-    }
-
-    /// <summary>Case aliases use the principal's collation even when the parent's text column is binary.</summary>
-    /// <param name="model">The custom reference, custom value, explicit built-in, or implicit conversion shape.</param>
-    /// <param name="operation">The public behavior or atomic failure boundary to verify.</param>
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public async Task RunAsync_ConvertedKeys_UsePrincipalCollation(
-        int model,
-        string operation
-    )
-    {
-        switch (model)
-        {
-            case 0:
-                await RunAsync<ReferenceTextCollationContext, ReferenceTextKey, ReferenceTextKey?>(
-                    options => new ReferenceTextCollationContext(options),
-                    value => new ReferenceTextKey(value),
-                    value => new ReferenceTextKey(value),
-                    operation,
-                    cancellationToken: TestContext.Current.CancellationToken);
-
-                break;
-            case 1:
-                await RunAsync<ValueTextCollationContext, ValueTextKey, ValueTextKey?>(
-                    options => new ValueTextCollationContext(options),
-                    value => new ValueTextKey(value),
-                    value => new ValueTextKey(value),
-                    operation,
-                    cancellationToken: TestContext.Current.CancellationToken);
-
-                break;
-            case 2:
-                await RunAsync<EnumTextCollationContext, EnumTextKey, EnumTextKey?>(
-                    options => new EnumTextCollationContext(options),
-                    value => Enum.Parse<EnumTextKey>(value, true),
-                    value => Enum.Parse<EnumTextKey>(value, true),
-                    operation,
-                    cancellationToken: TestContext.Current.CancellationToken);
-
-                break;
-            case 3:
-                await RunAsync<ImplicitEnumTextCollationContext, EnumTextKey, EnumTextKey?>(
-                    options => new ImplicitEnumTextCollationContext(options),
-                    value => Enum.Parse<EnumTextKey>(value, true),
-                    value => Enum.Parse<EnumTextKey>(value, true),
-                    operation,
-                    cancellationToken: TestContext.Current.CancellationToken);
-
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(model));
-        }
     }
 
     /// <summary>Registry DDL and supplied runtime models retain the same implicit conversion and collation.</summary>

@@ -1,9 +1,3 @@
-using System;
-using System.Threading;
-using Doka.EntityFrameworkCore.NestedSet;
-using Doka.NestedSet.PackageConsumers;
-using Microsoft.EntityFrameworkCore;
-
 var options = new DbContextOptionsBuilder<ConsumerContext>();
 options.UseSqlite("Data Source=:memory:", sqlite => sqlite.UseNestedSets());
 await ConsumerContext.VerifyQueryAsync(options.Options, CancellationToken.None);

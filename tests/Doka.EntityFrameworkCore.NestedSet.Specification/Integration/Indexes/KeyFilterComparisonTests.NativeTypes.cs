@@ -38,96 +38,104 @@ public abstract partial class KeyFilterComparisonTests
     }
 
     /// <summary>Compares one native key type and batch shape after its isolated rows have been arranged.</summary>
+    /// <param name="key">The native CLR key type of the isolated table.</param>
+    /// <param name="count">The number of keys in the filter.</param>
     [EngineTheory]
     [EngineMemberData(nameof(NativeScalarCases))]
-    public Task CompareNativeAsync_NativeScalarTypes_PreserveCollectionEqualityAtEveryBatchSize(
+    public async Task Matches_NativeScalarKeys_PreserveCollectionEqualityAtEveryBatchSize(
         string key,
         int count
+    )
+    {
+        // Arrange
+        var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
+        await using var source = database.CreateContext();
+        var probe = new EnterpriseProbe(captureParameterBindings: true);
+        var table = ArrangeNativeKeyTable(key, NativeKeyOptions(Engine, source.Database.GetConnectionString()!, probe));
+        await using var context = table.Context;
+        Exception? comparisonFailure = null;
+
+        try
+        {
+            var (compare, keyCount) = await table.SeedAsync(
+                Engine,
+                count,
+                cancellationToken: TestContext.Current.CancellationToken);
+
+            var evidence = new List<string>();
+
+            // Act
+            var (equality, contains, production) = await compare(
+                context,
+                probe,
+                Engine,
+                evidence,
+                TestContext.Current.CancellationToken);
+
+            await QueryPlanTestSupport.WriteEvidenceAsync(
+                $"{Engine}-native-key-filter-{table.KeyTypeName}-{count}",
+                evidence,
+                cancellationToken: TestContext.Current.CancellationToken);
+
+            // Assert
+            Assert.Equal(keyCount, equality.Length);
+            Assert.Equal(equality, contains);
+            Assert.Equal(equality, production);
+        }
+        catch (Exception failure)
+        {
+            comparisonFailure = failure;
+
+            throw;
+        }
+        finally
+        {
+            // WHY: Cases reuse a fixture database but own these two model tables; cleanup makes discovery order
+            // irrelevant. Its protected completion retains both comparison and independent DROP failures.
+            await QueryPlanTestSupport.DropOwnedTablesAsync(context, comparisonFailure);
+        }
+    }
+
+    /// <summary>Selects the isolated native-key table of one CLR key type and its distinct value sequence.</summary>
+    /// <param name="key">The native CLR key type of the isolated table.</param>
+    /// <param name="options">The fixture engine options of the table's context.</param>
+    /// <returns>The table whose context owns the model tables of this key type.</returns>
+    private static NativeKeyTable ArrangeNativeKeyTable(
+        string key,
+        DbContextOptions options
     ) => key switch
     {
-        "Int64" => CompareNativeAsync(
-            Engine,
-            count,
-            index => (long)int.MaxValue + index,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Int16" => CompareNativeAsync(
-            Engine,
-            count,
-            index => (short)index,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Byte" => CompareNativeAsync(
-            Engine,
-            count,
-            index => (byte)index,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Boolean" => CompareNativeAsync(
-            Engine,
-            count,
-            index => index % 2 == 0,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Decimal" => CompareNativeAsync(
-            Engine,
-            count,
-            index => index / 10m,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Single" => CompareNativeAsync(
-            Engine,
-            count,
-            index => index / 4f,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Double" => CompareNativeAsync(
-            Engine,
-            count,
-            index => index / 4d,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "DateTime" => CompareNativeAsync(
-            Engine,
-            count,
-            index => DateTime.UnixEpoch.AddDays(index),
-            cancellationToken: TestContext.Current.CancellationToken),
-        "DateTimeOffset" => CompareNativeAsync(
-            Engine,
-            count,
-            index => DateTimeOffset.UnixEpoch.AddDays(index),
-            cancellationToken: TestContext.Current.CancellationToken),
-        "DateOnly" => CompareNativeAsync(
-            Engine,
-            count,
-            index => DateOnly.FromDayNumber(730000 + index),
-            cancellationToken: TestContext.Current.CancellationToken),
-        "TimeOnly" => CompareNativeAsync(
-            Engine,
-            count,
-            index => TimeOnly.FromTimeSpan(TimeSpan.FromMinutes(index)),
-            cancellationToken: TestContext.Current.CancellationToken),
-        "TimeSpan" => CompareNativeAsync(
-            Engine,
-            count,
-            index => TimeSpan.FromMinutes(index),
-            cancellationToken: TestContext.Current.CancellationToken),
+        "Int64" => new NativeKeyTable<long>(options, static index => (long)int.MaxValue + index),
+        "Int16" => new NativeKeyTable<short>(options, static index => (short)index),
+        "Byte" => new NativeKeyTable<byte>(options, static index => (byte)index),
+        "Boolean" => new NativeKeyTable<bool>(options, static index => index % 2 == 0),
+        "Decimal" => new NativeKeyTable<decimal>(options, static index => index / 10m),
+        "Single" => new NativeKeyTable<float>(options, static index => index / 4f),
+        "Double" => new NativeKeyTable<double>(options, static index => index / 4d),
+        "DateTime" => new NativeKeyTable<DateTime>(options, static index => DateTime.UnixEpoch.AddDays(index)),
+        "DateTimeOffset" => new NativeKeyTable<DateTimeOffset>(
+            options,
+            static index => DateTimeOffset.UnixEpoch.AddDays(index)),
+        "DateOnly" => new NativeKeyTable<DateOnly>(options, static index => DateOnly.FromDayNumber(730000 + index)),
+        "TimeOnly" => new NativeKeyTable<TimeOnly>(
+            options,
+            static index => TimeOnly.FromTimeSpan(TimeSpan.FromMinutes(index))),
+        "TimeSpan" => new NativeKeyTable<TimeSpan>(options, static index => TimeSpan.FromMinutes(index)),
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 
-    /// <summary>
-    /// Runs exactly one arrange, comparison, and assertion sequence for a discovered native key case.
-    /// </summary>
+    /// <summary>Configures the fixture engine without a command timeout and with the probe as interceptor.</summary>
     /// <param name="engine">The real database engine used by the case.</param>
-    /// <param name="count">The number of keys in the filter.</param>
-    /// <param name="createKey">Creates the key for a seeded row number.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private async Task CompareNativeAsync<TKey>(
+    /// <param name="connection">The connection string of the fixture database.</param>
+    /// <param name="probe">Captures the executed commands.</param>
+    /// <returns>The options of the native-key context.</returns>
+    private static DbContextOptions NativeKeyOptions(
         string engine,
-        int count,
-        Func<int, TKey> createKey,
-        CancellationToken cancellationToken
+        string connection,
+        EnterpriseProbe probe
     )
-        where TKey : struct
     {
-        // Arrange
-        var database = await _fixture.ResetAsync(engine, cancellationToken: cancellationToken);
-        await using var source = database.CreateContext();
         var options = new DbContextOptionsBuilder().ConfigureTestWarnings();
-        var connection = source.Database.GetConnectionString()!;
 
         switch (engine)
         {
@@ -166,27 +174,83 @@ public abstract partial class KeyFilterComparisonTests
                 break;
         }
 
-        var probe = new EnterpriseProbe(captureParameterBindings: true);
         options.AddInterceptors(probe);
-        await using var context = new NativeKeyContext<TKey>(options.Options);
-        FunctionalTestContextPolicy.Configure(context);
 
-        // WHY: The comparison must exercise mappings accepted by the library, not only EF-mappable CLR values.
-        _ = NestedSetMapping<NativeKeyNode<TKey>, TKey, int>.For(
-            context,
-            context.Model.FindEntityType(typeof(NativeKeyNode<TKey>))!);
+        return options.Options;
+    }
 
-        Exception? comparisonFailure = null;
-
-        try
+    /// <summary>Owns the context of one isolated native-key table and arranges its rows.</summary>
+    private abstract class NativeKeyTable
+    {
+        /// <summary>Retains the context that owns the model tables of this key type.</summary>
+        /// <param name="context">The context of the native-key model.</param>
+        protected NativeKeyTable(
+            DbContext context
+        )
         {
-            await context
+            Context = context;
+        }
+
+        /// <summary>Gets the context that owns the model tables of this key type.</summary>
+        internal DbContext Context { get; }
+
+        /// <summary>Gets the CLR name of the native key type.</summary>
+        internal abstract string KeyTypeName { get; }
+
+        /// <summary>
+        /// Creates the tables, inserts the distinct native values and refreshes the statistics.
+        /// </summary>
+        /// <param name="engine">The real database engine used by the case.</param>
+        /// <param name="count">The requested number of keys in the filter.</param>
+        /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
+        /// <returns>The comparison over the first distinct keys and the number of those keys.</returns>
+        internal abstract Task<(KeyComparison Compare, int KeyCount)> SeedAsync(
+            string engine,
+            int count,
+            CancellationToken cancellationToken
+        );
+    }
+
+    /// <summary>Owns the context of the isolated table of one native CLR key type.</summary>
+    /// <typeparam name="TKey">The native CLR key type.</typeparam>
+    private sealed class NativeKeyTable<TKey> : NativeKeyTable
+        where TKey : struct
+    {
+        private readonly Func<int, TKey> _createKey;
+
+        /// <summary>Creates the native-key context under the functional test policy.</summary>
+        /// <param name="options">The fixture engine options of the context.</param>
+        /// <param name="createKey">Creates the key for a seeded row number.</param>
+        internal NativeKeyTable(
+            DbContextOptions options,
+            Func<int, TKey> createKey
+        ) : base(CreateContext(options))
+        {
+            _createKey = createKey;
+        }
+
+        /// <inheritdoc />
+        internal override string KeyTypeName => typeof(TKey).Name;
+
+        /// <inheritdoc />
+        internal override async Task<(KeyComparison Compare, int KeyCount)> SeedAsync(
+            string engine,
+            int count,
+            CancellationToken cancellationToken
+        )
+        {
+            // WHY: The comparison must exercise mappings accepted by the library, not only EF-mappable CLR values.
+            _ = NestedSetMapping<NativeKeyNode<TKey>, TKey, int>.For(
+                Context,
+                Context.Model.FindEntityType(typeof(NativeKeyNode<TKey>))!);
+
+            await Context
                 .GetService<IRelationalDatabaseCreator>()
                 .CreateTablesAsync(cancellationToken);
 
             var values = Enumerable
                 .Range(0, 256)
-                .Select(createKey)
+                .Select(_createKey)
                 .Distinct()
                 .ToArray();
 
@@ -195,7 +259,7 @@ public abstract partial class KeyFilterComparisonTests
             // ReSharper disable once LoopCanBeConvertedToQuery
             for (var index = 0; index < values.Length; index++)
             {
-                await context.AddAsync(
+                await Context.AddAsync(
                     new NativeKeyNode<TKey>
                     {
                         Id = values[index],
@@ -207,49 +271,31 @@ public abstract partial class KeyFilterComparisonTests
                     cancellationToken);
             }
 
-            await context.SavePrecomputedHierarchyAsync(cancellationToken);
+            await Context.SavePrecomputedHierarchyAsync(cancellationToken);
             await QueryPlanTestSupport.RefreshStatisticsAsync<NativeKeyNode<TKey>>(
-                context,
+                Context,
                 engine,
                 cancellationToken: cancellationToken);
 
-            context.ChangeTracker.Clear();
-            var evidence = new List<string>();
+            Context.ChangeTracker.Clear();
             var keys = values
                 .Take(count)
                 .ToArray();
 
-            // Act
-            var (equality, contains, production) = await CompareAsync<NativeKeyNode<TKey>, TKey>(
-                context,
-                probe,
-                engine,
-                nameof(NativeKeyNode<>.Id),
-                keys,
-                evidence,
-                cancellationToken: cancellationToken);
-
-            await QueryPlanTestSupport.WriteEvidenceAsync(
-                $"{engine}-native-key-filter-{typeof(TKey).Name}-{count}",
-                evidence,
-                cancellationToken: cancellationToken);
-
-            // Assert
-            Assert.Equal(keys.Length, equality.Length);
-            Assert.Equal(equality, contains);
-            Assert.Equal(equality, production);
+            return (ArrangeComparison<NativeKeyNode<TKey>, TKey>(nameof(NativeKeyNode<>.Id), keys), keys.Length);
         }
-        catch (Exception failure)
-        {
-            comparisonFailure = failure;
 
-            throw;
-        }
-        finally
+        /// <summary>Creates the native-key context and applies the functional test policy.</summary>
+        /// <param name="options">The fixture engine options of the context.</param>
+        /// <returns>The configured context.</returns>
+        private static NativeKeyContext<TKey> CreateContext(
+            DbContextOptions options
+        )
         {
-            // WHY: Cases reuse a fixture database but own these two model tables; cleanup makes discovery order
-            // irrelevant. Its protected completion retains both comparison and independent DROP failures.
-            await QueryPlanTestSupport.DropOwnedTablesAsync(context, comparisonFailure);
+            var context = new NativeKeyContext<TKey>(options);
+            FunctionalTestContextPolicy.Configure(context);
+
+            return context;
         }
     }
 

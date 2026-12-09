@@ -20,3 +20,4 @@ global using Microsoft.EntityFrameworkCore.Metadata;
 global using Microsoft.EntityFrameworkCore.Metadata.Builders;
 global using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 global using Microsoft.EntityFrameworkCore.Storage;
+global using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;

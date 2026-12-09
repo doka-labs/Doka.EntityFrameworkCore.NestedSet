@@ -14,9 +14,11 @@ This package adds persistent, ordered nested-set hierarchies to ordinary Entity 
 
 ## Compatibility
 
-| Package | .NET | EF Core | Databases |
-| --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | through the adapters: MySQL 8.4; MariaDB 11.8 and 12.3; PostgreSQL 17; SQLite; SQL Server 2022 |
+| Package | .NET | EF Core |
+| --- | --- | --- |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 |
+
+The databases come with the adapters: MySQL 8.4, MariaDB 11.8 and 12.3, PostgreSQL 17, SQLite and SQL Server 2022.
 
 `Doka.EntityFrameworkCore.NestedSet` does not support `PublishTrimmed` or `PublishAot`.
 
@@ -28,10 +30,10 @@ Prerequisites:
 - One adapter package for the database: `Doka.EntityFrameworkCore.NestedSet.MySql`, `.Postgres`, `.Sqlite` or `.SqlServer`. Each adapter requires exactly the version of this package it was built with, so keep all NestedSet packages of an application on the same version.
 
 ```bash
-dotnet add package Doka.EntityFrameworkCore.NestedSet.MySql
+dotnet add package Doka.EntityFrameworkCore.NestedSet
 ```
 
-The command installs the MySQL and MariaDB adapter; the restore adds this package and `Doka.NestedSet`. Use the adapter of the application's database instead.
+The command installs this package and `Doka.NestedSet`. The application also needs the adapter of its database, which brings this package on its own; for MySQL and MariaDB that is `Doka.EntityFrameworkCore.NestedSet.MySql`.
 
 ## Getting started
 
@@ -40,6 +42,17 @@ The example maps an unscoped folder hierarchy, registers the adapter inside the 
 ```csharp
 using Doka.EntityFrameworkCore.NestedSet;
 using Microsoft.EntityFrameworkCore;
+
+services.AddDbContext<ApplicationDbContext>(options => options
+    .UseMySql(connectionString, serverVersion, mysql => mysql.UseNestedSets()));
+
+var folders = context.NestedSet<Folder>();
+var treeId = Guid.NewGuid();
+var root = new Folder { Name = "Root" };
+var documents = new Folder { Name = "Documents" };
+
+await folders.InsertRootAsync(root, treeId, cancellationToken);
+await folders.InsertChildAsync(documents, root.Id, cancellationToken);
 
 public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
 {
@@ -58,17 +71,6 @@ public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
             .HasOrderMode(NestedSetOrderMode.Strict));
     }
 }
-
-services.AddDbContext<ApplicationDbContext>(options => options
-    .UseMySql(connectionString, serverVersion, mysql => mysql.UseNestedSets()));
-
-var folders = context.NestedSet<Folder>();
-var treeId = Guid.NewGuid();
-var root = new Folder { Name = "Root" };
-var documents = new Folder { Name = "Documents" };
-
-await folders.InsertRootAsync(root, treeId, cancellationToken);
-await folders.InsertChildAsync(documents, root.Id, cancellationToken);
 ```
 
 ## Examples

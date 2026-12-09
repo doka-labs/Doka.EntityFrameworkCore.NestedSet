@@ -31,7 +31,7 @@ public abstract partial class RelationalTests
         await using var context = database.CreateContext();
         var random = new Random(1729);
 
-        // WHY: Replaying only the prefix preserves the old intermediate checks as independently discoverable cases.
+        // WHY: Replaying only the prefix makes every intermediate check an independently discoverable case.
         for (var step = 0; step < prefix; step++)
         {
             await ApplyGeneratedMutationAsync(context, random, step,

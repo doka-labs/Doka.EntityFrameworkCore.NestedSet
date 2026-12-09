@@ -108,8 +108,8 @@ public class UserGroupContext : DbContext
         SupervisorPayloadValidation.Validate(this);
         StampUpdatedPayloads();
 
-        // ReSharper disable once MethodHasAsyncOverload
         // WHY: This override is the explicitly synchronous compatibility path; it never blocks an asynchronous save.
+        // ReSharper disable once MethodHasAsyncOverload
         return this.SaveNestedSetChanges(acceptAllChangesOnSuccess, () => base.SaveChanges(false));
     }
 

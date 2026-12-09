@@ -223,6 +223,7 @@ public sealed class UserGroupsInitialMigrationTests
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.Equal(2, applied.Count());
 
+        // WHY: The applied-migration list is materialized, so its second enumeration repeats no database access.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.EndsWith("_GroupSupervisorQueries", applied.Last(), StringComparison.Ordinal);
     }

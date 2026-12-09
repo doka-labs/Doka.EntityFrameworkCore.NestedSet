@@ -204,17 +204,7 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
         foreach (var group in _parentChanges.GroupBy(change => change.SourceScope, _scopes.Comparer))
         {
             var changes = group.ToArray();
-            var keys = new TKey[changes.Length * 2];
-
-            // WHY: Keep source and target keys in adjacent predictable endpoint slots for each move.
-            // ReSharper disable once ForCanBeConvertedToForeach
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            for (var index = 0; index < changes.Length; index++)
-            {
-                keys[index * 2] = changes[index].Key;
-                keys[index * 2 + 1] = changes[index].TargetParent;
-            }
-
+            var keys = EndpointKeys(changes);
             var endpoints = new ParentEndpoint[keys.Length];
             var source = Nodes();
 
@@ -239,155 +229,88 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
                     .ToArrayAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                foreach (var row in rows)
-                {
-                    var index = offset + row.Ordinal;
-
-                    if (endpoints[index] is not null)
-                    {
-                        throw new DbUpdateConcurrencyException("A hierarchy endpoint is ambiguous.");
-                    }
-
-                    endpoints[index] = row;
-                }
+                StoreEndpoints(endpoints, offset, rows);
             }
 
-            if (!_requestedTrees.TryGetValue(group.Key, out var lockedTrees))
+            AddMovePlans(plans, changes, endpoints, group.Key);
+        }
+
+        return OrderByDependencies(plans, MoveDependencies(plans));
+    }
+
+    /// <summary>Places each move's source and target keys in adjacent, predictable endpoint slots.</summary>
+    private static TKey[] EndpointKeys(
+        ParentChange[] changes
+    )
+    {
+        var keys = new TKey[changes.Length * 2];
+
+        // WHY: Keep source and target keys in adjacent predictable endpoint slots for each move.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < changes.Length; index++)
+        {
+            keys[index * 2] = changes[index].Key;
+            keys[index * 2 + 1] = changes[index].TargetParent;
+        }
+
+        return keys;
+    }
+
+    /// <summary>Stores one batch of endpoint rows in their key slots, rejecting a slot matched twice.</summary>
+    /// <exception cref="DbUpdateConcurrencyException">Two rows matched the same endpoint key.</exception>
+    private static void StoreEndpoints(
+        ParentEndpoint[] endpoints,
+        int offset,
+        ParentEndpoint[] rows
+    )
+    {
+        foreach (var row in rows)
+        {
+            var index = offset + row.Ordinal;
+
+            if (endpoints[index] is not null)
             {
+                throw new DbUpdateConcurrencyException("A hierarchy endpoint is ambiguous.");
+            }
+
+            endpoints[index] = row;
+        }
+    }
+
+    /// <summary>Rejoins each requested move of one scope with its locked source and target endpoints.</summary>
+    /// <exception cref="DbUpdateConcurrencyException">An endpoint is missing or lies in an unlocked tree.</exception>
+    private void AddMovePlans(
+        List<ParentMovePlan> plans,
+        ParentChange[] changes,
+        ParentEndpoint[] endpoints,
+        TScope scope
+    )
+    {
+        if (!_requestedTrees.TryGetValue(scope, out var lockedTrees))
+        {
+            throw new DbUpdateConcurrencyException("A hierarchy endpoint changed before locking.");
+        }
+
+        // WHY: Rejoin each requested move with its matching source and target endpoint slots.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < changes.Length; index++)
+        {
+            var origin = endpoints[index * 2];
+            var target = endpoints[index * 2 + 1];
+
+            if (origin is null
+                || target is null
+                || !lockedTrees.Contains(origin.TreeId)
+                || !lockedTrees.Contains(target.TreeId))
+            {
+                // WHY: An endpoint moved into an unlocked tree after planning. Never widen the lock set
+                // after acquisition because a new lock could violate the global lock order.
                 throw new DbUpdateConcurrencyException("A hierarchy endpoint changed before locking.");
             }
 
-            // WHY: Rejoin each requested move with its matching source and target endpoint slots.
-            // ReSharper disable once ForCanBeConvertedToForeach
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            for (var index = 0; index < changes.Length; index++)
-            {
-                var origin = endpoints[index * 2];
-                var target = endpoints[index * 2 + 1];
-
-                if (origin is null
-                    || target is null
-                    || !lockedTrees.Contains(origin.TreeId)
-                    || !lockedTrees.Contains(target.TreeId))
-                {
-                    // WHY: An endpoint moved into an unlocked tree after planning. Never widen the lock set
-                    // after acquisition because a new lock could violate the global lock order.
-                    throw new DbUpdateConcurrencyException("A hierarchy endpoint changed before locking.");
-                }
-
-                plans.Add(new ParentMovePlan(changes[index], group.Key, origin, target));
-            }
+            plans.Add(new ParentMovePlan(changes[index], scope, origin, target));
         }
-
-        var dependencies = new int[plans.Count];
-        Array.Fill(dependencies, -1);
-        foreach (var scopeGroup in plans
-            .Select((plan, index) => (plan, index))
-            .GroupBy(item => item.plan.Scope, _scopes.Comparer))
-        {
-            var trees = new Dictionary<TTreeId, ParentTreePlan>(_treeIdComparer);
-
-            foreach (var item in scopeGroup)
-            {
-                if (!trees.TryGetValue(item.plan.Source.TreeId, out var sourceTree))
-                {
-                    sourceTree = new ParentTreePlan();
-                    trees.Add(item.plan.Source.TreeId, sourceTree);
-                }
-
-                sourceTree.Sources.Add(item);
-
-                if (!trees.TryGetValue(item.plan.Target.TreeId, out var targetTree))
-                {
-                    targetTree = new ParentTreePlan();
-                    trees.Add(item.plan.Target.TreeId, targetTree);
-                }
-
-                targetTree.Targets.Add(item);
-            }
-
-            foreach (var tree in trees.Values)
-            {
-                // WHY: Cutting the original forest at changed nodes leaves fixed fragments. The nearest
-                // changed ancestor containing a destination must move first; otherwise a valid final plan
-                // can appear cyclic in an intermediate tree. Sorted interval sweeps bound planning cost.
-                var sources = tree
-                    .Sources
-                    .OrderBy(item => item.plan.Source.Left)
-                    .ThenByDescending(item => item.plan.Source.Right)
-                    .ToArray();
-
-                var targets = tree
-                    .Targets
-                    .OrderBy(item => item.plan.Target.Left)
-                    .ToArray();
-
-                var stack = new Stack<(ParentMovePlan plan, int index)>();
-                var nextSource = 0;
-
-                foreach (var (plan, index) in targets)
-                {
-                    while (nextSource < sources.Length
-                        && sources[nextSource].plan.Source.Left <= plan.Target.Left)
-                    {
-                        var candidate = sources[nextSource++];
-
-                        while (stack.TryPeek(out var enclosing)
-                            && enclosing.plan.Source.Right < candidate.plan.Source.Left)
-                        {
-                            stack.Pop();
-                        }
-
-                        stack.Push(candidate);
-                    }
-
-                    while (stack.TryPeek(out var enclosing)
-                        && enclosing.plan.Source.Right < plan.Target.Right)
-                    {
-                        stack.Pop();
-                    }
-
-                    if (stack.TryPeek(out var dependency))
-                    {
-                        dependencies[index] = dependency.index;
-                    }
-                }
-            }
-        }
-
-        var states = new byte[plans.Count];
-        var ordered = new List<ParentChange>(plans.Count);
-
-        foreach (var start in Enumerable
-            .Range(0, plans.Count)
-            .OrderBy(index => plans[index].Source.Left))
-        {
-            var pending = new Stack<int>();
-            var current = start;
-
-            while (current >= 0
-                && states[current] == 0)
-            {
-                states[current] = 1;
-                pending.Push(current);
-                current = dependencies[current];
-            }
-
-            if (current >= 0
-                && states[current] == 1)
-            {
-                throw new NestedSetException(
-                    NestedSetErrorCode.CycleDetected,
-                    "The requested Parent changes create a hierarchy cycle.");
-            }
-
-            while (pending.TryPop(out var index))
-            {
-                states[index] = 2;
-                ordered.Add(plans[index].Change);
-            }
-        }
-
-        return ordered.ToArray();
     }
 }

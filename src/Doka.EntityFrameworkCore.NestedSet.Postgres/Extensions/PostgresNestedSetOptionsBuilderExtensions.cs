@@ -1,5 +1,4 @@
 using Doka.EntityFrameworkCore.NestedSet.Postgres;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 
 namespace Doka.EntityFrameworkCore.NestedSet;
 

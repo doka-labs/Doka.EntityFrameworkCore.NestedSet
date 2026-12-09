@@ -37,6 +37,9 @@ internal sealed class NestedSetDelete<TEntity, TKey, TTreeId, TScope>
         _executor,
         async operationCancellationToken =>
         {
+            // WHY: The operation is one state machine of awaited set-based updates whose expression trees stay
+            // inline so the translated queries and cache keys keep their exact shape. Async helpers for the awaited
+            // steps would allocate one more state machine per helper and deletion.
             var source = await _store
                 .FindAsync(key, operationCancellationToken)
                 .ConfigureAwait(false);

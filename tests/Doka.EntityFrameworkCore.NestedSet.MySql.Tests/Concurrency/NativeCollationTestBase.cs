@@ -5,7 +5,7 @@ public abstract partial class NativeCollationTestBase : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;
 
-    /// <summary>Shares the provider collection's isolated compatibility database.</summary>
+    /// <summary>Shares the class-owned isolated compatibility database.</summary>
     /// <param name="fixture">The engine-bound compatibility fixture.</param>
     protected NativeCollationTestBase(
         IProviderFixture<ModelCompatibilityDatabase> fixture

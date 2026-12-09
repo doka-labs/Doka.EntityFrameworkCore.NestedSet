@@ -261,6 +261,7 @@ internal sealed partial class NestedSetComplexSnapshot
             List<RawScalarSnapshot> target
         )
         {
+            // WHY: Append each scalar to the caller's existing journal without an intermediate projection sequence.
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var property in type.GetProperties())
             {

@@ -39,7 +39,7 @@ public class PreparedImportGuardBenchmarks
         {
             foreach (var nodes in new[] { 1_000, 2_000, 4_000, 8_000 })
             {
-                // WHY: Each former measured wave becomes its own BDN case; tracking and prefix advancement
+                // WHY: Each measured wave is its own BenchmarkDotNet case; tracking and prefix advancement
                 // stay outside the measured operation rather than recreating a handwritten sampling loop.
                 // ReSharper disable once ForCanBeConvertedToForeach
                 // ReSharper disable once LoopCanBeConvertedToQuery

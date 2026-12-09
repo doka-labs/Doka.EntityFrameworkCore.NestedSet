@@ -3,8 +3,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 /// <summary>
 /// Runs the Doka family's native Scope identity regressions on MySQL, including its NO PAD table collation.
 /// </summary>
-[Collection("Model compatibility")]
-public sealed class NativeCollationTests : NativeCollationTestBase
+public sealed class NativeCollationTests : NativeCollationTestBase,
+    IClassFixture<ProviderFixture<ModelCompatibilityDatabase, MySqlEngine>>
 {
     /// <summary>Uses the exact engine fixture registered for this provider suite.</summary>
     /// <param name="fixture">The isolated provider resource from the suite or its collection.</param>

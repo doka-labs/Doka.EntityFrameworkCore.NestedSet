@@ -358,8 +358,6 @@ approval, replay, and drift contract; it does not make this option or ordinary
 hierarchy operations depend on SafeMigrations. The generated-column limitations
 below must be considered separately from index-only compatibility.
 
-<a id="optional-safemigrations-limits-for-the-ancestor-flag"></a>
-
 ### Optional SafeMigrations generated-column contracts
 
 The current SafeMigrations contract covers the canonical generated nonleaf
@@ -380,37 +378,6 @@ Use the Doka and SafeMigrations versions of the
 [platform matrix](../support-and-qualification.md#platform-matrix), and do not
 mix a new SafeMigrations core with older adapters. Neither shipping NestedSet
 package requires SafeMigrations.
-
-#### Historical published 10.5.0 boundary
-
-The published 10.5.0 adapters did not support every generated-column path used
-by the option. Ordinary EF migrations remain the supported independent route
-for creating and upgrading this schema.
-
-| Adapter 10.5.0 | Fresh generated hierarchy table | Populated generated-column upgrade |
-| --- | --- | --- |
-| MySQL/MariaDB | Fails closed with `opaque_sql_expression` | Fails closed with `opaque_sql_expression`; data and migration history remain unchanged |
-| PostgreSQL | Fails closed with `opaque_sql_expression` | Fails closed with `opaque_sql_expression`; data and migration history remain unchanged |
-| SQLite | Creation is accepted, but its own table postcondition rejects the catalog facets and the batch rolls back | Generated `ADD COLUMN` path succeeds and preserves rows |
-| SQL Server | Native adapter qualification requires the x64 test lane | Native adapter qualification requires the x64 test lane |
-
-The MySQL/MariaDB and PostgreSQL cases are an explicit adapter policy boundary:
-the scaffolded `ComputedColumnSql` is classified as opaque SQL rather than a
-structured computed expression. This is not evidence of a Doka DDL defect and
-is not permission to bypass adapter SQL checks. Supporting automatic generated
-columns requires a separately qualified structured-expression route or narrow
-canonical recognizer in SafeMigrations.
-
-The SQLite fresh-table case is a distinct reproduced adapter inconsistency.
-EF's generated table DDL declares the computed column without a store type or
-`NOT NULL`. `pragma_table_xinfo` consequently reports an empty declared type
-and `notnull = 0`, while the model specifies required `INTEGER`. The adapter
-compares those facets and rejects its own newly created table with
-`doka_sm_postcondition`. The transaction removes the new table and records no
-migration. The adapter does read generated columns through `table_xinfo`; this
-is not a missing-column discovery issue. Its standalone generated-column ADD
-path emits explicit type/nullability facets, explaining the different upgrade
-outcome.
 
 Index-only replay and wrong-definition drift checks are independently covered
 on an ordinary EF-created generated-column schema. A passing safe index

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Protects typed managed-save coordination for exact named shared CLR and property-bag mappings.</summary>
-[Collection("Model compatibility")]
 public abstract class SharedTypeManagedSaveTests : ProviderTest
 {
     private static readonly int[] s_expectedTrackedPositions = [1, 0, 2];

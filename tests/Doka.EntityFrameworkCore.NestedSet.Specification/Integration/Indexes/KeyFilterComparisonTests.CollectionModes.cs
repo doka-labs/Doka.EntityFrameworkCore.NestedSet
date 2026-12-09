@@ -2,20 +2,17 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public abstract partial class KeyFilterComparisonTests
 {
-    /// <summary>Gets native string and binary membership cases under both application collection overrides.</summary>
-    public static TheoryData<ParameterTranslationMode, string, bool> CollectionModeCases
+    /// <summary>Gets every application collection override with and without a persisted requested key.</summary>
+    public static TheoryData<ParameterTranslationMode, bool> CollectionModeCases
     {
         get
         {
-            var cases = new TheoryData<ParameterTranslationMode, string, bool>();
+            var cases = new TheoryData<ParameterTranslationMode, bool>();
 
             foreach (var mode in new[] { ParameterTranslationMode.Constant, ParameterTranslationMode.Parameter })
             {
-                foreach (var key in new[] { "String", "Binary" })
-                {
-                    cases.Add(mode, key, true);
-                    cases.Add(mode, key, false);
-                }
+                cases.Add(mode, true);
+                cases.Add(mode, false);
             }
 
             return cases;
@@ -23,24 +20,24 @@ public abstract partial class KeyFilterComparisonTests
     }
 
     /// <summary>
-    /// Structural membership stays parameterized and exact even when application queries use another mode.
+    /// Structural string membership stays parameterized and exact even when application queries use another
+    /// mode.
     /// </summary>
     /// <param name="mode">The application's collection-translation preference.</param>
-    /// <param name="key">The native mapped key representation.</param>
     /// <param name="includeExisting">Whether one requested key identifies a persisted row.</param>
     [Theory]
     [MemberData(nameof(CollectionModeCases))]
-    public Task CompareCollectionModeAsync_CollectionModes_PreserveParameterizedNativeMembership(
+    public async Task Matches_StringKeysUnderCollectionMode_StayParameterizedNativeMembership(
         ParameterTranslationMode mode,
-        string key,
         bool includeExisting
-    ) => key switch
+    )
     {
-        "String" => CompareCollectionModeAsync<TextNode, string>(
+        // Arrange
+        var probe = new EnterpriseProbe();
+        await using var context = await ArrangeCollectionModeAsync<TextNode, string>(
             Engine,
             mode,
-            includeExisting,
-            static index => "Collection-" + index.ToString("D2", CultureInfo.InvariantCulture),
+            StringCollectionKey,
             static id => new TextNode
             {
                 Id = id,
@@ -49,15 +46,65 @@ public abstract partial class KeyFilterComparisonTests
                 Left = 1,
                 Right = 2,
             },
-            cancellationToken: TestContext.Current.CancellationToken,
-            alias: Engine == "PostgreSql"
-                ? null
-                : static value => value.ToLowerInvariant()),
-        "Binary" => CompareCollectionModeAsync<BinaryNode, byte[]>(
+            probe,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        string[] requested =
+        [
+            StringCollectionKey(
+                includeExisting
+                    ? 1
+                    : 4),
+            StringCollectionKey(5),
+        ];
+
+        if (Engine != "PostgreSql")
+        {
+            // WHY: SQLite, Doka and the SQL Server fixture compare these string principals case-insensitively.
+            // The default PostgreSQL fixture is case-sensitive; its explicit CI ordering model is covered below.
+            requested = requested
+                .Select(static value => value.ToLowerInvariant())
+                .ToArray();
+        }
+
+        var keyProperty = context.Model.FindEntityType(typeof(TextNode))!.FindProperty("Id")!;
+
+        // Act
+        var found = await context
+            .Set<TextNode>()
+            .Where(NestedSetKeyFilter<TextNode>.Matches(keyProperty, requested))
+            .Select(node => EF.Property<string>(node, "Id"))
+            .ToArrayAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        AssertParameterizedMembership(
+            includeExisting
+                ? StringCollectionKey(1)
+                : null,
+            found,
+            requested,
+            probe);
+    }
+
+    /// <summary>
+    /// Structural binary membership stays parameterized and exact even when application queries use another
+    /// mode.
+    /// </summary>
+    /// <param name="mode">The application's collection-translation preference.</param>
+    /// <param name="includeExisting">Whether one requested key identifies a persisted row.</param>
+    [Theory]
+    [MemberData(nameof(CollectionModeCases))]
+    public async Task Matches_BinaryKeysUnderCollectionMode_StayParameterizedNativeMembership(
+        ParameterTranslationMode mode,
+        bool includeExisting
+    )
+    {
+        // Arrange
+        var probe = new EnterpriseProbe();
+        await using var context = await ArrangeCollectionModeAsync<BinaryNode, byte[]>(
             Engine,
             mode,
-            includeExisting,
-            static index => [0, (byte)index, 0xFF],
+            BinaryCollectionKey,
             static id => new BinaryNode
             {
                 Id = id,
@@ -66,36 +113,59 @@ public abstract partial class KeyFilterComparisonTests
                 Left = 1,
                 Right = 2,
             },
-            cancellationToken: TestContext.Current.CancellationToken,
-            alias: null),
-        _ => throw new ArgumentOutOfRangeException(nameof(key)),
-    };
+            probe,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        byte[][] requested =
+        [
+            BinaryCollectionKey(
+                includeExisting
+                    ? 1
+                    : 4),
+            BinaryCollectionKey(5),
+        ];
+
+        var keyProperty = context.Model.FindEntityType(typeof(BinaryNode))!.FindProperty("Id")!;
+
+        // Act
+        var found = await context
+            .Set<BinaryNode>()
+            .Where(NestedSetKeyFilter<BinaryNode>.Matches(keyProperty, requested))
+            .Select(node => EF.Property<byte[]>(node, "Id"))
+            .ToArrayAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        AssertParameterizedMembership(
+            includeExisting
+                ? BinaryCollectionKey(1)
+                : null,
+            found,
+            requested,
+            probe);
+    }
 
     /// <summary>
-    /// Executes one native membership query with missing-key controls and observes its actual bindings.
+    /// Seeds three native leaf trees and creates a context that uses the application's collection override.
     /// </summary>
     /// <typeparam name="TEntity">The existing native-key fixture entity.</typeparam>
     /// <typeparam name="TKey">The unconverted string or binary identity.</typeparam>
     /// <param name="engine">The fixture-owned relational engine.</param>
     /// <param name="mode">The application's collection-translation override.</param>
-    /// <param name="includeExisting">Whether the request includes one persisted identity.</param>
     /// <param name="createKey">Creates distinct native values with independent binary storage.</param>
     /// <param name="createNode">Creates valid independent leaf trees using the actual fixture mapping.</param>
-    /// <param name="alias">An optional case alias supported by the existing principal key's native collation.</param>
+    /// <param name="probe">Captures the commands and parameter values of the returned context.</param>
     /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private async Task CompareCollectionModeAsync<TEntity, TKey>(
+    /// <returns>A context over the seeded rows with the given override and the probe as interceptor.</returns>
+    private async Task<TreeContext> ArrangeCollectionModeAsync<TEntity, TKey>(
         string engine,
         ParameterTranslationMode mode,
-        bool includeExisting,
         Func<int, TKey> createKey,
         Func<TKey, TEntity> createNode,
-        Func<TKey, TKey>? alias,
+        EnterpriseProbe probe,
         CancellationToken cancellationToken
     )
         where TEntity : class
-        where TKey : notnull
     {
-        // Arrange
         var database = await _fixture.ResetAsync(engine, cancellationToken: cancellationToken);
         await using var setup = database.CreateContext();
 
@@ -105,7 +175,6 @@ public abstract partial class KeyFilterComparisonTests
         }
 
         await setup.SavePrecomputedHierarchyAsync(cancellationToken);
-        var probe = new EnterpriseProbe();
         var providerOptions = ModelCompatibilityDatabase.Options<TreeContext>(
             engine,
             setup.Database.GetConnectionString()!,
@@ -114,44 +183,41 @@ public abstract partial class KeyFilterComparisonTests
         var options = new DbContextOptionsBuilder<TreeContext>(providerOptions).AddInterceptors(probe)
             .Options;
 
-        await using var context = new TreeContext(options);
-        TKey[] requested =
-        [
-            createKey(
-                includeExisting
-                    ? 1
-                    : 4),
-            createKey(5),
-        ];
+        return new TreeContext(options);
+    }
 
-        if (alias is not null)
+    /// <summary>Creates the distinct native string key of one seeded or missing row number.</summary>
+    private static string StringCollectionKey(
+        int index
+    ) => "Collection-" + index.ToString("D2", CultureInfo.InvariantCulture);
+
+    /// <summary>Creates the distinct native binary key of one seeded or missing row number.</summary>
+    private static byte[] BinaryCollectionKey(
+        int index
+    ) => [0, (byte)index, 0xFF];
+
+    /// <summary>
+    /// Asserts the exact membership result and that every requested key was bound as its own scalar parameter.
+    /// </summary>
+    /// <param name="expected">The persisted key the query must return, or null when no requested key exists.</param>
+    /// <param name="found">The keys returned by the membership query.</param>
+    /// <param name="requested">The keys passed to the membership filter.</param>
+    /// <param name="probe">The probe that captured the single executed command.</param>
+    private static void AssertParameterizedMembership<TKey>(
+        TKey? expected,
+        TKey[] found,
+        TKey[] requested,
+        EnterpriseProbe probe
+    )
+        where TKey : class
+    {
+        if (expected is null)
         {
-            // WHY: SQLite, Doka and the SQL Server fixture compare these string principals case-insensitively.
-            // The default PostgreSQL fixture is case-sensitive; its explicit CI ordering model is covered below.
-            requested = requested
-                .Select(alias)
-                .ToArray();
+            Assert.Empty(found);
         }
-
-        var keyProperty = context.Model.FindEntityType(typeof(TEntity))!.FindProperty("Id")!;
-
-        // Act
-        var found = await context
-            .Set<TEntity>()
-            .Where(NestedSetKeyFilter<TEntity>.Matches(keyProperty, requested))
-            .Select(node => EF.Property<TKey>(node, "Id"))
-            .ToArrayAsync(cancellationToken);
-
-        // Assert
-        Assert.Equal(
-            includeExisting
-                ? 1
-                : 0,
-            found.Length);
-
-        if (includeExisting)
+        else
         {
-            Assert.Equal(CollectionIdentity(createKey(1)), CollectionIdentity(Assert.Single(found)));
+            Assert.Equal(CollectionIdentity(expected), CollectionIdentity(Assert.Single(found)));
         }
 
         Assert.Single(probe.Commands);
@@ -161,9 +227,9 @@ public abstract partial class KeyFilterComparisonTests
         // neither literal embedding nor one JSON/array parameter replaced the library's bounded key parameters.
         Assert.All(
             requested,
-            expected => Assert.Contains(
+            key => Assert.Contains(
                 parameters,
-                actual => actual is string or byte[] && CollectionIdentity(actual) == CollectionIdentity(expected)));
+                actual => actual is string or byte[] && CollectionIdentity(actual) == CollectionIdentity(key)));
     }
 
     /// <summary>Compares native identities by value while excluding serialized collection containers.</summary>

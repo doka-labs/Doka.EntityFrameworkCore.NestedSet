@@ -2,7 +2,7 @@
 id: D-004
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Mutation atomicity, caller transactions, typed tree locks, retries, and failure ownership"

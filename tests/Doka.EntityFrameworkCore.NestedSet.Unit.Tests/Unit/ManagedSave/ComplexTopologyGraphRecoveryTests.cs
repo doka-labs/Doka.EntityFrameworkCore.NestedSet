@@ -48,11 +48,10 @@ public sealed partial class ComplexTopologyGraphRecoveryTests
         // Act
         var snapshot = NestedSetTrackerSnapshot.Capture(context);
 
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var failure = Record.Exception(
             (Action)(() =>
             {
+                // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
                 // ReSharper disable once AccessToDisposedClosure
                 context.ChangeTracker.AcceptAllChanges();
                 payload.Optional!.Text = "Callback optional";

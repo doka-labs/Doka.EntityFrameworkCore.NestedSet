@@ -12,10 +12,9 @@ public sealed class TypedTreeStoreTests
         var metadata = context.Model.FindEntityType(typeof(BinaryStoreNode))!;
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var failure = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => new NestedSetStore<BinaryStoreNode, int, Guid, byte[]>(context, metadata, [1], Guid.Empty));
 
@@ -39,10 +38,9 @@ public sealed class TypedTreeStoreTests
         var foreignMetadata = source.Model.FindEntityType(typeof(BinaryStoreNode))!;
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var failure = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => new NestedSetStore<BinaryStoreNode, int, byte[], byte[]>(target, foreignMetadata, [1], [2]));
 
@@ -125,10 +123,9 @@ public sealed class TypedTreeStoreTests
         _ = new NestedSetStore<Dictionary<string, object>, int, byte[], byte[]>(context, metadata, [1], [2]);
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var failure = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => new NestedSetStore<BinaryStoreNode, int, byte[], byte[]>(context, metadata, [1], [2]));
 

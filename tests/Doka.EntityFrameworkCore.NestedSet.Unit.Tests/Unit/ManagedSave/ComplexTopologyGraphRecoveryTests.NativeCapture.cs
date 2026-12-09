@@ -29,8 +29,11 @@ public sealed partial class ComplexTopologyGraphRecoveryTests
         // Act
         var snapshot = new NestedSetComplexSnapshot(entry, owner);
 
+        // WHY: Verify is the snapshot's own consistency check of the captured graph and native state.
+        var oracle = Record.Exception(snapshot.Verify);
+
         // Assert
-        snapshot.Verify();
+        Assert.Null(oracle);
         Assert.Equal(expectedScalars, ObserveScalars(entry));
         Assert.Equal(expectedStates, ObserveStates(entry));
         Assert.Same(owner, NestedSetInsertionContract.Instance.Entry(entry));

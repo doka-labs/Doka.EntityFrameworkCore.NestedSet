@@ -2,286 +2,279 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public abstract partial class ConvertedTextCollationTests
 {
-    /// <summary>Deletion promotes aliased children and keeps the ordered sibling group dense.</summary>
-    /// <param name="hierarchy">The hierarchy of the case.</param>
-    /// <param name="key">Converts a node name into the key type of the case.</param>
-    /// <param name="treeId">The stable identity of the tree.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private static async Task DeleteAsync<TKey, TParent>(
-        NestedSet<ConvertedTextCollationNode<TKey, TParent>> hierarchy,
-        Func<string, TKey> key,
-        Guid treeId,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
+    /// <summary>
+    /// Deleting through an alias of a custom reference converter promotes children and keeps siblings dense.
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsync_ReferenceTextAlias_PromotesChildrenDensely()
     {
         // Arrange
-        var source = key("cHiLd");
+        await using var tree = await ArrangeReferenceTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var source = ReferenceKey("cHiLd");
 
         // Act
-        await hierarchy.DeleteAsync(source, cancellationToken);
+        await tree.Hierarchy.DeleteAsync(source, TestContext.Current.CancellationToken);
 
         // Assert
-        var children = await hierarchy
-            .ChildrenOf(key("rOoT"))
-            .ToArrayAsync(cancellationToken);
-
-        Assert.Equal(new[] { key("OTHER"), key("LEAF") }, children.Select(node => node.Id));
-        Assert.Equal(new long[] { 0, 1 }, children.Select(node => node.Position));
-        Assert.Equal(
-            key("ROOT"),
-            (await hierarchy
-                .ParentOf(key("lEaF"))
-                .SingleAsync(cancellationToken)).Id);
-
-        await AssertValidAsync(hierarchy, treeId, cancellationToken: cancellationToken);
+        await AssertChildDeletedAsync(tree, ReferenceKey, cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Managed alias changes preserve descendants and refresh unchanged tracked destination rows.</summary>
-    /// <param name="context">The context that runs the database work.</param>
-    /// <param name="hierarchy">The hierarchy of the case.</param>
-    /// <param name="key">Converts a node name into the key type of the case.</param>
-    /// <param name="parent">Converts a node name into the parent key type of the case.</param>
-    /// <param name="treeId">The stable identity of the tree.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private static async Task SaveAsync<TKey, TParent>(
-        DbContext context,
-        NestedSet<ConvertedTextCollationNode<TKey, TParent>> hierarchy,
-        Func<string, TKey> key,
-        Func<string, TParent> parent,
-        Guid treeId,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
+    /// <summary>
+    /// Deleting through an alias of a custom value converter promotes children and keeps siblings dense.
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsync_ValueTextAlias_PromotesChildrenDensely()
     {
         // Arrange
-        var tracked = await context
-            .Set<ConvertedTextCollationNode<TKey, TParent>>()
-            .ToArrayAsync(cancellationToken);
+        await using var tree = await ArrangeValueTreeAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        var child = Assert.Single(tracked, node => node.Id.Equals(key("CHILD")));
-        child.ParentId = parent("oThEr");
-        child.Name = "Z";
+        var source = ValueKey("cHiLd");
 
         // Act
-        await context.SaveNestedSetChangesAsync(
-            true,
-            token => context.SaveChangesAsync(false, token),
-            cancellationToken);
+        await tree.Hierarchy.DeleteAsync(source, TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(
-            key("OTHER"),
-            (await hierarchy
-                .ParentOf(key("cHiLd"))
-                .SingleAsync(cancellationToken)).Id);
+        await AssertChildDeletedAsync(tree, ValueKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
 
-        Assert.Equal(
-            key("CHILD"),
-            (await hierarchy
-                .ParentOf(key("lEaF"))
-                .SingleAsync(cancellationToken)).Id);
+    /// <summary>
+    /// Deleting through an alias of an explicit built-in enum converter promotes children and keeps siblings dense.
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsync_ExplicitEnumTextAlias_PromotesChildrenDensely()
+    {
+        // Arrange
+        await using var tree = await ArrangeExplicitEnumTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
 
-        var stored = await hierarchy
-            .InTree(treeId)
-            .Nodes
-            .ToArrayAsync(cancellationToken);
+        var source = EnumKey("cHiLd");
 
-        Assert.All(
+        // Act
+        await tree.Hierarchy.DeleteAsync(source, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertChildDeletedAsync(tree, EnumKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Deleting through an alias of an implicit enum conversion promotes children and keeps siblings dense.
+    /// </summary>
+    [Fact]
+    public async Task DeleteAsync_ImplicitEnumTextAlias_PromotesChildrenDensely()
+    {
+        // Arrange
+        await using var tree = await ArrangeImplicitEnumTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var source = EnumKey("cHiLd");
+
+        // Act
+        await tree.Hierarchy.DeleteAsync(source, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertChildDeletedAsync(tree, EnumKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Movement through aliases of a custom reference converter resolves source and target groups by principal
+    /// equality.
+    /// </summary>
+    [Fact]
+    public async Task MoveToAsync_ReferenceTextAliases_ResolvePrincipalGroups()
+    {
+        // Arrange
+        await using var tree = await ArrangeReferenceTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var source = ReferenceKey("lEaF");
+        var target = ReferenceKey("oThEr");
+
+        // Act
+        await tree.Hierarchy.MoveToAsync(source, target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertLeafMovedAsync(tree, ReferenceKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Movement through aliases of a custom value converter resolves source and target groups by principal equality.
+    /// </summary>
+    [Fact]
+    public async Task MoveToAsync_ValueTextAliases_ResolvePrincipalGroups()
+    {
+        // Arrange
+        await using var tree = await ArrangeValueTreeAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        var source = ValueKey("lEaF");
+        var target = ValueKey("oThEr");
+
+        // Act
+        await tree.Hierarchy.MoveToAsync(source, target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertLeafMovedAsync(tree, ValueKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Movement through aliases of an explicit built-in enum converter resolves source and target groups by principal
+    /// equality.
+    /// </summary>
+    [Fact]
+    public async Task MoveToAsync_ExplicitEnumTextAliases_ResolvePrincipalGroups()
+    {
+        // Arrange
+        await using var tree = await ArrangeExplicitEnumTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var source = EnumKey("lEaF");
+        var target = EnumKey("oThEr");
+
+        // Act
+        await tree.Hierarchy.MoveToAsync(source, target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertLeafMovedAsync(tree, EnumKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Movement through aliases of an implicit enum conversion resolves source and target groups by principal equality.
+    /// </summary>
+    [Fact]
+    public async Task MoveToAsync_ImplicitEnumTextAliases_ResolvePrincipalGroups()
+    {
+        // Arrange
+        await using var tree = await ArrangeImplicitEnumTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var source = EnumKey("lEaF");
+        var target = EnumKey("oThEr");
+
+        // Act
+        await tree.Hierarchy.MoveToAsync(source, target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertLeafMovedAsync(tree, EnumKey, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// A managed alias change of a custom reference converter keeps descendants and refreshes unchanged tracked rows.
+    /// </summary>
+    [Fact]
+    public async Task SaveNestedSetChangesAsync_ReferenceTextAliasReparent_RefreshesTrackedRows()
+    {
+        // Arrange
+        await using var tree = await ArrangeReferenceTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var tracked = await ArrangeTrackedReparentAsync(
+            tree,
+            ReferenceKey,
+            ReferenceParent,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        // Act
+        await tree.Context.SaveNestedSetChangesAsync(
+            true,
+            token => tree.Context.SaveChangesAsync(false, token),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertManagedReparentAsync(
+            tree,
+            ReferenceKey,
             tracked,
-            node =>
-            {
-                var row = Assert.Single(stored, candidate => candidate.Id.Equals(node.Id));
-                Assert.Equal(
-                    (row.Left, row.Right, row.Depth, row.Position),
-                    (node.Left, node.Right, node.Depth, node.Position));
-
-                Assert.Equal(
-                    EntityState.Unchanged,
-                    context.Entry(node)
-                        .State);
-            });
-
-        await AssertValidAsync(hierarchy, treeId, cancellationToken: cancellationToken);
+            cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Movement resolves aliased source and target groups using principal equality.</summary>
-    /// <param name="hierarchy">The hierarchy of the case.</param>
-    /// <param name="key">Converts a node name into the key type of the case.</param>
-    /// <param name="treeId">The stable identity of the tree.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private static async Task MoveAsync<TKey, TParent>(
-        NestedSet<ConvertedTextCollationNode<TKey, TParent>> hierarchy,
-        Func<string, TKey> key,
-        Guid treeId,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
+    /// <summary>
+    /// A managed alias change of a custom value converter keeps descendants and refreshes unchanged tracked rows.
+    /// </summary>
+    [Fact]
+    public async Task SaveNestedSetChangesAsync_ValueTextAliasReparent_RefreshesTrackedRows()
     {
         // Arrange
-        var source = key("lEaF");
-        var target = key("oThEr");
+        await using var tree = await ArrangeValueTreeAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        var tracked = await ArrangeTrackedReparentAsync(
+            tree,
+            ValueKey,
+            ValueParent,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
-        await hierarchy.MoveToAsync(source, target, cancellationToken);
-
-        // Assert
-        Assert.Empty(
-            await hierarchy
-                .ChildrenOf(key("cHiLd"))
-                .ToArrayAsync(cancellationToken));
-
-        Assert.Equal(
-            key("LEAF"),
-            (await hierarchy
-                .ChildrenOf(key("oThEr"))
-                .SingleAsync(cancellationToken)).Id);
-
-        Assert.Equal(
-            key("OTHER"),
-            (await hierarchy
-                .ParentOf(key("lEaF"))
-                .SingleAsync(cancellationToken)).Id);
-
-        await AssertValidAsync(hierarchy, treeId, cancellationToken: cancellationToken);
-    }
-
-    /// <summary>Repair and rule ordering resolve canonical parent links without losing nullable converters.</summary>
-    /// <param name="context">The context that runs the database work.</param>
-    /// <param name="hierarchy">The hierarchy of the case.</param>
-    /// <param name="key">Converts a node name into the key type of the case.</param>
-    /// <param name="treeId">The stable identity of the tree.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private static async Task MaintainAsync<TKey, TParent>(
-        DbContext context,
-        NestedSet<ConvertedTextCollationNode<TKey, TParent>> hierarchy,
-        Func<string, TKey> key,
-        Guid treeId,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
-    {
-        // Arrange
-        await context
-            .Set<ConvertedTextCollationNode<TKey, TParent>>()
-            .Where(node => node.Id.Equals(key("CHILD")))
-            .ExecuteUpdateAsync(setters => setters.SetProperty(node => node.Name, "Z"), cancellationToken);
-
-        // Act
-        await hierarchy
-            .InTree(treeId)
-            .RebuildAsync(cancellationToken);
-
-        // Assert
-        var children = await hierarchy
-            .ChildrenOf(key("rOoT"))
-            .ToArrayAsync(cancellationToken);
-
-        Assert.Equal(new[] { key("OTHER"), key("CHILD") }, children.Select(node => node.Id));
-        Assert.Equal(
-            key("CHILD"),
-            (await hierarchy
-                .ParentOf(key("lEaF"))
-                .SingleAsync(cancellationToken)).Id);
-
-        await AssertValidAsync(hierarchy, treeId, cancellationToken: cancellationToken);
-    }
-
-    /// <summary>Missing and cyclic alias requests preserve the entire persisted tree.</summary>
-    /// <param name="context">The context that runs the database work.</param>
-    /// <param name="hierarchy">The hierarchy of the case.</param>
-    /// <param name="key">Converts a node name into the key type of the case.</param>
-    /// <param name="treeId">The stable identity of the tree.</param>
-    /// <param name="missing">
-    /// Whether the case inserts below a missing parent instead of moving a root below its leaf.
-    /// </param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private static async Task RejectAsync<TKey, TParent>(
-        DbContext context,
-        NestedSet<ConvertedTextCollationNode<TKey, TParent>> hierarchy,
-        Func<string, TKey> key,
-        Guid treeId,
-        bool missing,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
-    {
-        // Arrange
-        var before = await SnapshotAsync<TKey, TParent>(context, cancellationToken: cancellationToken);
-
-        // Act
-        var failure = await Assert.ThrowsAsync<NestedSetException>(() => missing
-            ? hierarchy.InsertChildAsync(
-                new ConvertedTextCollationNode<TKey, TParent>
-                {
-                    Id = key("MISSING"),
-                    Name = "Missing",
-                },
-                key("mIsSiNg"),
-                cancellationToken)
-            : hierarchy.MoveToAsync(key("rOoT"), key("lEaF"), cancellationToken));
-
-        // Assert
-        Assert.Equal(
-            missing
-                ? NestedSetErrorCode.NodeNotFound
-                : NestedSetErrorCode.CycleDetected,
-            failure.Code);
-
-        Assert.Equal(before, await SnapshotAsync<TKey, TParent>(context, cancellationToken: cancellationToken));
-        await AssertValidAsync(hierarchy, treeId, cancellationToken: cancellationToken);
-    }
-
-    /// <summary>A late callback failure restores rows and retains the caller's pending tracked change.</summary>
-    /// <param name="context">The context that runs the database work.</param>
-    /// <param name="hierarchy">The hierarchy of the case.</param>
-    /// <param name="key">Converts a node name into the key type of the case.</param>
-    /// <param name="parent">Converts a node name into the parent key type of the case.</param>
-    /// <param name="treeId">The stable identity of the tree.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private static async Task RollbackAsync<TKey, TParent>(
-        DbContext context,
-        NestedSet<ConvertedTextCollationNode<TKey, TParent>> hierarchy,
-        Func<string, TKey> key,
-        Func<string, TParent> parent,
-        Guid treeId,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
-    {
-        // Arrange
-        var before = await SnapshotAsync<TKey, TParent>(context, cancellationToken: cancellationToken);
-        var child = await context
-            .Set<ConvertedTextCollationNode<TKey, TParent>>()
-            .SingleAsync(node => node.Id.Equals(key("CHILD")), cancellationToken);
-
-        child.ParentId = parent("oThEr");
-        child.Name = "Z";
-        var callbackRan = false;
-
-        // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveNestedSetChangesAsync(
+        await tree.Context.SaveNestedSetChangesAsync(
             true,
-            async token =>
-            {
-                await context.SaveChangesAsync(false, token);
-                callbackRan = true;
-
-                throw new InvalidOperationException("Converted collation rollback probe.");
-            },
-            cancellationToken));
+            token => tree.Context.SaveChangesAsync(false, token),
+            TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.True(callbackRan);
-        Assert.Equal("Converted collation rollback probe.", failure.Message);
-        Assert.Equal(before, await SnapshotAsync<TKey, TParent>(context, cancellationToken: cancellationToken));
-        Assert.Equal(parent("oThEr"), child.ParentId);
-        Assert.Equal("Z", child.Name);
-        Assert.Equal(
-            EntityState.Modified,
-            context.Entry(child)
-                .State);
+        await AssertManagedReparentAsync(
+            tree,
+            ValueKey,
+            tracked,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
-        await AssertValidAsync(hierarchy, treeId, cancellationToken: cancellationToken);
+    /// <summary>
+    /// A managed alias change of an explicit built-in enum converter keeps descendants and refreshes unchanged tracked
+    /// rows.
+    /// </summary>
+    [Fact]
+    public async Task SaveNestedSetChangesAsync_ExplicitEnumTextAliasReparent_RefreshesTrackedRows()
+    {
+        // Arrange
+        await using var tree = await ArrangeExplicitEnumTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var tracked = await ArrangeTrackedReparentAsync(
+            tree,
+            EnumKey,
+            EnumParent,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        // Act
+        await tree.Context.SaveNestedSetChangesAsync(
+            true,
+            token => tree.Context.SaveChangesAsync(false, token),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertManagedReparentAsync(
+            tree,
+            EnumKey,
+            tracked,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// A managed alias change of an implicit enum conversion keeps descendants and refreshes unchanged tracked rows.
+    /// </summary>
+    [Fact]
+    public async Task SaveNestedSetChangesAsync_ImplicitEnumTextAliasReparent_RefreshesTrackedRows()
+    {
+        // Arrange
+        await using var tree = await ArrangeImplicitEnumTreeAsync(
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var tracked = await ArrangeTrackedReparentAsync(
+            tree,
+            EnumKey,
+            EnumParent,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        // Act
+        await tree.Context.SaveNestedSetChangesAsync(
+            true,
+            token => tree.Context.SaveChangesAsync(false, token),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertManagedReparentAsync(
+            tree,
+            EnumKey,
+            tracked,
+            cancellationToken: TestContext.Current.CancellationToken);
     }
 }

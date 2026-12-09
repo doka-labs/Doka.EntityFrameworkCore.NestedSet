@@ -136,11 +136,14 @@ internal sealed class SampleDatabaseConfiguration
         }
         else
         {
+            // WHY: These are the provider's server-version contracts for SQL generation at the feature level of the
+            // supported MariaDB 12.3 and MySQL 8.4 lines, not the image pins of docker/compose.yml; patch updates of
+            // the pinned images leave them unchanged. Explicit versions avoid a database connection during help,
+            // configuration and design-time discovery.
             var version = Provider == SampleProvider.MariaDb
                 ? MySqlServerVersion.MariaDb(new Version(12, 3, 0))
                 : MySqlServerVersion.MySql(new Version(8, 4, 0));
 
-            // WHY: Explicit versions avoid a database connection during help, configuration and design-time discovery.
             options.UseMySql(_connectionString, version, provider => provider.UseNestedSets());
         }
 

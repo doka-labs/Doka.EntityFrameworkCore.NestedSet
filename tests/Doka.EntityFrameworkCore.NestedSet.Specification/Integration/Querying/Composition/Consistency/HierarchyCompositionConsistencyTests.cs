@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Qualifies asynchronous terminals and real transactional snapshots of composed hierarchy queries.</summary>
-[Collection("Model compatibility")]
 public abstract partial class HierarchyCompositionConsistencyTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

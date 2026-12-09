@@ -3,7 +3,6 @@ using App = Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Executes the actual UserGroups sample builders against every qualified relational engine.</summary>
-[Collection("Model compatibility")]
 public abstract partial class GroupSupervisorTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

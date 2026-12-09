@@ -90,7 +90,7 @@ public class TypedEqualityMeasurementBenchmarks
             () => NestedSetTypedEquality<T>.Equal(left, right));
     }
 
-    /// <summary>Retains the old exact typed-Equals or name-based object-Equals reference factory.</summary>
+    /// <summary>Builds the reference factory from the exact typed Equals or the name-based object Equals.</summary>
     private static ConstructionCase OperatorFree<T>()
     {
         var left = Expression.Parameter(typeof(T), "left");

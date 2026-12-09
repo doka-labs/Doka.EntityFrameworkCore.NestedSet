@@ -2,7 +2,7 @@
 id: D-001
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Decision format, ownership, approval integrity, and traceability"

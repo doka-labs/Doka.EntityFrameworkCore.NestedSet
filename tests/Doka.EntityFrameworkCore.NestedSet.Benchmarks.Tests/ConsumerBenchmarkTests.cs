@@ -51,16 +51,13 @@ public sealed class ConsumerBenchmarkTests
         }
     }
 
-    /// <summary>Rejects impossible origin populations before the existing launcher can acquire a database.</summary>
+    /// <summary>Native preflight selects consumer origin populations the prepared groups can contain.</summary>
     /// <param name="origins">The exact native origin parameter selected from the benchmark matrix.</param>
-    /// <param name="valid">Whether that many visible memberships can exist in the prepared group population.</param>
     [Theory]
-    [InlineData(1, true)]
-    [InlineData(16, true)]
-    [InlineData(100, false)]
-    public void Discover_NativePreflight_ValidatesConsumerOriginPopulation(
-        int origins,
-        bool valid
+    [InlineData(1)]
+    [InlineData(16)]
+    public void Discover_PossibleOriginPopulation_SelectsTheDatabaseCase(
+        int origins
     )
     {
         // Arrange
@@ -69,24 +66,32 @@ public sealed class ConsumerBenchmarkTests
 
         try
         {
-            var options = new BenchmarkRunOptions
-            {
-                NodeCounts = [32],
-                Shapes = [BenchmarkShape.Wide],
-            };
+            var exact = ArrangeOriginSelection(origins);
 
-            options.ApplyEnvironment();
-            var configuration = BenchmarkConfiguration.Create(options);
-            using var cases = BenchmarkConverter.TypeToBenchmarks(typeof(UserGroupSelectionBenchmarks), configuration);
-            var selected = cases.BenchmarksCases.Single(item => item.Descriptor.WorkloadMethod.Name == "Api"
-                && (int)item.Parameters[nameof(UserGroupSelectionBenchmarks.Origins)] == origins
-                && (int)item.Parameters[nameof(UserGroupSelectionBenchmarks.Matches)] == 1
-                && (BenchmarkPersonSelection)item.Parameters[nameof(UserGroupSelectionBenchmarks.Selection)]
-                == BenchmarkPersonSelection.RequireUnique);
+            // Act
+            using var result = BenchmarkSelection.Discover(exact, diagnostics: true);
 
-            var exact = ManualConfig
-                .Create(configuration)
-                .AddFilter(new GlobFilter([FullNameProvider.GetBenchmarkName(selected)]));
+            // Assert
+            var selected = Assert.Single(result.DatabaseCases);
+            Assert.Equal(origins, (int)selected.Parameters[nameof(UserGroupSelectionBenchmarks.Origins)]);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, previous);
+        }
+    }
+
+    /// <summary>Rejects impossible origin populations before the existing launcher can acquire a database.</summary>
+    [Fact]
+    public void Discover_ImpossibleOriginPopulation_IsRejected()
+    {
+        // Arrange
+        const string variable = "NESTEDSET_BENCHMARK_OPTIONS";
+        var previous = Environment.GetEnvironmentVariable(variable);
+
+        try
+        {
+            var exact = ArrangeOriginSelection(100);
 
             // Act
             var error = Record.Exception(() =>
@@ -95,23 +100,43 @@ public sealed class ConsumerBenchmarkTests
             });
 
             // Assert
-            if (valid)
-            {
-                Assert.Null(error);
-            }
-            else
-            {
-                Assert.Contains(
-                    "Origins <= Nodes",
-                    Assert.IsType<ArgumentException>(error)
-                        .Message,
-                    StringComparison.Ordinal);
-            }
+            Assert.Contains(
+                "Origins <= Nodes",
+                Assert.IsType<ArgumentException>(error)
+                    .Message,
+                StringComparison.Ordinal);
         }
         finally
         {
             Environment.SetEnvironmentVariable(variable, previous);
         }
+    }
+
+    /// <summary>Selects exactly one unique-selection API case with the given origin population.</summary>
+    /// <param name="origins">The exact native origin parameter selected from the benchmark matrix.</param>
+    /// <returns>A configuration whose filter selects only that case.</returns>
+    private static ManualConfig ArrangeOriginSelection(
+        int origins
+    )
+    {
+        var options = new BenchmarkRunOptions
+        {
+            NodeCounts = [32],
+            Shapes = [BenchmarkShape.Wide],
+        };
+
+        options.ApplyEnvironment();
+        var configuration = BenchmarkConfiguration.Create(options);
+        using var cases = BenchmarkConverter.TypeToBenchmarks(typeof(UserGroupSelectionBenchmarks), configuration);
+        var selected = cases.BenchmarksCases.Single(item => item.Descriptor.WorkloadMethod.Name == "Api"
+            && (int)item.Parameters[nameof(UserGroupSelectionBenchmarks.Origins)] == origins
+            && (int)item.Parameters[nameof(UserGroupSelectionBenchmarks.Matches)] == 1
+            && (BenchmarkPersonSelection)item.Parameters[nameof(UserGroupSelectionBenchmarks.Selection)]
+            == BenchmarkPersonSelection.RequireUnique);
+
+        return ManualConfig
+            .Create(configuration)
+            .AddFilter(new GlobFilter([FullNameProvider.GetBenchmarkName(selected)]));
     }
 
     /// <summary>Actual sample families participate in the existing resource preflight and native diagnostics.</summary>
@@ -195,8 +220,12 @@ public sealed class ConsumerBenchmarkTests
             await benchmark.Api();
         }
 
+        // WHY: VerifyAsync is the benchmark's independent reference oracle for the executed consumer query.
+        var oracle = await Record.ExceptionAsync(()
+            => benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         Assert.Equal(24, benchmark.Result.Count);
         Assert.Contains(
             benchmark.Result,
@@ -246,8 +275,12 @@ public sealed class ConsumerBenchmarkTests
             await benchmark.Api();
         }
 
+        // WHY: VerifyAsync is the benchmark's independent reference oracle for the executed consumer query.
+        var oracle = await Record.ExceptionAsync(()
+            => benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         Assert.Equal(16, benchmark.Result.Origins.Count);
         Assert.True(benchmark.Result.Complete);
     }
@@ -342,8 +375,12 @@ public sealed class ConsumerBenchmarkTests
         // Act
         await benchmark.Api();
 
+        // WHY: VerifyAsync is the benchmark's independent reference oracle for the executed consumer query.
+        var oracle = await Record.ExceptionAsync(()
+            => benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         Assert.Equal(32, benchmark.Result.Origins.Count);
         Assert.Contains(benchmark.Result.Origins, origin => origin.Status == SelectionStatus.NotFound);
     }

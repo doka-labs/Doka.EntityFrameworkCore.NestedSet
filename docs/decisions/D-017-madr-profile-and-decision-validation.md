@@ -1,15 +1,15 @@
 ---
 id: D-017
-status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+status: superseded
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Optional read-only decision validation with independently maintained navigation"
 supersedes: []
-superseded-by: []
+superseded-by: [D-024]
 amends: []
-amended-by: [D-023, D-024]
+amended-by: [D-023]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -112,6 +112,8 @@ supersession when appropriate.
 
 - 2026-11-19: D-023 amended current maintenance rules; existing decision and approval history are preserved.
 - 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Status changed from implemented to superseded.
+- 2026-12-09: D-024 supersedes this decision instead of amending it: the chosen standard-library validator, `eng/validate-adrs.sh` and its fixtures no longer exist, and the shared `madr-check` workflow validates the records and generates `index.md` and `index.json`. The Confirmation and Implementation References above describe the superseded implementation.
 
 ### Implementation References
 

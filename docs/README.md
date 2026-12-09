@@ -35,7 +35,7 @@ describes every public type and member.
 | --- | --- |
 | [Configuration](configuration.md) | The mapping of the structural roles, the context integration and the optional schema features. |
 | [Sibling ordering](ordering.md) | Automatic and manual sibling order and their behavior on insert, move and save. |
-| [Diagnostics and observability](diagnostics.md) | Failure codes, activities, metrics and their tags. |
+| [Diagnostics and observability](diagnostics.md) | Typed failures, activities, metrics and their tags. |
 | [Support and qualification](support-and-qualification.md) | Supported platforms, release lines, maintenance and what the tests cover. |
 | [Limitations](limitations.md) | What the packages do not support and what stays with the application. |
 | [Repository settings](operations/repository-settings.md) | Settings of the repository, its environments, GitHub Pages and nuget.org. |

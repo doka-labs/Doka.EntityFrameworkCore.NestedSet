@@ -28,19 +28,7 @@ internal static partial class NestedSetSaveChanges
         {
             var source = callbackWrites[index];
 
-            foreach (var table in s_callbackSharingTables.GetValue(
-                source.EntityType,
-                static type => type
-                    .GetTableMappings()
-                    .Select(mapping => mapping.Table)
-                    .Where(table => table.IsShared
-                        && (table
-                                .GetRowInternalForeignKeys(type)
-                                .Any()
-                            || table
-                                .GetReferencingRowInternalForeignKeys(type)
-                                .Any()))
-                    .ToArray()))
+            foreach (var table in s_callbackSharingTables.GetValue(source.EntityType, CallbackSharingTables))
             {
                 updates ??= context
                     .GetService<IUpdateAdapterFactory>()
@@ -63,31 +51,7 @@ internal static partial class NestedSetSaveChanges
 
                 // WHY: Match EF's same-row command walker: ascend to its first tracked main entry,
                 // then descend that entry's exact metadata. A base-type walk would invent extra promotions.
-                var main = source;
-
-                while (true)
-                {
-                    IUpdateEntry? principal = null;
-
-                    foreach (var key in table.GetRowInternalForeignKeys(main.EntityType))
-                    {
-                        principal = updates.FindPrincipal(main, key);
-
-                        if (principal is not null)
-                        {
-                            break;
-                        }
-                    }
-
-                    if (principal is null)
-                    {
-                        break;
-                    }
-
-                    main = principal;
-                }
-
-                pending.Push(main);
+                pending.Push(RowMain(updates, table, source));
 
                 while (pending.TryPop(out var entry))
                 {
@@ -116,6 +80,59 @@ internal static partial class NestedSetSaveChanges
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>Selects the shared tables whose rows an entity type splits with other entity types.</summary>
+    /// <param name="type">The entity type of a callback write.</param>
+    /// <returns>The shared tables with row-internal relationships of this type.</returns>
+    private static ITable[] CallbackSharingTables(
+        IEntityType type
+    ) => type
+        .GetTableMappings()
+        .Select(mapping => mapping.Table)
+        .Where(table => table.IsShared
+            && (table
+                    .GetRowInternalForeignKeys(type)
+                    .Any()
+                || table
+                    .GetReferencingRowInternalForeignKeys(type)
+                    .Any()))
+        .ToArray();
+
+    /// <summary>Ascends from one entry to the first tracked main entry of its shared row.</summary>
+    /// <param name="updates">The update adapter that resolves row-internal principals.</param>
+    /// <param name="table">The shared table of the row.</param>
+    /// <param name="source">The callback write that seeds the row.</param>
+    /// <returns>The row's tracked main entry, or the source when it has no tracked principal.</returns>
+    private static IUpdateEntry RowMain(
+        IUpdateAdapter updates,
+        ITable table,
+        IUpdateEntry source
+    )
+    {
+        var main = source;
+
+        while (true)
+        {
+            IUpdateEntry? principal = null;
+
+            foreach (var key in table.GetRowInternalForeignKeys(main.EntityType))
+            {
+                principal = updates.FindPrincipal(main, key);
+
+                if (principal is not null)
+                {
+                    break;
+                }
+            }
+
+            if (principal is null)
+            {
+                return main;
+            }
+
+            main = principal;
         }
     }
 }

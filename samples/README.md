@@ -36,6 +36,10 @@ dotnet run --project samples/FileSystem -c Release -- --scenario queries
 dotnet run --project samples/FileSystem -c Release -- --inspect --details
 ```
 
+Expected: `Container doka-nestedset-mariadb123-1 Healthy`, then
+`Selected FileSystem scenarios passed. Results remain stored; use --inspect to view them.`,
+then the stored trees with their identities, bounds, depth and position.
+
 The sample creates its own database on that server. For MySQL, start
 `mysql84`, use port `37084` and pass `--provider mysql`.
 
@@ -59,6 +63,10 @@ dotnet run --project samples/UserGroups -c Release -- --scenario inheritance
 dotnet run --project samples/UserGroups -c Release -- --scenario supervisors
 dotnet run --project samples/SignalLab -c Release -- --scenario report
 ```
+
+Expected: the usage text for `--help`, and for each scenario its output
+followed by the line that the selected scenarios passed; each run exits with
+code 0.
 
 Without `--scenario`, a project executes all its flows in the documented order.
 Each flow starts with its own deterministic dataset and a fresh context, so it
@@ -100,6 +108,9 @@ dotnet run --project samples/FileSystem -c Release -- --inspect
 dotnet run --project samples/FileSystem -c Release -- --scenario rename --reset
 ```
 
+Expected: the stored trees, then the output of `rename` on a recreated
+database; both runs exit with code 0.
+
 Reset neither targets the general database `nestedset` of the Compose services nor the other
 two sample databases. Configuration and the actual EF connection are checked
 before deletion. A server connection override may omit `Database` or name the
@@ -130,6 +141,9 @@ SQLite needs no server and uses the same public hierarchy operations:
 dotnet run --project samples/FileSystem -c Release -- --provider sqlite --scenario queries
 dotnet run --project samples/FileSystem -c Release -- --provider sqlite --inspect --details
 ```
+
+Expected: the same output as on the server route, with the SQLite file under
+`artifacts/samples/`.
 
 When started from the repository root, files live under `artifacts/samples/`.
 `NESTEDSET_SAMPLE_SQLITE_DIRECTORY` can select another directory, but each
@@ -184,6 +198,10 @@ generated SQL with the appropriate context, for example:
 dotnet ef migrations script --project samples/FileSystem --context FileSystemContext
 dotnet ef migrations script --project samples/FileSystem --context FileSystemSqliteContext
 ```
+
+Expected: the SQL of every migration of the selected context, including the
+structural columns, the self-reference, the derived indexes and the tree
+registry.
 
 Hierarchy rows are inserted through public single-node or bulk operations.
 The library derives their coordinates; the samples do not hard-code bounds in

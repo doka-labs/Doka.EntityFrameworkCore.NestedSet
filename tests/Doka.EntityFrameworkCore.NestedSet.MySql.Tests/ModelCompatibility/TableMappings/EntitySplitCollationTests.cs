@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Runs the Doka family's entity-splitting collation regressions on MySQL.</summary>
-[Collection("Model compatibility")]
-public sealed class EntitySplitCollationTests : EntitySplitCollationTestBase
+public sealed class EntitySplitCollationTests : EntitySplitCollationTestBase,
+    IClassFixture<ProviderFixture<ModelCompatibilityDatabase, MySqlEngine>>
 {
     /// <summary>Uses the model database owned by this engine's test collection.</summary>
     /// <param name="fixture">The exact MySql resource owner.</param>

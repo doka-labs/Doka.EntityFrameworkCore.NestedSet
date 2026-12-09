@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using AmbientTransaction = System.Transactions.Transaction;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Features.Maintenance;

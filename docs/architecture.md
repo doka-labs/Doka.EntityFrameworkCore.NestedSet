@@ -201,9 +201,10 @@ activities and metrics; see [Diagnostics and observability](diagnostics.md).
 
 The shared database cases live in a library without a provider; each provider
 test project runs them against its own database next to the cases of that
-provider only. The core, EF Core, unit, benchmark and sample tests need no
-database server, and a package consumer test project builds applications
-against the packed packages.
+provider only. The core, unit and benchmark tests need no database server,
+the sample tests run each sample against a MariaDB server they start in
+Docker, and a package consumer test project builds applications against the
+packed packages.
 
 ### Source responsibilities
 

@@ -49,6 +49,7 @@ internal sealed partial class NestedSetComplexSnapshot
         {
             var released = false;
 
+            // WHY: Every element must release its hold; a short-circuiting query would stop after the first one.
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var element in Elements)
             {

@@ -20,7 +20,7 @@ public class RelationshipCompletionBenchmarks
     // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public string Shape { get; set; } = "array";
 
-    /// <summary>Gets or sets the exact formerly measured completed-wave cardinality.</summary>
+    /// <summary>Gets or sets the exact completed-wave cardinality.</summary>
     [Params(0, 1, 64, 1_024)]
 
     // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.

@@ -3,7 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>Keeps binary NodeKeys on the native scalar fallback without assuming CLR database equality.</summary>
 public abstract partial class NativeTrackedIdentityGuardTests
 {
-    /// <summary>Binary NodeKeys fit one fixed-parameter membership probe beyond the former 64-key limit.</summary>
+    /// <summary>Binary NodeKeys fit one fixed-parameter membership probe beyond 64 keys.</summary>
     [Fact]
     public async Task DeleteTreeAsync_BinaryKeys_UseOneNativeProbeForSixtyFiveCandidates()
     {

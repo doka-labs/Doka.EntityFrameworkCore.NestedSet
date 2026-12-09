@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
+  <PropertyGroup Label="Kernel package metadata">
     <Description>Nested-set hierarchy operations for Entity Framework Core.</Description>
     <PackageTags>entity-framework-core;entityframeworkcore;efcore;ef;orm;nested-set;tree;hierarchy</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Common hierarchy and Entity Framework Core">
     <ProjectReference Include="../Doka.NestedSet/Doka.NestedSet.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
@@ -75,9 +75,13 @@
     <Compile Update="Execution/NestedSetInsertionTracking.*.cs">
       <DependentUpon>NestedSetInsertionTracking.cs</DependentUpon>
     </Compile>
+
+    <!-- WHY: The generic invoker and save group have their main file in .Core.cs, next to an abstract base of the
+         same name. Update items do not accept Exclude, so the condition keeps the main file out of its own family. -->
     <Compile Update="Features/Facade/NestedSetMutationInvoker.*.cs">
-      <DependentUpon>NestedSetMutationInvoker.cs</DependentUpon>
+      <DependentUpon Condition="'%(Filename)' != 'NestedSetMutationInvoker.Core'">NestedSetMutationInvoker.Core.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Features/Queries/NestedSetQuery.*.cs">
       <DependentUpon>NestedSetQuery.cs</DependentUpon>
     </Compile>
@@ -91,7 +95,7 @@
       <DependentUpon>NestedSetSaveChanges.cs</DependentUpon>
     </Compile>
     <Compile Update="Features/ManagedSave/NestedSetSaveGroup.*.cs">
-      <DependentUpon>NestedSetSaveGroup.cs</DependentUpon>
+      <DependentUpon Condition="'%(Filename)' != 'NestedSetSaveGroup.Core'">NestedSetSaveGroup.Core.cs</DependentUpon>
     </Compile>
     <Compile Update="Storage/NestedSetStore.*.cs">
       <DependentUpon>NestedSetStore.cs</DependentUpon>
@@ -101,6 +105,12 @@
     </Compile>
     <Compile Update="ScopedNestedSet.*.cs">
       <DependentUpon>ScopedNestedSet.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Mapping/NestedSetMapping.*.cs">
+      <DependentUpon>NestedSetMapping.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Ordering/NestedSetSiblingReorderer.*.cs">
+      <DependentUpon>NestedSetSiblingReorderer.cs</DependentUpon>
     </Compile>
   </ItemGroup>
 

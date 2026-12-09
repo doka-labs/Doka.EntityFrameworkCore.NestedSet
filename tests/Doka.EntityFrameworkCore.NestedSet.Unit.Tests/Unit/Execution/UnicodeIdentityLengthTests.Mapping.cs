@@ -225,34 +225,64 @@ public sealed partial class UnicodeIdentityLengthTests
                 .Name);
     }
 
-    /// <summary>Counts fixed-width supplementary characters without changing their contents.</summary>
+    /// <summary>Counts fixed-width supplementary characters at the width without changing their contents.</summary>
     /// <param name="engine">The provider whose char mapping is finalized.</param>
     /// <param name="scopeRole">Whether Scope rather than TreeId carries the fixed-width value.</param>
-    /// <param name="overflow">Whether one scalar exceeds the configured fixed width.</param>
     [Theory]
-    [InlineData("MySql", false, false)]
-    [InlineData("MySql", false, true)]
-    [InlineData("MySql", true, false)]
-    [InlineData("MySql", true, true)]
-    [InlineData("MariaDb", false, false)]
-    [InlineData("MariaDb", true, true)]
-    [InlineData("PostgreSql", false, false)]
-    [InlineData("PostgreSql", false, true)]
-    [InlineData("PostgreSql", true, false)]
-    [InlineData("PostgreSql", true, true)]
-    public void Construct_FixedWidthCharacterMapping_UsesScalarBoundary(
+    [InlineData("MySql", false)]
+    [InlineData("MySql", true)]
+    [InlineData("MariaDb", false)]
+    [InlineData("PostgreSql", false)]
+    [InlineData("PostgreSql", true)]
+    public void Construct_FixedWidthCharacterMappingWithinBoundary_IsAccepted(
         string engine,
-        bool scopeRole,
-        bool overflow
+        bool scopeRole
     )
     {
         // Arrange
         using var context = new UnicodeContext(engine);
         var entityType = context.Model.FindEntityType(UnicodeContext.Fixed)!;
-        var input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604\U0001f605\U0001f606\U0001f607"
-            + (overflow
-                ? "x"
-                : string.Empty);
+        var input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604\U0001f605\U0001f606\U0001f607";
+
+        // Act
+        var request = new NestedSetTreeLockRequest<string, string>(
+            entityType,
+            scopeRole
+                ? input
+                : "scope",
+            scopeRole
+                ? "tree"
+                : input,
+            NestedSetTreeLockMode.Existing);
+
+        // Assert
+        Assert.Same(
+            input,
+            scopeRole
+                ? request.Scope
+                : request.TreeId);
+
+        AssertNoDatabaseAccess(context);
+    }
+
+    /// <summary>Rejects the first scalar beyond a fixed-width character mapping.</summary>
+    /// <param name="engine">The provider whose char mapping is finalized.</param>
+    /// <param name="scopeRole">Whether Scope rather than TreeId carries the fixed-width value.</param>
+    [Theory]
+    [InlineData("MySql", false)]
+    [InlineData("MySql", true)]
+    [InlineData("MariaDb", true)]
+    [InlineData("PostgreSql", false)]
+    [InlineData("PostgreSql", true)]
+    public void Construct_FixedWidthCharacterMappingBeyondBoundary_IsRejected(
+        string engine,
+        bool scopeRole
+    )
+    {
+        // Arrange
+        using var context = new UnicodeContext(engine);
+        var entityType = context.Model.FindEntityType(UnicodeContext.Fixed)!;
+        var input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604\U0001f605\U0001f606\U0001f607" + "x";
 
         // Act
         var error = Record.Exception(() => new NestedSetTreeLockRequest<string, string>(
@@ -266,19 +296,12 @@ public sealed partial class UnicodeIdentityLengthTests
             NestedSetTreeLockMode.Existing));
 
         // Assert
-        if (overflow)
-        {
-            Assert.Equal(
-                scopeRole
-                    ? "Scope"
-                    : "TreeId",
-                Assert.IsType<ArgumentException>(error)
-                    .ParamName);
-        }
-        else
-        {
-            Assert.Null(error);
-        }
+        Assert.Equal(
+            scopeRole
+                ? "Scope"
+                : "TreeId",
+            Assert.IsType<ArgumentException>(error)
+                .ParamName);
 
         AssertNoDatabaseAccess(context);
     }

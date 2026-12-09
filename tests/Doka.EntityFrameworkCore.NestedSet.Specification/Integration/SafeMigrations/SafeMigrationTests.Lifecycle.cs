@@ -132,11 +132,62 @@ public abstract partial class SafeMigrationTests
         AssertCurrentPhysicalContract(engine, indexes, checks, foreignKeys, columnTypes);
     }
 
-    /// <summary>Approves supported integer and CHECK upgrades of a schema-qualified hierarchy without mutation.</summary>
+    /// <summary>
+    /// Approves supported integer and CHECK upgrades of a schema-qualified hierarchy without mutation.
+    /// </summary>
     /// <returns>A task that completes after comparing data, catalog, and migration history.</returns>
     [EngineFact(
         ExcludedEngines = ["Sqlite", "SqlServer"],
         Reason = "SQLite and SQL Server upgrades are covered by their own provider tests.")]
-    public Task AnalyzePendingMigrationsAsync_QualifiedServerUpgradePreflight_ApprovesSupportedChecksWithoutMutation()
-        => VerifyServerUpgradePreflightAsync(qualifySchema: true);
+    public async Task AnalyzePendingMigrationsAsync_QualifiedServerUpgradePreflight_ApprovesChecksWithoutMutation()
+    {
+        // Arrange
+        await using var database = await CreateDatabaseAsync(
+            Engine,
+            true,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var (baseline, upgrade) = await ArrangeServerUpgradeAsync(
+            database,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await using var context = database.CreateContext(MigrationStage.Current, upgrade.Assembly);
+        var operations = GetUpOperations(upgrade, context, 1);
+        var indexOperations = GetIndexOperations(upgrade, context, 1);
+        var before = await ReadCatalogSnapshotAsync(
+            database,
+            MigrationStage.Baseline,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var historyBefore = (await context.Database.GetAppliedMigrationsAsync(CancellationToken.None)).ToArray();
+
+        // Act
+        var report = await context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzePendingMigrationsAsync(
+                context,
+                new SafeMigrationRunOptions("nested-set-server-upgrade"),
+                CancellationToken.None);
+
+        var after = await ReadCatalogSnapshotAsync(
+            database,
+            MigrationStage.Baseline,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var historyAfter = await context.Database.GetAppliedMigrationsAsync(CancellationToken.None);
+
+        // Assert
+        AssertServerUpgradePreflight(
+            Engine,
+            new ServerUpgradePreflight(
+                database.Schema,
+                operations.Length,
+                indexOperations,
+                report,
+                before,
+                after,
+                baseline.MigrationIds[0],
+                historyBefore,
+                historyAfter));
+    }
 }

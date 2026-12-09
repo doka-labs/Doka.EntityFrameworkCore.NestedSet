@@ -3,7 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests;
 /// <summary>Retains the exact capacity adapters and request variants independently of numerical measurements.</summary>
 public sealed class CapacityConsumerMeasurementTests
 {
-    /// <summary>All former view-backed Signal, supervisor, initial-chain and rank constructions remain deferred.</summary>
+    /// <summary>All view-backed Signal, supervisor, initial-chain and rank constructions remain deferred.</summary>
     /// <param name="engine">The real provider dialect used for adapted key and union-literal mapping.</param>
     [Theory]
     [InlineData(BenchmarkEngine.MySql)]

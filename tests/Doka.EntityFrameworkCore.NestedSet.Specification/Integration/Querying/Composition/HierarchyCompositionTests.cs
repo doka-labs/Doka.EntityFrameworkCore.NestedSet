@@ -3,7 +3,6 @@ using ChainOwnerMode = Doka.EntityFrameworkCore.NestedSet.Tests.CompositionTestD
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Qualifies deferred generic hierarchy composition through actual provider SQL.</summary>
-[Collection("Model compatibility")]
 public abstract partial class HierarchyCompositionTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

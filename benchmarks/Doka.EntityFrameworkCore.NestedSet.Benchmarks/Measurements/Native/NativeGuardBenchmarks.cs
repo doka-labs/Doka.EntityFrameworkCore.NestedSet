@@ -11,7 +11,7 @@ public class NativeGuardBenchmarks : IDatabaseBenchmark, IAsyncDisposable
     private Func<CancellationToken, Task>? _operation;
     private Func<CancellationToken, Task>? _verify;
 
-    /// <summary>Gets or sets a complete former native tracker measurement profile.</summary>
+    /// <summary>Gets or sets one complete native tracker measurement profile.</summary>
     [ParamsSource(nameof(Cases))]
 
     // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.

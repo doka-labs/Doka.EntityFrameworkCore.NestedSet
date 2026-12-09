@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies native-key refresh for tracked entries that spell a database-equal scope differently.</summary>
-[Collection("Model compatibility")]
 public abstract class ScopeAliasRefreshTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

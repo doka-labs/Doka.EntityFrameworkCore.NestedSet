@@ -50,6 +50,7 @@ public sealed partial class DokaSourceBindingTests
         // ReSharper disable once AccessToModifiedClosure
         Expression<Func<IQueryable<int>, IQueryable<int>>> first = rows => rows.Where(value => value > firstLimit);
 
+        // WHY: The test reassigns the captured limit so the bound query must read the live closure value.
         // ReSharper disable once AccessToModifiedClosure
         Expression<Func<IQueryable<int>, IQueryable<int>>> second = rows => rows.Where(value => value > secondLimit);
         var adapter = NestedSetTestAdapters.ForEngine("MySql");

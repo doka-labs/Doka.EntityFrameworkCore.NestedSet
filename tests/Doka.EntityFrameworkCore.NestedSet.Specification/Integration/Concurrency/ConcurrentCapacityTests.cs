@@ -162,6 +162,12 @@ public abstract class ConcurrentCapacityTests : ProviderTest
 
         contenderRow.Value = "Preserved contender write";
         await contender.SaveChangesAsync(operationCancellationToken);
+        var contenderSession = await ConcurrentCapacityLockWait.ReadSessionAsync(
+            contender,
+            Engine,
+            operationCancellationToken);
+
+        await using var observer = database.CreateContext();
         probe.Armed = true;
         var canceledChild = new ConcurrentNode { Id = 3 };
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(operationCancellationToken);
@@ -173,14 +179,21 @@ public abstract class ConcurrentCapacityTests : ProviderTest
             .NestedSet<ConcurrentNode>()
             .ForScope(Scope)
 
+            // WHY: The test awaits the recorded insertion before the token source is disposed.
             // ReSharper disable once AccessToDisposedClosure
             .InsertChildAsync(canceledChild, 1, cancellation.Token));
 
         await probe.Attempted.Task.WaitAsync(operationCancellationToken);
 
-        // WHY: Let the provider dispatch its lock query before canceling; the other caller retains that exact
-        // registry row throughout this bounded wait, and no interceptor simulates or delays the lock itself.
-        cancellation.CancelAfter(TimeSpan.FromSeconds(1));
+        // WHY: Cancel only after the server reports the contender's lock query waiting on the registry row that the
+        // owner retains; no interceptor simulates or delays the lock itself.
+        await ConcurrentCapacityLockWait.WaitUntilBlockedAsync(
+            observer,
+            Engine,
+            contenderSession,
+            operationCancellationToken);
+
+        await cancellation.CancelAsync();
         var failure = await blocked;
         var ownerStillOwnsTransaction = ReferenceEquals(ownerTransaction, owner.Database.CurrentTransaction);
         var contenderStillOwnsTransaction = ReferenceEquals(

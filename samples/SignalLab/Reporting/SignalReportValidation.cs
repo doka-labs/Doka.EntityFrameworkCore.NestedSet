@@ -130,8 +130,8 @@ internal static partial class SignalReportValidation
         {
             if (!accumulator.Add(total))
             {
-                // WHY: Unlike an async database reader, this already materialized collection historically
-                // rejects its first duplicate immediately, before any later enumerator failure.
+                // WHY: Unlike an async database reader, this already materialized collection rejects its first
+                // duplicate immediately, before any later enumerator failure.
                 accumulator.RequireUnique();
             }
         }

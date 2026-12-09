@@ -26,7 +26,7 @@ public class ComplexGraphSnapshotBenchmarks
     private EntityState _state;
     private Fixture.ComplexObservation[] _states = null!;
 
-    /// <summary>Gets or sets one exact former graph-measurement variant.</summary>
+    /// <summary>Gets or sets one graph capture or recovery variant.</summary>
     [ParamsSource(nameof(Cases))]
 
     // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.

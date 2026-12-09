@@ -1,7 +1,8 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Runs the shared NativeTrackedIdentityGuardTests contract on this project's database provider.</summary>
-public sealed class NativeTrackedIdentityGuardTests : Specifications.NativeTrackedIdentityGuardTests
+public sealed class NativeTrackedIdentityGuardTests : Specifications.NativeTrackedIdentityGuardTests,
+    IClassFixture<ProviderFixture<ModelCompatibilityDatabase, MySqlEngine>>
 {
     /// <summary>Uses the provider assembly's isolated fixture.</summary>
     /// <param name="fixture">The fixture owned by this suite or its test collection.</param>

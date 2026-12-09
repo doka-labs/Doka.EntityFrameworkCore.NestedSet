@@ -36,12 +36,14 @@ public abstract partial class NativeTrackedIdentityGuardTests
 
                     break;
                 case "scope":
+                    // WHY: Record.Exception runs the delegate before it returns, while the context is still alive.
                     // ReSharper disable once AccessToDisposedClosure
                     _ = new NestedSetMutationExecutor<BroadTreeIdNode, int, BroadTreeId, string>(context, entityType);
                     break;
                 case "tree":
                     _ = new NestedSetMutationExecutor<BroadTreeIdNode, int, string, NestedSetNoScope>(
 
+                        // WHY: Record.Exception runs the delegate before it returns, while the context is still alive.
                         // ReSharper disable once AccessToDisposedClosure
                         context,
                         entityType);

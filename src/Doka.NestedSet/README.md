@@ -12,9 +12,11 @@ This package provides nested-set bounds, node contracts and in-memory ancestry p
 
 ## Compatibility
 
-| Package | .NET | Dependencies |
-| --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | none |
+| Package | .NET |
+| --- | --- |
+| `10.x` | 10 (`net10.0`) |
+
+The package depends on no other package.
 
 ## Installation
 
@@ -68,11 +70,11 @@ public sealed class Folder : INestedSetNode<long, Guid>
 
 ### Compare two loaded nodes
 
-The predicates compare `TreeId` first and then the bounds, without database I/O.
+For two loaded `Folder` nodes of the contract above, the predicates compare `TreeId` first and then the bounds, without database I/O.
 
 ```csharp
-var isAncestor = root.IsAncestorOf(documents);
-var isDescendant = documents.IsDescendantOf(root);
+var isAncestor = rootFolder.IsAncestorOf(documentsFolder);
+var isDescendant = documentsFolder.IsDescendantOf(rootFolder);
 ```
 
 ## Related packages

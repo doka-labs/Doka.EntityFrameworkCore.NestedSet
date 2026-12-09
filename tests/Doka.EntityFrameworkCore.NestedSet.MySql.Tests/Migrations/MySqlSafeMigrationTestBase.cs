@@ -132,12 +132,146 @@ public abstract class MySqlSafeMigrationTestBase : SafeMigrationTestBase
     /// <summary>Approves supported integer and CHECK upgrades of an unqualified hierarchy without mutation.</summary>
     /// <returns>A task that completes after comparing data, catalog, and migration history.</returns>
     [Fact]
-    public Task AnalyzePendingMigrationsAsync_UnqualifiedServerUpgradePreflight_ApprovesSupportedChecksWithoutMutation()
-        => VerifyServerUpgradePreflightAsync(qualifySchema: false);
+    public async Task AnalyzePendingMigrationsAsync_UnqualifiedServerUpgradePreflight_ApprovesChecksWithoutMutation()
+    {
+        // Arrange
+        await using var database = await CreateDatabaseAsync(
+            Engine,
+            false,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var (baseline, upgrade) = await ArrangeServerUpgradeAsync(
+            database,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await using var context = database.CreateContext(MigrationStage.Current, upgrade.Assembly);
+        var operations = GetUpOperations(upgrade, context, 1);
+        var indexOperations = GetIndexOperations(upgrade, context, 1);
+        var before = await ReadCatalogSnapshotAsync(
+            database,
+            MigrationStage.Baseline,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var historyBefore = (await context.Database.GetAppliedMigrationsAsync(CancellationToken.None)).ToArray();
+
+        // Act
+        var report = await context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzePendingMigrationsAsync(
+                context,
+                new SafeMigrationRunOptions("nested-set-server-upgrade"),
+                CancellationToken.None);
+
+        var after = await ReadCatalogSnapshotAsync(
+            database,
+            MigrationStage.Baseline,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var historyAfter = await context.Database.GetAppliedMigrationsAsync(CancellationToken.None);
+
+        // Assert
+        AssertServerUpgradePreflight(
+            Engine,
+            new ServerUpgradePreflight(
+                database.Schema,
+                operations.Length,
+                indexOperations,
+                report,
+                before,
+                after,
+                baseline.MigrationIds[0],
+                historyBefore,
+                historyAfter));
+    }
 
     /// <summary>Applies the populated integer upgrade of an unqualified hierarchy and replays its operations.</summary>
-    /// <returns>A task that completes after checking schema, data, capacity, history, and actual guard replay.</returns>
+    /// <returns>A task that completes after checking schema, data, capacity, history, and actual guard
+    /// replay.</returns>
     [Fact]
-    public Task MigrateAsync_UnqualifiedServerCoordinateUpgrade_PreservesDataHistoryAndReplays()
-        => VerifyServerCoordinateUpgradeAsync(qualifySchema: false);
+    public async Task MigrateAsync_UnqualifiedServerCoordinateUpgrade_PreservesDataHistoryAndReplays()
+    {
+        // Arrange
+        await using var database = await CreateDatabaseAsync(
+            Engine,
+            false,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var (_, upgrade) = await ArrangeServerUpgradeAsync(
+            database,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var nodesBefore = await database.ReadNodesAsync(
+            cancellationToken: TestContext.Current.CancellationToken,
+            stage: MigrationStage.Baseline);
+
+        await using var context = database.CreateContext(MigrationStage.Current, upgrade.Assembly);
+
+        // WHY: Replay the generated safe intents, including guarded index drops, so migration history
+        // cannot hide a broken runtime postcondition or no-op guard.
+        var replayOperations = GetUpOperations(upgrade, context, 1)
+            .OfType<SafeMigrationOperation>()
+            .ToArray();
+
+        var beyondInt32 = (long)int.MaxValue + 1;
+
+        // Act
+        await database.MigrateAsync(upgrade, cancellationToken: TestContext.Current.CancellationToken, target: null);
+        var nodesAfter = await database.ReadNodesAsync(
+            cancellationToken: TestContext.Current.CancellationToken,
+            stage: MigrationStage.Current);
+
+        await database.InsertNodeDirectlyAsync(
+            new MigrationNode
+            {
+                NodeId = 43,
+                Scope = 7,
+                TreeId = 19,
+                Left = beyondInt32,
+                Right = beyondInt32 + 1,
+                Position = beyondInt32,
+                Payload = "upgraded Int64 coordinates",
+            },
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var beforeReplay = await ReadCatalogSnapshotAsync(
+            database,
+            MigrationStage.Current,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var history = (await context.Database.GetAppliedMigrationsAsync(CancellationToken.None)).ToArray();
+        await SafeMigrationTestServices.ExecuteOperationsAsync(
+            context,
+            replayOperations,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var replayReport = await context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzeAsync(
+                context,
+                replayOperations,
+                new SafeMigrationRunOptions("nested-set-supported-upgrade-replay"),
+                CancellationToken.None);
+
+        var afterReplay = await ReadCatalogSnapshotAsync(
+            database,
+            MigrationStage.Current,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var historyAfterReplay = await context.Database.GetAppliedMigrationsAsync(CancellationToken.None);
+
+        // Assert
+        AssertServerCoordinateUpgrade(
+            Engine,
+            new ServerCoordinateUpgrade(
+                nodesBefore,
+                nodesAfter,
+                beyondInt32,
+                upgrade.MigrationIds,
+                history,
+                beforeReplay,
+                replayOperations,
+                replayReport,
+                afterReplay,
+                historyAfterReplay));
+    }
 }

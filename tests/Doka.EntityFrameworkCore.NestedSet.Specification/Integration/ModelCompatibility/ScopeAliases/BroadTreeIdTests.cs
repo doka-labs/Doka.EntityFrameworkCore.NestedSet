@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies provider-distinct tree identities throughout saves and managed inserts.</summary>
-[Collection("Model compatibility")]
 public abstract class BroadTreeIdTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

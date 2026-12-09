@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.Migrations.Operations;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Checks explicitly named tree registries against actual DDL, runtime writes and migrations.</summary>
-[Collection("Model compatibility")]
 public abstract class TreeRegistryTableTests : ProviderTest
 {
     private const string NamedTable = "Reporting Hierarchy-Trees";

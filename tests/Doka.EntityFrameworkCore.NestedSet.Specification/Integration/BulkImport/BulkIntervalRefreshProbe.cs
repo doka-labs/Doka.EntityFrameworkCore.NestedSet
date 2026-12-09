@@ -20,7 +20,7 @@ public sealed class BulkIntervalRefreshProbe : DbCommandInterceptor
     /// <summary>Gets final refresh SQL without collecting payload values or credentials.</summary>
     public List<string> Commands { get; } = [];
 
-    /// <summary>Gets each refresh command's parameter count for the old/new query-shape measurement.</summary>
+    /// <summary>Gets each refresh command's parameter count for the query-shape evidence.</summary>
     public List<int> ParameterCounts { get; } = [];
 
     /// <summary>Gets the number of reader operations reported by EF when observed readers are disposed.</summary>

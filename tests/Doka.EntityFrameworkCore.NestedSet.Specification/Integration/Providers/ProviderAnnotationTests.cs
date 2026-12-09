@@ -268,7 +268,7 @@ public abstract class ProviderAnnotationTests : ProviderTest
     }
 
     /// <summary>
-    /// Server lifetime and named collection registrations belong to the executable provider assembly.
+    /// Server, model and migration fixture registrations and named collections belong to the executable assembly.
     /// </summary>
     [EngineFact(
         ExcludedEngines = ["MariaDb"],
@@ -292,15 +292,13 @@ public abstract class ProviderAnnotationTests : ProviderTest
             .Where(entry => entry.Definition is not null)
             .ToArray();
 
-        var model = definitions.Single(entry => entry.Definition!.Name == "Model compatibility");
-        var registrationErrors = ProviderCollectionFixtureContract.FindErrors(
-            model.Type,
+        var registrationErrors = ProviderAssemblyFixtureContract.FindErrors(
+            assemblyFixtures,
             provider.GetName()
                 .Name!);
 
         // Assert
         Assert.True(ProviderEngineOwnership.Includes(Engine));
-        Assert.Equal([typeof(TestDatabaseServers)], assemblyFixtures);
         Assert.Empty(shared.GetCustomAttributes<AssemblyFixtureAttribute>());
         Assert.DoesNotContain(
             shared.GetExportedTypes(),

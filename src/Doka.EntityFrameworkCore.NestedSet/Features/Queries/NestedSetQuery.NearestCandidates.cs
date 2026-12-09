@@ -176,88 +176,30 @@ internal sealed partial class NestedSetQuery<TEntity>
         var treeName = Expression.Constant(_descriptor.TreeId.Name);
         var leftName = Expression.Constant(_descriptor.Left.Name);
         var rightName = Expression.Constant(_descriptor.Right.Name);
-        Expression leftFringe;
-        Expression rightFringe;
-        Expression interior;
+        LambdaExpression fringeLefts = _descriptor.Scope is null
+            ? s_unscopedCandidateFringeLefts
+            : s_scopedCandidateFringeLefts;
 
-        if (_descriptor.Scope is { } scope)
-        {
-            var scopeName = Expression.Constant(scope.Name);
-            leftFringe = NestedSetQueryExpressions.Inline(
-                s_scopedCandidateFringeLefts,
-                endpoint,
-                candidates,
-                width,
-                lowerLeft,
-                lowerRight,
-                leftName,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
+        LambdaExpression interiorLefts = _descriptor.Scope is null
+            ? s_unscopedInteriorCandidateLefts
+            : s_scopedInteriorCandidateLefts;
 
-            rightFringe = NestedSetQueryExpressions.Inline(
-                s_scopedCandidateFringeLefts,
-                endpoint,
-                candidates,
-                width,
-                lowerLeft,
-                lowerRight,
-                rightName,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
+        // WHY: The scoped templates take the scope name before the shared tree and coordinate names.
+        Expression[] names = _descriptor.Scope is { } scope
+            ? [Expression.Constant(scope.Name), treeName, leftName, rightName]
+            : [treeName, leftName, rightName];
 
-            interior = NestedSetQueryExpressions.Inline(
-                s_scopedInteriorCandidateLefts,
-                endpoint,
-                candidates,
-                width,
-                lowerLeftBlock,
-                lowerRightBlock,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
-        }
-        else
-        {
-            leftFringe = NestedSetQueryExpressions.Inline(
-                s_unscopedCandidateFringeLefts,
-                endpoint,
-                candidates,
-                width,
-                lowerLeft,
-                lowerRight,
-                leftName,
-                treeName,
-                leftName,
-                rightName);
+        var leftFringe = NestedSetQueryExpressions.Inline(
+            fringeLefts,
+            [endpoint, candidates, width, lowerLeft, lowerRight, leftName, .. names]);
 
-            rightFringe = NestedSetQueryExpressions.Inline(
-                s_unscopedCandidateFringeLefts,
-                endpoint,
-                candidates,
-                width,
-                lowerLeft,
-                lowerRight,
-                rightName,
-                treeName,
-                leftName,
-                rightName);
+        var rightFringe = NestedSetQueryExpressions.Inline(
+            fringeLefts,
+            [endpoint, candidates, width, lowerLeft, lowerRight, rightName, .. names]);
 
-            interior = NestedSetQueryExpressions.Inline(
-                s_unscopedInteriorCandidateLefts,
-                endpoint,
-                candidates,
-                width,
-                lowerLeftBlock,
-                lowerRightBlock,
-                treeName,
-                leftName,
-                rightName);
-        }
+        var interior = NestedSetQueryExpressions.Inline(
+            interiorLefts,
+            [endpoint, candidates, width, lowerLeftBlock, lowerRightBlock, .. names]);
 
         // WHY: Every strict ancestor is in the lower's left block, its right block, or an earlier-left
         // and later-right block pair. All points in an interior cell contain lower, so MAX Left is exact.

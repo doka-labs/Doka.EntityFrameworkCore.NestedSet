@@ -4,7 +4,7 @@ public abstract partial class RelationalTests
 {
     private static readonly int[] s_survivingConstrainedIds = [1, 4];
 
-    /// <summary>Deleting a non-root promotes its children into its former sibling slot.</summary>
+    /// <summary>Deleting a non-root promotes its children into the deleted node's sibling slot.</summary>
     /// <returns>A task that completes when the scenario has been verified.</returns>
     [Fact]
     public async Task DeleteAsync_Delete_PromotesChildrenIntoRemovedSiblingPosition()

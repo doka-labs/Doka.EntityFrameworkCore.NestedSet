@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MariaDb;
 
 /// <summary>Runs the shared AncestorIndexLifecycleTests contract on this project's database provider.</summary>
-[Collection("Ancestor index migrations")]
 public sealed class AncestorIndexLifecycleTests : Specifications.AncestorIndexLifecycleTests
 {
     /// <summary>Uses the provider assembly's isolated fixtures and test output.</summary>

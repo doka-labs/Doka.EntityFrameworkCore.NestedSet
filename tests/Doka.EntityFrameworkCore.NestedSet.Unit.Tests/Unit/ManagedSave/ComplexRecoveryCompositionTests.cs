@@ -57,7 +57,13 @@ public sealed partial class ComplexRecoveryCompositionTests
             {
                 foreach (var boundary in new[] { "raw", "detected", "accepted" })
                 {
-                    yield return [change, detectPending, boundary];
+                    // WHY: EF acceptance itself rejects this one composed ordinal shape; its own test covers it.
+                    if (change != "insertNestedThenReplace"
+                        || !detectPending
+                        || boundary != "accepted")
+                    {
+                        yield return [change, detectPending, boundary];
+                    }
                 }
             }
         }
@@ -130,13 +136,7 @@ public sealed partial class ComplexRecoveryCompositionTests
         // WHY: Public capture reads can expand lazy null slots; subsequent callback growth must be fully undone.
         var captured = Observe(entry);
         MutatePending(entry.Entity, change);
-
-        // WHY: EF acceptance itself throws for this composed ordinal shape. Recovery must also handle that
-        // callback failure; requiring the known exception below keeps unrelated setup failures visible.
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
-        // ReSharper disable once AccessToDisposedClosure
-        var callbackFailure = Record.Exception(() => FinishCallback(context, boundary));
+        FinishCallback(context, boundary);
         _output.WriteLine($"Pending={change}; detectPending={detectPending}; boundary={boundary}.");
 
         // Act
@@ -144,17 +144,44 @@ public sealed partial class ComplexRecoveryCompositionTests
         snapshot.Restore();
 
         // Assert
-        if (change == "insertNestedThenReplace"
-            && detectPending
-            && boundary == "accepted")
-        {
-            Assert.IsType<ArgumentOutOfRangeException>(callbackFailure);
-        }
-        else
-        {
-            Assert.Null(callbackFailure);
-        }
+        AssertCaptureState(before, captured);
+        AssertPreimage(entry, before with { Native = captured.Native });
+        Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
+    }
 
+    /// <summary>Restores a detected pending insertion whose replacement EF acceptance itself rejects.</summary>
+    [Fact]
+    public async Task Restore_PendingInsertionAfterRejectedAcceptance_RestoresExactNativeAndClrPreimage()
+    {
+        // Arrange
+        await using var context = new TopologyContext();
+        var entry = Track(context, "nullable");
+        AddPending(entry.Entity, "insertNestedThenReplace");
+        context.ChangeTracker.DetectChanges();
+        var before = Observe(entry);
+        var snapshot = NestedSetTrackerSnapshot.Capture(context, [Write(context, entry.Entity)]);
+
+        // WHY: Public capture reads can expand lazy null slots; subsequent callback growth must be fully undone.
+        var captured = Observe(entry);
+        MutatePending(entry.Entity, "insertNestedThenReplace");
+
+        // WHY: EF acceptance itself throws for this composed ordinal shape. Recovery must also handle that
+        // callback failure; requiring the known exception below keeps unrelated setup failures visible.
+        // Record.Exception runs the callback to completion before it returns, and the captured disposable
+        // is disposed only after this call has returned.
+        // ReSharper disable once AccessToDisposedClosure
+        var callbackFailure = Record.Exception(() => FinishCallback(context, "accepted"));
+
+        // Act
+        snapshot.Restore();
+        snapshot.Restore();
+
+        // Assert
+        Assert.IsType<ArgumentOutOfRangeException>(callbackFailure);
         AssertCaptureState(before, captured);
         AssertPreimage(entry, before with { Native = captured.Native });
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);

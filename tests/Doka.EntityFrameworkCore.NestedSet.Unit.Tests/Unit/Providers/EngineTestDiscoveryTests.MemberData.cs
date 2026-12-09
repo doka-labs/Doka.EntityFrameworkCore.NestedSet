@@ -15,7 +15,10 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Member));
+        var method = CreateTestMethod(
+            engine,
+            nameof(DiscoveryProbe.Discover_EngineMemberData_ExcludesSelectedVariants));
+
         var attribute = Assert.IsType<EngineMemberDataAttribute>(Assert.Single(method.DataAttributes));
         await using var tracker = new DisposalTracker();
 
@@ -52,7 +55,10 @@ public sealed partial class EngineTestDiscoveryTests
     public async Task GetData_ExplicitMemberType_IsPreserved()
     {
         // Arrange
-        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Member));
+        var method = CreateTestMethod(
+            "MySql",
+            nameof(DiscoveryProbe.Discover_EngineMemberData_ExcludesSelectedVariants));
+
         var attribute = new EngineMemberDataAttribute(nameof(ExplicitDataSource.Rows))
         {
             MemberType = typeof(ExplicitDataSource),
@@ -77,7 +83,10 @@ public sealed partial class EngineTestDiscoveryTests
     public async Task GetSourceData_SourceInspection_PreservesExcludedRows()
     {
         // Arrange
-        var method = CreateTestMethod("Sqlite", nameof(DiscoveryProbe.Member));
+        var method = CreateTestMethod(
+            "Sqlite",
+            nameof(DiscoveryProbe.Discover_EngineMemberData_ExcludesSelectedVariants));
+
         var attribute = Assert.IsType<EngineMemberDataAttribute>(Assert.Single(method.DataAttributes));
         await using var tracker = new DisposalTracker();
 
@@ -100,7 +109,10 @@ public sealed partial class EngineTestDiscoveryTests
     public async Task GetSourceData_MemberNormalization_PreservesMergedRowMetadata()
     {
         // Arrange
-        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Member));
+        var method = CreateTestMethod(
+            "MySql",
+            nameof(DiscoveryProbe.Discover_EngineMemberData_ExcludesSelectedVariants));
+
         var attribute = new EngineMemberDataAttribute(nameof(ExplicitDataSource.MetadataRows))
         {
             MemberType = typeof(ExplicitDataSource),
@@ -147,8 +159,8 @@ public sealed partial class EngineTestDiscoveryTests
         // Arrange
         DiscoveryProbe.SourceCalls = 0;
         var name = delayedSource
-            ? nameof(DiscoveryProbe.DelayedMember)
-            : nameof(DiscoveryProbe.CountedMember);
+            ? nameof(DiscoveryProbe.Discover_DelayedMemberData_DefersEnumeration)
+            : nameof(DiscoveryProbe.Discover_CountedMemberData_EnumeratesOnce);
 
         var method = CreateTestMethod("MySql", name);
         var options = CreateDiscoveryOptions(preEnumerate);
@@ -177,7 +189,7 @@ public sealed partial class EngineTestDiscoveryTests
     {
         // Arrange
         DiscoveryProbe.SourceCalls = 0;
-        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.DelayedMember));
+        var method = CreateTestMethod("MySql", nameof(DiscoveryProbe.Discover_DelayedMemberData_DefersEnumeration));
         var attribute = Assert.IsType<EngineMemberDataAttribute>(Assert.Single(method.DataAttributes));
         await using var tracker = new DisposalTracker();
 
@@ -203,8 +215,8 @@ public sealed partial class EngineTestDiscoveryTests
     {
         // Arrange
         var name = overFiltered
-            ? nameof(DiscoveryProbe.OverFiltered)
-            : nameof(DiscoveryProbe.Empty);
+            ? nameof(DiscoveryProbe.Discover_OverFilteredMemberData_RemainsAFailure)
+            : nameof(DiscoveryProbe.Discover_EmptyMemberData_RemainsAFailure);
 
         var method = CreateTestMethod("Sqlite", name);
         var options = CreateDiscoveryOptions(preEnumerate);
@@ -235,7 +247,10 @@ public sealed partial class EngineTestDiscoveryTests
     public async Task GetData_WholeMemberExclusion_DoesNotHideInvalidRows()
     {
         // Arrange
-        var method = CreateTestMethod("Sqlite", nameof(DiscoveryProbe.Member));
+        var method = CreateTestMethod(
+            "Sqlite",
+            nameof(DiscoveryProbe.Discover_EngineMemberData_ExcludesSelectedVariants));
+
         var attribute = new EngineMemberDataAttribute(nameof(ExplicitDataSource.InvalidRows))
         {
             MemberType = typeof(ExplicitDataSource),

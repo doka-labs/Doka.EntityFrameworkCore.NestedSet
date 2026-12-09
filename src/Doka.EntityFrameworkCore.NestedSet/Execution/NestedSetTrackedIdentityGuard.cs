@@ -135,18 +135,7 @@ internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTree
 
                 // WHY: One public CurrentValues wrapper remains live for late typed reads, including shadow and
                 // temporary sidecar storage. Independent snapshots survive shallow domain comparer mutations.
-                candidates.Add(
-                    new Candidate(
-                        entry,
-                        entry.State,
-                        values,
-                        NestedSetTypedValue<TKey>.Snapshot(
-                            map.KeyProperty,
-                            NestedSetTypedValue<TKey>.Read(values, map.KeyProperty)),
-                        map.ScopeProperty is null
-                            ? default!
-                            : NestedSetTypedValue<TScope>.Snapshot(map.ScopeProperty, scope),
-                        NestedSetTypedValue<TTreeId>.Snapshot(map.TreeIdProperty, treeId)));
+                candidates.Add(CreateCandidate(entry, values, map, scope, treeId));
             }
         }
         finally
@@ -178,31 +167,67 @@ internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTree
                 return requestedTrees.Contains(treeId);
             }
 
-            if (requestedScopes is null)
-            {
-                // WHY: Complete provider-equal pairs are definite matches. Building membership lazily avoids
-                // any index for an empty hierarchy tracker; SQL collation aliases still need native probes.
-                requestedScopes = new Dictionary<TScope, HashSet<TTreeId>>(requests.Count, map.ScopeComparer);
-
-                // WHY: Validated lock-request order stays stable while membership and registry ownership are checked.
-                // ReSharper disable once ForCanBeConvertedToForeach
-                // ReSharper disable once LoopCanBeConvertedToQuery
-                for (var requestIndex = 0; requestIndex < requests.Count; requestIndex++)
-                {
-                    var request = requests[requestIndex];
-
-                    if (!requestedScopes.TryGetValue(request.Scope, out var trees))
-                    {
-                        trees = new HashSet<TTreeId>(treeComparer);
-                        requestedScopes.Add(request.Scope, trees);
-                    }
-
-                    trees.Add(request.TreeId);
-                }
-            }
+            // WHY: Complete provider-equal pairs are definite matches. Building membership lazily avoids
+            // any index for an empty hierarchy tracker; SQL collation aliases still need native probes.
+            requestedScopes ??= RequestedScopes(requests, map.ScopeComparer, treeComparer);
 
             return requestedScopes.TryGetValue(scope, out var requested) && requested.Contains(treeId);
         }
+    }
+
+    /// <summary>Snapshots one uncertain tracked entry for the late native equality check.</summary>
+    /// <param name="entry">The tracked hierarchy entry.</param>
+    /// <param name="values">The entry's live current values, kept for late typed reads.</param>
+    /// <param name="map">The exact typed mapping owned by the mutation executor.</param>
+    /// <param name="scope">The entry's current scope, ignored without a mapped scope.</param>
+    /// <param name="treeId">The entry's current tree identity.</param>
+    /// <returns>The candidate with independent key, scope and tree identity snapshots.</returns>
+    private static Candidate CreateCandidate(
+        EntityEntry<TEntity> entry,
+        PropertyValues values,
+        NestedSetMapping<TEntity, TKey, TScope> map,
+        TScope scope,
+        TTreeId treeId
+    ) => new(
+        entry,
+        entry.State,
+        values,
+        NestedSetTypedValue<TKey>.Snapshot(map.KeyProperty, NestedSetTypedValue<TKey>.Read(values, map.KeyProperty)),
+        map.ScopeProperty is null
+            ? default!
+            : NestedSetTypedValue<TScope>.Snapshot(map.ScopeProperty, scope),
+        NestedSetTypedValue<TTreeId>.Snapshot(map.TreeIdProperty, treeId));
+
+    /// <summary>Groups the requested tree identities by their scope.</summary>
+    /// <param name="requests">The validated complete tree lock identities.</param>
+    /// <param name="scopeComparer">The provider-representation scope equality.</param>
+    /// <param name="treeComparer">The provider-representation tree identity equality.</param>
+    /// <returns>The requested tree identities of each scope.</returns>
+    private static Dictionary<TScope, HashSet<TTreeId>> RequestedScopes(
+        IReadOnlyList<NestedSetTreeLockRequest<TTreeId, TScope>> requests,
+        IEqualityComparer<TScope> scopeComparer,
+        IEqualityComparer<TTreeId> treeComparer
+    )
+    {
+        var requestedScopes = new Dictionary<TScope, HashSet<TTreeId>>(requests.Count, scopeComparer);
+
+        // WHY: Validated lock-request order stays stable while membership and registry ownership are checked.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var requestIndex = 0; requestIndex < requests.Count; requestIndex++)
+        {
+            var request = requests[requestIndex];
+
+            if (!requestedScopes.TryGetValue(request.Scope, out var trees))
+            {
+                trees = new HashSet<TTreeId>(treeComparer);
+                requestedScopes.Add(request.Scope, trees);
+            }
+
+            trees.Add(request.TreeId);
+        }
+
+        return requestedScopes;
     }
 
     /// <summary>Rejects attachments, state changes or structural identity edits during awaited native reads.</summary>

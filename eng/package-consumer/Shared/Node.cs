@@ -1,5 +1,3 @@
-using System;
-
 namespace Doka.NestedSet.PackageConsumers;
 
 /// <summary>Declares ordinary payload and the public structural node contract used by each adapter probe.</summary>

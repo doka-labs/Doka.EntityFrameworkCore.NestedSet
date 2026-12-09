@@ -59,7 +59,6 @@ assignments into public issues.
 | `InvalidStructure` or validation issues | [Structural corruption](#structural-corruption) |
 | Deadlock, lock timeout, or `LockAcquisitionFailed` | [Lock contention and deadlocks](#lock-contention-and-deadlocks) |
 | Commit exception or connection loss during commit | [Unknown commit outcome](#unknown-commit-outcome) |
-| A result from another Scope | Treat as a security incident and report it through the [security policy](../../SECURITY.md) |
 | Slow mutation or query | [Performance regression](#performance-regression) |
 
 ## Registry growth and controlled TreeId purge

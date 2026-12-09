@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies ordinal rowset refresh for a text NodeKey that repeats across tenants.</summary>
-[Collection("Model compatibility")]
 public abstract class CompositeTextKeyTests : ProviderTest
 {
     private const int Children = 30;

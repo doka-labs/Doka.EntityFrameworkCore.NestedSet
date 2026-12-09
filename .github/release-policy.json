@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-08.1",
+  "revision": "2026-12-09.1",
   "repository": "doka-labs/Doka.EntityFrameworkCore.NestedSet",
   "authorityRef": "refs/heads/main",
   "release": {
@@ -69,6 +69,14 @@
       "channel": "stable-and-prerelease",
       "upstreamStage": "ga",
       "state": "active"
+    },
+    {
+      "sourceRef": "refs/heads/maintenance/10.x",
+      "role": "maintenance",
+      "packageMajor": 10,
+      "channel": "stable-and-prerelease",
+      "upstreamStage": "ga",
+      "state": "inactive"
     }
   ],
   "workloads": [

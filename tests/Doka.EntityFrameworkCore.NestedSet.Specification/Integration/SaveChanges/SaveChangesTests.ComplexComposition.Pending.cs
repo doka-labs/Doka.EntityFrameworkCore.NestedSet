@@ -112,6 +112,7 @@ public abstract partial class SaveChangesTests
             // WHY: Only initialize lanes at the actual baseline; later observations must expose stale slots.
             _ = NestedSetTrackerSnapshot.Capture(context);
 
+            // WHY: The save callback runs inside the awaited save, before the context is disposed.
             // ReSharper disable once AccessToDisposedClosure
             before = CaptureComplexCompositionEntries(context, graph);
             clrBefore = CaptureComplexCallbackClr(graph.Row.Entity);

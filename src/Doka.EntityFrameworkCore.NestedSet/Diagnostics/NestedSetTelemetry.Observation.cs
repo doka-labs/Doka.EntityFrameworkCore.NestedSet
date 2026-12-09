@@ -1,5 +1,3 @@
-using System.Data.Common;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Diagnostics;
 
 internal static partial class NestedSetTelemetry

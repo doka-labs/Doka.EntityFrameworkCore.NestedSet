@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies deletion across the physical tables of supported EF mapping strategies.</summary>
-[Collection("Model compatibility")]
 public abstract partial class MappingDeletionTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

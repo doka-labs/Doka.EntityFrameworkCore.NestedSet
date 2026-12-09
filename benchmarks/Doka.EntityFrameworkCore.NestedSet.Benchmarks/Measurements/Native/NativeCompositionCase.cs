@@ -1,6 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
-/// <summary>Identifies an actual former capacity construction expression and every variable bound into it.</summary>
+/// <summary>Identifies one capacity construction expression and every variable bound into it.</summary>
 /// <param name="Profile">Aggregate, Mixed, or a deep path/nearest control.</param>
 /// <param name="Nodes">The original logical node or depth limit.</param>
 /// <param name="Anchors">The selected source cardinality.</param>

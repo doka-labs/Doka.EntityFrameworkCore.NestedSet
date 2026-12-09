@@ -14,6 +14,7 @@ internal static class NestedSetNativePointRange<TValue>
         // ReSharper disable once UnusedParameter.Global
         TValue value,
 
+        // WHY: Like the first operand, this one is read from the translated call and never in the CLR.
         // ReSharper disable once UnusedParameter.Global
         TValue point
     ) => throw new InvalidOperationException("Native point ranges are supported only in translated queries.");

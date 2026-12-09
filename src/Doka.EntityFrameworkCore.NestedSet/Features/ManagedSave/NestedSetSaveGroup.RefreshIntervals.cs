@@ -69,7 +69,7 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
                     => (EF.Property<long>(node, _map.Left) >= lower && EF.Property<long>(node, _map.Left) <= upper)
                     || (EF.Property<long>(node, _map.Right) >= lower && EF.Property<long>(node, _map.Right) <= upper);
 
-                var treeFilter = NestedSetKeyFilter<TEntity>.Matches(_map.TreeIdProperty, new[] { tree.TreeId });
+                var treeFilter = NestedSetKeyFilter<TEntity>.Matches(_map.TreeIdProperty, [tree.TreeId]);
 
                 var treeRange = new ParameterReplacer(range.Parameters[0], treeFilter.Parameters[0]).Visit(range.Body);
 

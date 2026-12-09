@@ -58,15 +58,16 @@ internal sealed partial class NestedSetBulkStore<TEntity, TKey, TTreeId, TScope>
                 ? destinationParent
                 : new NestedSetParent<TKey>(true, _plan.Nodes[node.Parent].Key);
 
-            parameters.Add(new NestedSetBatchParameter($"k{updated}", _store.Map.Key, node.Key));
-            parameters.Add(new NestedSetBatchParameter($"p{updated}", _store.Map.Parent, parent.BoxedValue));
+            var suffix = updated.ToString(CultureInfo.InvariantCulture);
+            parameters.Add(new NestedSetBatchParameter("k" + suffix, _store.Map.Key, node.Key));
+            parameters.Add(new NestedSetBatchParameter("p" + suffix, _store.Map.Parent, parent.BoxedValue));
 
             if (geometry)
             {
-                parameters.Add(new NestedSetBatchParameter($"l{updated}", _store.Map.Left, node.Geometry.Left));
-                parameters.Add(new NestedSetBatchParameter($"r{updated}", _store.Map.Right, node.Geometry.Right));
-                parameters.Add(new NestedSetBatchParameter($"d{updated}", _store.Map.Depth, node.Geometry.Depth));
-                parameters.Add(new NestedSetBatchParameter($"o{updated}", _store.Map.Position, node.Geometry.Position));
+                parameters.Add(new NestedSetBatchParameter("l" + suffix, _store.Map.Left, node.Geometry.Left));
+                parameters.Add(new NestedSetBatchParameter("r" + suffix, _store.Map.Right, node.Geometry.Right));
+                parameters.Add(new NestedSetBatchParameter("d" + suffix, _store.Map.Depth, node.Geometry.Depth));
+                parameters.Add(new NestedSetBatchParameter("o" + suffix, _store.Map.Position, node.Geometry.Position));
             }
 
             updated++;
@@ -155,13 +156,15 @@ internal sealed partial class NestedSetBulkStore<TEntity, TKey, TTreeId, TScope>
 
         if (geometry)
         {
-            foreach (var (property, prefix) in new[]
-                {
-                    (_store.Map.Left, "l"),
-                    (_store.Map.Right, "r"),
-                    (_store.Map.Depth, "d"),
-                    (_store.Map.Position, "o"),
-                })
+            ReadOnlySpan<(string Property, string Prefix)> assignments =
+            [
+                (_store.Map.Left, "l"),
+                (_store.Map.Right, "r"),
+                (_store.Map.Depth, "d"),
+                (_store.Map.Position, "o"),
+            ];
+
+            foreach (var (property, prefix) in assignments)
             {
                 sql.Append(", ");
                 AppendAssignment(sql, property, prefix, count);
@@ -177,7 +180,7 @@ internal sealed partial class NestedSetBulkStore<TEntity, TKey, TTreeId, TScope>
                 sql.Append(", ");
             }
 
-            sql.Append(_batch.Parameter($"k{index}"));
+            sql.Append(_batch.Parameter("k" + index.ToString(CultureInfo.InvariantCulture)));
         }
 
         sql.Append(')');
@@ -198,9 +201,10 @@ internal sealed partial class NestedSetBulkStore<TEntity, TKey, TTreeId, TScope>
 
         for (var index = 0; index < count; index++)
         {
+            var suffix = index.ToString(CultureInfo.InvariantCulture);
             sql.Append(
                 CultureInfo.InvariantCulture,
-                $" WHEN {_batch.Parameter($"k{index}")} THEN {_batch.Parameter($"{prefix}{index}")}");
+                $" WHEN {_batch.Parameter("k" + suffix)} THEN {_batch.Parameter(prefix + suffix)}");
         }
 
         sql.Append(CultureInfo.InvariantCulture, $" ELSE {column} END");

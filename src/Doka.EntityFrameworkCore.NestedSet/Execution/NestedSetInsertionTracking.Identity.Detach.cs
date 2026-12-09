@@ -1,5 +1,3 @@
-using System.Runtime.ExceptionServices;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 
 internal static partial class NestedSetInsertionTracking

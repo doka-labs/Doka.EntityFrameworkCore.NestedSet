@@ -121,32 +121,35 @@ internal static class NestedSetTreeLocks
                 mapping.Hierarchy);
         }
 
-        await using var command = context
+        var command = context
             .Database
             .GetDbConnection()
             .CreateCommand();
 
-        var parameters =
-            new List<object>(provider.TreeRowsetParameterCount(requests.Length, mapping.Scope is not null));
+        await using (command.ConfigureAwait(false))
+        {
+            var parameters = new List<object>(
+                provider.TreeRowsetParameterCount(requests.Length, mapping.Scope is not null));
 
-        var aliases = new NestedSetTreeRowsetAliases(sourceAlias, scopeAlias, treeAlias, ordinalAlias, createAlias);
-        var sourceStatement = provider.BuildTreeRowsetSource(command, parameters, aliases, mapping, requests);
-        var identity = scopeExpression is null
-            ? treeExpression
-            : scopeExpression + ", " + treeExpression;
+            var aliases = new NestedSetTreeRowsetAliases(sourceAlias, scopeAlias, treeAlias, ordinalAlias, createAlias);
+            var sourceStatement = provider.BuildTreeRowsetSource(command, parameters, aliases, mapping, requests);
+            var identity = scopeExpression is null
+                ? treeExpression
+                : scopeExpression + ", " + treeExpression;
 
-        // WHY: Create participates in grouping so a mixed create/existing request never loses its stricter
-        // reservation contract. Descending order tries that reservation before an existing-row lock.
-        var statement = sourceStatement
-            + $"SELECT MIN(r.{ordinalAlias}) AS {valueAlias} FROM {sourceAlias} AS r "
-            + $"GROUP BY {identity}, r.{createAlias} "
-            + $"ORDER BY {identity}, r.{createAlias} DESC";
+            // WHY: Create participates in grouping so a mixed create/existing request never loses its stricter
+            // reservation contract. Descending order tries that reservation before an existing-row lock.
+            var statement = sourceStatement
+                + $"SELECT MIN(r.{ordinalAlias}) AS {valueAlias} FROM {sourceAlias} AS r "
+                + $"GROUP BY {identity}, r.{createAlias} "
+                + $"ORDER BY {identity}, r.{createAlias} DESC";
 
-        return await context
-            .Database
-            .SqlQueryRaw<int>(statement, parameters.ToArray())
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            return await context
+                .Database
+                .SqlQueryRaw<int>(statement, parameters.ToArray())
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
     }
 
     /// <summary>Applies the captured effective string collation to derived parameter values.</summary>

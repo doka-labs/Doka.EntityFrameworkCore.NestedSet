@@ -57,6 +57,7 @@ public abstract partial class OrderingRefreshScaleTests
 
                 if (cancel)
                 {
+                    // WHY: The probe runs this callback inside the awaited refresh, before disposal.
                     // ReSharper disable once AccessToDisposedClosure
                     // WHY: This synchronous state callback must expose cancellation before the next reader step.
                     // ReSharper disable once MethodHasAsyncOverload

@@ -92,6 +92,7 @@ public abstract partial class SaveChangesTests
             // WHY: Initialize lazy native lanes once at the accepted boundary, then observe caches independently.
             _ = NestedSetTrackerSnapshot.Capture(context);
 
+            // WHY: The save callback runs inside the awaited save, before the context is disposed.
             // ReSharper disable once AccessToDisposedClosure
             before = CaptureComplexCompositionEntries(context, graph);
             clrBefore = CaptureComplexCallbackClr(graph.Row.Entity);

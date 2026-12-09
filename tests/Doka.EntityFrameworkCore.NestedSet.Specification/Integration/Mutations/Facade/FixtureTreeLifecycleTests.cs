@@ -14,7 +14,7 @@ public abstract class FixtureTreeLifecycleTests : ProviderTest
         _fixture = fixture.Value;
     }
 
-    /// <summary>A complete field-model reset permits a fresh reservation of a previously retired identity.</summary>
+    /// <summary>A complete field-model reset permits a fresh reservation of a retired identity.</summary>
     /// <returns>A task that completes after verifying the replacement tree is valid.</returns>
     [Fact]
     public async Task CreateFieldContextAsync_FieldModelReset_RemovesTombstonedIdentity()

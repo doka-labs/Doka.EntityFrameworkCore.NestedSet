@@ -14,7 +14,7 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Doka.EntityFrameworkCore.MySql | Databases |
 | --- | --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.7.1,10.8.0)` | MySQL 8.4; MariaDB 11.8 and 12.3 |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.7.1,10.8.0)` | MySQL 8.4; MariaDB 11.8 and 12.3 |
 
 Pomelo is not supported; MySQL and MariaDB work through `Doka.EntityFrameworkCore.MySql` only. Doka 10.7 limits EF Core Relational to `< 10.1.0`.
 
@@ -46,6 +46,11 @@ var serverVersion = MySqlServerVersion.MariaDb(new Version(12, 3, 0));
 services.AddDbContext<ApplicationDbContext>(options => options
     .UseMySql(connectionString, serverVersion, mysql => mysql.UseNestedSets()));
 
+var folders = context.NestedSet<Folder>();
+var root = new Folder { Name = "Root" };
+await folders.InsertRootAsync(root, Guid.NewGuid(), cancellationToken);
+await folders.InsertChildAsync(new Folder { Name = "Documents" }, root.Id, cancellationToken);
+
 public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
 {
     public void Configure(EntityTypeBuilder<Folder> builder)
@@ -61,11 +66,6 @@ public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
             .OrderBy(folder => folder.Name));
     }
 }
-
-var folders = context.NestedSet<Folder>();
-var root = new Folder { Name = "Root" };
-await folders.InsertRootAsync(root, Guid.NewGuid(), cancellationToken);
-await folders.InsertChildAsync(new Folder { Name = "Documents" }, root.Id, cancellationToken);
 ```
 
 ## Examples

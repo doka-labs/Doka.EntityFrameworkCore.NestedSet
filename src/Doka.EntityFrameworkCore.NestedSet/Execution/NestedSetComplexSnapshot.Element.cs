@@ -194,11 +194,14 @@ internal sealed partial class NestedSetComplexSnapshot
                     && (OriginalSlot >= original.Count || !ReferenceEquals(original[OriginalSlot], Native))))
             {
                 throw new InvalidOperationException(
-                    "The coordinated save could not restore a complex element state: "
-                    + $"{property.Name}; state={NestedSetComplexEntryAccess.State(Native)}/{_state}; "
-                    + $"ordinal={NestedSetComplexEntryAccess.Ordinal(Native, false)}/{CapturedOrdinal}; "
-                    + $"originalOrdinal={NestedSetComplexEntryAccess.Ordinal(Native, true)}/{CapturedOriginalOrdinal}; "
-                    + $"current={CurrentSlot}/{current.Count}; original={OriginalSlot}/{original.Count}.");
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"The coordinated save could not restore a complex element state: "
+                        + $"{property.Name}; state={NestedSetComplexEntryAccess.State(Native)}/{_state}; "
+                        + $"ordinal={NestedSetComplexEntryAccess.Ordinal(Native, false)}/{CapturedOrdinal}; "
+                        + $"originalOrdinal={NestedSetComplexEntryAccess.Ordinal(Native, true)}/"
+                        + $"{CapturedOriginalOrdinal}; "
+                        + $"current={CurrentSlot}/{current.Count}; original={OriginalSlot}/{original.Count}."));
             }
         }
     }

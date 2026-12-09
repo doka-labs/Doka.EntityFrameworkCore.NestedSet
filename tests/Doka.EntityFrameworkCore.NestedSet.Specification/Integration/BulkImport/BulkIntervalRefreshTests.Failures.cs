@@ -160,6 +160,7 @@ public abstract partial class BulkIntervalRefreshTests
                 // ReSharper disable once AccessToDisposedClosure
                 await cancellation.CancelAsync();
 
+                // WHY: This line runs in the same probe callback, still before the token source is disposed.
                 // ReSharper disable once AccessToDisposedClosure
                 cancellation.Token.ThrowIfCancellationRequested();
             },

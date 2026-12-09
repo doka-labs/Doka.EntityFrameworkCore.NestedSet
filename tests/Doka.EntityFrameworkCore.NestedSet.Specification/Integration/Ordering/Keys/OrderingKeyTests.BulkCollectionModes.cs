@@ -2,110 +2,113 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public abstract partial class OrderingKeyTests
 {
-    /// <summary>
-    /// Gets sorted string and binary import cases under application collection-translation overrides.
-    /// </summary>
-    public static TheoryData<ParameterTranslationMode, string> BulkCollectionModeCases
-    {
-        get
-        {
-            var cases = new TheoryData<ParameterTranslationMode, string>();
-
-            foreach (var mode in new[] { ParameterTranslationMode.Constant, ParameterTranslationMode.Parameter })
-            {
-                cases.Add(mode, "String");
-                cases.Add(mode, "Binary");
-            }
-
-            return cases;
-        }
-    }
-
-    /// <summary>Sorted imports refresh every imported key without adopting the application's collection mode.</summary>
-    /// <param name="mode">The application's collection-translation preference.</param>
-    /// <param name="key">The native mapped key representation.</param>
-    [Theory]
-    [MemberData(nameof(BulkCollectionModeCases))]
-    public Task RefreshCollectionModeBulkAsync_SortedBulkRefresh_RetainsParameterizedNativeKeys(
-        ParameterTranslationMode mode,
-        string key
-    ) => key switch
-    {
-        "String" => RefreshCollectionModeBulkAsync<string, string?>(
-            Engine,
-            mode,
-            CollectionStringKey,
-            cancellationToken: TestContext.Current.CancellationToken,
-            alias: static value => value.ToUpperInvariant()),
-        "Binary" => RefreshCollectionModeBulkAsync<byte[], byte[]?>(
-            Engine,
-            mode,
-            BinaryKey,
-            cancellationToken: TestContext.Current.CancellationToken,
-            alias: null),
-        _ => throw new ArgumentOutOfRangeException(nameof(key)),
-    };
+    /// <summary>Gets both application collection-translation overrides of the sorted import cases.</summary>
+    public static TheoryData<ParameterTranslationMode> BulkCollectionModeCases =>
+    [
+        ParameterTranslationMode.Constant,
+        ParameterTranslationMode.Parameter,
+    ];
 
     /// <summary>
-    /// A late input identity edit rolls back sorted imports under both application collection overrides.
+    /// Sorted imports refresh every imported string key without adopting the application's collection mode.
     /// </summary>
     /// <param name="mode">The application's collection-translation preference.</param>
-    /// <param name="key">The native mapped key representation.</param>
     [Theory]
     [MemberData(nameof(BulkCollectionModeCases))]
-    public Task RejectCollectionModeIdentityEditAsync_SortedBulkRefreshIdentityEdit_RestoresInputsAndPersistedTrees(
-        ParameterTranslationMode mode,
-        string key
-    ) => key switch
-    {
-        "String" => RejectCollectionModeIdentityEditAsync<string, string?>(
-            Engine,
-            mode,
-            CollectionStringKey,
-            static node => node.Id = "Edited-import-key",
-            cancellationToken: TestContext.Current.CancellationToken,
-            alias: static value => value.ToUpperInvariant()),
-        "Binary" => RejectCollectionModeIdentityEditAsync<byte[], byte[]?>(
-            Engine,
-            mode,
-            BinaryKey,
-            static node => node.Id[1] = 0xFE,
-            cancellationToken: TestContext.Current.CancellationToken,
-            alias: null),
-        _ => throw new ArgumentOutOfRangeException(nameof(key)),
-    };
-
-    /// <summary>
-    /// Uses the actual ordered mapping and compares final CLR values with independent persisted snapshots.
-    /// </summary>
-    /// <typeparam name="TKey">The actual string or binary principal key.</typeparam>
-    /// <typeparam name="TParent">The matching nullable parent representation.</typeparam>
-    /// <param name="cancellationToken">The caller's token for setup, queries and verification.</param>
-    /// <param name="engine">The fixture-owned relational engine.</param>
-    /// <param name="mode">The application's collection-translation override.</param>
-    /// <param name="key">Creates independent native key values.</param>
-    /// <param name="alias">An optional provider-equivalent parent reference.</param>
-    private async Task RefreshCollectionModeBulkAsync<TKey, TParent>(
-        string engine,
-        ParameterTranslationMode mode,
-        Func<int, TKey> key,
-        Func<TKey, TKey>? alias,
-        CancellationToken cancellationToken
+    public async Task InsertSubtreeAsync_SortedStringKeysUnderCollectionMode_RetainParameterizedNativeKeys(
+        ParameterTranslationMode mode
     )
-        where TKey : notnull
     {
         // Arrange
-        await using var arranged = await CreateScenarioAsync<TKey, TParent>(
-            engine,
-            key,
-            cancellationToken: cancellationToken,
-            alias: alias);
+        await using var arranged = await CreateScenarioAsync<string, string?>(
+            Engine,
+            CollectionStringKey,
+            cancellationToken: TestContext.Current.CancellationToken,
+            alias: static value => value.ToUpperInvariant());
 
         var otherRootBefore = await SnapshotAsync(
             arranged.Tree.TreeContaining(arranged.Reference(9)),
-            cancellationToken: cancellationToken);
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var probe = new EnterpriseProbe();
+        await using var scenario = ArrangeCollectionModeScenario(
+            arranged,
+            Engine,
+            mode,
+            static value => value.ToUpperInvariant(),
+            probe);
+
+        var (branch, imported) = ArrangeSortedImport(scenario);
+
+        // Act
+        await scenario.Tree.InsertSubtreeAsync(branch, scenario.Reference(1), TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertSortedImportRefreshAsync(
+            scenario,
+            otherRootBefore,
+            imported,
+            probe,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Sorted imports refresh every imported binary key without adopting the application's collection mode.
+    /// </summary>
+    /// <param name="mode">The application's collection-translation preference.</param>
+    [Theory]
+    [MemberData(nameof(BulkCollectionModeCases))]
+    public async Task InsertSubtreeAsync_SortedBinaryKeysUnderCollectionMode_RetainParameterizedNativeKeys(
+        ParameterTranslationMode mode
+    )
+    {
+        // Arrange
+        await using var arranged = await CreateScenarioAsync<byte[], byte[]?>(
+            Engine,
+            BinaryKey,
+            cancellationToken: TestContext.Current.CancellationToken,
+            alias: null);
+
+        var otherRootBefore = await SnapshotAsync(
+            arranged.Tree.TreeContaining(arranged.Reference(9)),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var probe = new EnterpriseProbe();
+        await using var scenario = ArrangeCollectionModeScenario(arranged, Engine, mode, null, probe);
+        var (branch, imported) = ArrangeSortedImport(scenario);
+
+        // Act
+        await scenario.Tree.InsertSubtreeAsync(branch, scenario.Reference(1), TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertSortedImportRefreshAsync(
+            scenario,
+            otherRootBefore,
+            imported,
+            probe,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>
+    /// Creates a scenario over the arranged rows whose context uses the application's collection override.
+    /// </summary>
+    /// <typeparam name="TKey">The actual string or binary principal key.</typeparam>
+    /// <typeparam name="TParent">The matching nullable parent representation.</typeparam>
+    /// <param name="arranged">The scenario whose rows and key factory are reused.</param>
+    /// <param name="engine">The fixture-owned relational engine.</param>
+    /// <param name="mode">The application's collection-translation override.</param>
+    /// <param name="alias">An optional provider-equivalent parent reference.</param>
+    /// <param name="probe">Observes the commands of the returned scenario's context.</param>
+    /// <returns>A scenario over the same database that the caller owns.</returns>
+    private static KeyScenario<TKey, TParent> ArrangeCollectionModeScenario<TKey, TParent>(
+        KeyScenario<TKey, TParent> arranged,
+        string engine,
+        ParameterTranslationMode mode,
+        Func<TKey, TKey>? alias,
+        IInterceptor probe
+    )
+        where TKey : notnull
+    {
         var providerOptions = ModelCompatibilityDatabase.Options<OrderingKeyContext>(
             engine,
             arranged.Context.Database.GetConnectionString()!,
@@ -114,11 +117,21 @@ public abstract partial class OrderingKeyTests
         var options = new DbContextOptionsBuilder<OrderingKeyContext>(providerOptions).AddInterceptors(probe)
             .Options;
 
-        await using var scenario = new KeyScenario<TKey, TParent>(new OrderingKeyContext(options), key, alias)
+        return new KeyScenario<TKey, TParent>(new OrderingKeyContext(options), arranged.Key, alias)
         {
             OtherBefore = arranged.OtherBefore,
         };
+    }
 
+    /// <summary>Creates a sorted import whose children arrive in reverse native order below node 1.</summary>
+    /// <param name="scenario">The scenario whose key factory creates the imported nodes.</param>
+    /// <returns>The imported branch and its three nodes.</returns>
+    private static (NestedSetBranch<OrderingKeyNode<TKey, TParent>> Branch, OrderingKeyNode<TKey, TParent>[] Imported)
+        ArrangeSortedImport<TKey, TParent>(
+            KeyScenario<TKey, TParent> scenario
+        )
+        where TKey : notnull
+    {
         var importedRoot = scenario.Node(6, "Same");
         var later = scenario.Node(20, "Zulu");
         var earlier = scenario.Node(21, "Alpha");
@@ -129,12 +142,26 @@ public abstract partial class OrderingKeyTests
                 new NestedSetBranch<OrderingKeyNode<TKey, TParent>>(earlier),
             ]);
 
-        OrderingKeyNode<TKey, TParent>[] imported = [importedRoot, later, earlier];
+        return (branch, [importedRoot, later, earlier]);
+    }
 
-        // Act
-        await scenario.Tree.InsertSubtreeAsync(branch, scenario.Reference(1), cancellationToken);
-
-        // Assert
+    /// <summary>
+    /// Asserts the sorted tree, the persisted imported rows and one refresh that bound every imported key.
+    /// </summary>
+    /// <param name="scenario">The scenario that performed the import.</param>
+    /// <param name="otherRootBefore">The other root's tree captured before the import.</param>
+    /// <param name="imported">The imported nodes.</param>
+    /// <param name="probe">The probe that captured the import's commands.</param>
+    /// <param name="cancellationToken">The caller's token for the read-only verification queries.</param>
+    private static async Task AssertSortedImportRefreshAsync<TKey, TParent>(
+        KeyScenario<TKey, TParent> scenario,
+        KeySnapshot[] otherRootBefore,
+        OrderingKeyNode<TKey, TParent>[] imported,
+        EnterpriseProbe probe,
+        CancellationToken cancellationToken
+    )
+        where TKey : notnull
+    {
         await AssertChildrenAsync(scenario, 1, [2, 3, 4, 6], cancellationToken: cancellationToken);
         await AssertChildrenAsync(scenario, 6, [20, 21], cancellationToken: cancellationToken);
         await AssertIntegrityAsync(scenario, cancellationToken: cancellationToken);
@@ -184,131 +211,6 @@ public abstract partial class OrderingKeyTests
                 parameters,
                 value => value is string or byte[] && Identity(value) == Identity(node.Id)));
     }
-
-    /// <summary>
-    /// Edits an input only after its sorted import writes complete and its key snapshots are captured.
-    /// </summary>
-    /// <typeparam name="TKey">The native string or binary identity.</typeparam>
-    /// <typeparam name="TParent">The matching nullable parent representation.</typeparam>
-    /// <param name="cancellationToken">The caller's token for setup, queries and verification.</param>
-    /// <param name="engine">The fixture-owned relational engine.</param>
-    /// <param name="mode">The application's collection-translation override.</param>
-    /// <param name="key">Creates independent native identities.</param>
-    /// <param name="edit">Replaces the string identity or mutates the binary identity in place.</param>
-    /// <param name="alias">An optional provider-equivalent destination reference.</param>
-    private async Task RejectCollectionModeIdentityEditAsync<TKey, TParent>(
-        string engine,
-        ParameterTranslationMode mode,
-        Func<int, TKey> key,
-        Action<OrderingKeyNode<TKey, TParent>> edit,
-        Func<TKey, TKey>? alias,
-        CancellationToken cancellationToken
-    )
-        where TKey : notnull
-    {
-        // Arrange
-        await using var arranged = await CreateScenarioAsync<TKey, TParent>(
-            engine,
-            key,
-            cancellationToken: cancellationToken,
-            alias: alias);
-
-        var before = await SnapshotAsync(arranged.Nodes, cancellationToken: cancellationToken);
-        var table = arranged.Context.Model.FindEntityType(typeof(OrderingKeyNode<TKey, TParent>))!.GetTableName()!;
-        var probe = new BulkIntervalRefreshProbe(table);
-        var providerOptions = ModelCompatibilityDatabase.Options<OrderingKeyContext>(
-            engine,
-            arranged.Context.Database.GetConnectionString()!,
-            mode);
-
-        var options = new DbContextOptionsBuilder<OrderingKeyContext>(providerOptions).AddInterceptors(probe)
-            .Options;
-
-        await using var scenario = new KeyScenario<TKey, TParent>(new OrderingKeyContext(options), key, alias)
-        {
-            OtherBefore = arranged.OtherBefore,
-        };
-
-        var root = scenario.Node(6, "Same");
-        root.Scope = 17;
-        root.Left = 71;
-        root.Right = 72;
-        var child = new OrderingKeyNode<TKey, TParent>(key(20), "Alpha");
-        var later = new OrderingKeyNode<TKey, TParent>(key(21), "Zulu");
-        OrderingKeyNode<TKey, TParent>[] imported = [root, child, later];
-        var original = imported
-            .Select(node => new KeySnapshot(
-                ExactCollectionIdentity(node.Id),
-                node.Scope,
-                node.TreeId,
-                node.ParentId is { } parent
-                    ? ExactCollectionIdentity(parent)
-                    : null,
-                node.Name,
-                node.Left,
-                node.Right,
-                node.Depth,
-                node.Position))
-            .ToArray();
-
-        var branch = new NestedSetBranch<OrderingKeyNode<TKey, TParent>>(
-            root,
-            [
-                new NestedSetBranch<OrderingKeyNode<TKey, TParent>>(later),
-                new NestedSetBranch<OrderingKeyNode<TKey, TParent>>(child),
-            ]);
-
-        scenario.Context.SavedChanges += (_, _) => probe.Inserted = true;
-
-        // WHY: This reader boundary follows the INSERT and ordering writes. Editing only the caller's identity
-        // leaves persisted rows intact and proves that a late verification failure restores the whole operation.
-        probe.BeforeRefresh = (_, refreshToken) =>
-        {
-            refreshToken.ThrowIfCancellationRequested();
-            edit(root);
-
-            return Task.CompletedTask;
-        };
-
-        // Act
-        var error = await Record.ExceptionAsync(() => scenario.Tree.InsertSubtreeAsync(
-            branch,
-            scenario.Reference(1),
-            cancellationToken));
-
-        probe.Inserted = false;
-
-        // Assert
-        Assert.IsType<DbUpdateConcurrencyException>(error);
-        Assert.Single(probe.Commands);
-        Assert.Equal(before, await SnapshotAsync(scenario.Nodes, cancellationToken: cancellationToken));
-        Assert.Equal(
-            original,
-            imported.Select(node => new KeySnapshot(
-                ExactCollectionIdentity(node.Id),
-                node.Scope,
-                node.TreeId,
-                node.ParentId is { } parent
-                    ? ExactCollectionIdentity(parent)
-                    : null,
-                node.Name,
-                node.Left,
-                node.Right,
-                node.Depth,
-                node.Position)));
-
-        Assert.Empty(scenario.Context.ChangeTracker.Entries());
-        await AssertIntegrityAsync(scenario, cancellationToken: cancellationToken);
-    }
-
-    /// <summary>Preserves original casing as well as binary contents when checking rollback representations.</summary>
-    /// <param name="value">The original or restored native identity.</param>
-    /// <returns>The exact string value or binary bytes.</returns>
-    private static string ExactCollectionIdentity(
-        object value
-    ) => value is byte[] bytes
-        ? Convert.ToHexString(bytes)
-        : (string)value;
 
     /// <summary>Extends the arranged string key set with two distinct imported child identities.</summary>
     /// <param name="index">The arranged or imported node number.</param>

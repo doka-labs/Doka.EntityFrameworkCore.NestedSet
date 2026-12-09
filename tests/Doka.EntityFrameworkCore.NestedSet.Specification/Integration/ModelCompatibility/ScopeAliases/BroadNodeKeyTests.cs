@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies that converted node and parent keys retain their stored identities.</summary>
-[Collection("Model compatibility")]
 public abstract class BroadNodeKeyTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

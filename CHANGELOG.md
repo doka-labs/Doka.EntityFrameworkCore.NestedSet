@@ -6,10 +6,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [10.4.1] - 2026-12-08
 
+### Added
+
+- MariaDB 12.3 is a new supported database line, tested against MariaDB
+  12.3.4.
+
 ### Changed
 
 - `Doka.EntityFrameworkCore.NestedSet` requires `Microsoft.EntityFrameworkCore`
-  and `Microsoft.EntityFrameworkCore.Relational` `[10.0.15,11.0.0)` instead of
+  and `Microsoft.EntityFrameworkCore.Relational` `[10.0.16,11.0.0)` instead of
   `[10.0.12,11.0.0)`; update a direct EF Core reference of the application into
   that range, see the
   [upgrade notes](docs/guides/upgrading.md#upgrade-from-1040-to-1041).
@@ -21,349 +26,308 @@ All notable changes to this project are documented in this file. The format foll
   `[10.0.3,11.0.0)`.
 - `Doka.EntityFrameworkCore.NestedSet.Sqlite` and
   `Doka.EntityFrameworkCore.NestedSet.SqlServer` require their EF Core provider
-  `[10.0.15,11.0.0)` instead of `[10.0.13,11.0.0)`, and the SQL Server adapter
-  requires `System.Security.Cryptography.Pkcs` from 10.0.15 instead of 9.0.21.
-- The optional SafeMigrations integration is tested against
-  `Doka.EntityFrameworkCore.SafeMigrations` 10.7.4 and its four adapters.
-- The supported database lines are tested against MySQL 8.4.13, MariaDB
-  11.8.10 and 12.3.4, PostgreSQL 17.12 and SQL Server 2022; MariaDB 12.3 is new
-  in the matrix.
+  `[10.0.16,11.0.0)` instead of `[10.0.13,11.0.0)`.
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` requires
+  `System.Security.Cryptography.Pkcs` from 10.0.16 instead of 9.0.21.
+- `Doka.EntityFrameworkCore.SafeMigrations` 10.7.4 and its four adapters are
+  the versions the optional SafeMigrations integration is tested against.
+- The existing supported database lines are tested against MySQL 8.4.13,
+  MariaDB 11.8.10, PostgreSQL 17.12 and SQL Server 2022.
 - Each package shows its own README and icon on nuget.org, with its features,
-  its compatibility, installation, a first hierarchy and examples; the project
-  link leads to the documentation site and the release notes to the GitHub
-  release of the version.
+  its compatibility, installation, a first hierarchy and examples, and its
+  project link leads to the documentation site and its release notes to the
+  GitHub release of the version.
 
 ## [10.4.0] - 2026-11-21
 
-Stable maintenance update for all six packages on .NET 10 and EF Core 10.
-See the [compatible upgrade](docs/guides/upgrading.md#upgrade-from-1030-to-1040).
-
 ### Changed
 
-- Refresh Doka to 10.7.0, SafeMigrations Core/all four adapters to 10.7.3,
-  and qualification to MySqlConnector 3.0.0, EF Core 10.0.15, SDK 10.0.404,
-  and current stable test tooling and database images. Keep .NET/EF Core 10
-  and the supported database LTS lines; the MySql adapter requires Doka
-  `[10.7.0,10.8.0)` without adding a direct shipping driver dependency.
-- Record C# 14 extension-block views in the stable API baselines while
-  retaining existing static-method contracts and operations.
-- Align code and test organization, explicit constructors, cancellation
-  contracts, and reproducible build/editor configuration with the repository's
-  documented engineering decisions. Review every solution project's lockfile.
-- Keep decision update dates in metadata and original approval events in
-  history; maintain decision navigation without generated metadata copies.
-- Consolidate public guides around feature contracts, XML documentation, and
-  reproducible qualification boundaries.
-- Move numeric allocation and retained-heap observations to explicitly selected
-  BenchmarkDotNet workloads. CI and RC retain functional, structural, resource
-  ownership, and lifetime checks; no numeric measurement decides acceptance.
-  Collector-sensitive Unit controls remain required without instrumentation,
-  separately from their covered complement.
+- `Doka.EntityFrameworkCore.NestedSet.MySql` requires Doka `[10.7.0,10.8.0)`
+  without adding a direct shipping driver dependency, while .NET 10, EF Core 10
+  and the supported database LTS lines stay unchanged, see the
+  [compatible upgrade](docs/guides/upgrading.md#upgrade-from-1030-to-1040).
+- The optional SafeMigrations integration is qualified with SafeMigrations Core
+  and all four adapters at 10.7.3.
+- The packages are qualified with MySqlConnector 3.0.0 and EF Core 10.0.15.
+- The stable API baselines record the C# 14 extension-block views of the
+  operations while retaining the existing static-method contracts and
+  operations.
 
 ### Fixed
 
-- Process complete Dependency Review comparisons without process argument-size
-  limits while retaining exact license-exception version checks.
-- Own independent observation-test provider variants so EF's global provider
-  count cannot make their checks or sample-factory checks depend on test order.
-- Preserve original query errors when diagnostic output fails, protect owned
-  cleanup from cancellation, and propagate runner cancellation through forward
-  capacity work.
-- Remove remaining private timing assumptions from functional concurrency,
-  capacity, plan-replay, pool-ownership checks, and benchmark observations while retaining correctness,
-  resource, cancellation, and intentional provider-timeout assertions.
-- Keep the chain benchmark's independent person reduction valid on MariaDB
-  without buffering candidate fan-in or changing ambiguity and result budgets.
+- Query diagnostics preserve the original query error when diagnostic output
+  fails, and owned cleanup is protected from cancellation.
 
 ## [10.3.0] - 2026-11-06
 
-Stable contract for all six packages on .NET 10 and EF Core 10. Update all
-selected adapters and the common EF package together.
-
 ### Changed
 
-- Refresh the published dependency graph to Doka 10.6.4 and SafeMigrations
-  Core/all four adapters 10.7.0. Raise the MySql adapter's Doka floor to
-  `[10.6.4,10.7.0)` while preserving the EF and database LTS lines.
-- Require explicit `CancellationToken` arguments on owned asynchronous
-  operations and helpers. This is source-breaking for calls that omitted them;
-  see the [upgrade guide](docs/guides/upgrading.md#upgrade-from-1020-to-1030).
+- `Doka.EntityFrameworkCore.NestedSet.MySql` requires Doka `[10.6.4,10.7.0)`,
+  while the EF Core and database LTS lines stay unchanged; update all selected
+  adapters and the common EF package together.
+- The published dependency graph uses SafeMigrations Core and all four
+  adapters at 10.7.0.
+- `CancellationToken` arguments are required on owned asynchronous operations
+  and helpers, which is source-breaking for calls that omitted them; see the
+  [upgrade guide](docs/guides/upgrading.md#upgrade-from-1020-to-1030).
 
 ### Fixed
 
-- Remove implicit SQL and native undo latency gates from functional capacity
-  tests while preserving exact correctness, rollback and resource assertions.
-  Report unexpected aggregate errors with their inner failures.
-- Retry temporarily unavailable dispatched maintenance-run metadata on
-  authenticated HTTP 404 within five minutes and the original execution deadline.
-  Preserve exact child identity and successful producer verification.
-- Restore the explicit backing fields and writable owned payload needed by EF
-  regression fixtures after cleanup. Check exact field bindings, changed field
-  identities and application payload across valid and rejected rollback paths.
-  Restore the migration fixture's stable entity-name getter and cover the
-  historical, current and specialized model identities without database I/O.
-- Align the portable signed build-provenance filename with Doka and
-  SafeMigrations (`release-provenance.intoto.jsonl`) so release consumers can
-  discover it. Preserve signature verification and exact asset inventories;
-  published releases retain their original assets and tagged verification guide.
+- `release-provenance.intoto.jsonl` is the name of the portable signed
+  build-provenance release asset, aligned with Doka and SafeMigrations so
+  release consumers can discover it, while published releases retain their
+  original assets and tagged verification guide.
 
 ## [10.2.0] - 2026-11-03
 
-Stable contract for all six packages on .NET 10 and EF Core 10. This additive
-release preserves the provider-callback registration introduced in `10.1.0`.
-Update selected adapters and the common EF package together. Existing mappings
-need no migration unless an application opts into an explicit registry name.
-See the [upgrade guide](docs/guides/upgrading.md#upgrade-from-1010-to-1020).
-
 ### Added
 
-- Add `HasTreeRegistryTable(string)` to name one hierarchy's typed tree registry
-  instead of the generated `DokaNestedSetTrees_<hash>`. Providers validate length
-  and collisions during model finalization. Without the option nothing changes;
-  naming an existing registry migrates as a data-preserving table rename.
-
-### Changed
-
-- Run pull-request and release-candidate qualification through the same parallel
-  jobs, including package consumers and SBOMs, while retaining exact candidate
-  sealing and protected publication.
-- Standardize Unit test discovery, resource cleanup and contributor guidance,
-  keeping timing benchmarks outside release gates.
+- `HasTreeRegistryTable(string)` names one hierarchy's typed tree registry
+  instead of the generated `DokaNestedSetTrees_<hash>`.
+- `HasTreeRegistryTable(string)` names are validated by the providers for
+  length and collisions during model finalization.
+- `HasTreeRegistryTable(string)` on an existing registry migrates as a
+  data-preserving table rename, and existing mappings without the option need
+  no migration, see the
+  [upgrade guide](docs/guides/upgrading.md#upgrade-from-1010-to-1020).
 
 ### Fixed
 
-- Handle delayed GitHub maintenance-run metadata and restrict dependency-audit
-  uploads to their intended reports and logs.
-- Complete saved insertion relationships with one traversal of the identity
-  source, including single-use producers. Reuse the save guard's exact insertion
-  sets and retain only relationship candidates, without a batch buffer on the
-  no-relationship path. Remove a duplicate metadata snapshot and filtered
-  source/target identity arrays without changing rollback or error precedence.
-- Preserve disabled automatic change detection for ordinary saves, coordinated
-  Parent/order changes, and single/bulk/forest facade insertion. Explicitly
-  recorded hierarchy changes still coordinate atomically; unrecorded hierarchy
-  edits reject instead of triggering context-wide detection. Read-only guards
-  retain structural, ordering, navigation, locking, and rollback protection
-  without discovering unrelated unmarked snapshot-tracked payload.
-- Reject client-side cascading deletion of tracked hierarchy nodes through an
-  ordinary principal before payload SQL. Hierarchy deletion must use the facade.
-- Keep saves usable after a detached child is removed from a loaded collection,
-  and permit replacement principal instances whose relevant FK values remain
-  unchanged. Native reference lookups observe EF tracking without adding entries.
-- Accept matching Parent references and inverse collections for explicitly marked
-  Parent moves, including manual detection. Compare navigation effects with the
-  planned destination and restore pending CLR graphs and installed relationship
-  snapshots independently after failure.
-- Keep prepared external-owner collections usable after successful facade
-  insertion. Manual-detection imports may prepare the complete validated subtree
-  or forest collection across batches; only the active batch may persist, and
+- Saved insertion relationships are completed with one traversal of the
+  identity source, including single-use producers.
+- Saved insertion relationships reuse the save guard's exact insertion sets and
+  retain only relationship candidates, without a batch buffer on the
+  no-relationship path.
+- Saved insertion relationships no longer build a duplicate metadata snapshot
+  or filtered source/target identity arrays, without changing rollback or error
+  precedence.
+- Disabled automatic change detection is preserved for ordinary saves,
+  coordinated Parent/order changes, and single/bulk/forest facade insertion.
+- Explicitly recorded hierarchy changes still coordinate atomically, while
+  unrecorded hierarchy edits reject instead of triggering context-wide
+  detection.
+- Read-only guards retain structural, ordering, navigation, locking, and
+  rollback protection without discovering unrelated unmarked snapshot-tracked
+  payload.
+- Client-side cascading deletion of tracked hierarchy nodes through an ordinary
+  principal is rejected before payload SQL, because hierarchy deletion must use
+  the facade.
+- Saves stay usable after a detached child is removed from a loaded collection.
+- Replacement principal instances whose relevant FK values remain unchanged are
+  permitted.
+- Native reference lookups observe EF tracking without adding entries.
+- Matching Parent references and inverse collections are accepted for
+  explicitly marked Parent moves, including manual detection.
+- Navigation effects are compared with the planned destination, and pending CLR
+  graphs and installed relationship snapshots are restored independently after
+  failure.
+- Prepared external-owner collections stay usable after successful facade
+  insertion.
+- Manual-detection imports may prepare the complete validated subtree or forest
+  collection across batches, while only the active batch may persist and
   foreign or prematurely Added inputs remain rejected.
-- Avoid rebuilding complete prepared-owner reference sets on each import wave.
-  Reuse tracked-removal scratch and group saved-member collection scans per owner
-  within the bounded wave, preserving live callback and FK validation.
-- Baseline ordinary FK writes from independent pre-SQL values only
-  after provider success. Unmarked payload and command/completion callback edits
+- Import waves no longer rebuild complete prepared-owner reference sets.
+- Import waves reuse tracked-removal scratch and group saved-member collection
+  scans per owner within the bounded wave, preserving live callback and FK
+  validation.
+- Ordinary FK writes are baselined from independent pre-SQL values only after
+  provider success, so unmarked payload and command/completion callback edits
   cannot authorize an unsaved relationship.
-- Restore callback-selected relationships after coordinated rollback and keep
-  actual persisted-FK semantics consistent across ordinary and coordinated saves.
-  Accept marked Parent moves to tracked targets when the old parent is detached,
-  retaining rejection of unplanned callback changes.
-- Undo only library-installed native collection additions during coordinated
-  rollback. Mixed raw and public FK writes in one callback no longer restore a
-  post-callback owner graph as pre-save state. Preserve original memberships,
-  installed dependent maps, original FK values and explicit modification flags.
-- Preserve initially unchanged FK relationships when callbacks move native
-  identities and raw-reset their scalars. Supplemental recovery keeps original
-  native presence/absence and selected list occurrences without erasing unrelated
-  pending CLR edits. Retire verified receipts for idempotent recovery and keep
-  unexpected-Parent cleanup active for supplemental captures.
-  Preserve exact native buckets across required-FK conceptual nulls and already
-  divergent raw current values, including first-use native index initialization.
-- Restore originally Unchanged table-sharing peers after EF promotes them to
-  Modified without property flags. Failed OwnsOne and ordinary table-split saves
-  retain their original exception and exact pending state, including identical
-  retry. Restore supplemental native collection membership independently from
-  an unmarked CLR reorder, even after undoing a saved-member receipt. Restrict
-  collection-order reflection to collection navigations and extend complete FK
-  capture and recovery resource controls to 20,000 members.
-- Preserve raw complex references, collection instances and element states when
-  recovering promoted table-sharing peers, including nullable complex-only
-  elements and provider-created native entries for raw additions. Managed insert
-  rollback also captures the unchanged same-row peers of callback writes before
-  EF promotes them. Keep EF's native JSON cardinality semantics with manual
-  detection; no context-wide detection or relaxed hierarchy guard is introduced.
-- Restore captured complex containers before ordinal/scalar recovery when a
-  save callback removes, clears, nulls, replaces or reorders them. Preserve caller
-  instances and independent native current/original slots, including accepted
-  lifecycle changes, pending additions/deletions and repeated failure. Keep
-  manual detection and structural guards intact; allocate the topology journal
-  only for entities with complex properties. Preserve scalar intent on native
-  children hidden by raw-null/shortened parents and undo temporary original/live
-  containers before restoring those absent paths.
-- Recover composed nested callback changes and pending Added children without
-  retaining temporary native lane lengths or holes. Preserve captured identities,
-  original errors and later detection/retry; retire only post-capture cache
-  occurrences when their CLR ancestor has disappeared.
-- Prevent a process-terminating stack overflow when a failed save restores a
-  pending Deleted complex element below which a callback changed the collection.
-  Retire and reinstall native entries through separate live and captured access
-  graphs, including pending Added children of a removed owner and whole-entity
-  state transitions.
-- Capture Deleted entities whose complex collection elements contain struct
-  references. Restore mutable primitive values inside nullable struct references,
-  and replay struct containers without consulting their caller-defined `Equals`.
-  Staging field-mapped collections no longer calls caller collection code.
-- Recover Deleted elements retained by a resurrected entity, scalars of raw CLR
-  elements EF never registered, read-only views with changed backing lists,
-  collections replaced behind copying setters and pending writes after a callback
-  cleared the change tracker.
-- Avoid unnecessary writes to unchanged read-only/immutable collections and
-  copying property setters. Restore struct primitive collections through their
-  EF comparer snapshots, including nested and hidden original elements, without
-  replaying stale boxes over restored scalar values.
-- Avoid transient identity maps for proven aligned complex lanes and skip
-  recursion for empty nested metadata. Preserve the general divergent-lane
+- Callback-selected relationships are restored after coordinated rollback, and
+  actual persisted-FK semantics stay consistent across ordinary and coordinated
+  saves.
+- Marked Parent moves to tracked targets are accepted when the old parent is
+  detached, retaining rejection of unplanned callback changes.
+- Coordinated rollback undoes only library-installed native collection
+  additions.
+- Mixed raw and public FK writes in one callback no longer restore a
+  post-callback owner graph as pre-save state, preserving original
+  memberships, installed dependent maps, original FK values and explicit
+  modification flags.
+- Initially unchanged FK relationships are preserved when callbacks move native
+  identities and raw-reset their scalars.
+- Supplemental recovery keeps original native presence/absence and selected
+  list occurrences without erasing unrelated pending CLR edits.
+- Verified receipts are retired for idempotent recovery, and unexpected-Parent
+  cleanup stays active for supplemental captures.
+- Exact native buckets are preserved across required-FK conceptual nulls and
+  already divergent raw current values, including first-use native index
+  initialization.
+- Originally Unchanged table-sharing peers are restored after EF promotes them
+  to Modified without property flags.
+- Failed OwnsOne and ordinary table-split saves retain their original exception
+  and exact pending state, including identical retry.
+- Supplemental native collection membership is restored independently from an
+  unmarked CLR reorder, even after undoing a saved-member receipt.
+- Collection-order reflection is restricted to collection navigations.
+- Complete FK capture and recovery resource controls extend to 20,000 members.
+- Raw complex references, collection instances and element states are preserved
+  when recovering promoted table-sharing peers, including nullable complex-only
+  elements and provider-created native entries for raw additions.
+- Managed insert rollback also captures the unchanged same-row peers of
+  callback writes before EF promotes them.
+- EF's native JSON cardinality semantics are kept with manual detection, and no
+  context-wide detection or relaxed hierarchy guard is introduced.
+- Captured complex containers are restored before ordinal/scalar recovery when a
+  save callback removes, clears, nulls, replaces or reorders them.
+- Caller instances and independent native current/original slots are preserved,
+  including accepted lifecycle changes, pending additions/deletions and repeated
+  failure.
+- Manual detection and structural guards stay intact, and the topology journal
+  is allocated only for entities with complex properties.
+- Scalar intent is preserved on native children hidden by raw-null/shortened
+  parents, and temporary original/live containers are undone before those
+  absent paths are restored.
+- Composed nested callback changes and pending Added children are recovered
+  without retaining temporary native lane lengths or holes.
+- Captured identities, original errors and later detection/retry are preserved,
+  and only post-capture cache occurrences are retired when their CLR ancestor
+  has disappeared.
+- A failed save that restores a pending Deleted complex element below which a
+  callback changed the collection no longer causes a process-terminating stack
+  overflow.
+- Native entries are retired and reinstalled through separate live and captured
+  access graphs, including pending Added children of a removed owner and
+  whole-entity state transitions.
+- Deleted entities whose complex collection elements contain struct references
+  are captured.
+- Mutable primitive values inside nullable struct references are restored, and
+  struct containers are replayed without consulting their caller-defined
+  `Equals`.
+- Staging field-mapped collections no longer calls caller collection code.
+- Recovery covers Deleted elements retained by a resurrected entity, scalars of
+  raw CLR elements EF never registered, read-only views with changed backing
+  lists, collections replaced behind copying setters and pending writes after a
+  callback cleared the change tracker.
+- Unnecessary writes to unchanged read-only/immutable collections and copying
+  property setters are avoided.
+- Struct primitive collections are restored through their EF comparer
+  snapshots, including nested and hidden original elements, without replaying
+  stale boxes over restored scalar values.
+- Proven aligned complex lanes no longer use transient identity maps, and empty
+  nested metadata skips recursion, preserving the general divergent-lane
   protocol and unchanged complete capture/recovery allocation ceilings.
 
 ## [10.1.0] - 2026-10-29
 
-Stable contract for all six NestedSet packages on .NET 10 and EF Core 10.
-The provider-package and registration transition below is explicitly breaking;
-follow the [upgrade guide](docs/guides/upgrading.md) when updating
-from `10.0.0`. The shipped API baselines record the `10.1.0` contract, while SDK
-package validation retains the published `10.0.0` compatibility baseline and
-the narrowly approved registration-removal exception.
-
 ### Added
 
-- Support independently qualified framework release lines through the existing
-  parallel six-package pipeline. Keep `main`/10 active and the registered
-  maintenance/preview lines inactive; reuse protected publication, retain exact
-  candidate bytes, promote stable Latest monotonically, and service active
-  branches with their own audits, CI and dependency updates. See
+- `Doka.EntityFrameworkCore.NestedSet.MySql`, `.Postgres`, `.Sqlite`, and
+  `.SqlServer` are shipping adapter packages over one common EF hierarchy
+  engine, each owning its native SQL, model/index conventions, registry
+  transport, and query integration through direct provider dependencies.
+- Independently qualified framework release lines are supported, with
+  `main`/10 active and the registered maintenance/preview lines inactive, see
   [release lines](docs/operations/release-lines.md).
-- Compose multiple subtrees, strict ancestors and ancestors-or-self through the
-  existing scoped, unscoped and exact-tree bindings. Preserve source occurrences,
-  mapped distances, application filters and mixed-direction composition.
-- Filter complete visible paths, any visible ancestor or the nearest candidate
-  before its value/path checks, without preliminary entity loads or fallback to
-  a farther matching owner.
-- Opt into a generated nonleaf property and additive ancestor index with
-  `HasAncestorIndex()`. Use eligible directly bound public Doka source-binding
-  and ordered-join APIs through the `.MySql` adapter. See the
+- The stable GitHub release marked Latest is promoted monotonically.
+- Multiple subtrees, strict ancestors and ancestors-or-self compose through the
+  existing scoped, unscoped and exact-tree bindings, preserving source
+  occurrences, mapped distances, application filters and mixed-direction
+  composition.
+- Complete visible paths, any visible ancestor or the nearest candidate can be
+  filtered before its value/path checks, without preliminary entity loads or
+  fallback to a farther matching owner.
+- `HasAncestorIndex()` opts into a generated nonleaf property and additive
+  ancestor index, see the
   [capability and workload table](docs/configuration.md#optional-ancestor-index).
-- Report schema-only ancestor-index reads on adapters without an optimized
-  reader through filterable EF diagnostics, once per actual context.
-- Extend the independently synthetic SignalLab and UserGroups samples with
-  connection availability, typed tags, event aggregation, global/membership roles, ambiguity evidence and
-  bounded supervisor chains. Complete report/chain reads share one snapshot.
+- `Doka.EntityFrameworkCore.NestedSet.MySql` uses eligible directly bound public
+  Doka source-binding and ordered-join APIs for the ancestor index.
+- Schema-only ancestor-index reads on adapters without an optimized reader are
+  reported through filterable EF diagnostics, once per actual context.
+- The independently synthetic SignalLab and UserGroups samples add connection
+  availability, typed tags, event aggregation, global/membership roles,
+  ambiguity evidence and bounded supervisor chains, and complete report/chain
+  reads share one snapshot.
 
 ### Changed
 
-- Use a self-contained fictional acquisition model in SignalLab, its tests,
-  benchmarks and migrations. Normalize distinct pulse, sweep and burst event
-  formats through explicit projections; retain independent event identity,
-  path/owner semantics, streaming results and fixed allocation/work contracts.
-  Historical measurements remain labeled with their original source scope.
-- Split native integration into `.MySql`, `.Postgres`, `.Sqlite`, and `.SqlServer`
-  shipping packages while retaining one common EF hierarchy engine. Each adapter
-  owns its native SQL, model/index conventions, registry transport, and query
-  integration through direct provider dependencies.
-- **Breaking:** install the selected NestedSet adapter and register
-  `UseNestedSets()` inside its native provider callback. Remove the former
-  `DbContextOptionsBuilder.UseNestedSets()` calls. Model mappings and public
-  hierarchy operations stay common. See the [upgrade guide](docs/guides/upgrading.md)
-  and [D-020](docs/decisions/D-020-provider-owned-runtime-packages.md).
-- Bind each adapter to the exact common EF package version it was built with.
-  Update NestedSet adapters together; their private integration contract is not
-  a promise of compatibility with another kernel patch.
-- Reuse request-free supervisor projections while preserving per-request
-  authorization and deferred source values. Replace optional reflected Doka
-  feature discovery and its options/assembly lookup caches with the MySql
-  adapter's directly typed Doka 10.6.2 APIs and exact method identities.
-- Refresh the qualification graph to published Doka 10.6.3 and SafeMigrations
-  10.6.1 and EF Core 10.0.14. Preserve shipping
-  EF compatibility ranges and database LTS lines. The newer local adapter
-  contract, dated local evidence and fresh published-graph qualification are explicit in the
-  [qualification boundary](docs/support-and-qualification.md#evidence-boundaries).
-- Refresh the existing MySQL 8.4.13 and MariaDB 11.8.9 image digests from their
-  official registries. Pin CodeQL SARIF uploader 4.39.1 to its release commit
-  rather than the annotated tag object. Retain dated runtime evidence separately
-  from the updated package and image declarations.
-- Update property testing to FsCheck 3.6.0, Test SDK and Code Coverage to
-  18.11.0, and the qualification-only PKCS dependency to 10.0.14 for .NET 10.
-- Refresh MySQL to 8.4.13 and SQL Server 2022 to CU27-GDR1; refresh the existing
-  MariaDB 11.8.9 and PostgreSQL 17.11 image digests. Keep the supported engine
-  lines and update the CodeQL SARIF uploader to 4.39.1.
-- Tag public composition queries on SQL Server and plan only those commands with
+- `UseNestedSets()` is registered inside the native provider callback of the
+  installed NestedSet adapter, a breaking change, while model mappings and
+  public hierarchy operations stay common; see the
+  [upgrade guide](docs/guides/upgrading.md).
+- Each NestedSet adapter is bound to the exact common EF package version it was
+  built with, so update NestedSet adapters together because their private
+  integration contract is not a promise of compatibility with another kernel
+  patch.
+- `Doka.EntityFrameworkCore.NestedSet.MySql` uses directly typed Doka 10.6.2
+  APIs and exact method identities instead of optional reflected Doka feature
+  discovery and its options/assembly lookup caches.
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` declares its PKCS security
+  floor as `9.0.21` without an arbitrary upper bound, allowing applications to
+  use newer compatible framework packages, and the common libraries retain no
+  SQL Client dependency.
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` tags public composition
+  queries and plans only those commands with
   `OPTION (OPTIMIZE FOR UNKNOWN, MAXDOP 1)` through an adapter-owned command
-  interceptor. In the measured capacity profiles, plans cached for one selected
-  source or rebuilt per worker thread no longer repeated population work for
-  later sources; neither hint fixes a physical plan. Ordinary
-  hierarchy reads, mutations and other adapters are unchanged. See
+  interceptor, where neither hint fixes a physical plan and ordinary hierarchy
+  reads, mutations and other adapters are unchanged; see
   [SQL Server composition plans](docs/performance.md#sql-server-composition-plans).
-- Declare the SQL Server adapter's PKCS security floor as `9.0.21` without an
-  arbitrary upper bound, allowing applications to use newer compatible framework
-  packages. The common libraries retain no SQL Client dependency.
+- Request-free supervisor projections are reused while per-request
+  authorization and deferred source values are preserved.
+- The packages are qualified against published Doka 10.6.3, SafeMigrations
+  10.6.1 and EF Core 10.0.14, while shipping EF compatibility ranges and
+  database LTS lines stay unchanged, see the
+  [qualification boundary](docs/support-and-qualification.md#evidence-boundaries).
+- The supported engine lines are tested against MySQL 8.4.13 and SQL Server
+  2022 CU27-GDR1.
+- The SignalLab sample uses a self-contained fictional acquisition model and
+  normalizes distinct pulse, sweep and burst event formats through explicit
+  projections, retaining independent event identity, path/owner semantics and
+  streaming results.
+
+### Removed
+
+- `DbContextOptionsBuilder.UseNestedSets()` is removed, a breaking change;
+  install the selected NestedSet adapter and call `UseNestedSets()` inside its
+  native provider callback, see the [upgrade guide](docs/guides/upgrading.md).
 
 ### Fixed
 
-- Fence SQL Server's row-independent long-path failures behind an `OFFSET 0`
-  boundary and test each path through a scalar `TOP(1)` lookup,
-  and separate unresolved supervisor markers from complete
-  unique-person evidence. The UserGroups sample fences its supervisor
-  witnesses behind `OFFSET 0` on SQL Server. For single-group rules it groups
-  each origin's marker with its witness occurrences instead of joining origins
-  to witnesses. Guard actual iterator
-  output and pre-filter reads against cardinality-derived budgets; retain native
-  x64 qualification.
-- Project SQL Server's nearest decision once in equivalent descending coordinate
-  order. Refresh fixture statistics individually with unchanged `FULLSCAN` accuracy and deadlines;
-  retain the explicit native capacity qualification boundary.
-- Drive SQL Server's strict ancestors from visible nonleaf owners into one
-  fenced `Left` range each, and fence independent fact
-  selections by node key before inclusive ancestor ranges. Preserve owned
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` fences row-independent
+  long-path failures behind an `OFFSET 0` boundary and tests each path through a
+  scalar `TOP(1)` lookup.
+- Unresolved supervisor markers are separated from complete unique-person
+  evidence.
+- The UserGroups sample fences its supervisor witnesses behind `OFFSET 0` on SQL
+  Server and, for single-group rules, groups each origin's marker with its
+  witness occurrences instead of joining origins to witnesses.
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` projects the nearest decision
+  once in equivalent descending coordinate order.
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` drives strict ancestors from
+  visible nonleaf owners into one fenced `Left` range each, and fences
+  independent fact selections by node key before inclusive ancestor ranges.
+- `Doka.EntityFrameworkCore.NestedSet.SqlServer` preserves owned
   auto-includes, collection DTO identifiers and equal-bound owner occurrences
   without a global owner window.
-- Select PostgreSQL's nearest-owner decision once while preserving `Depth`
-  ordering, rejection without fallback and complete-path validation. Guard
-  broad payload joins with actual native work to prevent quadratic rescans.
-- Include the existing Npgsql provider's PostgreSQL SPDX license in dependency
-  review while retaining vulnerability checks and exact package exceptions.
-- Keep exact-candidate consumer inputs as project templates so automatic NuGet
-  dependency submission restores only runnable projects. Materialize the same
-  reviewed projects for isolated package qualification without weakening
-  candidate-version, dependency-closure or archive-byte checks.
-- Preserve portable complete-path proofs through exact visible parent existence
-  per child.
-- Correct shared capacity setup at SQL Server's default compatibility level,
-  batch large payload seeds by primary key, and enable snapshot isolation in
-  indexed SignalLab fixtures. Check cancellation forwarding at the command and
-  reader boundaries rather than requiring a driver-specific exception token.
-- Separate instrumented plan replay from ordinary query deadlines, reject
-  interrupted MySQL plans, and retain failed deep-query SQL and estimated plans.
-  Result, allocation and native-work assertions remain unchanged. See the
-  [CI correction evidence](docs/support-and-qualification.md#evidence-boundaries)
-  for executed checks and remaining native-platform limits.
-- Bound eligible strict ancestor owners by a shared selected source and the
-  existing structural index, without requiring generated ancestor schema.
-  Complete matched identities before payload hydration on known MySQL for
-  repeated direction changes; retain source-only binding on MariaDB.
-  Preserve the complete walk bag through the required public provider APIs.
-  Preserve portable strategies for ineligible sources, model filters, exact identities,
-  containment, and mapped endpoint checks.
-- Keep supervisor source selection selective through necessary membership
-  witnesses, then rejoin the original authorized users and groups before
-  candidate decisions. Preserve membership validity, visibility, source status,
-  and occurrence evidence.
-- Count supplementary characters correctly for known Doka/Npgsql character
-  mappings after conversion, and reject malformed surrogate sequences before
-  registry commands. Preserve binary byte limits and conservative custom mappings.
-- Recognize assigned property-bag keys using their raw EF sentinel. Failed single
-  and bulk insertions restore absent dictionary keys separately from present
-  null/default values while retaining unrelated application payload.
-- Preserve overflow-safe nonleaf classification at `Int64.MaxValue`, including
-  representable malformed split intervals, without changing mutation arithmetic.
+- `Doka.EntityFrameworkCore.NestedSet.Postgres` selects the nearest-owner
+  decision once while preserving `Depth` ordering, rejection without fallback
+  and complete-path validation.
+- `Doka.EntityFrameworkCore.NestedSet.Postgres` guards broad payload joins with
+  actual native work to prevent quadratic rescans.
+- Portable complete-path proofs are preserved through exact visible parent
+  existence per child.
+- Eligible strict ancestor owners are bounded by a shared selected source and
+  the existing structural index, without requiring generated ancestor schema.
+- Matched identities are completed before payload hydration on known MySQL for
+  repeated direction changes, while MariaDB retains source-only binding.
+- The complete walk bag is preserved through the required public provider APIs.
+- Portable strategies are preserved for ineligible sources, model filters,
+  exact identities, containment, and mapped endpoint checks.
+- Supervisor source selection stays selective through necessary membership
+  witnesses, then rejoins the original authorized users and groups before
+  candidate decisions, preserving membership validity, visibility, source
+  status, and occurrence evidence.
+- Supplementary characters are counted correctly for known Doka/Npgsql
+  character mappings after conversion.
+- Malformed surrogate sequences are rejected before registry commands,
+  preserving binary byte limits and conservative custom mappings.
+- Assigned property-bag keys are recognized using their raw EF sentinel.
+- Failed single and bulk insertions restore absent dictionary keys separately
+  from present null/default values while retaining unrelated application
+  payload.
+- Overflow-safe nonleaf classification is preserved at `Int64.MaxValue`,
+  including representable malformed split intervals, without changing mutation
+  arithmetic.
 
 ## [10.0.0] - 2026-10-09
 
@@ -375,82 +339,78 @@ Both packages share the same stable version and reviewed API contract.
 
 ### Added
 
-- Add FsCheck properties for Int64 bounds, complete tree identity, generated
-  bulk geometry and sibling ordering, and malformed-import rejection. Keep
-  shrinkable input and replay evidence in the existing unit test projects.
-- Review the two native Microsoft license files used by optional SQL Server
-  qualification through targeted Dependency Review exceptions, restricted to
-  SNI.runtime 6.0.2 and NativeInterop 0.20.6 by the inline version check.
-- Add optional SQL Server SafeMigrations 10.4.9 consumer integration for `dbo`
-  and explicit schemas, generated tooling registration, index apply/replay and
-  drift rejection, and CHECK creation, trust, and data-proof boundaries. Verify
-  generated Int32-to-Int64 upgrades and valid populated integer CHECKs, reject
-  invalid rows with complete upgrade rollback, and preserve Int64 schemas on
-  refused narrowing even when rows fit Int32. Ordinary EF migrations and shipping
-  dependencies remain unchanged.
-- Add real relational capacity cases for ten million stored nodes, one million
-  direct children, Depth 100,000, million-node import/rebuild memory and late
-  rollback, plus 64 independent-tree and hot-tree writers.
+- The optional SafeMigrations 10.4.9 integration supports SQL Server for `dbo`
+  and explicit schemas, with generated tooling registration, index apply/replay
+  and drift rejection, and CHECK creation, trust, and data-proof boundaries,
+  while ordinary EF migrations and shipping dependencies remain unchanged.
+- The optional SafeMigrations integration on SQL Server verifies generated
+  Int32-to-Int64 upgrades and valid populated integer CHECKs, rejects invalid
+  rows with complete upgrade rollback, and preserves Int64 schemas on refused
+  narrowing even when rows fit Int32.
 
 ### Changed
 
-- Establish the reviewed public API contract in both shipped baselines and use
-  `10.0.0` as the shared package version without a prerelease suffix.
-- Upgrade optional SafeMigrations qualification adapters from 10.4.5 to
-  10.4.9. Verify PostgreSQL's canonical Parent and TreeId null-filter indexes
-  through creation, preflight, replay, catalog comparison, and drift rejection
-  without changing the regression expectations or ordinary migration path.
+- `Doka.NestedSet` and `Doka.EntityFrameworkCore.NestedSet` use `10.0.0` as the
+  shared package version without a prerelease suffix, with the reviewed public
+  API contract established in both shipped baselines.
+- The optional SafeMigrations integration is qualified with adapters 10.4.9
+  instead of 10.4.5, verifying PostgreSQL's canonical Parent and TreeId
+  null-filter indexes through creation, preflight, replay, catalog comparison,
+  and drift rejection without changing the ordinary migration path.
 
 ### Fixed
 
-- Observe asynchronous server-session removal in the MySQL/MariaDB fixture
-  lifecycle tests while proving foreign idle-pool reuse.
-- Seed ordering-refresh fixtures in bounded native batches inside one
-  transaction, preserving mapped values and rollback without tracking every
-  child before the measured operation.
-- Coordinate mixed TPH/TPT parent and ordering changes through the configured
-  hierarchy owner, including sibling derived types and tracked descendants.
-- Preserve principal database collation for converted string-backed NodeKeys
-  when resolving Parent links in queries and structural operations.
-- Project absent nullable Parents without materializing a converted default
-  value key from SQL NULL, including custom value-type keys at tree roots.
-- Keep SQLite repair and bulk-finalization batches on unique-key lookups
-  without requiring manually collected optimizer statistics, while retaining
-  exact Scope and TreeId membership checks.
-- Specialize untouched PostgreSQL indexes with TreeId and nullable-Parent
+- Mixed TPH/TPT parent and ordering changes are coordinated through the
+  configured hierarchy owner, including sibling derived types and tracked
+  descendants.
+- Principal database collation is preserved for converted string-backed
+  NodeKeys when resolving Parent links in queries and structural operations.
+- Absent nullable Parents are projected without materializing a converted
+  default value key from SQL NULL, including custom value-type keys at tree
+  roots.
+- SQLite repair and bulk-finalization batches stay on unique-key lookups without
+  requiring manually collected optimizer statistics, while retaining exact Scope
+  and TreeId membership checks.
+- Untouched PostgreSQL indexes are specialized with TreeId and nullable-Parent
   predicates so FK principal checks cannot scan generated scope-leading tree
-  paths during large atomic imports. Preserve application-owned metadata;
-  review scaffolded index rebuilds as described in the migration guide.
-- Refresh generated concurrency tokens declared only on derived types for
+  paths during large atomic imports.
+- PostgreSQL index specialization preserves application-owned metadata, and
+  scaffolded index rebuilds need review as described in the migration guide.
+- Generated concurrency tokens declared only on derived types are refreshed for
   coordinated saves, structural mutations, and base-facade single/bulk inputs.
-- Avoid retaining detached EF entries during bulk final refresh and store
-  native rollback coordinates without per-coordinate boxes.
-- Preserve never-staged generated input values after early bulk failure and
-  reject callback changes to assigned import keys before they replace rollback
-  identity snapshots.
-- Reject assigned and generated single-insert key changes before callbacks can
-  hide them through EF acceptance. Restore failed insertion graphs and release
-  their exact native reference, identity, and dependent-map memberships without
-  clearing unrelated application tracking.
-- Complete single-insert detachment before commit or caller savepoint release,
+- Bulk final refresh no longer retains detached EF entries, and native rollback
+  coordinates are stored without per-coordinate boxes.
+- Never-staged generated input values are preserved after early bulk failure,
+  and callback changes to assigned import keys are rejected before they replace
+  rollback identity snapshots.
+- Assigned and generated single-insert key changes are rejected before callbacks
+  can hide them through EF acceptance.
+- Failed insertion graphs are restored and release their exact native
+  reference, identity, and dependent-map memberships without clearing unrelated
+  application tracking.
+- Single-insert detachment completes before commit or caller savepoint release,
   restoring generated root and owned payload values, owned keys, and ownership
   foreign keys after failure while preserving ordinary payload and business
   foreign-key edits.
-- Validate insertion's EF reflection contract once at `UseNestedSets()`
+- `UseNestedSets()` validates insertion's EF reflection contract once at
   registration, reporting incompatible framework members before a context
   performs writes.
-- Reuse unchanged scalar insertion identity snapshots and foreign-key vectors
-  through typed comparisons, retaining mutable-key snapshots and every
+- Unchanged scalar insertion identity snapshots and foreign-key vectors are
+  reused through typed comparisons, retaining mutable-key snapshots and every
   callback-boundary verification.
-- Extend typed insertion comparisons to identity matching and detach preparation,
-  preserving installed relationship snapshots and comparer null semantics.
-  Allocate dependent-bucket storage only when used, and validate exact framework
-  signatures at registration without compiling unused probe operations.
-- Share tracked structural/token refresh through the exact EF entry identity
+- Typed insertion comparisons extend to identity matching and detach
+  preparation, preserving installed relationship snapshots and comparer null
+  semantics.
+- Dependent-bucket storage is allocated only when used, and exact framework
+  signatures are validated at registration without compiling unused probe
+  operations.
+- Tracked structural/token refresh is shared through the exact EF entry identity
   without redundant key arrays or unused update adapters.
-- Avoid duplicate forest-wide identity indexes for a single imported tree.
-  Keep cross-tree reference/key rejection before database work and release its
-  validation indexes before entering the asynchronous mutation boundary.
+- A single imported tree no longer builds duplicate forest-wide identity
+  indexes.
+- Cross-tree reference/key rejection stays before database work, and its
+  validation indexes are released before entering the asynchronous mutation
+  boundary.
 
 ## [10.0.0-rc.1] - 2026-10-01
 
@@ -461,100 +421,93 @@ published yet.
 
 ### Added
 
-- Add the EF-independent `Doka.NestedSet` package with
+- `Doka.NestedSet` is an EF-independent package with
   `INestedSetNode<TNodeKey, TTreeId>`, its scoped counterpart, validated bounds,
   and in-memory ancestor/descendant predicates.
-- Add `Doka.EntityFrameworkCore.NestedSet` with fluent mapping for NodeKey,
+- `Doka.EntityFrameworkCore.NestedSet` provides fluent mapping for NodeKey,
   stable TreeId, optional Scope, Parent, bounds, depth, and dense sibling
   position on existing entities.
-- Add one root per TreeId, independent coordinates across trees, complete-tree
-  lookup from any node, and composable tree, subtree, child, descendant,
-  ancestor, and parent queries.
-- Add transactional root/child/before/after insertion, subtree movement,
-  single-node deletion with child promotion, and subtree deletion.
-- Add declarative ascending/descending compound sibling order, stable key tie
-  breaking, strict placement, optional manual overrides, and automatic async
-  `SaveChanges` reordering when an order field or parent changes.
-- Add atomic forest and subtree import with assigned or generated keys,
+- Hierarchies have one root per TreeId, independent coordinates across trees,
+  complete-tree lookup from any node, and composable tree, subtree, child,
+  descendant, ancestor, and parent queries.
+- Hierarchies support transactional root/child/before/after insertion, subtree
+  movement, single-node deletion with child promotion, and subtree deletion.
+- Sibling ordering supports declarative ascending/descending compound order,
+  stable key tie breaking, strict placement, optional manual overrides, and
+  automatic async `SaveChanges` reordering when an order field or parent
+  changes.
+- Atomic forest and subtree import supports assigned or generated keys,
   complete-input validation, rollback restoration, and one reserved interval.
-- Add typed hierarchy failures, detailed validation issues, adjacency-based
-  rebuild, activity/metric instrumentation, a context-bound hierarchy facade,
-  and custom context save integration.
-- Distinguish a concurrent pre-lock anchor tree change with
-  `ConcurrentTreeIdentity` while keeping truly absent anchors as `NodeNotFound`.
-- Add a typed per-tree registry for independent server-side tree locks and
-  lifecycle state while retaining SQLite's database-writer boundary.
-- Add ordinary EF migration and physical-index support for Doka MySQL/MariaDB,
-  PostgreSQL, SQLite, and SQL Server.
-- Add optional SafeMigrations 10.4.5 integration tests for MySQL/MariaDB,
+- Hierarchy failures are typed, with detailed validation issues,
+  adjacency-based rebuild, activity/metric instrumentation, a context-bound
+  hierarchy facade, and custom context save integration.
+- `ConcurrentTreeIdentity` distinguishes a concurrent pre-lock anchor tree
+  change, while truly absent anchors stay `NodeNotFound`.
+- A typed per-tree registry provides independent server-side tree locks and
+  lifecycle state, while SQLite retains its database-writer boundary.
+- Ordinary EF migrations and physical indexes are supported for Doka
+  MySQL/MariaDB, PostgreSQL, SQLite, and SQL Server.
+- The optional SafeMigrations 10.4.5 integration is tested for MySQL/MariaDB,
   PostgreSQL, and SQLite without making SafeMigrations a runtime prerequisite.
-- Add runnable hierarchy, aggregation, and tenant user-group samples, including role and
-  privilege relationships owned by the application.
-- Add locked dependency graphs, warning-free Release builds, public API
-  baselines, XML documentation, exact package/symbol inspection, isolated
-  package consumers, and per-package SPDX 2.2 SBOM validation using the
-  standalone Microsoft binary.
-- Add full-SHA-pinned CI, dependency review, Scorecard, and release-candidate
-  workflows with signed provenance, signed SBOM attestations, protected
-  short-lived NuGet authentication, repository-signature verification, public
-  package/symbol readback, and immutable GitHub release reconciliation.
-- Add digest-pinned MySQL 8.4, MariaDB 11.8, PostgreSQL 17, and SQL Server 2025
-  test images plus Dependabot updates for SDK, images, packages, and actions.
-- Add task-oriented product, configuration, ordering, migration, transaction,
-  diagnostics, performance, deployment, security, and release documentation.
-- Add a Doka MADR Enterprise Profile 1.0 decision corpus based on MADR 4.0,
-  deterministic validation/indexing, release governance, threat model,
-  assurance case, OpenSSF evidence mapping, and hosted-settings runbook.
-- Prepare the 10.0.0-rc.1 public API declarations in the unshipped baselines and
-  complete Passing evidence for OpenSSF project 15143, including
-  secure-development guidance and measured branch coverage. The badge remains
-  a self-assessment, not a certification.
+- Runnable hierarchy, aggregation, and tenant user-group samples include role
+  and privilege relationships owned by the application.
+- Each package ships XML documentation and a validated per-package SPDX 2.2
+  SBOM.
+- Releases carry signed provenance and signed SBOM attestations, published
+  packages pass repository-signature verification with public package/symbol
+  readback, and the GitHub release is immutable.
+- MySQL 8.4, MariaDB 11.8, PostgreSQL 17, and SQL Server 2025 are the tested
+  database lines.
+- Task-oriented product, configuration, ordering, migration, transaction,
+  diagnostics, performance, deployment, security, and release documentation is
+  available.
+- Security documentation includes a threat model, an assurance case, and an
+  OpenSSF evidence mapping.
+- OpenSSF Best Practices project 15143 has complete Passing evidence, including
+  secure-development guidance and measured branch coverage, and its badge
+  remains a self-assessment, not a certification.
 
 ### Changed
 
-- Hierarchy insertion and deletion require the `NestedSet<TEntity>` facade;
-  direct `DbSet<TEntity>.Add` and `Remove` do not coordinate bounds, registry
-  state, or tree locks and are rejected by the save guard.
-- Context options must call `UseNestedSets()` to install the model conventions,
-  provider capabilities, save guard, and persistence boundary. Mapping alone is
-  not sufficient. A provider-specific `IDatabase` service is rejected.
-- Registry table names now derive from physical hierarchy identifiers instead
-  of the CLR entity name. Existing development databases using the earlier
+- `NestedSet<TEntity>` is required for hierarchy insertion and deletion,
+  because direct `DbSet<TEntity>.Add` and `Remove` do not coordinate bounds,
+  registry state, or tree locks and are rejected by the save guard.
+- `UseNestedSets()` must be called on the context options to install the model
+  conventions, provider capabilities, save guard, and persistence boundary,
+  because mapping alone is not sufficient.
+- `UseNestedSets()` rejects a provider-specific `IDatabase` service.
+- Registry table names derive from physical hierarchy identifiers instead of
+  the CLR entity name, so existing development databases using the earlier
   naming rule need a data-preserving registry table rename; see
   [migration guidance](docs/guides/migrations.md).
-- SQL Server caller transactions with `XACT_ABORT ON` now fail before a
-  hierarchy write with `InvalidTransaction`. Use `SET XACT_ABORT OFF` when the
-  library must preserve earlier caller work through a savepoint.
-- Use set-based scoped range updates, bounded structural projections, cached
-  model metadata, iterative traversal, changed-interval refresh, and bounded
-  rebuild batches.
-- Preserve native provider key and collation equality for scoped and ordered
-  queries, including compiled-model metadata.
-- Keep converted Scope and TreeId identities separate in save planning;
-  reject callback changes to stored Scope, TreeId, and Parent values during
-  insertion, and verify imported NodeKeys by provider value during refresh.
-- Recheck changed node tree identities under the coordinated save's locks and
-  reuse its transaction for Parent moves without nested lock acquisition.
-- Refresh tracked structure after ordered saves by the complete Scope and
-  NodeKey identity, including converted keys and tracked scope aliases; resolve
-  changed ordered identities in bounded key batches so large saves stay below
-  provider parameter limits; and apply the locked-tree filter once per tracked
-  capture rowset.
-- Avoid redundant change detection and unrelated entity-entry allocations
-  during individual hierarchy inserts while retaining callback guards.
-- Validate managed insert plans once at EF's relational persistence step after
-  every save callback, without per-command interception; allow ordinary audit
-  and outbox writes in the same save; and restore their accepted tracker state
-  when a later insertion step rolls back.
-- Guard Parent and structural changes on derived TPH and TPT entity types
+- SQL Server caller transactions with `XACT_ABORT ON` fail before a hierarchy
+  write with `InvalidTransaction`; use `SET XACT_ABORT OFF` when the library
+  must preserve earlier caller work through a savepoint.
+- Hierarchy writes use set-based scoped range updates, bounded structural
+  projections, cached model metadata, iterative traversal, changed-interval
+  refresh, and bounded rebuild batches.
+- Scoped and ordered queries preserve native provider key and collation
+  equality, including compiled-model metadata.
+- Save planning keeps converted Scope and TreeId identities separate, insertion
+  rejects callback changes to stored Scope, TreeId, and Parent values, and
+  refresh verifies imported NodeKeys by provider value.
+- Coordinated saves recheck changed node tree identities under their locks and
+  reuse their transaction for Parent moves without nested lock acquisition.
+- Ordered saves refresh tracked structure by the complete Scope and NodeKey
+  identity, including converted keys and tracked scope aliases; resolve changed
+  ordered identities in bounded key batches so large saves stay below provider
+  parameter limits; and apply the locked-tree filter once per tracked capture
+  rowset.
+- Individual hierarchy inserts avoid redundant change detection and unrelated
+  entity-entry allocations while retaining callback guards.
+- Managed insert plans are validated once at EF's relational persistence step
+  after every save callback, without per-command interception; ordinary audit
+  and outbox writes are allowed in the same save; and their accepted tracker
+  state is restored when a later insertion step rolls back.
+- Parent and structural changes on derived TPH and TPT entity types are guarded
   through their base hierarchy mapping.
-- Use a single JSON rowset parameter for wide multi-tree lock ordering, and
-  retain bounded full validation samples with complete typed issue counts.
-- Validate real provider query plans, structural command/update counts, affected
-  rows, rollback, cancellation, concurrent writers, pooling, and deep-tree
-  behavior across the supported matrix.
-- Keep local benchmark timing and allocation observations outside CI and release
-  acceptance because hosted runner hardware is not a deterministic baseline.
+- Wide multi-tree lock ordering uses a single JSON rowset parameter, and full
+  validation retains bounded samples with complete typed issue counts.
 
 [Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.1...HEAD
 [10.4.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.0...v10.4.1

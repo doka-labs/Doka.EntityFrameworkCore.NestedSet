@@ -131,6 +131,7 @@ public abstract partial class SaveChangesTests
             // ReSharper disable once AccessToDisposedClosure
             observedPolicy = context.ChangeTracker.AutoDetectChangesEnabled;
 
+            // WHY: Only this test's awaited save invokes the callback, before the context is disposed.
             // ReSharper disable once AccessToDisposedClosure
             context.ChangeTracker.AutoDetectChangesEnabled = !automaticDetection;
             marker.Value = "callback payload";

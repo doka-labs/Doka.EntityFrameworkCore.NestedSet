@@ -5,29 +5,20 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 public abstract partial class UnicodeIdentityTestBase
 {
     /// <summary>
-    /// Runs one independent public mutation and coordinated-save scenario against exact native lengths.
+    /// Derives the exact supplementary, neighboring and ordinary identities of one round-trip case.
     /// </summary>
-    /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
-    /// <param name="create">The initial create statement or operation.</param>
-    /// <param name="identity">The complete synthetic hierarchy identity.</param>
-    /// <param name="role">The identity role whose mapping is inspected.</param>
-    private async Task RoundTripAsync<TContext, TIdentity>(
-        Func<DbContextOptions<TContext>, TContext> create,
+    /// <param name="binary">Whether the identity is stored through the byte-backed converter.</param>
+    /// <param name="identity">Creates the model identity from its provider text.</param>
+    /// <param name="role">The identity role receiving the supplementary value.</param>
+    /// <returns>The case-owned node identifiers and the identities of both trees.</returns>
+    private static RoundTripIdentities<TIdentity> ArrangeRoundTripIdentities<TIdentity>(
+        bool binary,
         Func<string, TIdentity> identity,
-        string role,
-        CancellationToken cancellationToken
+        string role
     )
-        where TContext : UnicodeIdentityContext<TIdentity>
         where TIdentity : notnull
     {
-        // Arrange
-        await using var context = await _fixture.CreateContextAsync(
-            Engine,
-            create,
-            cancellationToken: cancellationToken);
-
         var firstId = Interlocked.Add(ref s_nextNode, 3);
-        var binary = typeof(TContext) == typeof(UnicodeBinaryIdentityContext);
         var exact = binary
             ? string.Concat(Enumerable.Repeat("\U0001F600", 12))
             : Supplementary('a');
@@ -39,72 +30,62 @@ public abstract partial class UnicodeIdentityTestBase
             + "\U0001F601";
 
         var ordinary = firstId.ToString("x8", CultureInfo.InvariantCulture);
-        var scope = identity(
-            role == "Scope"
-                ? exact
-                : ordinary);
 
-        var treeId = identity(
-            role == "TreeId"
-                ? exact
-                : ordinary);
+        return new RoundTripIdentities<TIdentity>(
+            firstId,
+            binary,
+            exact,
+            neighbor,
+            ordinary,
+            identity(
+                role == "Scope"
+                    ? exact
+                    : ordinary),
+            identity(
+                role == "TreeId"
+                    ? exact
+                    : ordinary),
+            identity(
+                role == "Scope"
+                    ? neighbor
+                    : ordinary),
+            identity(
+                role == "TreeId"
+                    ? neighbor
+                    : ordinary));
+    }
 
-        var otherScope = identity(
-            role == "Scope"
-                ? neighbor
-                : ordinary);
-
-        var otherTreeId = identity(
-            role == "TreeId"
-                ? neighbor
-                : ordinary);
-
-        var root = new UnicodeIdentityNode<TIdentity> { Id = firstId };
-        var child = new UnicodeIdentityNode<TIdentity> { Id = firstId + 1 };
-        var other = new UnicodeIdentityNode<TIdentity> { Id = firstId + 2 };
+    /// <summary>
+    /// Asserts both persisted trees, their native stored values and their native character and byte lengths.
+    /// </summary>
+    /// <param name="context">The context whose saved rows are read.</param>
+    /// <param name="identities">The identities and node identifiers of the round-trip case.</param>
+    /// <param name="role">The identity role that received the supplementary value.</param>
+    /// <param name="cancellationToken">Cancels the read-only verification queries.</param>
+    private async Task AssertRoundTripAsync<TIdentity>(
+        DbContext context,
+        RoundTripIdentities<TIdentity> identities,
+        string role,
+        CancellationToken cancellationToken
+    )
+        where TIdentity : notnull
+    {
         var hierarchy = context.NestedSet<UnicodeIdentityNode<TIdentity>>();
-
-        // Act
-        await hierarchy
-            .ForScope(scope)
-            .InsertRootAsync(root, treeId, cancellationToken);
-
-        await hierarchy
-            .ForScope(scope)
-            .InsertChildAsync(child, root.Id, cancellationToken);
-
-        await hierarchy
-            .ForScope(otherScope)
-            .InsertRootAsync(other, otherTreeId, cancellationToken);
-
-        // WHY: A facade is allowed to detach completed inserts. Loading the exact root proves that this save
-        // contains a tracked ordering change and therefore constructs its own complete Unicode lock request.
-        var trackedRoot = await context
-            .Set<UnicodeIdentityNode<TIdentity>>()
-            .SingleAsync(node => node.Id == root.Id, cancellationToken);
-
-        trackedRoot.Name = "Updated";
-        await context.SaveNestedSetChangesAsync(
-            true,
-            token => context.SaveChangesAsync(false, token),
-            cancellationToken);
-
-        // Assert
         var rows = await hierarchy
-            .ForScope(scope)
-            .InTree(treeId)
+            .ForScope(identities.Scope)
+            .InTree(identities.TreeId)
             .Nodes
             .ToArrayAsync(cancellationToken);
 
         var otherRows = await hierarchy
-            .ForScope(otherScope)
-            .InTree(otherTreeId)
+            .ForScope(identities.OtherScope)
+            .InTree(identities.OtherTreeId)
             .Nodes
             .ToArrayAsync(cancellationToken);
 
-        Assert.Equal(new[] { root.Id, child.Id }, rows.Select(node => node.Id));
+        Assert.Equal(new[] { identities.FirstId, identities.FirstId + 1 }, rows.Select(node => node.Id));
         Assert.Equal(
-            other.Id,
+            identities.FirstId + 2,
             Assert.Single(otherRows)
                 .Id);
 
@@ -112,44 +93,49 @@ public abstract partial class UnicodeIdentityTestBase
             rows,
             node =>
             {
-                Assert.Equal(scope, node.Scope);
-                Assert.Equal(treeId, node.TreeId);
+                Assert.Equal(identities.Scope, node.Scope);
+                Assert.Equal(identities.TreeId, node.TreeId);
             });
 
         Assert.Equal("Updated", rows[0].Name);
-        Assert.Equal(root.Id, rows[1].ParentId);
+        Assert.Equal(identities.FirstId, rows[1].ParentId);
         Assert.Equal((1L, 4L, 0, 0L), (rows[0].Left, rows[0].Right, rows[0].Depth, rows[0].Position));
         Assert.Equal((2L, 3L, 1, 0L), (rows[1].Left, rows[1].Right, rows[1].Depth, rows[1].Position));
         Assert.True(
             (await hierarchy
-                .ForScope(scope)
-                .InTree(treeId)
+                .ForScope(identities.Scope)
+                .InTree(identities.TreeId)
                 .ValidateAsync(NestedSetValidationLevel.Full, cancellationToken)).IsValid);
 
-        var native = await ReadNativeAsync(context, root.Id, true, cancellationToken: cancellationToken);
-        var nativeOther = await ReadNativeAsync(context, other.Id, true, cancellationToken: cancellationToken);
+        var native = await ReadNativeAsync(context, identities.FirstId, true, cancellationToken: cancellationToken);
+        var nativeOther = await ReadNativeAsync(
+            context,
+            identities.FirstId + 2,
+            true,
+            cancellationToken: cancellationToken);
+
         Assert.Equal(
             role == "Scope"
-                ? exact
-                : ordinary,
+                ? identities.Exact
+                : identities.Ordinary,
             native.Scope);
 
         Assert.Equal(
             role == "TreeId"
-                ? exact
-                : ordinary,
+                ? identities.Exact
+                : identities.Ordinary,
             native.TreeId);
 
         Assert.Equal(
             role == "Scope"
-                ? neighbor
-                : ordinary,
+                ? identities.Neighbor
+                : identities.Ordinary,
             nativeOther.Scope);
 
         Assert.Equal(
             role == "TreeId"
-                ? neighbor
-                : ordinary,
+                ? identities.Neighbor
+                : identities.Ordinary,
             nativeOther.TreeId);
 
         Assert.Equal(
@@ -159,7 +145,7 @@ public abstract partial class UnicodeIdentityTestBase
                 : native.TreeCharacters);
 
         Assert.Equal(
-            binary
+            identities.Binary
                 ? 48
                 : 45,
             role == "Scope"
@@ -167,79 +153,75 @@ public abstract partial class UnicodeIdentityTestBase
                 : native.TreeBytes);
 
         Assert.Equal(
-            binary
+            identities.Binary
                 ? 24
                 : 23,
-            exact.Length);
+            identities.Exact.Length);
 
-        WriteNative(typeof(TContext).Name, role, native);
+        WriteNative(
+            context.GetType()
+                .Name,
+            role,
+            native);
     }
 
-    /// <summary>Checks that constructing one invalid complete identity cannot reach any operation command.</summary>
-    /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
-    /// <param name="create">The initial create statement or operation.</param>
-    /// <param name="identity">The complete synthetic hierarchy identity.</param>
-    /// <param name="role">The identity role whose mapping is inspected.</param>
-    /// <param name="invalid">Whether the schema deliberately violates the configured identity contract.</param>
-    private async Task RejectAsync<TContext, TIdentity>(
-        Func<DbContextOptions<TContext>, TContext> create,
+    /// <summary>Places one invalid provider text in the rejected role and an ordinary value in the other.</summary>
+    /// <param name="identity">Creates the model identity from its provider text.</param>
+    /// <param name="role">The identity role receiving the invalid value.</param>
+    /// <param name="invalid">The overflowing or malformed provider text.</param>
+    /// <returns>The complete Scope and TreeId of the rejected insertion.</returns>
+    private static (TIdentity Scope, TIdentity TreeId) ArrangeRejectedIdentity<TIdentity>(
         Func<string, TIdentity> identity,
         string role,
-        string invalid,
-        CancellationToken cancellationToken
+        string invalid
     )
-        where TContext : UnicodeIdentityContext<TIdentity>
-        where TIdentity : notnull
     {
-        // Arrange
-        var probe = new UnicodeIdentityCommandProbe();
-        await using var context = await _fixture.CreateContextAsync(
-            Engine,
-            create,
-            cancellationToken: cancellationToken,
-            probe);
-
         var ordinary = Interlocked
             .Increment(ref s_nextNode)
             .ToString("x8", CultureInfo.InvariantCulture);
 
-        var scope = identity(
+        return (identity(
             role == "Scope"
                 ? invalid
-                : ordinary);
-
-        var treeId = identity(
+                : ordinary), identity(
             role == "TreeId"
                 ? invalid
-                : ordinary);
+                : ordinary));
+    }
 
-        var node = new UnicodeIdentityNode<TIdentity> { Id = Interlocked.Increment(ref s_nextNode) };
-        var entity = context.Model.FindEntityType(typeof(UnicodeIdentityNode<TIdentity>))!;
-        var before = await RegistryCountAsync(context, entity, cancellationToken: cancellationToken);
-        probe.Reset();
-
-        // Act
-        var failure = await Record.ExceptionAsync(() => context
-            .NestedSet<UnicodeIdentityNode<TIdentity>>()
-            .ForScope(scope)
-            .InsertRootAsync(node, treeId, cancellationToken));
-
-        // Assert
+    /// <summary>
+    /// Asserts that a rejected identity named its role and reached neither a command nor the registry.
+    /// </summary>
+    /// <param name="context">The context whose registry rows are counted.</param>
+    /// <param name="entity">The mapped entity used for the registry lookup.</param>
+    /// <param name="rejection">The recorded failure and the state captured before the insertion.</param>
+    /// <param name="cancellationToken">Cancels the read-only registry count.</param>
+    private static async Task AssertRejectedBeforeNativeCommandsAsync<TIdentity>(
+        DbContext context,
+        IEntityType entity,
+        RejectedIdentityInsert<TIdentity> rejection,
+        CancellationToken cancellationToken
+    )
+        where TIdentity : notnull
+    {
         Assert.Equal(
-            role,
-            Assert.IsType<ArgumentException>(failure)
+            rejection.Role,
+            Assert.IsType<ArgumentException>(rejection.Failure)
                 .ParamName);
 
-        Assert.Equal(0, probe.CommandCount);
+        Assert.Equal(0, rejection.Probe.CommandCount);
         Assert.Equal(
             EntityState.Detached,
-            context.Entry(node)
+            context.Entry(rejection.Node)
                 .State);
 
-        Assert.Equal(before, await RegistryCountAsync(context, entity, cancellationToken: cancellationToken));
-        Assert.Equal("Initial", node.Name);
-        Assert.Equal(default, node.TreeId);
-        Assert.Equal(default, node.Scope);
+        Assert.Equal(
+            rejection.RegistryRowsBefore,
+            await RegistryCountAsync(context, entity, cancellationToken: cancellationToken));
+
+        Assert.Equal("Initial", rejection.Node.Name);
+        Assert.Equal(default, rejection.Node.TreeId);
+        Assert.Equal(default, rejection.Node.Scope);
     }
 
     /// <summary>Counts actual persisted lifecycle rows independently of a failed payload operation.</summary>
@@ -317,4 +299,41 @@ public abstract partial class UnicodeIdentityTestBase
         "low" => "a\uDC00",
         _ => throw new ArgumentOutOfRangeException(nameof(shape)),
     };
+
+    /// <summary>Holds the node identifiers and identities of one supplementary round-trip case.</summary>
+    /// <param name="FirstId">The root identifier; the child and the neighboring root follow it.</param>
+    /// <param name="Binary">Whether the identity is stored through the byte-backed converter.</param>
+    /// <param name="Exact">The supplementary provider text at the full native bound.</param>
+    /// <param name="Neighbor">The neighboring supplementary provider text of the other tree.</param>
+    /// <param name="Ordinary">The ordinary provider text of the role without the supplementary value.</param>
+    /// <param name="Scope">The Scope of the supplementary tree.</param>
+    /// <param name="TreeId">The TreeId of the supplementary tree.</param>
+    /// <param name="OtherScope">The Scope of the neighboring tree.</param>
+    /// <param name="OtherTreeId">The TreeId of the neighboring tree.</param>
+    private sealed record RoundTripIdentities<TIdentity>(
+        int FirstId,
+        bool Binary,
+        string Exact,
+        string Neighbor,
+        string Ordinary,
+        TIdentity Scope,
+        TIdentity TreeId,
+        TIdentity OtherScope,
+        TIdentity OtherTreeId
+    );
+
+    /// <summary>Holds the outcome of one rejected insertion and the state captured before it.</summary>
+    /// <param name="Failure">The exception recorded from the insertion.</param>
+    /// <param name="Role">The identity role expected in the exception.</param>
+    /// <param name="Probe">The command probe reset immediately before the insertion.</param>
+    /// <param name="Node">The node passed to the rejected insertion.</param>
+    /// <param name="RegistryRowsBefore">The number of registry rows before the insertion.</param>
+    private sealed record RejectedIdentityInsert<TIdentity>(
+        Exception? Failure,
+        string Role,
+        UnicodeIdentityCommandProbe Probe,
+        UnicodeIdentityNode<TIdentity> Node,
+        int RegistryRowsBefore
+    )
+        where TIdentity : notnull;
 }

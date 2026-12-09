@@ -99,14 +99,9 @@ public sealed partial class CompositionSourceBindingEndpointTests
         Assert.Equal(0, boundary.Commands.Created);
     }
 
-    /// <summary>Alternating endpoint members remain separately memoized and cannot borrow a named mapping.</summary>
-    /// <param name="foreignMapping">Whether the second endpoint belongs to an independently named hierarchy.</param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Require_AlternatingEndpointPaths_PreserveTheirMapping(
-        bool foreignMapping
-    )
+    /// <summary>Alternating endpoint members of one mapping remain separately memoized and resolve to it.</summary>
+    [Fact]
+    public void Require_AlternatingEndpointPathsOfOneMapping_ResolveTheMapping()
     {
         // Arrange
         var boundary = new CompositionIoBoundary();
@@ -114,10 +109,62 @@ public sealed partial class CompositionSourceBindingEndpointTests
         IQueryable<CompositionGuardNode>
             first = context.Set<CompositionGuardNode>(CompositionGuardContext.FirstMapping);
 
-        var second = foreignMapping
-            ? context.Set<CompositionGuardNode>(CompositionGuardContext.SecondMapping)
-            : first;
+        var query = AlternatingEndpoints(first, first);
+        var mapping = context.Model.FindEntityType(CompositionGuardContext.FirstMapping)!;
 
+        // Act
+        var result = NestedSetQueryEndpoint.Require(
+            query,
+            row => row.Upper,
+            mapping,
+            first.Expression,
+            "node",
+            s_binding);
+
+        // Assert
+        Assert.Same(mapping, result.EntityType);
+        Assert.Equal(0, boundary.ConnectionStarts);
+        Assert.Equal(0, boundary.Commands.Created);
+    }
+
+    /// <summary>An alternating endpoint of an independently named hierarchy cannot borrow the other mapping.</summary>
+    [Fact]
+    public void Require_AlternatingEndpointPathsOfForeignMapping_AreRejected()
+    {
+        // Arrange
+        var boundary = new CompositionIoBoundary();
+        using var context = CompositionGuardContext.Create(boundary, boundary.Commands);
+        IQueryable<CompositionGuardNode>
+            first = context.Set<CompositionGuardNode>(CompositionGuardContext.FirstMapping);
+
+        var second = context.Set<CompositionGuardNode>(CompositionGuardContext.SecondMapping);
+        var query = AlternatingEndpoints(first, second);
+        var mapping = context.Model.FindEntityType(CompositionGuardContext.FirstMapping)!;
+
+        // Act
+        var error = Record.Exception(() => NestedSetQueryEndpoint.Require(
+            query,
+            row => row.Upper,
+            mapping,
+            first.Expression,
+            "node",
+            s_binding));
+
+        // Assert
+        Assert.IsType<ArgumentException>(error);
+        Assert.Equal(0, boundary.ConnectionStarts);
+        Assert.Equal(0, boundary.Commands.Created);
+    }
+
+    /// <summary>Joins both endpoint sources and swaps their slots at each of twenty-four bound layers.</summary>
+    /// <param name="first">The source of the upper endpoint.</param>
+    /// <param name="second">The source of the lower endpoint.</param>
+    /// <returns>The layered query whose endpoint slots alternate.</returns>
+    private static IQueryable<CompositionGuardRow> AlternatingEndpoints(
+        IQueryable<CompositionGuardNode> first,
+        IQueryable<CompositionGuardNode> second
+    )
+    {
         var query = first.Join(
             second,
             left => left.Id,
@@ -144,31 +191,7 @@ public sealed partial class CompositionSourceBindingEndpointTests
                     .Concat(selected.Select(row => row)));
         }
 
-        var mapping = context.Model.FindEntityType(CompositionGuardContext.FirstMapping)!;
-        NestedSetQueryEndpoint.Resolution? result = null;
-
-        // Act
-        var error = Record.Exception(() => result = NestedSetQueryEndpoint.Require(
-            query,
-            row => row.Upper,
-            mapping,
-            first.Expression,
-            "node",
-            s_binding));
-
-        // Assert
-        if (foreignMapping)
-        {
-            Assert.IsType<ArgumentException>(error);
-        }
-        else
-        {
-            Assert.Null(error);
-            Assert.Same(mapping, result?.EntityType);
-        }
-
-        Assert.Equal(0, boundary.ConnectionStarts);
-        Assert.Equal(0, boundary.Commands.Created);
+        return query;
     }
 
     /// <summary>A mutable captured query still resolves each occurrence and cannot borrow a cached mapping.</summary>

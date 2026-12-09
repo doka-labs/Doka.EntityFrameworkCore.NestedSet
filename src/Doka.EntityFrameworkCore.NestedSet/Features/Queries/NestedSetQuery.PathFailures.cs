@@ -27,84 +27,30 @@ internal sealed partial class NestedSetQuery<TEntity>
         var lowerBlock = CoordinateBlockStart(lowerLeft, width);
         var upperEndpoint = VisibleCoordinateEndpoint(upper);
         var lowerEndpoint = VisibleCoordinateEndpoint(lower);
-        Expression interior;
-        Expression upperFringe;
-        Expression lowerFringe;
+        LambdaExpression interiorRights = _descriptor.Scope is null
+            ? s_unscopedInteriorFailureRights
+            : s_scopedInteriorFailureRights;
 
-        if (_descriptor.Scope is { } scope)
-        {
-            var scopeName = Expression.Constant(scope.Name);
-            interior = NestedSetQueryExpressions.Inline(
-                s_scopedInteriorFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperBlock,
-                lowerBlock,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
+        LambdaExpression fringeRights = _descriptor.Scope is null
+            ? s_unscopedFringeFailureRights
+            : s_scopedFringeFailureRights;
 
-            upperFringe = NestedSetQueryExpressions.Inline(
-                s_scopedFringeFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
+        // WHY: The scoped templates take the scope name before the shared tree and coordinate names.
+        Expression[] names = _descriptor.Scope is { } scope
+            ? [Expression.Constant(scope.Name), treeName, leftName, rightName]
+            : [treeName, leftName, rightName];
 
-            lowerFringe = NestedSetQueryExpressions.Inline(
-                s_scopedFringeFailureRights,
-                lowerEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                scopeName,
-                treeName,
-                leftName,
-                rightName);
-        }
-        else
-        {
-            interior = NestedSetQueryExpressions.Inline(
-                s_unscopedInteriorFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperBlock,
-                lowerBlock,
-                treeName,
-                leftName,
-                rightName);
+        var interior = NestedSetQueryExpressions.Inline(
+            interiorRights,
+            [upperEndpoint, failures.Expression, width, upperBlock, lowerBlock, .. names]);
 
-            upperFringe = NestedSetQueryExpressions.Inline(
-                s_unscopedFringeFailureRights,
-                upperEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                treeName,
-                leftName,
-                rightName);
+        var upperFringe = NestedSetQueryExpressions.Inline(
+            fringeRights,
+            [upperEndpoint, failures.Expression, width, upperLeft, lowerLeft, .. names]);
 
-            lowerFringe = NestedSetQueryExpressions.Inline(
-                s_unscopedFringeFailureRights,
-                lowerEndpoint,
-                failures.Expression,
-                width,
-                upperLeft,
-                lowerLeft,
-                treeName,
-                leftName,
-                rightName);
-        }
+        var lowerFringe = NestedSetQueryExpressions.Inline(
+            fringeRights,
+            [lowerEndpoint, failures.Expression, width, upperLeft, lowerLeft, .. names]);
 
         // WHY: In a valid nested set, a failure with upper.Left < Left <= lower.Left lies on this path
         // exactly when its Right >= lower.Right. MAX Right is therefore a complete existence proof.

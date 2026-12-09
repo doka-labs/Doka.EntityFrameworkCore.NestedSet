@@ -155,7 +155,7 @@ public sealed class NativeMeasurementBenchmarkTests
         }
     }
 
-    /// <summary>All former dense native construction profiles retain deferred provider expressions.</summary>
+    /// <summary>All dense native construction profiles retain deferred provider expressions.</summary>
     /// <param name="engine">The native dialect used to finalize metadata.</param>
     [Theory]
     [InlineData(BenchmarkEngine.MySql)]

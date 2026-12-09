@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
-
 namespace Doka.EntityFrameworkCore.NestedSet;
 
 /// <summary>Registers nested-set services in Entity Framework Core's internal service provider.</summary>

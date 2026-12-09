@@ -13,7 +13,7 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Npgsql.EntityFrameworkCore.PostgreSQL | Databases |
 | --- | --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.4,11.0.0)` | PostgreSQL 17 |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.4,11.0.0)` | PostgreSQL 17 |
 
 ## Installation
 
@@ -40,6 +40,11 @@ using Microsoft.EntityFrameworkCore;
 services.AddDbContext<ApplicationDbContext>(options => options
     .UseNpgsql(connectionString, postgres => postgres.UseNestedSets()));
 
+var folders = context.NestedSet<Folder>();
+var root = new Folder { Name = "Root" };
+await folders.InsertRootAsync(root, Guid.NewGuid(), cancellationToken);
+await folders.InsertChildAsync(new Folder { Name = "Documents" }, root.Id, cancellationToken);
+
 public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
 {
     public void Configure(EntityTypeBuilder<Folder> builder)
@@ -55,11 +60,6 @@ public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
             .OrderBy(folder => folder.Name));
     }
 }
-
-var folders = context.NestedSet<Folder>();
-var root = new Folder { Name = "Root" };
-await folders.InsertRootAsync(root, Guid.NewGuid(), cancellationToken);
-await folders.InsertChildAsync(new Folder { Name = "Documents" }, root.Id, cancellationToken);
 ```
 
 ## Examples

@@ -33,10 +33,9 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var error = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireNoPendingWrites(context));
 
@@ -73,10 +72,9 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var error = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireNoPendingWrites(context));
 
@@ -111,10 +109,9 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var error = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireMutationContext(context));
 
@@ -156,10 +153,9 @@ public sealed class MutationContextGuardTests
         context.ChangeTracker.DetectingAllChanges += (_, _) => detections++;
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var error = Record.Exception(()
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             => NestedSetMutationExecutor<TreeNode, int, Guid, int>.RequireMutationContext(context));
 

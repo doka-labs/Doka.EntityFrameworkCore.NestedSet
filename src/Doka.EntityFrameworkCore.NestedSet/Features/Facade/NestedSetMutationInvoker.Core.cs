@@ -95,7 +95,7 @@ internal sealed partial class
     )
     {
         var rows = await NestedSetTrackedRowset<TEntity>
-            .Match(ScopedNodes(binding), binding.Descriptor.NodeKey.Name, new[] { source, target })
+            .Match(ScopedNodes(binding), binding.Descriptor.NodeKey.Name, [source, target])
             .Select(row => new TreeIdentity
             {
                 Ordinal = row.Ordinal,

@@ -1,9 +1,13 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Reuses real database engines with an independent database for every migration scenario.</summary>
-/// <remarks>Consuming test classes serialize their cases; separate fixtures never share containers.</remarks>
+/// <remarks>Test classes share one fixture in parallel; separate fixtures never share containers.</remarks>
 public sealed class MigrationFixture : IAsyncLifetime
 {
+    // WHY: Parallel test classes share this fixture. The lock serializes only the lazy start of each engine's
+    // server; every scenario still receives its own database inside that server.
+    private readonly SemaphoreSlim _serverLock = new(1, 1);
+
     private readonly Dictionary<string, (string Connection, IContainer Container)> _servers = new(
         StringComparer.Ordinal);
 
@@ -19,6 +23,8 @@ public sealed class MigrationFixture : IAsyncLifetime
         {
             await container.DisposeAsync();
         }
+
+        _serverLock.Dispose();
     }
 
     /// <summary>Creates an empty database without creating tables or invoking EnsureCreated.</summary>
@@ -53,12 +59,7 @@ public sealed class MigrationFixture : IAsyncLifetime
 
         SqlServerTestPlatform.RequireSupportedContainerHost(engine);
 
-        if (!_servers.TryGetValue(engine, out var server))
-        {
-            server = await StartServerAsync(engine, cancellationToken: cancellationToken);
-            _servers.Add(engine, server);
-        }
-
+        var server = await GetServerAsync(engine, cancellationToken: cancellationToken);
         var name = $"nestedset_{Guid.NewGuid():N}";
         await using var host = new MigrationDatabase(engine, server.Connection, null, null, null);
         await using var context = host.CreateContext();
@@ -83,6 +84,33 @@ public sealed class MigrationFixture : IAsyncLifetime
             schema,
             configureOptions,
             configureDesignServices);
+    }
+
+    /// <summary>Returns the engine's shared server, starting it once for all concurrent callers.</summary>
+    /// <param name="engine">The selected database engine.</param>
+    /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
+    /// <returns>The connection string and container of the engine's server.</returns>
+    private async Task<(string Connection, IContainer Container)> GetServerAsync(
+        string engine,
+        CancellationToken cancellationToken
+    )
+    {
+        await _serverLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            if (!_servers.TryGetValue(engine, out var server))
+            {
+                server = await StartServerAsync(engine, cancellationToken: cancellationToken);
+                _servers.Add(engine, server);
+            }
+
+            return server;
+        }
+        finally
+        {
+            _serverLock.Release();
+        }
     }
 
     /// <summary>Starts an owned server container, including the lifetime of its isolated databases.</summary>

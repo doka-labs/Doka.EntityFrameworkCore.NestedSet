@@ -32,6 +32,9 @@ internal sealed class NestedSetGeneratedConcurrency<TEntity>
 
         var parameter = Expression.Parameter(typeof(TEntity), "node");
 
+        // WHY: The row holds runtime-typed EF columns selected from metadata, so its arity and element types are
+        // known only at model time. It exists only at the materialization boundary, where each value is read back
+        // through the same property metadata or its fixed identity slot.
         _projection = Expression.Lambda<Func<TEntity, object[]>>(
             Expression.NewArrayInit(
                 typeof(object),

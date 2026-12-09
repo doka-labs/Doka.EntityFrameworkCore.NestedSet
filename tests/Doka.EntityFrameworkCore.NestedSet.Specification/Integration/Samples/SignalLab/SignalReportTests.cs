@@ -5,7 +5,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>
 /// Qualifies the actual signal sample builder with scalar SQL, direct-edge periods and typed metadata.
 /// </summary>
-[Collection("Model compatibility")]
 public abstract partial class SignalReportTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

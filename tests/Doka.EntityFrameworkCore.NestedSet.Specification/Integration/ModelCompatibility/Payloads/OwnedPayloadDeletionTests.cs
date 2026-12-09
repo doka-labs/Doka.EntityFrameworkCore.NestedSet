@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies that inline owned payload preserves the single-table delete path.</summary>
-[Collection("Model compatibility")]
 public abstract class OwnedPayloadDeletionTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

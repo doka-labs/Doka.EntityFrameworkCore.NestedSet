@@ -138,6 +138,7 @@ internal sealed partial class NestedSetRelationshipSnapshot
 
         if (value is IEnumerable values)
         {
+            // WHY: The navigation value is a non-generic IEnumerable; a query would need a Cast iterator and delegate.
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var member in values)
             {

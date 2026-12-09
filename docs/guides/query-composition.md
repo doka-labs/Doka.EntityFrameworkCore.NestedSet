@@ -41,8 +41,6 @@ mapping requires `ForScope(...)`; `InTree(...)` additionally restricts the
 whole composition to that tree. An unscoped hierarchy needs no Scope property.
 NodeKeys need not be globally unique across scopes.
 
-<a id="optional-selected-ancestor-access-path"></a>
-
 ## Selected ancestor access paths
 
 Eligible strict `SelectAncestors` queries on Doka can bind their selected

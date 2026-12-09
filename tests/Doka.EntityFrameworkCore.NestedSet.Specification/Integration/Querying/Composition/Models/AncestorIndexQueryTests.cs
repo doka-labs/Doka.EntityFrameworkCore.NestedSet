@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Qualifies opted-in ancestor ranges, occurrence bags and subsequent hierarchy composition.</summary>
-[Collection("Model compatibility")]
 public abstract partial class AncestorIndexQueryTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

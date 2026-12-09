@@ -42,7 +42,7 @@ public sealed partial class HierarchyChangeDetectionTests
         }
         else
         {
-            // WHY: Raw marked Parent intent keeps the old native identity. It must not rely on supplemental
+            // WHY: Raw marked Parent intent keeps the original native identity. It must not rely on supplemental
             // native-change selection to perform the independent wrong-parent cleanup.
             moving.ParentId = expected.Id;
             moving.Parent = expected;

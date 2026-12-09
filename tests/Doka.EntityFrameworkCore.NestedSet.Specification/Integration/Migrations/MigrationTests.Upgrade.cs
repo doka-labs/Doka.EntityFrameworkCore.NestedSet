@@ -106,7 +106,7 @@ public abstract partial class MigrationTests
         Assert.Equal(5, indexes.Length);
     }
 
-    /// <summary>Reapplies a previously rolled-back tree-contract upgrade without duplicating metadata.</summary>
+    /// <summary>Reapplies a rolled-back tree-contract upgrade without duplicating metadata.</summary>
     [Fact]
     public async Task MigrateAsync_Reapply_RestoresTheCurrentTreeContract()
     {

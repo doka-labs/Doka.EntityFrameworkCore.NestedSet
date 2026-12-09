@@ -64,8 +64,8 @@ public abstract partial class SaveChangesTests
 
             if (!automaticDetection)
             {
-                // ReSharper disable once AccessToDisposedClosure
                 // WHY: Manual mode has no implicit scan; this application callback explicitly requests one.
+                // ReSharper disable once AccessToDisposedClosure
                 context.ChangeTracker.DetectChanges();
             }
         };

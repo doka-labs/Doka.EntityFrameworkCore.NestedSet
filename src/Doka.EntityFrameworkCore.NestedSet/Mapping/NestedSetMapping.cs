@@ -4,7 +4,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Mapping;
 /// <typeparam name="TEntity">The mapped nested-set entity.</typeparam>
 /// <typeparam name="TKey">The scalar NodeKey CLR type.</typeparam>
 /// <typeparam name="TScope">The Scope CLR type, or the internal scopeless marker.</typeparam>
-internal sealed class NestedSetMapping<TEntity, TKey, TScope>
+internal sealed partial class NestedSetMapping<TEntity, TKey, TScope>
     where TEntity : class
     where TKey : notnull
     where TScope : notnull
@@ -59,19 +59,7 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
             names.Add(Scope);
         }
 
-        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        for (int nameIndex = 0, nameCount = names.Count; nameIndex < nameCount; nameIndex++)
-        {
-            var name = names[nameIndex];
-
-            var property = EntityType.FindProperty(name)
-                ?? throw new InvalidOperationException($"Nested-set property '{name}' is not mapped.");
-
-            _properties.Add(name, new NestedSetPropertyMapping(property, Store));
-        }
-
+        AddStructuralProperties(names);
         KeyProperty = RequiredProperty(Key);
         ScopeProperty = Scope is null
             ? null
@@ -87,46 +75,8 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
         var scopeProperty = ScopeProperty;
         var parentProperty = ParentProperty;
 
-        if (keyProperty.ClrType != typeof(TKey))
-        {
-            throw new InvalidOperationException("The nested-set NodeKey must match TKey.");
-        }
-
-        if (scopeProperty is null)
-        {
-            if (typeof(TScope) != typeof(NestedSetNoScope))
-            {
-                throw new InvalidOperationException(
-                    "A scopeless nested set requires the internal scopeless operation binding.");
-            }
-        }
-        else if (scopeProperty.ClrType != typeof(TScope)
-            || scopeProperty.IsNullable)
-        {
-            throw new InvalidOperationException("The nested-set scope must be required and match TScope.");
-        }
-
-        // WHY: Deletion explicitly promotes or detaches children; cascades would bypass that ordered protocol.
-        if (EntityType
-            .GetForeignKeys()
-            .Any(foreignKey => foreignKey.PrincipalEntityType == EntityType
-                && foreignKey.Properties.Contains(parentProperty)
-                && foreignKey.DeleteBehavior is DeleteBehavior.Cascade or DeleteBehavior.ClientCascade))
-        {
-            throw new InvalidOperationException("Nested-set self references must not cascade deletes.");
-        }
-
-        // WHY: Set updates temporarily overlap positions or stage negative bounds before restoring a valid forest.
-        if (EntityType
-                .GetIndexes()
-                .Any(index => index.IsUnique && index.Properties.Any(IsMutableStructure))
-            || EntityType
-                .GetKeys()
-                .Any(candidate => candidate.Properties.Any(IsMutableStructure)))
-        {
-            throw new InvalidOperationException("Unique nested-set structural indexes and keys are unsupported.");
-        }
-
+        ValidateBindings();
+        ValidateUpdateProtocol(parentProperty);
         KeyComparer = new NestedSetKeyComparer<TKey>(keyProperty.GetKeyValueComparer());
         ScopeComparer = new NestedSetProviderComparer<TScope>(scopeProperty);
 
@@ -138,23 +88,7 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
             .GetKeys()
             .Any(key => key.Properties.Count == 1 && key.Properties[0] == keyProperty);
 
-        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
-        // ReSharper disable once ForCanBeConvertedToForeach
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        for (int nameIndex2 = 0, nameCount2 = names.Count; nameIndex2 < nameCount2; nameIndex2++)
-        {
-            var name = names[nameIndex2];
-
-            var parameter = Expression.Parameter(typeof(TEntity), "node");
-            var access = NestedSetExpressions.Property(
-                parameter,
-                name,
-                RequiredProperty(name)
-                    .ClrType);
-
-            _selectors.Add(name, Expression.Lambda(access, parameter));
-        }
-
+        AddSelectors(names);
         Projection = NestedSetNode<TKey>.CreateProjection<TEntity>(
             keyProperty,
             parentProperty,
@@ -171,24 +105,7 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
 
         if (Order is not null)
         {
-            // WHY: Native predecessor SQL reads configured payload columns as well as structural columns.
-            // Resolve both sets before publishing this immutable model cache, including converted sort fields.
-            var propertyItems = Order.Properties;
-
-            // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
-            // ReSharper disable once ForCanBeConvertedToForeach
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            for (int propertyIndex = 0, propertyCount = propertyItems.Count;
-                propertyIndex < propertyCount;
-                propertyIndex++)
-            {
-                var property = propertyItems[propertyIndex];
-
-                if (!_properties.ContainsKey(property.Name))
-                {
-                    _properties.Add(property.Name, new NestedSetPropertyMapping(property, Store));
-                }
-            }
+            AddOrderingProperties(Order);
         }
 
         // WHY: Key identity is defined by provider storage, including converters from non-string model types.
@@ -309,29 +226,6 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
         string name
     ) => (Expression<Func<TEntity, TValue>>)_selectors[name];
 
-    /// <summary>Rejects entity shapes whose table or query semantics could hide rows from structural updates.</summary>
-    /// <exception cref="InvalidOperationException">The entity does not map to one independent table.</exception>
-    private void ValidateTable()
-    {
-        if (EntityType.IsOwned()
-            || EntityType.IsMappedToJson()
-            || EntityType.GetViewName() is not null)
-        {
-            throw new InvalidOperationException(
-                "Nested sets require a directly queryable table entity with an independent relational identity.");
-        }
-
-        if (EntityType.GetMappingStrategy() == RelationalAnnotationNames.TpcMappingStrategy
-            && EntityType
-                .GetDerivedTypes()
-                .Any())
-        {
-            throw new InvalidOperationException(
-                "A polymorphic TPC hierarchy spans multiple concrete tables. Configure each concrete node type "
-                + "as an independent nested-set hierarchy.");
-        }
-    }
-
     /// <summary>Resolves a configured property from the finalized entity metadata.</summary>
     /// <param name="name">The required property name.</param>
     /// <returns>The mapped property's metadata.</returns>
@@ -340,42 +234,72 @@ internal sealed class NestedSetMapping<TEntity, TKey, TScope>
         string name
     ) => _properties[name].Property;
 
-    /// <summary>Checks whether CLR equality of a property's values matches the database comparison exactly.</summary>
-    /// <param name="property">The mapped key or scope property.</param>
-    /// <returns>Whether an unconverted integral or Guid value uses the provider's unchanged key comparer.</returns>
-    private static bool HasNativeEquality(
-        IProperty property
+    /// <summary>Resolves the mapping of every structural property name.</summary>
+    /// <param name="names">The structural property names, including the optional scope.</param>
+    /// <exception cref="InvalidOperationException">A structural property is not mapped.</exception>
+    private void AddStructuralProperties(
+        List<string> names
     )
     {
-        var type = property.ClrType;
-        var native = type == typeof(int)
-            || type == typeof(long)
-            || type == typeof(short)
-            || type == typeof(byte)
-            || type == typeof(uint)
-            || type == typeof(ulong)
-            || type == typeof(ushort)
-            || type == typeof(sbyte)
-            || type == typeof(Guid);
+        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (int nameIndex = 0, nameCount = names.Count; nameIndex < nameCount; nameIndex++)
+        {
+            var name = names[nameIndex];
 
-        return native
-            && property.GetTypeMapping()
-                .Converter is null
-            && ReferenceEquals(
-                property.GetKeyValueComparer(),
-                property.GetTypeMapping()
-                    .KeyComparer);
+            var property = EntityType.FindProperty(name)
+                ?? throw new InvalidOperationException($"Nested-set property '{name}' is not mapped.");
+
+            _properties.Add(name, new NestedSetPropertyMapping(property, Store));
+        }
     }
 
-    /// <summary>Identifies properties whose intermediate values cannot participate in unique indexes or keys.</summary>
-    /// <param name="property">The indexed or keyed property to inspect.</param>
-    /// <returns>Whether a structural operation can update this property.</returns>
-    private bool IsMutableStructure(
-        IProperty property
-    ) => property.Name == Left
-        || property.Name == Right
-        || property.Name == Depth
-        || property.Name == TreeId
-        || property.Name == Parent
-        || property.Name == Position;
+    /// <summary>Builds and caches one typed member selector per structural property.</summary>
+    /// <param name="names">The structural property names, including the optional scope.</param>
+    private void AddSelectors(
+        List<string> names
+    )
+    {
+        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (int nameIndex = 0, nameCount = names.Count; nameIndex < nameCount; nameIndex++)
+        {
+            var name = names[nameIndex];
+
+            var parameter = Expression.Parameter(typeof(TEntity), "node");
+            var access = NestedSetExpressions.Property(
+                parameter,
+                name,
+                RequiredProperty(name)
+                    .ClrType);
+
+            _selectors.Add(name, Expression.Lambda(access, parameter));
+        }
+    }
+
+    /// <summary>Resolves the mappings of configured ordering properties that are not structural.</summary>
+    /// <param name="order">The configured sibling ordering rule.</param>
+    private void AddOrderingProperties(
+        NestedSetOrdering order
+    )
+    {
+        // WHY: Native predecessor SQL reads configured payload columns as well as structural columns.
+        // Resolve both sets before publishing this immutable model cache, including converted sort fields.
+        var propertyItems = order.Properties;
+
+        // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (int propertyIndex = 0, propertyCount = propertyItems.Count; propertyIndex < propertyCount; propertyIndex++)
+        {
+            var property = propertyItems[propertyIndex];
+
+            if (!_properties.ContainsKey(property.Name))
+            {
+                _properties.Add(property.Name, new NestedSetPropertyMapping(property, Store));
+            }
+        }
+    }
 }

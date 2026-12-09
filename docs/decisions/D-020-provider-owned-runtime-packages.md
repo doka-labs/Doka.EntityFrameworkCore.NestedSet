@@ -1,8 +1,8 @@
 ---
 id: D-020
 status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Common EF kernel and four explicitly selected native provider packages"
@@ -156,7 +156,7 @@ JSON parameter capacity and validates its distinct collation token grammar.
 - Run options/adapter regressions; expect repeated registration to remain stable and missing, wrong, conflicting, or mismatched load-context identities to reject before hierarchy I/O, including compiled and external service graphs.
 - Run shared provider specifications and native query/lock/model/migration tests; expect unchanged source occurrence, visibility, collation, lifecycle, rollback, and finalizer ordering behavior.
 - Run the existing deterministic deep/wide query-work controls on MariaDB/MySQL without relaxing their contracts; use explicitly selected D-015 BenchmarkDotNet workloads for numerical allocation observations and retain actual before/after evidence separately from architecture claims.
-- Run the existing package consumer, archive inspection, SBOM, and offline release-tooling checks; expect six independently verified package roots plus actual FileSystem sample execution, no foreign-provider closure, and complete primary-before-symbol publication ordering.
+- Run `./eng/testing/test.sh package-consumer`; expect six independently verified package roots plus actual FileSystem sample execution and no foreign-provider closure. The `packages` job of pull-request CI (the shared package check at the pinned doka-labs/workflows commit) must pass archive inspection, isolated consumers and SBOM validation. Primary-before-symbol publication ordering belongs to the publication action that the release-candidate workflow pins.
 - Review the upgrade guide and all sample provider callbacks; expect one matching adapter selection while model-level configuration remains common.
 
 ## Pros and Cons of the Options
@@ -242,6 +242,7 @@ version, source mapping, fresh cache and archive-byte checks.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
 - 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
+- 2026-12-09: Updated the package consumer check in Confirmation and Implementation References after D-024 replaced `eng/verify-package-consumer.sh` and the release tooling with the package consumer tests and the shared package check; the decision is unchanged.
 
 ### Implementation References
 
@@ -264,7 +265,7 @@ version, source mapping, fresh cache and archive-byte checks.
 - [Selected-adapter functional controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers)
 - [Typed source composition](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/DokaSourceBindingTests.cs)
 - [Typed ordered joins and failure behavior](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/DokaStraightJoinTests.cs)
-- Package consumers (`eng/verify-package-consumer.sh`, removed under D-024)
+- [Package consumer tests](../../tests/Doka.EntityFrameworkCore.NestedSet.PackageConsumer.Tests)
 - [Checked-in consumer sources](../../eng/package-consumer)
 - [Exact private kernel package edge](../../src/Directory.Build.targets)
 - [SDK baseline configuration](../../src/Directory.Build.props)

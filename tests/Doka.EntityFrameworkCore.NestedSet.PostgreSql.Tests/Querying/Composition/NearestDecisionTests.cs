@@ -1,12 +1,12 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.PostgreSql;
 
 /// <summary>Executes projected PostgreSQL nearest decisions without changing their selection contracts.</summary>
-[Collection("Model compatibility")]
-public sealed class NearestDecisionTests : ProviderTest
+public sealed class NearestDecisionTests : ProviderTest,
+    IClassFixture<ProviderFixture<ModelCompatibilityDatabase, PostgreSqlEngine>>
 {
     private readonly ModelCompatibilityDatabase _fixture;
 
-    /// <summary>Uses the PostgreSQL collection-owned model database.</summary>
+    /// <summary>Uses the PostgreSQL class-owned model database.</summary>
     /// <param name="fixture">The provider fixture owning the independent scope seeded by each test.</param>
     public NearestDecisionTests(
         ProviderFixture<ModelCompatibilityDatabase, PostgreSqlEngine> fixture

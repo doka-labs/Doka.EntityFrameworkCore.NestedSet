@@ -115,6 +115,8 @@ internal static partial class NestedSetInsertionTracking
             .GetService<IUpdateAdapterFactory>()
             .Create();
 
+        // WHY: The first key whose identity map still holds this entry detaches it; the loop then stops, so a
+        // query would hide the side effect inside its predicate.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var key in entry.Metadata.GetKeys())
         {

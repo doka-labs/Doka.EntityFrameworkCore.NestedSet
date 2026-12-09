@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Runs the native readback attribution cases on this engine.</summary>
-[Collection("Ancestor index migrations")]
 public sealed class AncestorIndexReadbackTests : AncestorIndexReadbackTestBase
 {
     /// <summary>Uses the provider assembly's isolated fixtures and test output.</summary>

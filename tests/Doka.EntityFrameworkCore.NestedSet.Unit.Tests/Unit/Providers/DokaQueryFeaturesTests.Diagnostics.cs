@@ -95,6 +95,7 @@ public sealed partial class DokaQueryFeaturesTests
                 .Range(0, 32)
                 .Select(_ => Task.Run(
 
+                    // WHY: The test awaits every started task before the context is disposed.
                     // ReSharper disable once AccessToDisposedClosure
                     () => NestedSetQueryDiagnostics.AncestorIndexWithoutReader(context),
                     CancellationToken.None)));

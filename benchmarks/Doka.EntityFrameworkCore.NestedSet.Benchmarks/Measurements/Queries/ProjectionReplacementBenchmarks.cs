@@ -18,7 +18,7 @@ public class ProjectionReplacementBenchmarks
         Validate();
     }
 
-    /// <summary>Builds the former intermediate lambda before the actual substitution.</summary>
+    /// <summary>Builds an intermediate lambda and inlines it, the baseline for direct substitution.</summary>
     /// <returns>The selected source argument.</returns>
     [Benchmark(Baseline = true)]
     public Expression SyntheticLambda() => NestedSetQueryExpressions.Inline(

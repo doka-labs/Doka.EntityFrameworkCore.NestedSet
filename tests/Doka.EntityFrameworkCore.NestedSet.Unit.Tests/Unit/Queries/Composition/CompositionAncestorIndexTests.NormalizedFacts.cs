@@ -67,7 +67,7 @@ public sealed partial class CompositionAncestorIndexTests
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
-    /// <summary>Normalized scalar changes reuse EF's compiled query rather than freezing a former capture.</summary>
+    /// <summary>Normalized scalar changes reuse EF's compiled query rather than freezing an earlier value.</summary>
     /// <param name="operation">The ancestor relation or deferred filter whose rule captures the changing value.</param>
     [Theory]
     [InlineData("ancestors")]
@@ -121,6 +121,7 @@ public sealed partial class CompositionAncestorIndexTests
                 // ReSharper disable once AccessToModifiedClosure
                 (row, parent, child) => child.Id < minimum),
 
+            // WHY: The test changes the captured minimum so the cached query must read the live closure value.
             // ReSharper disable once AccessToModifiedClosure
             "any" => hierarchy.WhereAnyAncestorOrSelf(pairs, row => row.Node, (row, owner) => owner.Id < minimum),
             "nearest" => hierarchy.WhereNearestAncestorOrSelf(

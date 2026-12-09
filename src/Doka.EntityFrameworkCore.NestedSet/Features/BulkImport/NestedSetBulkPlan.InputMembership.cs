@@ -76,6 +76,7 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
             count,
             ReferenceEqualityComparer.Instance);
 
+        // WHY: The second pass over the same repeatable plan source indexes the nodes counted above.
         // ReSharper disable once PossibleMultipleEnumeration
         foreach (var plan in plans)
         {

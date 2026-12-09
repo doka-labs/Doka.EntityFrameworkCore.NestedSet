@@ -130,7 +130,9 @@ outside the library.
 may not access.
 
 **Controls.** Scope and TreeId are explicit arguments and never presented as
-authorization; the samples keep roles and privileges in application code.
+authorization; the samples keep roles and privileges in application code; see
+[Secure deployment requirements](#secure-deployment-requirements) and the
+[exclusions of the security policy](../../SECURITY.md#exclusions-and-ownership).
 
 **Residual risk.** The application authenticates and authorizes before it
 calls the facade.

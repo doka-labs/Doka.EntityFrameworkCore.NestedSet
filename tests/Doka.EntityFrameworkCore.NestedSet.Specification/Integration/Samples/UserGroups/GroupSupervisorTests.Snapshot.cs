@@ -51,12 +51,14 @@ public abstract partial class GroupSupervisorTests
                             && value.FieldCode == "Route")
                         .ExecuteUpdateAsync(setters => setters.SetProperty(value => value.Value, "lane-blue"), token);
 
+                    // WHY: The probe runs this callback inside the awaited resolution, before the writer is disposed.
                     // ReSharper disable once AccessToDisposedClosure
                     await writer
                         .MembershipRoles
                         .Where(role => role.TenantId == data.TenantId && role.UserId == data.Users[4])
                         .ExecuteUpdateAsync(setters => setters.SetProperty(role => role.Visible, false), token);
 
+                    // WHY: The probe runs this callback inside the awaited resolution, before the writer is disposed.
                     // ReSharper disable once AccessToDisposedClosure
                     await writer
                         .UserGroupMemberships
@@ -65,6 +67,7 @@ public abstract partial class GroupSupervisorTests
                             && member.UserGroupId == data.Groups[1])
                         .ExecuteUpdateAsync(setters => setters.SetProperty(member => member.Visible, false), token);
 
+                    // WHY: The probe runs this callback inside the awaited resolution, before the writer is disposed.
                     // ReSharper disable once AccessToDisposedClosure
                     await writer
                         .NestedSet<App.UserGroup>()

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Qualifies generic composition against EF identity and property-mapping variants.</summary>
-[Collection("Model compatibility")]
 public abstract partial class HierarchyCompositionModelTests : ProviderTest
 {
     private static int s_identity = 200_000;

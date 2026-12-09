@@ -5,17 +5,17 @@
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
 | `Doka.NestedSet` | `net10.0` | none |
-| `Doka.EntityFrameworkCore.NestedSet` | `net10.0` | `Doka.NestedSet` of the same version, `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.Relational` `[10.0.15, 11.0.0)` |
+| `Doka.EntityFrameworkCore.NestedSet` | `net10.0` | `Doka.NestedSet` of the same version, `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.Relational` `[10.0.16, 11.0.0)` |
 | `Doka.EntityFrameworkCore.NestedSet.MySql` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Doka.EntityFrameworkCore.MySql` `[10.7.1, 10.8.0)` |
 | `Doka.EntityFrameworkCore.NestedSet.Postgres` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4, 11.0.0)` |
-| `Doka.EntityFrameworkCore.NestedSet.Sqlite` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.15, 11.0.0)` |
-| `Doka.EntityFrameworkCore.NestedSet.SqlServer` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.15, 11.0.0)`, `System.Security.Cryptography.Pkcs` `10.0.15` |
+| `Doka.EntityFrameworkCore.NestedSet.Sqlite` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.16, 11.0.0)` |
+| `Doka.EntityFrameworkCore.NestedSet.SqlServer` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.16, 11.0.0)`, `System.Security.Cryptography.Pkcs` `10.0.16` |
 
 The versions are set in `Directory.Packages.props`; the project references
 and their exact version in `src/Directory.Build.targets`. A version without a
 range is a minimum. `Doka.EntityFrameworkCore.MySql` 10.7 also bounds EF Core
 Relational below 10.1.0, so the effective EF Core range of the MySQL adapter
-is `[10.0.15, 10.1.0)`. The SQLite adapter takes the default native bundle
+is `[10.0.16, 10.1.0)`. The SQLite adapter takes the default native bundle
 of `Microsoft.EntityFrameworkCore.Sqlite`.
 
 ## Framework release lines
@@ -24,7 +24,9 @@ of `Microsoft.EntityFrameworkCore.Sqlite`.
 | --- | --- | --- | --- | --- |
 | 10 | `main` | .NET 10, EF Core 10 | `10.x` | active |
 
-`.github/release-policy.json` on `main` is the source of the lines.
+`.github/release-policy.json` on `main` is the source of the lines. It also
+declares the branch `maintenance/10.x`, which is inactive while `main`
+carries line 10.
 
 ## Platform matrix
 
@@ -33,9 +35,9 @@ of `Microsoft.EntityFrameworkCore.Sqlite`.
 | MySQL | 8.4 LTS, with `Doka.EntityFrameworkCore.MySql` | 8.4.13 |
 | MariaDB | 11.8 LTS, 12.3 LTS, with `Doka.EntityFrameworkCore.MySql` | 11.8.10, 12.3.4 |
 | PostgreSQL | 17 | 17.12 |
-| SQLite | the native bundle of `Microsoft.EntityFrameworkCore.Sqlite` | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 10.0.15, in memory and with file databases |
+| SQLite | the native bundle of `Microsoft.EntityFrameworkCore.Sqlite` | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 10.0.16, in memory and with file databases |
 | SQL Server | 2022 | the image `2022-CU27-GDR2-ubuntu-22.04` at the digest of `docker/compose.yml` |
-| EF Core | 10.0.x from 10.0.15 | 10.0.15 |
+| EF Core | 10.0.x from 10.0.16 | 10.0.16 |
 | Optional SafeMigrations integration | `Doka.EntityFrameworkCore.SafeMigrations` 10.x adapters for the four databases | 10.7.4 |
 | Operating system of the tests | not restricted by the packages | Ubuntu 26.04 on x64 runners |
 
@@ -77,10 +79,9 @@ line are not changed. Support is given without a response time.
 | Area | Test project | Runs in |
 | --- | --- | --- |
 | Bounds, node predicates and complete identity without EF Core | `tests/Doka.NestedSet.Tests` | `tests-unit.yml`, job `Core` |
-| EF Core integration without a database server | `tests/Doka.EntityFrameworkCore.NestedSet.Tests` | `tests-unit.yml`, job `EF Core` |
 | Mapping, model conventions, expression construction, planning, guards, capture and recovery without a database server | `tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests` | `tests-unit.yml`, job `EF Core` |
 | Benchmark launcher, workloads, fixtures and diagnostics, without measurements | `tests/Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests` | `tests-unit.yml`, job `Benchmarks` |
-| Every sample, called in the same process | `tests/Doka.EntityFrameworkCore.NestedSet.Samples.Tests` | `tests-unit.yml`, job `Samples` |
+| Every sample, called in the same process against the MariaDB server it starts in Docker | `tests/Doka.EntityFrameworkCore.NestedSet.Samples.Tests` | `tests-unit.yml`, job `Samples` |
 | Packed packages in applications that consume them | `tests/Doka.EntityFrameworkCore.NestedSet.PackageConsumer.Tests` | `tests-unit.yml`, job `Package consumers` |
 | SQLite adapter, its migrations and SafeMigrations cases | `tests/Doka.EntityFrameworkCore.NestedSet.Sqlite.Tests` | `tests-sqlite.yml` |
 | MySQL and MariaDB adapter, its migrations and SafeMigrations cases | `tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests` | `tests-mysql.yml`, one job per MySQL and MariaDB line and one job per line for the capacity and scale cases |
@@ -115,9 +116,18 @@ The tests must cover, on every database:
 - diagnostics without application data;
 - the packed packages in consuming applications.
 
-[`.github/coverage-policy.json`](../.github/coverage-policy.json) sets the
-minimum line and branch coverage of each of the six shipped assemblies for the
-merged reports of all test jobs of a run; `coverage / Gate` checks them.
+[`.github/coverage-policy.json`](../.github/coverage-policy.json) sets these
+thresholds for the merged reports of all test jobs of a run; `coverage / Gate`
+checks them:
+
+| Assembly | Lines | Branches |
+| --- | --- | --- |
+| `Doka.NestedSet` | 99 % | 99 % |
+| `Doka.EntityFrameworkCore.NestedSet` | 95 % | 86 % |
+| `Doka.EntityFrameworkCore.NestedSet.MySql` | 98 % | 84 % |
+| `Doka.EntityFrameworkCore.NestedSet.Postgres` | 98 % | 85 % |
+| `Doka.EntityFrameworkCore.NestedSet.Sqlite` | 93 % | 83 % |
+| `Doka.EntityFrameworkCore.NestedSet.SqlServer` | 98 % | 92 % |
 
 ## Performance evidence
 
@@ -132,8 +142,8 @@ no build fails because of a timing or an allocation value.
 
 | Level | Command | Covers |
 | --- | --- | --- |
-| One project without a server | `./eng/testing/test.sh unit`, or `core`, `ef`, `benchmarks`, `samples`, `sqlite`, `package-consumer` | the named test projects |
-| Repository tests | `./eng/testing/test.sh` | core, EF Core, unit, benchmark, sample, SQLite and package consumer tests, without a database server |
+| One project | `./eng/testing/test.sh unit`, or `core`, `benchmarks`, `samples`, `sqlite`, `package-consumer` | the named test project; `samples` starts a MariaDB server in Docker |
+| Repository tests | `./eng/testing/test.sh` | core, unit, benchmark, sample, SQLite and package consumer tests; only the sample tests need Docker |
 | One database line, functional | `./eng/testing/test-provider.sh mariadb123 artifacts/providers/mariadb123 functional` | the adapter, migration and SafeMigrations tests of one line without the capacity and scale cases |
 | One database line | `./eng/testing/test-provider.sh mariadb123 artifacts/providers/mariadb123` | the same, including the capacity and scale cases (`scale` runs only those) |
 | Full run | `./eng/testing/test.sh` and `./eng/testing/test-provider.sh` for each of the five targets | every test the CI runs; the SQL Server target needs an x64 host |

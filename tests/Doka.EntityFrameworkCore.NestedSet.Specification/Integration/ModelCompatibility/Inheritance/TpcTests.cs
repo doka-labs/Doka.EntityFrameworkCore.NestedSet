@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies the supported concrete and rejected polymorphic TPC boundaries.</summary>
-[Collection("Model compatibility")]
 public abstract class TpcTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

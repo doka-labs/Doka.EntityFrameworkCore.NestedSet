@@ -1,8 +1,3 @@
-using System;
-using System.Threading;
-using Doka.EntityFrameworkCore.NestedSet;
-using Doka.NestedSet;
-
 var identity = typeof(NestedSetDbContext).Assembly.GetName()
     .Name;
 

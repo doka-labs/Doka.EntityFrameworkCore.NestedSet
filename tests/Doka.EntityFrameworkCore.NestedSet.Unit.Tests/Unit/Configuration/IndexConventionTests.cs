@@ -3,7 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>Verifies index reconciliation without depending on a database connection or migration adapter.</summary>
 public sealed partial class IndexConventionTests
 {
-    /// <summary>A repeated scope mapping removes indexes owned solely by the old configuration.</summary>
+    /// <summary>A repeated scope mapping removes indexes owned solely by the replaced configuration.</summary>
     [Fact]
     public void HasNestedSet_RepeatedMapping_RemovesObsoleteOwnedIndexes()
     {

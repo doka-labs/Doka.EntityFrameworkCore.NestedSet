@@ -2,35 +2,46 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public abstract partial class TypedParentContractTests
 {
-    /// <summary>Uses existing ValueGeneratedNever models without introducing a default-key sentinel.</summary>
-    /// <param name="engine">The real database engine used by the case.</param>
-    /// <param name="childKey">The key of the inserted child.</param>
+    /// <summary>Creates the scoped facade of one reset model and inserts its default-key root.</summary>
+    /// <param name="context">The context of the reset model.</param>
     /// <param name="create">Creates a node with the given key.</param>
-    /// <param name="parent">Reads the parent key of a node.</param>
+    /// <param name="treeId">The tree that receives the default-key root.</param>
     /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private async Task InsertAsync<TEntity, TKey>(
-        string engine,
-        TKey childKey,
+    /// <returns>The scoped facade that contains the default-key root.</returns>
+    private static async Task<ScopedNestedSet<TEntity, int>> ArrangeDefaultKeyRootAsync<TEntity, TKey>(
+        DbContext context,
         Func<TKey, TEntity> create,
+        Guid treeId,
+        CancellationToken cancellationToken
+    )
+        where TEntity : class, IScopedNestedSetNode<TKey, Guid, int>
+        where TKey : struct
+    {
+        var hierarchy = context
+            .NestedSet<TEntity>()
+            .ForScope(7);
+
+        await hierarchy.InsertRootAsync(create(default), treeId, cancellationToken);
+
+        return hierarchy;
+    }
+
+    /// <summary>Asserts that a child inserted below the default-key root keeps a present default parent.</summary>
+    /// <param name="hierarchy">The scoped facade that received the insertion.</param>
+    /// <param name="child">The inserted child instance.</param>
+    /// <param name="childKey">The key of the inserted child.</param>
+    /// <param name="parent">Reads the parent key of a node.</param>
+    /// <param name="cancellationToken">The caller's token for the read-only verification queries.</param>
+    private static async Task AssertInsertedBelowDefaultKeyAsync<TEntity, TKey>(
+        ScopedNestedSet<TEntity, int> hierarchy,
+        TEntity child,
+        TKey childKey,
         Func<TEntity, TKey?> parent,
         CancellationToken cancellationToken
     )
         where TEntity : class, IScopedNestedSetNode<TKey, Guid, int>
         where TKey : struct
     {
-        // Arrange
-        await using var context = await CreateContextAsync<TEntity>(engine, cancellationToken: cancellationToken);
-        var hierarchy = context
-            .NestedSet<TEntity>()
-            .ForScope(7);
-
-        await hierarchy.InsertRootAsync(create(default), s_source, cancellationToken);
-        var child = create(childKey);
-
-        // Act
-        await hierarchy.InsertChildAsync(child, default(TKey), cancellationToken);
-
-        // Assert
         Assert.True(
             parent(child)
                 .HasValue);
@@ -69,38 +80,22 @@ public abstract partial class TypedParentContractTests
                 .ValidateAsync(NestedSetValidationLevel.Full, cancellationToken)).IsValid);
     }
 
-    /// <summary>Distinguishes a default-valued destination parent from null during a cross-tree move.</summary>
-    /// <param name="engine">The real database engine used by the case.</param>
+    /// <summary>Asserts that a child moved below the default-key root keeps a present default parent.</summary>
+    /// <param name="hierarchy">The scoped facade that performed the move.</param>
     /// <param name="childKey">The key of the moved child.</param>
     /// <param name="otherRootKey">The key of the child's original root.</param>
-    /// <param name="create">Creates a node with the given key.</param>
     /// <param name="parent">Reads the parent key of a node.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private async Task ReparentAsync<TEntity, TKey>(
-        string engine,
+    /// <param name="cancellationToken">The caller's token for the read-only verification queries.</param>
+    private static async Task AssertReparentedToDefaultKeyAsync<TEntity, TKey>(
+        ScopedNestedSet<TEntity, int> hierarchy,
         TKey childKey,
         TKey otherRootKey,
-        Func<TKey, TEntity> create,
         Func<TEntity, TKey?> parent,
         CancellationToken cancellationToken
     )
         where TEntity : class, IScopedNestedSetNode<TKey, Guid, int>
         where TKey : struct
     {
-        // Arrange
-        await using var context = await CreateContextAsync<TEntity>(engine, cancellationToken: cancellationToken);
-        var hierarchy = context
-            .NestedSet<TEntity>()
-            .ForScope(7);
-
-        await hierarchy.InsertRootAsync(create(default), s_target, cancellationToken);
-        await hierarchy.InsertRootAsync(create(otherRootKey), s_source, cancellationToken);
-        await hierarchy.InsertChildAsync(create(childKey), otherRootKey, cancellationToken);
-
-        // Act
-        await hierarchy.MoveToAsync(childKey, default, cancellationToken);
-
-        // Assert
         var child = await hierarchy
             .ChildrenOf(default(TKey))
             .SingleAsync(cancellationToken);
@@ -138,38 +133,20 @@ public abstract partial class TypedParentContractTests
                 .ValidateAsync(NestedSetValidationLevel.Full, cancellationToken)).IsValid);
     }
 
-    /// <summary>Verifies parent absence is explicit when a typed subtree becomes a separate root.</summary>
-    /// <param name="engine">The real database engine used by the case.</param>
+    /// <summary>Asserts that the detached subtree and the default-key root both have an absent parent.</summary>
+    /// <param name="hierarchy">The scoped facade that performed the detachment.</param>
     /// <param name="childKey">The key of the detached child.</param>
-    /// <param name="grandchildKey">The key of the child's own child.</param>
-    /// <param name="create">Creates a node with the given key.</param>
     /// <param name="parent">Reads the parent key of a node.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private async Task DetachAsync<TEntity, TKey>(
-        string engine,
+    /// <param name="cancellationToken">The caller's token for the read-only verification queries.</param>
+    private static async Task AssertDetachedFromDefaultKeyAsync<TEntity, TKey>(
+        ScopedNestedSet<TEntity, int> hierarchy,
         TKey childKey,
-        TKey grandchildKey,
-        Func<TKey, TEntity> create,
         Func<TEntity, TKey?> parent,
         CancellationToken cancellationToken
     )
         where TEntity : class, IScopedNestedSetNode<TKey, Guid, int>
         where TKey : struct
     {
-        // Arrange
-        await using var context = await CreateContextAsync<TEntity>(engine, cancellationToken: cancellationToken);
-        var hierarchy = context
-            .NestedSet<TEntity>()
-            .ForScope(7);
-
-        await hierarchy.InsertRootAsync(create(default), s_source, cancellationToken);
-        await hierarchy.InsertChildAsync(create(childKey), default(TKey), cancellationToken);
-        await hierarchy.InsertChildAsync(create(grandchildKey), childKey, cancellationToken);
-
-        // Act
-        await hierarchy.DetachAsTreeAsync(childKey, s_target, cancellationToken);
-
-        // Assert
         var source = await hierarchy
             .InTree(s_source)
             .Nodes

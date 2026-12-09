@@ -10,7 +10,7 @@ public class NativeRefreshBenchmarks : IDatabaseBenchmark, IAsyncDisposable
     private int _saved;
     private BenchmarkNode[]? _tracked;
 
-    /// <summary>Gets or sets the actual former native refresh workload.</summary>
+    /// <summary>Gets or sets one native refresh workload.</summary>
     [ParamsSource(nameof(Cases))]
 
     // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.

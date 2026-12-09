@@ -144,7 +144,7 @@
       "id": "D-012",
       "title": "Carry typed tree identities through feature execution",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-012-typed-tree-runtime.md",
       "supersedes": [],
       "superseded_by": null,
@@ -159,36 +159,36 @@
       "id": "D-013",
       "title": "Give each database provider its own integration test project",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-013-provider-owned-integration-test-projects.md",
       "supersedes": [],
       "superseded_by": null,
       "amends": [],
       "amended_by": [
         "D-023",
-        "D-024"
+        "D-024",
+        "D-025",
+        "D-026"
       ],
       "depends_on": []
     },
     {
       "id": "D-014",
       "title": "Share database image pins with optional developer Compose",
-      "status": "implemented",
-      "date": "2026-12-08",
+      "status": "superseded",
+      "date": "2026-12-09",
       "path": "D-014-shared-database-images-and-developer-compose.md",
       "supersedes": [],
-      "superseded_by": null,
+      "superseded_by": "D-024",
       "amends": [],
-      "amended_by": [
-        "D-024"
-      ],
+      "amended_by": [],
       "depends_on": []
     },
     {
       "id": "D-015",
       "title": "Use BenchmarkDotNet for optional development measurements",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-015-benchmarkdotnet-development-measurements.md",
       "supersedes": [],
       "superseded_by": null,
@@ -200,7 +200,7 @@
       "id": "D-016",
       "title": "Qualify immutable candidates before operator-controlled publication",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-016-release-candidate-evidence-and-publication.md",
       "supersedes": [],
       "superseded_by": null,
@@ -215,15 +215,14 @@
     {
       "id": "D-017",
       "title": "Validate decision records independently of release qualification",
-      "status": "implemented",
-      "date": "2026-12-08",
+      "status": "superseded",
+      "date": "2026-12-09",
       "path": "D-017-madr-profile-and-decision-validation.md",
       "supersedes": [],
-      "superseded_by": null,
+      "superseded_by": "D-024",
       "amends": [],
       "amended_by": [
-        "D-023",
-        "D-024"
+        "D-023"
       ],
       "depends_on": []
     },
@@ -243,7 +242,7 @@
       "id": "D-019",
       "title": "Opt into generated ancestor indexes and statement-local source binding",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-019-optional-ancestor-index-and-source-binding.md",
       "supersedes": [],
       "superseded_by": null,
@@ -257,7 +256,7 @@
       "id": "D-020",
       "title": "Own native integration in four provider packages",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-020-provider-owned-runtime-packages.md",
       "supersedes": [
         "D-002"
@@ -273,7 +272,7 @@
       "id": "D-021",
       "title": "Separate release-line qualification from current publication authority",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-021-release-lines-and-monotonic-publication.md",
       "supersedes": [],
       "superseded_by": null,
@@ -290,7 +289,7 @@
       "id": "D-022",
       "title": "Qualify releases through the shared CI workflow",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-022-shared-ci-and-release-qualification.md",
       "supersedes": [],
       "superseded_by": null,
@@ -308,7 +307,7 @@
       "id": "D-023",
       "title": "Keep engineering contracts reproducible at their owning boundaries",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-023-reproducible-engineering-contracts.md",
       "supersedes": [],
       "superseded_by": null,
@@ -319,7 +318,8 @@
         "D-022"
       ],
       "amended_by": [
-        "D-024"
+        "D-024",
+        "D-025"
       ],
       "depends_on": []
     },
@@ -327,19 +327,49 @@
       "id": "D-024",
       "title": "Run verification and releases through the shared workflows",
       "status": "implemented",
-      "date": "2026-12-08",
+      "date": "2026-12-09",
       "path": "D-024-shared-workflows-replace-repository-tooling.md",
-      "supersedes": [],
+      "supersedes": [
+        "D-014",
+        "D-017"
+      ],
       "superseded_by": null,
       "amends": [
         "D-001",
         "D-013",
-        "D-014",
         "D-016",
-        "D-017",
         "D-021",
         "D-022",
         "D-023"
+      ],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-025",
+      "title": "Test on the Microsoft Testing Platform with coverlet.MTP",
+      "status": "implemented",
+      "date": "2026-12-09",
+      "path": "D-025-microsoft-testing-platform-and-coverlet-mtp.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-013",
+        "D-023"
+      ],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-026",
+      "title": "Share provider test databases without serializing their test classes",
+      "status": "implemented",
+      "date": "2026-12-09",
+      "path": "D-026-parallel-provider-fixtures.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-013"
       ],
       "amended_by": [],
       "depends_on": []

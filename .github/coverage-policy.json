@@ -4,8 +4,8 @@
   "assemblies": [
     {
       "name": "Doka.NestedSet",
-      "minimumLinePercent": 96,
-      "minimumBranchPercent": 90
+      "minimumLinePercent": 99,
+      "minimumBranchPercent": 99
     },
     {
       "name": "Doka.EntityFrameworkCore.NestedSet",
@@ -19,8 +19,8 @@
     },
     {
       "name": "Doka.EntityFrameworkCore.NestedSet.Postgres",
-      "minimumLinePercent": 92,
-      "minimumBranchPercent": 67
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 85
     },
     {
       "name": "Doka.EntityFrameworkCore.NestedSet.Sqlite",
@@ -29,8 +29,8 @@
     },
     {
       "name": "Doka.EntityFrameworkCore.NestedSet.SqlServer",
-      "minimumLinePercent": 43,
-      "minimumBranchPercent": 46
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 92
     }
   ],
   "criticalClasses": [],

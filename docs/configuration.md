@@ -354,7 +354,7 @@ application-owned compiled models. The extra index consumes storage and adds
 maintenance to coordinate writes, so it is deliberately opt-in. It exposes an
 access path, not a guarantee that the optimizer will select it or avoid every
 population scan. See the [migration contract](guides/migrations.md#optional-ancestor-index)
-and [query strategy](guides/query-composition.md#optional-selected-ancestor-access-path).
+and [query strategy](guides/query-composition.md#selected-ancestor-access-paths).
 
 Compiled models preserve the schema/mapping descriptor; the current adapter is
 selected separately through its native options callback. Regenerate the model

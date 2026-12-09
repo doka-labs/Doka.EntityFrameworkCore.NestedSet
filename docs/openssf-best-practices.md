@@ -47,6 +47,7 @@ is listed once.
 | `input_validation`, `hardening` | [Input validation](security/secure-development.md#input-validation), [Hardening](security/secure-development.md#hardening) |
 | `crypto_published`, `crypto_call`, `crypto_floss`, `crypto_working`, `crypto_weaknesses`, `crypto_random`, `crypto_credential_agility`, `crypto_used_network`, `crypto_tls12`, `crypto_certificate_verification`, `crypto_verification_private` | [Cryptographic boundary](security/secure-development.md#cryptographic-boundary) |
 | `signed_releases`, `delivery_mitm`, `delivery_unsigned` | [Release process](release-process.md), [Verify a release](security/release-verification.md) |
+| `test_statement_coverage80`, `test_statement_coverage90`, `test_branch_coverage80` | the line coverage floor of every package is 93 % or more and the branch coverage floor 83 % or more, measured over all database targets of the CI; see [Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage) |
 
 ## Open
 
@@ -55,7 +56,6 @@ is listed once.
 | `build_repeatable`, `build_reproducible` | `Deterministic`, `ContinuousIntegrationBuild` and committed lock files are set; no check builds the packages twice and compares them |
 | `copyright_per_file`, `license_per_file` | the source files carry no `SPDX-FileCopyrightText` and `SPDX-License-Identifier` headers |
 | `accessibility_best_practices` | every diagram carries `accTitle` and `accDescr`; the Doka Labs organization has no accessibility statement yet |
-| `test_statement_coverage80`, `test_statement_coverage90` | the line coverage floor in [`.github/coverage-policy.json`](../.github/coverage-policy.json) is 90 % or more for five packages; the floor of the SQL Server adapter was measured without a SQL Server run, which needs an x64 host; see [Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage) |
 
 ## Not met
 
@@ -63,7 +63,6 @@ is listed once.
 | --- | --- |
 | `bus_factor`, `access_continuity`, `two_person_review`, `contributors_unassociated` | the project has one maintainer; the governance claims no continuity |
 | `achieve_passing`, `achieve_silver`, `documentation_achievements` | Passing is achieved; Silver and Gold are not assessed |
-| `test_branch_coverage80` | the branch coverage floor of the PostgreSQL and SQL Server adapters is below 80 %; see [Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage) |
 | `dco` | no contributions from others so far |
 | `small_tasks` | no maintained issues for new contributors |
 | `internationalization` | libraries without a user interface; message texts are not a contract ([Versioning](../VERSIONING.md)) |

@@ -9,6 +9,7 @@ global using System.Runtime.CompilerServices;
 global using System.Text;
 global using System.Threading;
 global using System.Threading.Tasks;
+global using Doka.EntityFrameworkCore.MySql;
 global using Doka.EntityFrameworkCore.NestedSet.Execution;
 global using Doka.EntityFrameworkCore.NestedSet.Mapping;
 global using Doka.EntityFrameworkCore.NestedSet.Providers;

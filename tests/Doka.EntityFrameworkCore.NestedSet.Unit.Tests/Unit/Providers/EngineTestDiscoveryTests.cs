@@ -21,7 +21,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Ordinary));
+        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Discover_OrdinaryInlineData_YieldsEveryEngine));
         var options = CreateDiscoveryOptions(preEnumerate);
         var attribute = Assert.Single(method.FactAttributes);
 
@@ -58,7 +58,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.OrdinaryMember));
+        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Discover_OrdinaryMemberData_YieldsEveryEngine));
         var options = CreateDiscoveryOptions(true);
         var attribute = Assert.Single(method.FactAttributes);
 
@@ -81,7 +81,11 @@ public sealed partial class EngineTestDiscoveryTests
     {
         // Arrange
         Type[] types = [typeof(ProviderFixture<DiscoveryOnlyResource, SqlServerEngine>)];
-        var method = CreateTestMethod("SqlServer", nameof(DiscoveryProbe.ConditionalInline), types);
+        var method = CreateTestMethod(
+            "SqlServer",
+            nameof(DiscoveryProbe.Discover_ConditionalInlineData_ExcludesOneVariant),
+            types);
+
         var options = CreateDiscoveryOptions(preEnumerate);
         var attribute = Assert.Single(method.FactAttributes);
 
@@ -106,10 +110,13 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var reflected = CreateTestMethod(engine, nameof(DiscoveryProbe.ExcludedFact));
+        var reflected = CreateTestMethod(
+            engine,
+            nameof(DiscoveryProbe.Discover_FactWithExcludedEngine_SkipsThatEngine));
+
         var method = new XunitTestMethod(
             reflected.TestClass,
-            typeof(DiscoveryProbe).GetMethod(nameof(DiscoveryProbe.ExcludedFact))!,
+            typeof(DiscoveryProbe).GetMethod(nameof(DiscoveryProbe.Discover_FactWithExcludedEngine_SkipsThatEngine))!,
             []);
 
         var options = CreateDiscoveryOptions(true);

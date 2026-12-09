@@ -52,6 +52,15 @@
     <Compile Update="Queries/Consumers/Chains/UserGroupChainReference.*.cs">
       <DependentUpon>UserGroupChainReference.cs</DependentUpon>
     </Compile>
+    <Compile Update="Measurements/Native/NativeCompositionQueries.*.cs">
+      <DependentUpon>NativeCompositionQueries.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Measurements/Native/AncestorFactReadBenchmarks.*.cs">
+      <DependentUpon>AncestorFactReadBenchmarks.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Measurements/ManagedSave/RelationshipSnapshotBenchmarks.*.cs">
+      <DependentUpon>RelationshipSnapshotBenchmarks.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

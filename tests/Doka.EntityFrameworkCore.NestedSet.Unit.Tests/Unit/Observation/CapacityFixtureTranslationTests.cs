@@ -34,7 +34,7 @@ public sealed class CapacityFixtureTranslationTests
         Assert.Equal(1, boundary.ConnectionStarts);
     }
 
-    /// <summary>The former minimum setter is rejected before I/O instead of silently evaluating client-side.</summary>
+    /// <summary>An unsupported minimum setter is rejected before I/O instead of evaluating client-side.</summary>
     [Fact]
     public async Task ExecuteUpdateAsync_UnsupportedMinimumSetter_FailsBeforeDatabaseIo()
     {

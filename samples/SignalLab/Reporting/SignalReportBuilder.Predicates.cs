@@ -78,6 +78,8 @@ internal static partial class SignalReportBuilder
 
         var metadata = ((IQueryable<TagValue>)context.TagValues).Expression;
 
+        // WHY: Each criterion appends one quoted existence predicate to the accumulated conjunction; the loop keeps
+        // that accumulation and the request-local parameter object of each criterion in one visible step.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var criterion in group.Criteria)
         {

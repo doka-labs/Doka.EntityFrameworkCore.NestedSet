@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies that explicit mutation guards use complete native database identities.</summary>
-[Collection("Model compatibility")]
 public abstract partial class NativeTrackedIdentityGuardTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;
@@ -216,7 +215,7 @@ public abstract partial class NativeTrackedIdentityGuardTests : ProviderTest
                 .State);
     }
 
-    /// <summary>Transports an unaffected native tracked set beyond the former 64-key boundary in one probe.</summary>
+    /// <summary>Transports an unaffected native tracked set beyond 64 keys in one probe.</summary>
     [Fact]
     public async Task DeleteTreeAsync_UnaffectedTrackedCandidates_UseBoundedNativeBatches()
     {

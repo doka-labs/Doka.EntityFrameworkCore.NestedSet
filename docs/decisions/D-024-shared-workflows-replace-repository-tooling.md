@@ -1,14 +1,14 @@
 ---
 id: D-024
 status: implemented
-date: 2026-12-08
+date: 2026-12-09
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Where the checks of a pull request, the release qualification, the publication, the decision records and the product checks of the packages live"
-supersedes: []
+supersedes: [D-014, D-017]
 superseded-by: []
-amends: [D-001, D-013, D-014, D-016, D-017, D-021, D-022, D-023]
+amends: [D-001, D-013, D-016, D-021, D-022, D-023]
 amended-by: []
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
@@ -86,12 +86,16 @@ the collector-sensitive lifetime tests run without coverage.
 `image:` of a service whose name is the test target; the fixtures, the
 benchmarks and the test scripts read the pins from it. The Dockerfile of
 `FROM` stages and the provisioning script of the developer services are
-removed.
+removed. The services have no profiles: a developer starts one by its name,
+and `docker compose down --volumes` removes every container and volume of the
+project. The tests still start their own servers through Testcontainers and
+only read the pins.
 
 Removed are the repository-owned release, publication, coverage, SBOM and
 package consumer tools with their tests, the reusable quality workflow and
 the release-line maintenance workflow, the decision record validator, and the
-inactive release lines that were registered without a branch.
+inactive line `preview/11.x`. The line `maintenance/10.x` stays registered as
+inactive until `main` carries package major 11.
 
 The decision records are checked by the shared `madr-check` workflow, and its
 generated `index.md` and `index.json` replace the hand-kept index of D-023.
@@ -109,10 +113,9 @@ generated `index.md` and `index.json` replace the hand-kept index of D-023.
   workflows before this repository can use it.
 - Bad, because each provider test project now also runs the migration and
   SafeMigrations cases of its provider and takes longer.
-- Bad, because the decisions D-013, D-014, D-016, D-017, D-021, D-022 and
-  D-023 describe tooling that no longer exists in this repository; their
-  decisions on what is verified remain, their implementation sections are
-  history.
+- Bad, because the decisions D-013, D-016, D-021, D-022 and D-023 describe
+  tooling that no longer exists in this repository; their decisions on what
+  is verified remain, their implementation sections are history.
 
 ### Confirmation
 
@@ -122,6 +125,11 @@ generated `index.md` and `index.json` replace the hand-kept index of D-023.
 - `./eng/testing/test-provider.sh` passes for every target of
   `docker/compose.yml`: `mysql84`, `mariadb118`, `mariadb123`, `postgres17`
   and `sqlserver2022`; the SQL Server target only on an x64 host.
+- `docker compose -f docker/compose.yml config --quiet` exits 0, and
+  `grep -nE '^\s*(profiles|build):' docker/compose.yml` prints nothing.
+  `DatabaseImageManifestTests` in `./eng/testing/test.sh unit` pass: every
+  target resolves a tagged index digest from the embedded file, and an
+  unknown target or an unpinned version is rejected.
 - The package consumer tests pass against packages packed from the tree.
 - The `madr-check` image that `decision-records.yml` pins reports no finding
   for `validate --profile doka docs/decisions` and
@@ -154,13 +162,20 @@ generated `index.md` and `index.json` replace the hand-kept index of D-023.
 
 ## More Information
 
-This decision amends D-001, D-013, D-014, D-016, D-017, D-021, D-022 and
-D-023: what they decide about the document format, provider-owned test
-projects, shared image pins, immutable candidates, decision validation,
-release lines and shared qualification stays decided; where it is
-implemented moves to the shared workflows, the test projects and
-`docker/compose.yml`, and the decision index is generated instead of kept by
-hand.
+This decision amends D-001, D-013, D-016, D-021, D-022 and D-023: what they
+decide about the document format, provider-owned test projects, immutable
+candidates, release lines and shared qualification stays decided; where it is
+implemented moves to the shared workflows and the test projects, and the
+decision index is generated instead of kept by hand.
+
+This decision supersedes
+[D-014](D-014-shared-database-images-and-developer-compose.md) and
+[D-017](D-017-madr-profile-and-decision-validation.md), because the options
+they chose no longer exist. D-014 kept the image pins in Docker build stages
+that Compose built through `build.target` and a profile per service;
+`docker/compose.yml` with one `image:` per service and no profiles replaces
+it. D-017 chose a repository validator with indexes derived from the
+metadata; the shared `madr-check` workflow replaces it.
 
 ### Re-evaluation Triggers
 
@@ -172,6 +187,7 @@ hand.
 ### Decision History
 
 - 2026-12-08: Decision recorded with status implemented.
+- 2026-12-09: Now supersedes D-014 and D-017 instead of amending them, because their chosen options no longer exist; the amendments of D-001, D-013, D-016, D-021, D-022 and D-023 are unchanged. Recorded that the Compose services have no profiles and that the tests only read the pins, with a Confirmation check and the image reader and its regressions as references.
 
 ### Implementation References
 
@@ -185,6 +201,8 @@ hand.
 - [Repository test script](../../eng/testing/test.sh)
 - [Provider test script](../../eng/testing/test-provider.sh)
 - [Database image pins](../../docker/compose.yml)
+- [Embedded image reader](../../tests/Shared/Database/DatabaseTestTargets.cs)
+- [Image pin regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/DatabaseImageManifestTests.cs)
 - [Shared database cases](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification)
 - [Package consumer tests](../../tests/Doka.EntityFrameworkCore.NestedSet.PackageConsumer.Tests)
 - [Package consumer projects](../../eng/package-consumer)

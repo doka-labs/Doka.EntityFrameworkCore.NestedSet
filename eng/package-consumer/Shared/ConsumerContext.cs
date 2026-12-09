@@ -1,9 +1,3 @@
-using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Doka.EntityFrameworkCore.NestedSet;
-using Microsoft.EntityFrameworkCore;
-
 namespace Doka.NestedSet.PackageConsumers;
 
 /// <summary>Exercises shipping mapping and query contracts without source project references.</summary>

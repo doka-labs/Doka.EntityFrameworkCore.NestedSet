@@ -88,13 +88,13 @@ internal static class NestedSetConstraints
     {
         var parent = mapping.Parent.Resolve(entity);
         var nodeKey = mapping.NodeKey.Resolve(entity);
-        var dependent = mapping.Scope is null
-            ? new[] { parent }
-            : new[] { mapping.Scope.Value.Resolve(entity), parent };
+        IConventionProperty[] dependent = mapping.Scope is null
+            ? [parent]
+            : [mapping.Scope.Value.Resolve(entity), parent];
 
-        var principal = mapping.Scope is null
-            ? new[] { nodeKey }
-            : new[] { mapping.Scope.Value.Resolve(entity), nodeKey };
+        IConventionProperty[] principal = mapping.Scope is null
+            ? [nodeKey]
+            : [mapping.Scope.Value.Resolve(entity), nodeKey];
 
         var principalKey = entity
                 .GetKeys()

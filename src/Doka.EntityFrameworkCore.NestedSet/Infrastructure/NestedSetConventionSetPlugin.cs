@@ -1,5 +1,3 @@
-using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
-
 namespace Doka.EntityFrameworkCore.NestedSet;
 
 /// <summary>Adds nested-set conventions to each context's provider convention set.</summary>

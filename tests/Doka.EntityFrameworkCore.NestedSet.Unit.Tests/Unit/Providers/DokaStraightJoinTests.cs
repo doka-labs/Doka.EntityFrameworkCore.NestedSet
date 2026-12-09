@@ -63,6 +63,7 @@ public sealed partial class DokaStraightJoinTests
         // ReSharper disable once AccessToModifiedClosure
         Expression<Func<int, int>> firstKey = value => value + firstOffset;
 
+        // WHY: The test reassigns the captured offset so the bound key must read the live closure value.
         // ReSharper disable once AccessToModifiedClosure
         Expression<Func<int, int>> secondKey = value => value + secondOffset;
         var adapter = NestedSetTestAdapters.ForEngine("MySql");

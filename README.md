@@ -3,11 +3,14 @@
 [![CI](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/actions/workflows/ci.yml/badge.svg)](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/actions/workflows/ci.yml)
 [![NuGet Core](https://img.shields.io/nuget/v/Doka.NestedSet.svg?label=NuGet%20Core)](https://www.nuget.org/packages/Doka.NestedSet)
 [![NuGet EF Core](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.svg?label=NuGet%20EF%20Core)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet)
-[![NuGet MySql](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.MySql.svg?label=NuGet%20MySql)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.MySql)
-[![NuGet Postgres](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.Postgres.svg?label=NuGet%20Postgres)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.Postgres)
-[![NuGet Sqlite](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.Sqlite.svg?label=NuGet%20Sqlite)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.Sqlite)
-[![NuGet SqlServer](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.SqlServer.svg?label=NuGet%20SqlServer)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.SqlServer)
+[![NuGet MySQL / MariaDB](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.MySql.svg?label=NuGet%20MySQL%20%2F%20MariaDB)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.MySql)
+[![NuGet PostgreSQL](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.Postgres.svg?label=NuGet%20PostgreSQL)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.Postgres)
+[![NuGet SQLite](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.Sqlite.svg?label=NuGet%20SQLite)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.Sqlite)
+[![NuGet SQL Server](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.NestedSet.SqlServer.svg?label=NuGet%20SQL%20Server)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.SqlServer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Line coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/quality/badges/line-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/quality/coverage.html)
+[![Branch coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/quality/badges/branch-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/quality/coverage.html)
+[![Quality gate](https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/quality/badges/quality-gate.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.NestedSet/quality/gates.html)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/badge)](https://scorecard.dev/viewer/?uri=github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15143/badge)](https://www.bestpractices.dev/projects/15143)
 
@@ -68,8 +71,12 @@ A nested set exchanges write amplification for fast ordered reads: an insert
 or move can shift the coordinates of a suffix of the tree, and the writers of
 one tree serialize. A permanently hot, very large tree, a graph with several
 parents, or an application that mostly reads one level at a time can be better
-served by a plain parent column, a materialized path or a hierarchy type of the
-database. NestedSet does not implement authorization, does not support Pomelo,
+served by a plain parent column read with a
+[recursive common table expression](https://dev.mysql.com/doc/refman/8.4/en/with.html),
+a materialized path such as PostgreSQL
+[`ltree`](https://www.postgresql.org/docs/current/ltree.html) or a hierarchy
+type of the database such as SQL Server
+[`hierarchyid`](https://learn.microsoft.com/en-us/sql/relational-databases/hierarchical-data-sql-server). NestedSet does not implement authorization, does not support Pomelo,
 and does not support trimming or NativeAOT.
 
 [Limitations](docs/limitations.md) lists what the packages do not support and
@@ -102,15 +109,15 @@ dependency. SafeMigrations remains independently optional.
 ## Prerequisites
 
 - An application targeting .NET 10
-- EF Core `>= 10.0.15` and `< 11.0.0`; with MySQL and MariaDB `< 10.1.0`
+- EF Core `>= 10.0.16` and `< 11.0.0`; with MySQL and MariaDB `< 10.1.0`
 - A supported database from the matrix below
 
 | Database | NestedSet adapter | EF provider dependency | Tested lines |
 | --- | --- | --- | --- |
 | MySQL and MariaDB | `.MySql` | `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` | MySQL 8.4; MariaDB 11.8 and 12.3 |
 | PostgreSQL | `.Postgres` | `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` | PostgreSQL 17 |
-| SQLite | `.Sqlite` | `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.15,11.0.0)` | the default native bundle |
-| SQL Server | `.SqlServer` | `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.15,11.0.0)` | SQL Server 2022 |
+| SQLite | `.Sqlite` | `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.16,11.0.0)` | the default native bundle |
+| SQL Server | `.SqlServer` | `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.16,11.0.0)` | SQL Server 2022 |
 
 Adapter names in this table are suffixes of `Doka.EntityFrameworkCore.NestedSet`.
 Pomelo is not a supported provider. Ordinary EF migrations are the required
@@ -139,6 +146,10 @@ it moves to a newer one. For Doka MySQL/MariaDB:
 package_version='10.4.1'
 dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version "$package_version"
 ```
+
+Expected: the project file references
+`Doka.EntityFrameworkCore.NestedSet.MySql` version `10.4.1`, and the restore
+succeeds.
 
 Keep all selected NestedSet adapters and the common EF package at the same
 version. Each adapter requires its exact matching common EF kernel version.
@@ -389,7 +400,8 @@ locked tombstone and is required before deliberate identity reuse.
 
 Owned asynchronous operations require an explicit `CancellationToken`. Forward
 the caller's token, or deliberately pass `CancellationToken.None`; EF/.NET
-overrides and interface implementations retain their upstream contract.
+overrides and interface implementations retain their upstream contract. See
+[Queries and mutations](docs/guides/queries-and-mutations.md).
 
 ### Ordering and tracked changes
 
@@ -400,7 +412,8 @@ order expression, sibling order is manual.
 
 Changing `Name`, `Type`, or `ParentId` through a tracked entity and then calling
 the coordinated `SaveChangesAsync` updates payload, bounds, depth, position,
-and affected generated concurrency values atomically.
+and affected generated concurrency values atomically. See
+[Ordering](docs/ordering.md).
 
 ### Application transactions and retries
 
@@ -434,7 +447,8 @@ await strategy.ExecuteAsync(async token =>
 The application owns retry and commit. A configured retry strategy with a
 transaction outside its delegate is rejected before hierarchy SQL. A connection
 failure during commit can have an unknown outcome; reconcile it from a fresh
-context instead of blindly replaying an isolated range update.
+context instead of blindly replaying an isolated range update. See
+[Transactions and locking](docs/transactions-and-locking.md).
 
 ### Bulk, validation, and migrations
 
@@ -478,6 +492,7 @@ The final model convention derives indexes for tree bounds, reverse ancestor
 scans, parent/position lookups, and configured sibling ordering. Generate and
 review an ordinary EF migration after enabling the hierarchy. See
 [migrations and indexes][migrations] for the exact index and typed registry
+contract, and [Bulk import](docs/guides/bulk-import.md) for the import
 contract.
 
 ## Documentation

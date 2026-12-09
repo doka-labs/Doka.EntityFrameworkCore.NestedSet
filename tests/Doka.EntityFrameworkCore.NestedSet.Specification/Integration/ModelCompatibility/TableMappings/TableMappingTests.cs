@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies table and entity splitting against actual DDL and structural writes.</summary>
-[Collection("Model compatibility")]
 public abstract class TableMappingTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

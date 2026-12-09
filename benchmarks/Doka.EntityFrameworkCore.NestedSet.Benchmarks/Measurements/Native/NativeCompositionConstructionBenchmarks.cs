@@ -19,7 +19,7 @@ public class NativeCompositionConstructionBenchmarks : IAsyncDisposable
     // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkEngine Engine { get; set; }
 
-    /// <summary>Gets or sets the complete former capacity expression profile.</summary>
+    /// <summary>Gets or sets one complete capacity expression profile.</summary>
     [ParamsSource(nameof(Cases))]
     public NativeCompositionCase Case { get; set; } = new("Aggregate", 100_000, 1, 1);
 

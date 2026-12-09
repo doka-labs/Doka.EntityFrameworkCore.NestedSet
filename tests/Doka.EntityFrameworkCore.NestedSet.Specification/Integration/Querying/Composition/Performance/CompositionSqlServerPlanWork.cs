@@ -33,7 +33,7 @@ internal readonly record struct CompositionSqlServerPlanWork(
         var work = ReadXml(plan);
 
         // WHY: Correct final rows do not expose discarded index entries. Guard both iterator output
-        // and pre-filter reads so the previously observed repeated PK scans cannot silently recur.
+        // and pre-filter reads so repeated PK scans cannot silently recur.
         Assert.True(
             work.MaximumOperatorTuples <= budget.OperatorTuples
             && work.MaximumOperatorRowsRead <= budget.OperatorTuples,

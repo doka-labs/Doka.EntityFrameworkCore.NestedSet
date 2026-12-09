@@ -11,7 +11,7 @@ public class GuardPlanCaptureBenchmarks
     private ManagedSaveContextOwner<SnapshotContext>? _owner;
     private object? _result;
 
-    /// <summary>Gets or sets a complete former candidate-capture workload.</summary>
+    /// <summary>Gets or sets one complete candidate-capture workload.</summary>
     [ParamsSource(nameof(Cases))]
 
     // WHY: BenchmarkDotNet assigns [Params] values through a public setter and rejects init-only properties.

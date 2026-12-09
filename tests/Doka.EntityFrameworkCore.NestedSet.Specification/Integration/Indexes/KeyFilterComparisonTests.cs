@@ -41,71 +41,14 @@ public abstract partial class KeyFilterComparisonTests : ProviderTest
     /// <param name="count">The requested number of distinct existing keys.</param>
     [Theory]
     [MemberData(nameof(ComparisonCases))]
-    public Task CompareSeededAsync_NativeContainsAndBalancedEquality_HaveEquivalentResults(
+    public async Task Matches_SeededKeyRepresentations_EqualNativeContainsAndBalancedEquality(
         string representation,
         int count
-    ) => representation switch
-    {
-        "Int32" => CompareSeededAsync<TreeNode, int>(
-            representation,
-            nameof(TreeNode.NodeId),
-            count,
-            static value => value,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Guid" => CompareSeededAsync<GuidNode, Guid>(
-            representation,
-            nameof(GuidNode.Id),
-            count,
-            static value => new Guid(
-                value,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0),
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Binary" => CompareSeededAsync<BinaryNode, byte[]>(
-            representation,
-            nameof(BinaryNode.Id),
-            count,
-            BitConverter.GetBytes,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "String" => CompareSeededAsync<TextNode, string>(
-            representation,
-            nameof(TextNode.Id),
-            count,
-            static value => $"Node-{value:D4}".ToLowerInvariant(),
-            cancellationToken: TestContext.Current.CancellationToken),
-        _ => throw new ArgumentOutOfRangeException(nameof(representation)),
-    };
-
-    /// <summary>Runs one comparison against a shared immutable seed with a fresh context and observer.</summary>
-    /// <param name="representation">The name of the key representation under test.</param>
-    /// <param name="property">The name of the compared key property.</param>
-    /// <param name="count">The number of keys in the filter.</param>
-    /// <param name="createKey">Creates the key for a seeded row number.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    private async Task CompareSeededAsync<TEntity, TKey>(
-        string representation,
-        string property,
-        int count,
-        Func<int, TKey> createKey,
-        CancellationToken cancellationToken
     )
-        where TEntity : class
     {
         // Arrange
-        var database = await _fixture.ComparisonAsync(Engine, cancellationToken: cancellationToken);
-        var keys = Enumerable
-            .Range(0, count)
-            .Select(index => createKey(index * 4 + 1))
-            .ToArray();
-
+        var database = await _fixture.ComparisonAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
+        var compare = ArrangeSeededComparison(representation, count);
         var probe = new EnterpriseProbe(captureParameterBindings: true);
         await using var context = database.CreateContext(probe);
         var evidence = new List<string>();
@@ -114,14 +57,12 @@ public abstract partial class KeyFilterComparisonTests : ProviderTest
             : count;
 
         // Act
-        var (equality, contains, production) = await CompareAsync<TEntity, TKey>(
+        var (equality, contains, production) = await compare(
             context,
             probe,
             Engine,
-            property,
-            keys,
             evidence,
-            cancellationToken: cancellationToken);
+            TestContext.Current.CancellationToken);
 
         _fixture.RecordEvidence(representation, count, evidence);
 
@@ -131,6 +72,70 @@ public abstract partial class KeyFilterComparisonTests : ProviderTest
         Assert.Equal(equality, production);
         Assert.All(probe.Commands, sql => Assert.DoesNotContain("SELECT *", sql, StringComparison.OrdinalIgnoreCase));
     }
+
+    /// <summary>Selects the seeded keys of one representation and binds them to its mapped key property.</summary>
+    /// <param name="representation">The name of the key representation under test.</param>
+    /// <param name="count">The number of keys in the filter.</param>
+    /// <returns>The comparison of the three query forms over the selected seeded keys.</returns>
+    private static KeyComparison ArrangeSeededComparison(
+        string representation,
+        int count
+    ) => representation switch
+    {
+        "Int32" => ArrangeComparison<TreeNode, int>(nameof(TreeNode.NodeId), SeededKeys(count, static value => value)),
+        "Guid" => ArrangeComparison<GuidNode, Guid>(
+            nameof(GuidNode.Id),
+            SeededKeys(
+                count,
+                static value => new Guid(
+                    value,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0))),
+        "Binary" => ArrangeComparison<BinaryNode, byte[]>(
+            nameof(BinaryNode.Id),
+            SeededKeys(count, BitConverter.GetBytes)),
+        "String" => ArrangeComparison<TextNode, string>(
+            nameof(TextNode.Id),
+            SeededKeys(count, static value => $"Node-{value:D4}".ToLowerInvariant())),
+        _ => throw new ArgumentOutOfRangeException(nameof(representation)),
+    };
+
+    /// <summary>Creates the keys of every fourth seeded row, starting with the first one.</summary>
+    /// <param name="count">The number of keys in the filter.</param>
+    /// <param name="createKey">Creates the key for a seeded row number.</param>
+    /// <returns>The distinct keys of existing seeded rows.</returns>
+    private static TKey[] SeededKeys<TKey>(
+        int count,
+        Func<int, TKey> createKey
+    ) => Enumerable
+        .Range(0, count)
+        .Select(index => createKey(index * 4 + 1))
+        .ToArray();
+
+    /// <summary>Binds the typed entity, key property and keys of one comparison to the shared query forms.</summary>
+    /// <param name="property">The name of the compared key property.</param>
+    /// <param name="keys">The keys of the filter.</param>
+    /// <returns>The comparison of the three query forms over the given keys.</returns>
+    private static KeyComparison ArrangeComparison<TEntity, TKey>(
+        string property,
+        TKey[] keys
+    )
+        where TEntity : class => (context, probe, engine, evidence, cancellationToken) => CompareAsync<TEntity, TKey>(
+        context,
+        probe,
+        engine,
+        property,
+        keys,
+        evidence,
+        cancellationToken: cancellationToken);
 
     /// <summary>
     /// Warms each shape once, records a second execution, and retains its generated SQL and native plan.
@@ -252,4 +257,19 @@ public abstract partial class KeyFilterComparisonTests : ProviderTest
             return Expression.OrElse(Combine(start, half), Combine(start + half, count - half));
         }
     }
+
+    /// <summary>Runs the balanced-equality, Contains and production query forms over arranged keys.</summary>
+    /// <param name="context">The context that runs the database work.</param>
+    /// <param name="probe">Captures the executed commands.</param>
+    /// <param name="engine">The real database engine used by the case.</param>
+    /// <param name="evidence">Receives the plan evidence of each query.</param>
+    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
+    /// <returns>The ordered textual keys returned by each query form.</returns>
+    private delegate Task<(string[] Equality, string[] Contains, string[] Production)> KeyComparison(
+        DbContext context,
+        EnterpriseProbe probe,
+        string engine,
+        List<string> evidence,
+        CancellationToken cancellationToken
+    );
 }

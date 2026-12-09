@@ -1,5 +1,3 @@
-using Doka.EntityFrameworkCore.MySql;
-
 namespace Doka.EntityFrameworkCore.NestedSet.MySql;
 
 internal sealed partial class MySqlNestedSetProvider

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.SqlServer;
 
 /// <summary>Runs the shared AncestorIndexCompiledModelTests contract on this project's database provider.</summary>
-[Collection("Ancestor index migrations")]
 public sealed class AncestorIndexCompiledModelTests : Specifications.AncestorIndexCompiledModelTests
 {
     /// <summary>Uses the provider assembly's isolated fixtures and test output.</summary>

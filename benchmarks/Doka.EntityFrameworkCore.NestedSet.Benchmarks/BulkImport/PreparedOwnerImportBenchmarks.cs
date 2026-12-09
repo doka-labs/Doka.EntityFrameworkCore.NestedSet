@@ -2,8 +2,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Measures bounded imports with absent, empty, or fully prepared external owner collections.</summary>
 /// <remarks>
-/// These are current-contract observations. Earlier versions rejected complete future-wave collections, so
-/// successful prepared imports are compared with identical current writes without prepared membership.
+/// Successful prepared imports are compared with identical writes whose owner collections contain no prepared
+/// membership.
 /// </remarks>
 [Config(typeof(DatabaseBenchmarkConfiguration))]
 public class PreparedOwnerImportBenchmarks : IDatabaseBenchmark, IAsyncDisposable

@@ -17,6 +17,9 @@
     <Compile Update="UserGroupChainBenchmarkTests.*.cs">
       <DependentUpon>UserGroupChainBenchmarkTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="TrackingMeasurementWorkloadTests.*.cs">
+      <DependentUpon>TrackingMeasurementWorkloadTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

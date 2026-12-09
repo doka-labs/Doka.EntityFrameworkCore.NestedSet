@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Owns provider services and an exact shared fixture context outside measured operations.</summary>
-/// <typeparam name="TContext">The actual fixture model used by the former allocation check.</typeparam>
+/// <typeparam name="TContext">The fixture model whose context the measured operations use.</typeparam>
 internal sealed class ManagedSaveContextOwner<TContext> : IDisposable
     where TContext : DbContext
 {

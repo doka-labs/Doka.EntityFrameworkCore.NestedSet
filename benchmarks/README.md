@@ -6,8 +6,8 @@ no performance thresholds, CI requirement, release-candidate requirement, or
 merge decision. Invalid inputs, failed operations, and missing measurements
 produce a nonzero exit code.
 
-Numerical allocation and retained-heap observations formerly asserted by Unit,
-provider, and capacity tests follow this same optional boundary. There are no
+Numerical allocation and retained-heap observations follow this same optional
+boundary. There are no
 absolute, per-entry, incremental, or comparative byte pass/fail limits. Normal
 build, test, CI, and RC commands do not execute BenchmarkDotNet, including
 `Dry`. The ordinary benchmark contract project checks functional workloads and
@@ -30,6 +30,9 @@ dotnet run --project benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks -c
 dotnet run --project benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks -c Release -- --list flat
 ```
 
+Expected: the usage text with the benchmark catalog, then one benchmark name
+per line; no database starts.
+
 Executing options require an explicit native selector, such as `--filter '*'`
 for all cases, a method filter, or a category/attribute selector. Without one,
 the launcher shows usage and the catalog, then exits with code 2 before creating
@@ -47,6 +50,10 @@ dotnet run --project benchmarks/Doka.EntityFrameworkCore.NestedSet.Benchmarks \
   --shape Wide,Balanced --trees 4 --tracked 0,1000 \
   --filter '*MoveBenchmarks*' --artifacts /tmp/nestedset-move-MariaDb
 ```
+
+Expected: the BenchmarkDotNet summary table of the selected cases and exit
+code 0; the reports lie under `BenchmarkDotNet.Artifacts/` or the directory of
+`--artifacts`.
 
 Use `--no-build --no-restore` only after a successful Release build of the current
 source. A full Cartesian product can include many independent cases; choose

@@ -5,7 +5,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Features.Ordering;
 /// <typeparam name="TKey">The primary key type.</typeparam>
 /// <typeparam name="TTreeId">The stable tree-identity type.</typeparam>
 /// <typeparam name="TScope">The optional mapped scope type or the scope-free marker.</typeparam>
-internal sealed class NestedSetSiblingReorderer<TEntity, TKey, TTreeId, TScope>
+internal sealed partial class NestedSetSiblingReorderer<TEntity, TKey, TTreeId, TScope>
     where TEntity : class
     where TKey : notnull
     where TTreeId : notnull
@@ -60,6 +60,76 @@ internal sealed class NestedSetSiblingReorderer<TEntity, TKey, TTreeId, TScope>
             return [];
         }
 
+        var (moved, positions, intervals) = Plan(siblings, cancellationToken);
+        var stagingOffset = 0L;
+
+        if (moved.Count > 0)
+        {
+            var maximumRight = await _store
+                .Nodes
+                .MaxAsync(_store.Property<long>(_store.Map.Right), cancellationToken)
+                .ConfigureAwait(false);
+
+            stagingOffset = StagingOffset(moved, maximumRight);
+        }
+
+        // WHY: Every moved interval is staged before any is restored. Later batches can otherwise mistake restored
+        // coordinates for a different source interval. Positive staging keeps every database check valid throughout.
+        await MoveIntervalsAsync(moved, mark: true, stagingOffset, cancellationToken)
+            .ConfigureAwait(false);
+
+        await MoveIntervalsAsync(moved, mark: false, stagingOffset, cancellationToken)
+            .ConfigureAwait(false);
+
+        for (var offset = 0; offset < positions.Count; offset += NestedSetBatch.MaximumRows)
+        {
+            var count = Math.Min(NestedSetBatch.MaximumRows, positions.Count - offset);
+            var values = new NestedSetBatchParameter[count * 2];
+            var sql = PositionUpdate(positions, offset, values);
+
+            await _batch
+                .ExecuteAsync(sql, values, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return MergeIntervals(intervals);
+    }
+
+    /// <summary>Stages or restores every moved interval in bounded batches.</summary>
+    /// <param name="moved">Every moved sibling root.</param>
+    /// <param name="mark">Whether this pass stages the intervals instead of restoring them.</param>
+    /// <param name="stagingOffset">The offset that separates staged from live coordinates.</param>
+    /// <param name="cancellationToken">The token checked before each batch and used for its write.</param>
+    /// <returns>A task completing after every batch of the pass is written.</returns>
+    private async Task MoveIntervalsAsync(
+        List<(NestedSetNode<TKey> Node, long Delta, long Position)> moved,
+        bool mark,
+        long stagingOffset,
+        CancellationToken cancellationToken
+    )
+    {
+        for (var offset = 0; offset < moved.Count; offset += NestedSetBatch.MaximumRows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var count = Math.Min(NestedSetBatch.MaximumRows, moved.Count - offset);
+            var sql = Template(count, mark);
+            var values = MovedValues(moved, offset, count, mark, stagingOffset);
+
+            await _batch
+                .ExecuteAsync(sql, values, cancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Classifies each sibling as moved, renumbered in place or unchanged.</summary>
+    /// <param name="siblings">Every sibling in the group, in its required final order.</param>
+    /// <param name="cancellationToken">The token checked once per sibling.</param>
+    /// <returns>The moved roots, the in-place position changes and the affected coordinate ranges.</returns>
+    private static ReorderPlan Plan(
+        IReadOnlyList<NestedSetNode<TKey>> siblings,
+        CancellationToken cancellationToken
+    )
+    {
         var next = siblings.Min(node => node.Left);
         var moved = new List<(NestedSetNode<TKey> Node, long Delta, long Position)>();
         var positions = new List<(long Left, long Position)>();
@@ -92,145 +162,128 @@ internal sealed class NestedSetSiblingReorderer<TEntity, TKey, TTreeId, TScope>
             next = checked(next + checked(sibling.Right - sibling.Left + 1));
         }
 
-        var stagingOffset = 0L;
-        if (moved.Count > 0)
-        {
-            var maximumRight = await _store
-                .Nodes
-                .MaxAsync(_store.Property<long>(_store.Map.Right), cancellationToken)
-                .ConfigureAwait(false);
-
-            var minimumMovedLeft = moved.Min(item => item.Node.Left);
-            var maximumMovedRight = moved.Max(item => item.Node.Right);
-            stagingOffset = checked(maximumRight - minimumMovedLeft + 1);
-
-            // WHY: Staging above every live boundary prevents later batches from selecting rows already moved.
-            // Checked endpoint arithmetic fails before the first write if the persisted tree has exhausted Int64.
-            _ = checked(maximumMovedRight + stagingOffset);
-        }
-
-        // WHY: Every moved interval is staged before any is restored. Later batches can otherwise mistake restored
-        // coordinates for a different source interval. Positive staging keeps every database check valid throughout.
-        foreach (var mark in new[] { true, false })
-        {
-            for (var offset = 0; offset < moved.Count; offset += NestedSetBatch.MaximumRows)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var count = Math.Min(NestedSetBatch.MaximumRows, moved.Count - offset);
-                if (!_templates.TryGetValue((count, mark), out var sql))
-                {
-                    sql = mark
-                        ? CreateMarkTemplate(count)
-                        : CreateTemplate(count);
-
-                    _templates.Add((count, mark), sql);
-                }
-
-                var stride = mark
-                    ? 2
-                    : 4;
-
-                var values = new NestedSetBatchParameter[count * stride + 3];
-                var minimumRight = long.MaxValue;
-                var maximumRight = long.MinValue;
-
-                // WHY: Align moved subtrees and their fixed-stride command parameters within the active batch.
-                // ReSharper disable once ForCanBeConvertedToForeach
-                // ReSharper disable once LoopCanBeConvertedToQuery
-                for (var index = 0; index < count; index++)
-                {
-                    var (node, delta, position) = moved[offset + index];
-                    var first = mark
-                        ? node.Left
-                        : checked(node.Left + stagingOffset);
-
-                    var last = mark
-                        ? node.Right
-                        : checked(node.Right + stagingOffset);
-
-                    minimumRight = Math.Min(minimumRight, first);
-                    maximumRight = Math.Max(maximumRight, last);
-                    values[index * stride] = new NestedSetBatchParameter($"a{index}", _store.Map.Right, first);
-                    values[index * stride + 1] = new NestedSetBatchParameter($"b{index}", _store.Map.Right, last);
-
-                    if (!mark)
-                    {
-                        values[index * stride + 2] = new NestedSetBatchParameter($"d{index}", _store.Map.Left, delta);
-                        values[index * stride + 3] = new NestedSetBatchParameter(
-                            $"p{index}",
-                            _store.Map.Position,
-                            position);
-                    }
-                }
-
-                // WHY: The envelope exposes a bounded Right-index seek even when the optimizer treats the
-                // disjoint OR as a residual filter. Keeping the exact intervals leaves intervening subtrees untouched.
-                values[^3] = new NestedSetBatchParameter("m", _store.Map.Left, stagingOffset);
-                values[^2] = new NestedSetBatchParameter("low", _store.Map.Right, minimumRight);
-                values[^1] = new NestedSetBatchParameter("high", _store.Map.Right, maximumRight);
-
-                await _batch
-                    .ExecuteAsync(sql, values, cancellationToken)
-                    .ConfigureAwait(false);
-            }
-        }
-
-        for (var offset = 0; offset < positions.Count; offset += NestedSetBatch.MaximumRows)
-        {
-            var count = Math.Min(NestedSetBatch.MaximumRows, positions.Count - offset);
-            var values = new NestedSetBatchParameter[count * 2];
-            var left = _batch.Column(_store.Map.Left);
-            var position = _batch.Column(_store.Map.Position);
-            var assignments = new StringBuilder($"CASE {left}");
-            var filter = new string[count];
-
-            // WHY: Build matching position assignments, key filters and parameter slots from each batch ordinal.
-            // ReSharper disable once ForCanBeConvertedToForeach
-            // ReSharper disable once LoopCanBeConvertedToQuery
-            for (var index = 0; index < count; index++)
-            {
-                var item = positions[offset + index];
-                values[index * 2] = new NestedSetBatchParameter($"l{index}", _store.Map.Left, item.Left);
-                values[index * 2 + 1] = new NestedSetBatchParameter($"p{index}", _store.Map.Position, item.Position);
-                assignments.Append(
-                    CultureInfo.InvariantCulture,
-                    $" WHEN {_batch.Parameter($"l{index}")} THEN {_batch.Parameter($"p{index}")}");
-
-                filter[index] = _batch.Parameter($"l{index}");
-            }
-
-            assignments.Append(CultureInfo.InvariantCulture, $" ELSE {position} END");
-            var sql = $"UPDATE {_batch.Table} SET {position} = {assignments}"
-                + $" WHERE {_batch.IdentityPredicate}"
-                + $" AND {left} IN ({string.Join(", ", filter)})";
-
-            await _batch
-                .ExecuteAsync(sql, values, cancellationToken)
-                .ConfigureAwait(false);
-        }
-
-        return MergeIntervals(intervals);
+        return new ReorderPlan(moved, positions, intervals);
     }
 
-    /// <summary>Marks only changed source intervals, without touching unchanged trees between them.</summary>
-    private string CreateMarkTemplate(
-        int count
+    /// <summary>Computes the positive offset that stages moved intervals above every live boundary.</summary>
+    /// <param name="moved">The non-empty moved sibling roots.</param>
+    /// <param name="maximumRight">The largest persisted right boundary of the tree.</param>
+    /// <returns>The staging offset added while marking and removed while restoring.</returns>
+    private static long StagingOffset(
+        List<(NestedSetNode<TKey> Node, long Delta, long Position)> moved,
+        long maximumRight
     )
     {
-        var left = _batch.Column(_store.Map.Left);
-        var right = _batch.Column(_store.Map.Right);
-        var filter = new string[count];
+        var minimumMovedLeft = moved.Min(item => item.Node.Left);
+        var maximumMovedRight = moved.Max(item => item.Node.Right);
+        var stagingOffset = checked(maximumRight - minimumMovedLeft + 1);
 
+        // WHY: Staging above every live boundary prevents later batches from selecting rows already moved.
+        // Checked endpoint arithmetic fails before the first write if the persisted tree has exhausted Int64.
+        _ = checked(maximumMovedRight + stagingOffset);
+
+        return stagingOffset;
+    }
+
+    /// <summary>Binds one batch of moved intervals to the fixed-stride parameters of its template.</summary>
+    /// <param name="moved">Every moved sibling root.</param>
+    /// <param name="offset">The first moved root of this batch.</param>
+    /// <param name="count">The number of moved roots in this batch.</param>
+    /// <param name="mark">Whether this pass stages the intervals instead of restoring them.</param>
+    /// <param name="stagingOffset">The offset that separates staged from live coordinates.</param>
+    /// <returns>The parameters, followed by the staging offset and the right-boundary envelope.</returns>
+    private NestedSetBatchParameter[] MovedValues(
+        List<(NestedSetNode<TKey> Node, long Delta, long Position)> moved,
+        int offset,
+        int count,
+        bool mark,
+        long stagingOffset
+    )
+    {
+        var stride = mark
+            ? 2
+            : 4;
+
+        var values = new NestedSetBatchParameter[count * stride + 3];
+        var minimumRight = long.MaxValue;
+        var maximumRight = long.MinValue;
+
+        // WHY: Align moved subtrees and their fixed-stride command parameters within the active batch.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < count; index++)
         {
-            filter[index] = $"({right} BETWEEN {_batch.Parameter($"a{index}")} AND {_batch.Parameter($"b{index}")})";
+            var (node, delta, position) = moved[offset + index];
+            var first = mark
+                ? node.Left
+                : checked(node.Left + stagingOffset);
+
+            var last = mark
+                ? node.Right
+                : checked(node.Right + stagingOffset);
+
+            minimumRight = Math.Min(minimumRight, first);
+            maximumRight = Math.Max(maximumRight, last);
+            var suffix = index.ToString(CultureInfo.InvariantCulture);
+            values[index * stride] = new NestedSetBatchParameter("a" + suffix, _store.Map.Right, first);
+            values[index * stride + 1] = new NestedSetBatchParameter("b" + suffix, _store.Map.Right, last);
+
+            if (!mark)
+            {
+                values[index * stride + 2] = new NestedSetBatchParameter("d" + suffix, _store.Map.Left, delta);
+                values[index * stride + 3] = new NestedSetBatchParameter("p" + suffix, _store.Map.Position, position);
+            }
         }
 
-        return $"UPDATE {_batch.Table} SET {left} = {left} + {_batch.Parameter("m")}, "
-            + $"{right} = {right} + {_batch.Parameter("m")}"
+        // WHY: The envelope exposes a bounded Right-index seek even when the optimizer treats the
+        // disjoint OR as a residual filter. Keeping the exact intervals leaves intervening subtrees untouched.
+        values[^3] = new NestedSetBatchParameter("m", _store.Map.Left, stagingOffset);
+        values[^2] = new NestedSetBatchParameter("low", _store.Map.Right, minimumRight);
+        values[^1] = new NestedSetBatchParameter("high", _store.Map.Right, maximumRight);
+
+        return values;
+    }
+
+    /// <summary>Builds one batch that renumbers siblings whose coordinates stay unchanged.</summary>
+    /// <param name="positions">Every in-place position change.</param>
+    /// <param name="offset">The first position change of this batch.</param>
+    /// <param name="values">Receives two parameters per position change; its length sets the batch size.</param>
+    /// <returns>The update statement for this batch.</returns>
+    private string PositionUpdate(
+        List<(long Left, long Position)> positions,
+        int offset,
+        NestedSetBatchParameter[] values
+    )
+    {
+        var count = values.Length / 2;
+        var left = _batch.Column(_store.Map.Left);
+        var position = _batch.Column(_store.Map.Position);
+        var assignments = new StringBuilder($"CASE {left}");
+        var filter = new string[count];
+
+        // WHY: Build matching position assignments, key filters and parameter slots from each batch ordinal.
+        // ReSharper disable once ForCanBeConvertedToForeach
+        // ReSharper disable once LoopCanBeConvertedToQuery
+        for (var index = 0; index < count; index++)
+        {
+            var item = positions[offset + index];
+            var suffix = index.ToString(CultureInfo.InvariantCulture);
+            var leftName = "l" + suffix;
+            var positionName = "p" + suffix;
+            values[index * 2] = new NestedSetBatchParameter(leftName, _store.Map.Left, item.Left);
+            values[index * 2 + 1] = new NestedSetBatchParameter(positionName, _store.Map.Position, item.Position);
+            assignments.Append(
+                CultureInfo.InvariantCulture,
+                $" WHEN {_batch.Parameter(leftName)} THEN {_batch.Parameter(positionName)}");
+
+            filter[index] = _batch.Parameter(leftName);
+        }
+
+        assignments.Append(CultureInfo.InvariantCulture, $" ELSE {position} END");
+
+        return $"UPDATE {_batch.Table} SET {position} = {assignments}"
             + $" WHERE {_batch.IdentityPredicate}"
-            + $" AND {right} BETWEEN {_batch.Parameter("low")} AND {_batch.Parameter("high")}"
-            + $" AND ({string.Join(" OR ", filter)})";
+            + $" AND {left} IN ({string.Join(", ", filter)})";
     }
 
     /// <summary>Coalesces overlapping effects while preserving gaps occupied by unchanged subtrees.</summary>
@@ -270,47 +323,13 @@ internal sealed class NestedSetSiblingReorderer<TEntity, TKey, TTreeId, TScope>
         return merged;
     }
 
-    /// <summary>Builds flat CASE expressions with the stable right boundary assigned last.</summary>
-    private string CreateTemplate(
-        int count
-    )
-    {
-        var left = _batch.Column(_store.Map.Left);
-        var right = _batch.Column(_store.Map.Right);
-        var position = _batch.Column(_store.Map.Position);
-        var delta = new StringBuilder("CASE");
-        var positions = new StringBuilder($"CASE {right}");
-        var filter = new StringBuilder();
-        for (var index = 0; index < count; index++)
-        {
-            var contains = $"{right} BETWEEN {_batch.Parameter($"a{index}")} AND {_batch.Parameter($"b{index}")}";
-            delta.Append(CultureInfo.InvariantCulture, $" WHEN {contains} THEN {_batch.Parameter($"d{index}")}");
-
-            positions.Append(
-                CultureInfo.InvariantCulture,
-                $" WHEN {_batch.Parameter($"b{index}")} THEN {_batch.Parameter($"p{index}")}");
-
-            if (index > 0)
-            {
-                filter.Append(" OR ");
-            }
-
-            filter
-                .Append('(')
-                .Append(contains)
-                .Append(')');
-        }
-
-        delta.Append(" ELSE 0 END");
-        positions.Append(CultureInfo.InvariantCulture, $" ELSE {position} END");
-
-        // WHY: MySQL evaluates setters in order. Every condition reads the staged Right discriminator; updating it
-        // last allows one command per batch while preserving the staged coordinate for every CASE expression.
-        return $"UPDATE {_batch.Table} SET {position} = {positions}, "
-            + $"{left} = {left} - {_batch.Parameter("m")} + {delta}, "
-            + $"{right} = {right} - {_batch.Parameter("m")} + {delta}"
-            + $" WHERE {_batch.IdentityPredicate}"
-            + $" AND {right} BETWEEN {_batch.Parameter("low")} AND {_batch.Parameter("high")}"
-            + $" AND ({filter})";
-    }
+    /// <summary>Separates moved sibling roots from in-place renumbering before any write.</summary>
+    /// <param name="Moved">The roots whose intervals shift, with their coordinate delta and final position.</param>
+    /// <param name="Positions">The roots that keep their coordinates but change their position.</param>
+    /// <param name="Intervals">The old and new coordinate ranges affected by both kinds of change.</param>
+    private readonly record struct ReorderPlan(
+        List<(NestedSetNode<TKey> Node, long Delta, long Position)> Moved,
+        List<(long Left, long Position)> Positions,
+        List<NestedSetChangedInterval> Intervals
+    );
 }

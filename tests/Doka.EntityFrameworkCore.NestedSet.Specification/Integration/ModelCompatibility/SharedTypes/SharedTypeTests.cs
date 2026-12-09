@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies named shared-type hierarchy queries and mutations against a relational database.</summary>
-[Collection("Model compatibility")]
 public abstract class SharedTypeTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

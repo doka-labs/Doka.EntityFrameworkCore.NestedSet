@@ -73,9 +73,13 @@ service, for example `NESTEDSET_DEV_MARIADB123_PORT`, overrides its port.
 docker compose -f docker/compose.yml down
 ```
 
-stops the servers and keeps their data. This command deletes the data as
+Expected: Compose reports every running container of the project as
+removed. The command stops the servers and keeps their data. This command deletes the data as
 well:
 
 ```sh
 docker compose -f docker/compose.yml down --volumes
 ```
+
+Expected: Compose reports the containers and then the named volumes of the
+project as removed.

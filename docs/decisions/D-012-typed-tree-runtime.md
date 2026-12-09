@@ -1,8 +1,8 @@
 ---
 id: D-012
 status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Typed tree identity, feature dispatch, and exact-tree execution inside the EF Core package"
@@ -454,8 +454,11 @@ filtered run does not establish coverage for a provider introduced later.
   contradictory applicable declarations must reject unless an explicit
   identity-column collation provides the authoritative comparison.
 
-- Run `eng/validate-adrs.sh`; expect complete profile conformance and
-  reciprocal amendment links. These commands are confirmation procedures,
+- Run `docker run --rm --network none --volume "${PWD}:/work:ro"
+  ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854
+  validate --profile doka docs/decisions` from the repository root; expect
+  `0 finding(s)`, which includes profile conformance and reciprocal amendment
+  links. These commands are confirmation procedures,
   not claims that a new full qualification run has completed.
 
 ## Pros and Cons of the Options
@@ -575,6 +578,7 @@ an unexecuted qualification result.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
 - 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
+- 2026-12-09: Updated the decision record check in Confirmation after D-024 removed `eng/validate-adrs.sh`; the decision is unchanged.
 
 ### Implementation References
 

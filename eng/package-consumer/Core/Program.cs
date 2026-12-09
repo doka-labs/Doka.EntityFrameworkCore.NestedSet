@@ -1,7 +1,3 @@
-using System;
-using System.Threading;
-using Doka.NestedSet;
-
 var root = new NestedSetBounds(1, 6);
 var child = new NestedSetBounds(2, 3);
 

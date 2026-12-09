@@ -13,7 +13,7 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Microsoft.EntityFrameworkCore.Sqlite | Databases |
 | --- | --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.15,11.0.0)` | the default native bundle of `Microsoft.EntityFrameworkCore.Sqlite` |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.16,11.0.0)` | the default native bundle of `Microsoft.EntityFrameworkCore.Sqlite` |
 
 SQLite serializes all writers of a database; independent trees give no independent write lanes.
 
@@ -41,6 +41,11 @@ using Microsoft.EntityFrameworkCore;
 services.AddDbContext<ApplicationDbContext>(options => options
     .UseSqlite(connectionString, sqlite => sqlite.UseNestedSets()));
 
+var folders = context.NestedSet<Folder>();
+var root = new Folder { Name = "Root" };
+await folders.InsertRootAsync(root, Guid.NewGuid(), cancellationToken);
+await folders.InsertChildAsync(new Folder { Name = "Documents" }, root.Id, cancellationToken);
+
 public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
 {
     public void Configure(EntityTypeBuilder<Folder> builder)
@@ -56,11 +61,6 @@ public sealed class FolderConfiguration : IEntityTypeConfiguration<Folder>
             .OrderBy(folder => folder.Name));
     }
 }
-
-var folders = context.NestedSet<Folder>();
-var root = new Folder { Name = "Root" };
-await folders.InsertRootAsync(root, Guid.NewGuid(), cancellationToken);
-await folders.InsertChildAsync(new Folder { Name = "Documents" }, root.Id, cancellationToken);
 ```
 
 ## Examples

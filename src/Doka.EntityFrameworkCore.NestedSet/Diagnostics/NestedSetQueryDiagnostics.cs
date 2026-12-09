@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Logging;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Diagnostics;
 
 /// <summary>Reports requested performance fallbacks through EF without retaining contexts or domain data.</summary>
@@ -34,8 +32,9 @@ internal static class NestedSetQueryDiagnostics
     {
         var logger = context.GetService<IDiagnosticsLogger<DbLoggerCategory.Query>>();
 
-        // WHY: Schema-only support is informational. EF applies ConfigureWarnings to the effective level
-        // before creating the constant-template delegate, preserving ILogger, LogTo and DiagnosticSource.
+        // WHY: Schema-only support is informational. An EF EventDefinition owns the delegate, so LoggerMessage.Define
+        // replaces a [LoggerMessage] method; EF applies ConfigureWarnings to the effective level before creating the
+        // constant-template delegate, preserving ILogger, LogTo and DiagnosticSource.
         var definition = new EventDefinition(
             logger.Options,
             s_ancestorIndexWithoutReader,

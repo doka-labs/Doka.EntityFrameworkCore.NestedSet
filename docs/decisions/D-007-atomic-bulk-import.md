@@ -2,7 +2,7 @@
 id: D-007
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Bulk insert atomicity, generated keys, payload compatibility, and write amplification"

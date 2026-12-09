@@ -28,37 +28,69 @@ public sealed class NestedSetPropertyTests
         Assert.Equal(count == 1, bounds.IsLeaf);
     }
 
-    /// <summary>Arbitrary coordinates succeed exactly when positivity, ordering, and boundary pairing hold.</summary>
-    /// <param name="left">The generated left boundary, including invalid values.</param>
-    /// <param name="right">The generated right boundary, including invalid values.</param>
+    /// <summary>A non-positive left boundary is rejected as out of range for every right boundary.</summary>
+    /// <param name="left">The generated input mapped to a non-positive left boundary.</param>
+    /// <param name="right">The generated right boundary.</param>
     [Property(MaxTest = 2000)]
-    public void Construct_Construction_AcceptsExactlyValidIntervals(
+    public void Construct_NonPositiveLeft_ThrowsArgumentOutOfRange(
         long left,
         long right
     )
     {
         // Arrange
-        var ordered = left > 0 && right > left;
-
-        // WHY: With positive ordered coordinates, subtraction cannot overflow; odd distance means paired width.
-        var paired = ordered && (right - left) % 2 == 1;
+        var nonPositive = left > 0
+            ? -left
+            : left;
 
         // Act
-        var exception = Record.Exception(() => new NestedSetBounds(left, right));
+        var exception = Record.Exception(() => new NestedSetBounds(nonPositive, right));
 
         // Assert
-        if (!ordered)
-        {
-            Assert.IsType<ArgumentOutOfRangeException>(exception);
-        }
-        else if (!paired)
-        {
-            Assert.IsType<ArgumentException>(exception);
-        }
-        else
-        {
-            Assert.Null(exception);
-        }
+        Assert.IsType<ArgumentOutOfRangeException>(exception);
+    }
+
+    /// <summary>A right boundary that does not follow a positive left boundary is rejected as out of range.</summary>
+    /// <param name="left">The generated input mapped to a positive left boundary.</param>
+    /// <param name="right">The generated input mapped to a right boundary at or before the left boundary.</param>
+    [Property(MaxTest = 2000)]
+    public void Construct_RightNotAfterLeft_ThrowsArgumentOutOfRange(
+        long left,
+        long right
+    )
+    {
+        // Arrange
+        var positive = PositiveCoordinate(left);
+
+        // WHY: The remainder spans every value from long.MinValue + 1 up to the left boundary itself; the unsigned
+        // subtraction wraps into that signed range instead of discarding generated cases.
+        var notAfter = (long)((ulong)positive - (ulong)right % ((ulong)positive + long.MaxValue));
+
+        // Act
+        var exception = Record.Exception(() => new NestedSetBounds(positive, notAfter));
+
+        // Assert
+        Assert.IsType<ArgumentOutOfRangeException>(exception);
+    }
+
+    /// <summary>Positive ordered boundaries at an even distance cannot pair and are rejected.</summary>
+    /// <param name="left">The generated input mapped to a positive left boundary.</param>
+    /// <param name="distance">The generated input mapped to a positive even distance.</param>
+    [Property(MaxTest = 2000)]
+    public void Construct_EvenDistance_ThrowsArgumentException(
+        long left,
+        long distance
+    )
+    {
+        // Arrange
+        var start = 1 + (long)((ulong)left % (long.MaxValue - 2));
+        var maximumPairs = (long.MaxValue - start) / 2;
+        var end = start + 2 * (1 + (long)((ulong)distance % (ulong)maximumPairs));
+
+        // Act
+        var exception = Record.Exception(() => new NestedSetBounds(start, end));
+
+        // Assert
+        Assert.IsType<ArgumentException>(exception);
     }
 
     /// <summary>Containment remains strict and asymmetric for generated valid intervals.</summary>
@@ -176,6 +208,11 @@ public sealed class NestedSetPropertyTests
 
         return (left, left + (count * 2 - 1), count);
     }
+
+    /// <summary>Maps an arbitrary generated value to a positive coordinate without discarding cases.</summary>
+    private static long PositiveCoordinate(
+        long value
+    ) => 1 + (long)((ulong)value % long.MaxValue);
 
     /// <summary>Provides generated complete identities without coupling core properties to EF Core.</summary>
     /// <param name="Id">The node identity.</param>

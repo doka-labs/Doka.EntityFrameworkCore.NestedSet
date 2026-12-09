@@ -80,10 +80,13 @@ public sealed class ProviderMeasurementContractTests
             var source = benchmark.CompletedSource();
             var join = benchmark.OrderedJoin();
 
+            // WHY: Validate is the workload's independent oracle for the exact marker identities.
+            var oracle = Record.Exception(benchmark.Validate);
+
             // Assert
             Assert.NotNull(source);
             Assert.NotNull(join);
-            benchmark.Validate();
+            Assert.Null(oracle);
         }
         finally
         {

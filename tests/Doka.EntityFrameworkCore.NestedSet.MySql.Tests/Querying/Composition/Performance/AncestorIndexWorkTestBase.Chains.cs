@@ -6,7 +6,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 /// <summary>Checks native work across independently selected branches of the same tree.</summary>
 public abstract partial class AncestorIndexWorkTestBase
 {
-    /// <summary>Streams the exact 501,005 pairs whose broad repeated native ranges previously regressed.</summary>
+    /// <summary>Streams the exact 501,005 pairs without broad repeated native ranges.</summary>
     [Fact]
     [Trait("Category", "Capacity")]
     public async Task AsAsyncEnumerable_MultiBranchInclusiveAncestors_RetainBoundedNativeWork()

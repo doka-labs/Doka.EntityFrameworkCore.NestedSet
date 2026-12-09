@@ -3,22 +3,11 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed partial class ComplexDeletedElementRecoveryTests
 {
     /// <summary>Caller cancellation cannot prevent cleanup of the factory-owned connection.</summary>
-    /// <param name="cleanupFails">Whether disposal itself also fails after releasing the connection.</param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task CreateAsync_CanceledInitializationAlways_DisposesOwnedConnection(
-        bool cleanupFails
-    )
+    [Fact]
+    public async Task CreateAsync_CanceledInitialization_DisposesOwnedConnection()
     {
         // Arrange
-        var cleanupFailure = new ConnectionCleanupFailure();
-        await using var connection = new ObservedConnection(
-            "Data Source=:memory:",
-            cleanupFails
-                ? cleanupFailure
-                : null);
-
+        await using var connection = new ObservedConnection("Data Source=:memory:");
         using var stop = new CancellationTokenSource();
         await stop.CancelAsync();
         var seed = NewPayload(1, NewOuter("Stored", 0, 0));
@@ -27,19 +16,36 @@ public sealed partial class ComplexDeletedElementRecoveryTests
         var exception = await Record.ExceptionAsync(() => CreateAsync(seed, connection, stop.Token));
 
         // Assert
-        var failure = exception;
-
-        if (cleanupFails)
-        {
-            var aggregate = Assert.IsType<AggregateException>(exception);
-            Assert.Equal(2, aggregate.InnerExceptions.Count);
-            Assert.Same(cleanupFailure, aggregate.InnerExceptions[1]);
-            failure = aggregate.InnerExceptions[0];
-        }
-
         Assert.Equal(
             stop.Token,
-            Assert.IsAssignableFrom<OperationCanceledException>(failure)
+            Assert.IsAssignableFrom<OperationCanceledException>(exception)
+                .CancellationToken);
+
+        Assert.True(connection.WasDisposed);
+        Assert.Equal(ConnectionState.Closed, connection.State);
+    }
+
+    /// <summary>A failing disposal after caller cancellation still releases the connection and reports both.</summary>
+    [Fact]
+    public async Task CreateAsync_CanceledInitializationWithFailingCleanup_ReportsBothFailures()
+    {
+        // Arrange
+        var cleanupFailure = new ConnectionCleanupFailure();
+        await using var connection = new ObservedConnection("Data Source=:memory:", cleanupFailure);
+        using var stop = new CancellationTokenSource();
+        await stop.CancelAsync();
+        var seed = NewPayload(1, NewOuter("Stored", 0, 0));
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => CreateAsync(seed, connection, stop.Token));
+
+        // Assert
+        var aggregate = Assert.IsType<AggregateException>(exception);
+        Assert.Equal(2, aggregate.InnerExceptions.Count);
+        Assert.Same(cleanupFailure, aggregate.InnerExceptions[1]);
+        Assert.Equal(
+            stop.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(aggregate.InnerExceptions[0])
                 .CancellationToken);
 
         Assert.True(connection.WasDisposed);

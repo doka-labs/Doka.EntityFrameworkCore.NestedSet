@@ -1,8 +1,8 @@
 ---
 id: D-022
 status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Shared pull-request and release-candidate qualification jobs, test cells and candidate sealing"
@@ -112,9 +112,9 @@ the seal and attestation handoff. Hosted CI run 41447864717 passed on November 2
 The implementation is complete; the separate hosted RC confirmation below
 remains an execution-evidence boundary rather than an unimplemented component.
 
-- Run `python3 -m unittest discover -s eng/tests -p 'test_*.py'` and require seal, result-partition, plan, producer and workflow-contract regressions to pass. They must reject overlapping partitions, missing projects or plans, a CI identity that tries to seal, a foreign build identity and changed package bytes.
-- Run `python3 -m eng.release.qualification --verify-results <directory>` on the downloaded test artifacts of a complete run. The MySQL project's partitions must sum to its full suite, and a missing plan family must fail.
-- Pull-request CI must report `Repository qualification` success with every `Qualification / ...` job, including package consumers and SBOMs.
+- In a release-candidate run, the `qualification` job (the shared release qualification at the pinned doka-labs/workflows commit) must read the TRX results of every test project from the `test-results-*` artifacts and accept them only without a failed test, without the same result file twice and with skips only where the release policy accepts them and with a reason; a test project without results must fail the job before the `candidate` job seals. Repeated cases across the complementary cells are excluded by the trait filters below, not by this job.
+- Run `eng/testing/test-provider.sh <target> <directory> functional` and `eng/testing/test-provider.sh <target> <directory> scale` for one MySQL-family target of `docker/compose.yml`. The two trait filters are complementary, so the two TRX reports together hold every test of the project exactly once.
+- Pull-request CI must report `required / Required` success; the gate judges every job of `.github/workflows/ci.yml`, among them the test jobs that the release candidate calls with the same `tests-*.yml` workflows, the package consumer tests and the package check.
 - Before the next release, dispatch the release-candidate workflow with `qualification-only: true`. Expect the shared jobs, a sealed candidate and attestation without the release-only matrix. This hosted confirmation is pending.
 
 ## Pros and Cons of the Options
@@ -163,11 +163,11 @@ timeouts and the per-process budget.
 
 - 2026-11-21: Applied the owner's complete numerical-measurement separation to the shared caller contract. Functional provider capacity/scale cells and required lifetime/coverage completeness remain blocking; explicitly selected BenchmarkDotNet observations do not gate PRs or RCs. This records the current contract, not a new hosted qualification.
 - 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Updated the result, partition and pull-request checks in Confirmation to the shared qualification job and `eng/testing/test-provider.sh` after D-024 removed `eng/tests` and `eng/release`, and relabeled the CI workflow link in Implementation References, which named the removed shared quality workflow; the decision is unchanged.
 
 ### Implementation References
 
-- [Shared quality workflow](../../.github/workflows/ci.yml)
-- [Pull-request caller](../../.github/workflows/ci.yml)
+- [CI workflow, the pull-request caller](../../.github/workflows/ci.yml)
 - [Release-candidate caller and seal](../../.github/workflows/release-candidate.yml)
 - Shared build and seal runner (`eng/release/qualification.py`, removed under D-024)
 - Maintenance producer inventory (`eng/release/maintenance.py`, removed under D-024)

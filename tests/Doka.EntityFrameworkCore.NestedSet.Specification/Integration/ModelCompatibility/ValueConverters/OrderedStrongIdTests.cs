@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies bounded automatic reorder batches for converted NodeKeys.</summary>
-[Collection("Model compatibility")]
 public abstract class OrderedStrongIdTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

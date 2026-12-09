@@ -2,7 +2,7 @@
 id: D-003
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Hierarchy identity, structural roles, tree selection, and optional Scope boundaries"

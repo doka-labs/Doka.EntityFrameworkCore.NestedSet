@@ -46,7 +46,9 @@ Each item is checked with the command after it.
 ## Publication procedure
 
 `release_version` never has a leading `v`; `release_tag` is the same version
-with it. `./eng/pre-tag-check.sh` and the `Tag check` job use the version of
+with it. `release_branch` is the branch of the release line that publishes the
+version: `main`, or `maintenance/10.x` for a 10.x version once `main` carries
+a later major. `./eng/pre-tag-check.sh` and the `Tag check` job use the version of
 `doka-labs/workflows` that `.github/workflows/release-candidate.yml` of the
 checked-out release line pins, so no checkout of `doka-labs/workflows` is
 needed, also when several release lines pin different versions.
@@ -55,32 +57,33 @@ Run the steps in this order.
 
 ### Prepare the version
 
-In a pull request into `main`, add the dated section of the version, for
+In a pull request into the branch of the line, add the dated section of the version, for
 example `## [10.4.1] - 2026-12-08`, with its link reference to
 `CHANGELOG.md`, and set `version` and `date-released` in `CITATION.cff`.
 For a stable version, move the accumulated declarations of every
 `PublicAPI.Unshipped.txt` to its `PublicAPI.Shipped.txt` in the same pull
 request; a pre-release keeps new declarations in `PublicAPI.Unshipped.txt`.
 Merge it on GitHub after `required / Required` passed. Then, in the clone of
-Doka.EntityFrameworkCore.NestedSet, set the version, update `main` and record the
-candidate commit:
+Doka.EntityFrameworkCore.NestedSet, set the version and the branch, update the
+branch and record the candidate commit:
 
 ```sh
 release_version='10.4.1'
 release_tag="v${release_version}"
+release_branch='main'
 
-git switch main
+git switch "${release_branch}"
 git pull --rebase
 release_commit="$(git rev-parse HEAD)"
 ```
 
-Expected: `git pull` updates `main` to the merge commit of the pull request,
-and `release_commit` is that commit.
+Expected: `git pull` updates the branch to the merge commit of the pull
+request, and `release_commit` is that commit.
 
 ### Start the candidate
 
 On GitHub, open **Actions** > **Release Candidate**, choose **Run workflow**,
-select the branch `main`, enter `release_version` without `v` as `version`
+select the branch of the line (`release_branch`), enter `release_version` without `v` as `version`
 and start it. The run builds and tests the candidate and stores it as a
 draft release.
 
@@ -104,7 +107,7 @@ Run the local check of the release line:
 The check writes nothing. It fetches `doka-labs/workflows` at the commit the
 line pins into a temporary directory and checks the changelog section, the
 repository, immutable releases, a clean checkout on the current head of
-`main`, the tag and the version still unused on GitHub and nuget.org, no other
+the protected branch of an active line, the tag and the version still unused on GitHub and nuget.org, no other
 version tag on the commit, the pull request qualification of the commit, and
 the signing setup of [One-time configuration](#one-time-configuration).
 Expected: `All 13 checks passed.` A `FAIL` line names its remedy; fix it
@@ -116,9 +119,9 @@ Create one signed, annotated tag on the candidate commit:
 
 ```sh
 test "$(git rev-parse HEAD)" = "${release_commit}"
-test "$(git branch --show-current)" = main
-git fetch origin main
-git merge-base --is-ancestor "${release_commit}" origin/main
+test "$(git branch --show-current)" = "${release_branch}"
+git fetch origin "${release_branch}"
+git merge-base --is-ancestor "${release_commit}" "origin/${release_branch}"
 git tag -s "${release_tag}" "${release_commit}" -m "Doka.EntityFrameworkCore.NestedSet ${release_version}"
 git tag -v "${release_tag}"
 test "$(git rev-list -n 1 "${release_tag}")" = "${release_commit}"
@@ -168,20 +171,6 @@ outside the repository, re-run it as in
 Verify the release as a consumer with
 [Verify a release](../security/release-verification.md).
 
-### Build the site again
-
-The site is built from the release assets and from
-`.github/quality-dashboard.json` on `main`. After a change to that file, build
-the site of the highest stable release again:
-
-```sh
-gh workflow run api-reference.yml --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --ref main -f tag="${release_tag}"
-```
-
-Expected: the run of `.github/workflows/api-reference.yml` builds and deploys
-the site; its Quality section and the badge images under `quality/badges/`
-follow the settings on `main`.
-
 ## Failure and recovery
 
 The commands use `release_tag` from [Prepare the version](#prepare-the-version) and `RUN_ID`, the number at the end
@@ -200,6 +189,9 @@ gh run view --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --log-failed "${
 gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --json isDraft,assets --jq '[.assets[].name]'
 ```
 
+Expected: the log lines of the failed steps, and the asset names of the draft
+or `release not found` when no draft exists.
+
 **Act.**
 
 1. Fix the cause in a pull request into `main`, or, if the cause was outside
@@ -209,6 +201,8 @@ gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.Neste
    ```sh
    gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --failed "${RUN_ID}"
    ```
+
+   Expected: no output; the run shows a new attempt of the failed jobs.
 
    A re-run of a failed `candidate / Stage` job uploads the same attested files
    that `candidate / Candidate` built. A re-run keeps the
@@ -224,6 +218,9 @@ gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.Neste
    ```sh
    gh release delete "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --yes
    ```
+
+   Expected: no output; `gh release view "${release_tag}"` then reports
+   `release not found`.
 
 3. Start the candidate again.
 
@@ -249,6 +246,9 @@ pending, and the job summary says
    gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --job "${JOB_ID}"
    ```
 
+   Expected: `JOB_ID` is a number, and the run shows a new attempt of
+   `publish`.
+
    A re-run of a job also re-runs the jobs that need it, so `api-reference`
    deploys the site after the release is published.
 
@@ -268,6 +268,9 @@ whether its release is still a draft:
 git ls-remote --tags origin "${release_tag}"
 gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --json isDraft
 ```
+
+Expected: one line with the tag and its commit, and `{"isDraft":true}` while
+the release is not published.
 
 **Act.**
 
@@ -311,6 +314,9 @@ git for-each-ref refs/tags --format='%(refname:short)' | while read -r tag; do
 done
 ```
 
+Expected: the fingerprint in the form `SHA256:...`, then one line per tag
+that the key signed.
+
 **Act.**
 
 1. Remove the key from `.github/allowed_signers` and add a new one in a pull
@@ -322,6 +328,34 @@ done
 
 **Verify.** `git verify-tag` accepts a tag signed with the new key, and every
 earlier release passes its verification.
+
+### Site out of date after a change of the dashboard settings
+
+**Detect.** `.github/quality-dashboard.json` on `main` changed, and the Quality
+section or the badge images under `quality/badges/` of the site still show the
+earlier settings.
+
+**Collect evidence.** The site is built from the release assets and from
+`.github/quality-dashboard.json` on `main`; the command shows the newest
+stable release, whose site is published:
+
+```sh
+gh release view --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --json tagName --jq .tagName
+```
+
+Expected: the tag of the highest stable version, for example `v10.4.1`.
+
+**Act.** Build the site of that release again:
+
+```sh
+gh workflow run api-reference.yml --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --ref main -f tag="${release_tag}"
+```
+
+Expected: the run of `.github/workflows/api-reference.yml` builds and deploys
+the site.
+
+**Verify.** The Quality section and the badge images follow the settings on
+`main`.
 
 ### Repository settings lost
 

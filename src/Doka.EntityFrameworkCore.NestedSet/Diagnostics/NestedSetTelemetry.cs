@@ -4,6 +4,9 @@ namespace Doka.EntityFrameworkCore.NestedSet.Diagnostics;
 internal static partial class NestedSetTelemetry
 {
     /// <summary>Flows operation-local counters across asynchronous database continuations.</summary>
+
+    // WHY: Row, batch and lock counters are recorded deep inside storage and feature code that also runs
+    // unobserved; threading the state through every signature would widen internal APIs for telemetry only.
     private static readonly AsyncLocal<OperationState?> s_current = new();
 
     /// <summary>The process-wide source whose lifetime is owned by the library.</summary>

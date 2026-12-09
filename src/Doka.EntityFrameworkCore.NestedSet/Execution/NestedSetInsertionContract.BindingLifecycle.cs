@@ -75,7 +75,9 @@ internal sealed partial class NestedSetInsertionContract
             typeof(IReadOnlyList<object>),
         ];
 
-        foreach (var definition in new[] { NativeType("IdentityMap`1"), NativeType("NullableKeyIdentityMap`1") })
+        ReadOnlySpan<Type> definitions = [NativeType("IdentityMap`1"), NativeType("NullableKeyIdentityMap`1")];
+
+        foreach (var definition in definitions)
         {
             foreach (var keyType in keyTypes)
             {

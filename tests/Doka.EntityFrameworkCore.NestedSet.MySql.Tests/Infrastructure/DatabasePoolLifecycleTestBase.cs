@@ -14,7 +14,7 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
     ) : base(fixture) { }
 
     /// <summary>A changed native timeout cannot leave a reusable session in a disposed fixture's second pool.</summary>
-    /// <returns>A task that completes after a fresh session proves the exact former pool was cleared.</returns>
+    /// <returns>A task that completes after a fresh session proves the disposed fixture's pool was cleared.</returns>
     [Fact]
     public async Task DisposeAsync_DerivedPoolAndDeletionFailure_DoesNotReuseCompletedSession()
     {

@@ -53,13 +53,6 @@ Each of these is a breaking change and needs a new major version:
 Single changes are classified by the
 [.NET rules for library changes](https://learn.microsoft.com/dotnet/core/compatibility/library-change-rules).
 
-Two earlier minor versions contained a breaking change as a recorded
-exception: 10.1.0 replaced the options-level registration with the adapter
-packages ([D-020](docs/decisions/D-020-provider-owned-runtime-packages.md)),
-and 10.3.0 made the `CancellationToken` of owned asynchronous operations a
-required argument. The [upgrade guide](docs/guides/upgrading.md) describes
-both changes.
-
 ## Deprecation
 
 An element is deprecated in a minor version with `ObsoleteAttribute` and a

@@ -28,6 +28,7 @@ internal static class NestedSetNativeScopeEquality<TScope>
         // ReSharper disable once UnusedParameter.Global
         TScope left,
 
+        // WHY: Like the first operand, this one is read from the translated call and never in the CLR.
         // ReSharper disable once UnusedParameter.Global
         TScope right
     ) => throw new InvalidOperationException("Native Scope equality is supported only in translated queries.");

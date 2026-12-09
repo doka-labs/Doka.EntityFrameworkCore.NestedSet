@@ -1,8 +1,8 @@
 ---
 id: D-016
 status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Local qualification, hosted candidate identity, approval, publication, and verification"
@@ -99,8 +99,8 @@ GitHub's independent signature verdict, without extra hosted signer configuratio
 
 ### Confirmation
 
-- Run `python3 -m unittest discover -s eng/tests` and expect identity, archive, fresh-run, and publication-boundary regression tests to pass. These fixtures must reject changed candidate bytes, signer mismatch, stale evidence, and conflicting public packages. ADR validation and its fixtures are separate documentation checks.
-- Run the shared quality workflow and require fresh full provider tests, coverage, samples, package consumers, SBOMs, and deterministic mutation evidence. Syntax or stub checks must not substitute for runtime qualification.
+- Run `eng/pre-tag-check.sh <version>` on the release line before tagging; expect an OK line for every check, among them the changelog section, the clean checkout, the protected line head, the unused tag and version, the pull request qualification and the allowed signing key, and exit status 0. A version already on nuget.org or a dirty checkout must print a FAIL line and exit 1. The candidate, signer, evidence and public-package guards run in the `qualification`, `candidate` and `publish` jobs of the release-candidate workflow at the pinned doka-labs/workflows commit; changed candidate bytes, a signer mismatch, stale evidence or a conflicting public package must stop the run before publication. Decision record validation stays a separate documentation check.
+- Run the CI workflow and require fresh full provider tests, coverage, samples, package consumers, SBOMs, and deterministic mutation evidence. Syntax or stub checks must not substitute for runtime qualification.
 - Qualify the shared flow on fresh hosted Linux x86-64 runners as [D-022](D-022-shared-ci-and-release-qualification.md) confirms. Require all executable test projects and three samples, complete matching evidence, unchanged packages, and successful candidate handoff.
 - Before publication, require the linked operator checklist to confirm exact run and attempt identity, approved signed tag, qualified-line reachability and current independent publication authority, protected environment approval, and verified public package/symbol readback. These external checks remain unexecuted until a real authorized release.
 
@@ -176,6 +176,7 @@ conflicts before duplicate-tolerant pushes, and public package and PDB readback 
 
 - 2026-11-19: Adopted last-update metadata dates; the original recording, acceptance, and implementation events remain unchanged.
 - 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Updated the release tooling checks in Confirmation to `eng/pre-tag-check.sh` and the release-candidate jobs after D-024 removed `eng/tests`, and removed the Implementation References entry that labeled the CI workflow as the removed shared quality workflow; the decision is unchanged.
 
 ### Implementation References
 
@@ -186,7 +187,6 @@ conflicts before duplicate-tolerant pushes, and public package and PDB readback 
 - [Approved release signers](../../.github/allowed_signers)
 - NuGet verification (`eng/release/nuget.py`, removed under D-024)
 - [Hosted continuous integration](../../.github/workflows/ci.yml)
-- [Shared quality workflow](../../.github/workflows/ci.yml)
 - [Hosted release candidate](../../.github/workflows/release-candidate.yml)
 - [Release contract](../release-process.md)
 - [Publication runbook](../operations/release-publication.md)

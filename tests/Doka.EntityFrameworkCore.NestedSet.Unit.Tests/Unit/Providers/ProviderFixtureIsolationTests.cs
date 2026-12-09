@@ -53,6 +53,7 @@ public sealed class ProviderFixtureIsolationTests
             {
                 try
                 {
+                    // WHY: The test awaits this task before the fixture mappings are disposed.
                     // ReSharper disable once AccessToDisposedClosure
                     TestContext.SetForTestClass(firstClass, TestEngineStatus.Running, cancellationToken, firstMappings);
                     var before = await TestDatabaseServers.GetCurrentAsync(
@@ -88,6 +89,7 @@ public sealed class ProviderFixtureIsolationTests
                         TestEngineStatus.Running,
                         cancellationToken,
 
+                        // WHY: The test awaits this task before the fixture mappings are disposed.
                         // ReSharper disable once AccessToDisposedClosure
                         secondMappings);
 

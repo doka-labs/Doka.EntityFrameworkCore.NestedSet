@@ -47,6 +47,8 @@ are not input of the packages and are not checked.
 | Registry locks and one transaction or savepoint per mutation | [assurance case](security-design.md#structural-mutations-are-atomic-and-serialized) |
 | Rejection of unsupported providers, mappings and transaction states before structural work | [assurance case](security-design.md#failure-behavior-preserves-evidence) |
 | Telemetry without identifiers, names, SQL or payload | [assurance case](security-design.md#diagnostics-do-not-export-application-data) |
+| No input selects a .NET type; CA2326 and CA2327 as warnings | `.editorconfig`; the packages deserialize nothing |
+| No XML, file paths, regular expressions, processes or outgoing calls from input; CA3075 and CA3077 as warnings | `.editorconfig`; the packages read no XML and open no file, process or network connection of their own |
 
 The packages make no trimming or NativeAOT promise, so the trim and AOT
 analyzers are not enabled.

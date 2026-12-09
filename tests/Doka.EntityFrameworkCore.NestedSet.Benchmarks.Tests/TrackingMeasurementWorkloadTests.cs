@@ -3,7 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks.Tests;
 /// <summary>
 /// Validates tracking benchmark operations and fixture oracles without executing statistical measurements.
 /// </summary>
-public sealed class TrackingMeasurementWorkloadTests
+public sealed partial class TrackingMeasurementWorkloadTests
 {
     /// <summary>Cleanup permits repeated disposal even when fixture setup never completed.</summary>
     /// <param name="shape">The tracking fixture owning a real context or guard.</param>
@@ -63,9 +63,12 @@ public sealed class TrackingMeasurementWorkloadTests
         // Act
         var found = benchmark.ContainsKey();
 
+        // WHY: VerifyWorkload is the workload's independent oracle for the executed measurement.
+        var oracle = Record.Exception(benchmark.VerifyWorkload);
+
         // Assert
         Assert.True(found);
-        benchmark.VerifyWorkload();
+        Assert.Null(oracle);
     }
 
     /// <summary>Every measured Unicode representation retains its independent scalar-count oracle.</summary>
@@ -85,9 +88,12 @@ public sealed class TrackingMeasurementWorkloadTests
         // Act
         var count = benchmark.CountScalars();
 
+        // WHY: VerifyWorkload is the workload's independent oracle for the executed measurement.
+        var oracle = Record.Exception(benchmark.VerifyWorkload);
+
         // Assert
         Assert.Equal(8, count);
-        benchmark.VerifyWorkload();
+        Assert.Null(oracle);
     }
 
     /// <summary>A semantically changed fixture is rejected independently of all timing and allocation values.</summary>
@@ -237,11 +243,14 @@ public sealed class TrackingMeasurementWorkloadTests
         // Act
         var actual = benchmark.Current();
 
+        // WHY: VerifyWorkload is the workload's independent oracle for the executed measurement.
+        var oracle = Record.Exception(benchmark.VerifyWorkload);
+
         // Assert
         Assert.Equal(expected.NodeType, actual.NodeType);
         Assert.Equal(expected.Type, actual.Type);
         Assert.Equal(expected.ToString(), actual.ToString());
-        benchmark.VerifyWorkload();
+        Assert.Null(oracle);
     }
 
     /// <summary>The wide-plan fixture retains all nodes with either sentinel or caller-prefilled structure.</summary>
@@ -261,107 +270,12 @@ public sealed class TrackingMeasurementWorkloadTests
             // Act
             var plan = benchmark.BuildPlan();
 
+            // WHY: VerifyWorkload is the workload's independent oracle that every node was retained.
+            var oracle = Record.Exception(benchmark.VerifyWorkload);
+
             // Assert
             Assert.NotNull(plan);
-            benchmark.VerifyWorkload();
-        }
-        finally
-        {
-            benchmark.Cleanup();
-        }
-    }
-
-    /// <summary>
-    /// Guard traversal preserves empty, singleton and both sides of the internal candidate-block boundary.
-    /// </summary>
-    /// <param name="candidates">The exact candidate population prepared outside measurement.</param>
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(63)]
-    [InlineData(64)]
-    [InlineData(65)]
-    public void VerifyUnchanged_CandidateBoundaries_RetainsCapturedMembership(
-        int candidates
-    )
-    {
-        // Arrange
-        var benchmark = new TrackedIdentityMeasurementBenchmarks { Candidates = candidates };
-        benchmark.Setup();
-        try
-        {
-            // Act
-            benchmark.VerifyUnchanged();
-
-            // Assert
-            benchmark.VerifyWorkload();
-        }
-        finally
-        {
-            benchmark.Cleanup();
-        }
-    }
-
-    /// <summary>The structural read workload observes all six real mapped roles.</summary>
-    [Fact]
-    public void ReadRoles_LiveMappedValues_RetainsCompleteIndependentSum()
-    {
-        // Arrange
-        var benchmark = new TypedPropertyReadMeasurementBenchmarks();
-        benchmark.Setup();
-        try
-        {
-            // Act
-            var sum = benchmark.ReadRoles();
-
-            // Assert
-            Assert.Equal(11, sum);
-            benchmark.VerifyWorkload();
-        }
-        finally
-        {
-            benchmark.Cleanup();
-        }
-    }
-
-    /// <summary>The large scalar snapshot workload retains its original tracked population and model width.</summary>
-    [Fact]
-    public void Capture_TrackedScalars_RetainsCompletePopulation()
-    {
-        // Arrange
-        var benchmark = new TrackerSnapshotMeasurementBenchmarks();
-        benchmark.Setup();
-        try
-        {
-            // Act
-            var snapshot = benchmark.Capture();
-
-            // Assert
-            Assert.NotNull(snapshot);
-            benchmark.VerifyWorkload();
-        }
-        finally
-        {
-            benchmark.Cleanup();
-        }
-    }
-
-    /// <summary>
-    /// The independent-root workload captures all distinct input rows rather than reusing one identity.
-    /// </summary>
-    [Fact]
-    public void CaptureRoots_IndependentEntries_RetainsEveryResult()
-    {
-        // Arrange
-        var benchmark = new IndependentIdentityCaptureMeasurementBenchmarks();
-        benchmark.Setup();
-        try
-        {
-            // Act
-            var identities = benchmark.CaptureRoots();
-
-            // Assert
-            Assert.NotNull(identities);
+            Assert.Null(oracle);
         }
         finally
         {
@@ -386,9 +300,12 @@ public sealed class TrackingMeasurementWorkloadTests
         // Act
         var resolved = benchmark.Resolve();
 
+        // WHY: VerifyWorkload is the workload's independent oracle for the executed measurement.
+        var oracle = Record.Exception(benchmark.VerifyWorkload);
+
         // Assert
         Assert.NotEqual(resolved.Source, resolved.Target);
-        benchmark.VerifyWorkload();
+        Assert.Null(oracle);
     }
 
     /// <summary>A measured public forest attempt restores detached inputs at the actual first-I/O boundary.</summary>

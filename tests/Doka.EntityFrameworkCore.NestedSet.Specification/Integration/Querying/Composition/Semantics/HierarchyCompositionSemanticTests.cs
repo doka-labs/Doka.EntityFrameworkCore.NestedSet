@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Qualifies occurrence, endpoint, visibility, and consumer-independent hierarchy semantics.</summary>
-[Collection("Model compatibility")]
 public abstract partial class HierarchyCompositionSemanticTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Protects inheritance-root parent-key mapping for shared concrete TPC properties.</summary>
-[Collection("Model compatibility")]
 public abstract class TpcSharedCollationTests : ProviderTest
 {
     /// <summary>Uses the exact provider engine for the shared inheritance model.</summary>

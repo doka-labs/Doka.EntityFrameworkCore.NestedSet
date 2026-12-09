@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies supported relational inheritance strategies through real hierarchy mutations.</summary>
-[Collection("Model compatibility")]
 public abstract partial class InheritanceTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

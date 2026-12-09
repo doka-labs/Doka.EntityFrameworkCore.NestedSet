@@ -11,7 +11,10 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var method = CreateTestMethod("Sqlite", nameof(DiscoveryProbe.ExcludedTheory));
+        var method = CreateTestMethod(
+            "Sqlite",
+            nameof(DiscoveryProbe.Discover_TheoryWithExcludedEngine_SkipsDataFactory));
+
         var options = CreateDiscoveryOptions(preEnumerate);
         var attribute = Assert.Single(method.FactAttributes);
 
@@ -35,7 +38,7 @@ public sealed partial class EngineTestDiscoveryTests
     )
     {
         // Arrange
-        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.ConditionalInline));
+        var method = CreateTestMethod(engine, nameof(DiscoveryProbe.Discover_ConditionalInlineData_ExcludesOneVariant));
         var attribute = Assert.IsType<EngineInlineDataAttribute>(Assert.Single(method.DataAttributes));
         await using var tracker = new DisposalTracker();
 

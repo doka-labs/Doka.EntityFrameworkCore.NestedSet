@@ -32,7 +32,7 @@ public sealed partial class HierarchyChangeDetectionTests
                 .IsModified);
     }
 
-    /// <summary>Clearing a dependent reference still changes its FK after the old principal is detached.</summary>
+    /// <summary>Clearing a dependent reference still changes its FK after its principal is detached.</summary>
     [Fact]
     public async Task HasHierarchyChanges_ClearingParentReference_RemainsGuardedAfterPrincipalDetach()
     {

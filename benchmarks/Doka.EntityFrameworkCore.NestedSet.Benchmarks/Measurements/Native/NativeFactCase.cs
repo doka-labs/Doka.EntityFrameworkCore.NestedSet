@@ -14,7 +14,7 @@ public sealed record NativeFactCase(
     bool Matches
 )
 {
-    /// <summary>Gets every former captured-fact, union, large-selection and consumer-subquery measurement.</summary>
+    /// <summary>Gets every captured-fact, union, large-selection and consumer-subquery measurement.</summary>
     public static IEnumerable<NativeFactCase> All
     {
         get

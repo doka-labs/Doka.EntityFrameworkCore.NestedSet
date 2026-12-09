@@ -7,34 +7,61 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests.Samples;
 
 public sealed partial class SampleReadSnapshotTests
 {
-    /// <summary>A callback failure after a physical open closes only a connection opened by this attempt.</summary>
-    /// <param name="cancel">Whether the after-open callback cancels instead of throwing its read exception.</param>
-    /// <param name="alreadyOpen">Whether a caller-owned open bypasses the armed physical-open callback.</param>
-    /// <returns>A task completing after physical connection cleanup and caller-owned controls are checked.</returns>
+    /// <summary>A caller-owned open bypasses the armed physical-open callback and reads normally.</summary>
+    /// <param name="cancel">Whether the armed after-open callback would cancel instead of throwing.</param>
+    /// <returns>A task completing after the caller-owned connection and controls are checked.</returns>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public async Task RunAsync_FailedAfter_OpenNotificationRestoresOnlyOwnedPhysicalConnection(
-        bool cancel,
-        bool alreadyOpen
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RunAsync_CallerOwnedOpen_BypassesTheFailingOpenNotification(
+        bool cancel
     )
     {
         // Arrange
         using var stop = new CancellationTokenSource();
         var observer = new FailingSnapshotOpenNotification(stop, cancel);
-        await using var context = new SampleLifecycleContext(
-            new DbContextOptionsBuilder<SampleLifecycleContext>()
-                .UseSqlite("Data Source=:memory:")
-                .AddInterceptors(observer)
-                .Options);
+        await using var context = CreateObservedOpenContext(observer);
+        await context.Database.OpenConnectionAsync(CancellationToken.None);
+        observer.Armed = true;
+        var readInvoked = false;
 
-        if (alreadyOpen)
-        {
-            await context.Database.OpenConnectionAsync(CancellationToken.None);
-        }
+        // Act
+        var result = await SampleReadSnapshot.RunAsync(
+            context,
+            _ =>
+            {
+                readInvoked = true;
 
+                return Task.FromResult(1);
+            },
+            stop.Token);
+
+        var state = context.Database.GetDbConnection()
+            .State;
+
+        await context.Database.CloseConnectionAsync();
+
+        // Assert
+        Assert.Equal(1, result);
+        Assert.True(readInvoked);
+        Assert.Equal(0, observer.FailedOpens);
+        Assert.Null(context.Database.CurrentTransaction);
+        Assert.Equal(ConnectionState.Open, state);
+        Assert.Equal(
+            ConnectionState.Closed,
+            context.Database.GetDbConnection()
+                .State);
+    }
+
+    /// <summary>A failure after a physical open closes the connection opened by this attempt.</summary>
+    /// <returns>A task completing after physical connection cleanup is checked.</returns>
+    [Fact]
+    public async Task RunAsync_FailedAfterOpenNotification_ClosesOnlyTheOwnedPhysicalConnection()
+    {
+        // Arrange
+        using var stop = new CancellationTokenSource();
+        var observer = new FailingSnapshotOpenNotification(stop, false);
+        await using var context = CreateObservedOpenContext(observer);
         observer.Armed = true;
         var readInvoked = false;
 
@@ -49,45 +76,71 @@ public sealed partial class SampleReadSnapshotTests
             },
             stop.Token));
 
-        var state = context.Database.GetDbConnection()
-            .State;
+        // Assert
+        Assert.Same(observer.Failure, error);
+        AssertOwnedOpenReleased(context, observer, readInvoked);
+    }
 
-        if (alreadyOpen)
-        {
-            await context.Database.CloseConnectionAsync();
-        }
+    /// <summary>A cancellation after a physical open closes the connection opened by this attempt.</summary>
+    /// <returns>A task completing after physical connection cleanup is checked.</returns>
+    [Fact]
+    public async Task RunAsync_CanceledAfterOpenNotification_ClosesOnlyTheOwnedPhysicalConnection()
+    {
+        // Arrange
+        using var stop = new CancellationTokenSource();
+        var observer = new FailingSnapshotOpenNotification(stop, true);
+        await using var context = CreateObservedOpenContext(observer);
+        observer.Armed = true;
+        var readInvoked = false;
+
+        // Act
+        var error = await Record.ExceptionAsync(() => SampleReadSnapshot.RunAsync(
+            context,
+            _ =>
+            {
+                readInvoked = true;
+
+                return Task.FromResult(1);
+            },
+            stop.Token));
 
         // Assert
-        if (alreadyOpen)
-        {
-            Assert.Null(error);
-        }
-        else if (cancel)
-        {
-            Assert.Equal(
-                stop.Token,
-                Assert.IsAssignableFrom<OperationCanceledException>(error)
-                    .CancellationToken);
-        }
-        else
-        {
-            Assert.Same(observer.Failure, error);
-        }
-
-        Assert.Equal(alreadyOpen, readInvoked);
         Assert.Equal(
-            alreadyOpen
-                ? 0
-                : 1,
-            observer.FailedOpens);
+            stop.Token,
+            Assert.IsAssignableFrom<OperationCanceledException>(error)
+                .CancellationToken);
 
+        AssertOwnedOpenReleased(context, observer, readInvoked);
+    }
+
+    /// <summary>Creates an in-memory SQLite context observed by the failing open notification.</summary>
+    private static SampleLifecycleContext CreateObservedOpenContext(
+        FailingSnapshotOpenNotification observer
+    ) => new(
+        new DbContextOptionsBuilder<SampleLifecycleContext>()
+            .UseSqlite("Data Source=:memory:")
+            .AddInterceptors(observer)
+            .Options);
+
+    /// <summary>Asserts a failed physical open without a read, transaction or remaining open connection.</summary>
+    /// <param name="context">The context whose read failed after the open notification.</param>
+    /// <param name="observer">The failing open notification.</param>
+    /// <param name="readInvoked">Whether the read callback ran.</param>
+    private static void AssertOwnedOpenReleased(
+        SampleLifecycleContext context,
+
+        // WHY: This Assert helper reads the parameter only inside assertions, which is its whole purpose.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
+        FailingSnapshotOpenNotification observer,
+
+        // WHY: This Assert helper reads the parameter only inside assertions, which is its whole purpose.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
+        bool readInvoked
+    )
+    {
+        Assert.False(readInvoked);
+        Assert.Equal(1, observer.FailedOpens);
         Assert.Null(context.Database.CurrentTransaction);
-        Assert.Equal(
-            alreadyOpen
-                ? ConnectionState.Open
-                : ConnectionState.Closed,
-            state);
-
         Assert.Equal(
             ConnectionState.Closed,
             context.Database.GetDbConnection()

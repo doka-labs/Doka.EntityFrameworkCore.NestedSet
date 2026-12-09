@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Mapping;
 
 /// <summary>Indexes hierarchy metadata once per EF model for repeated save candidate scans.</summary>

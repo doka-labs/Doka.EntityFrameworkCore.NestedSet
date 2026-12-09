@@ -7,7 +7,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;
 
-    /// <summary>Uses the concrete engine's existing collection-owned model database.</summary>
+    /// <summary>Uses the concrete engine's existing class-owned model database.</summary>
     /// <param name="fixture">The exact provider fixture.</param>
     protected IndependentAncestorEnvelopeTestBase(
         IProviderFixture<ModelCompatibilityDatabase> fixture
@@ -275,7 +275,7 @@ public abstract partial class IndependentAncestorEnvelopeTestBase : ProviderTest
         if (hasOptimizedPath)
         {
             // WHY: One selected wide-tree leaf has exactly one ancestor. This constant allowance covers
-            // small lookup overhead while rejecting the former 100,001-row scan, independently of elapsed time.
+            // small lookup overhead while rejecting a 100,001-row scan, independently of elapsed time.
             var measured = physical
                 ?? throw new InvalidOperationException(
                     "The installed source-binding and ordered-join APIs require actual work evidence.");

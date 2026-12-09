@@ -75,14 +75,16 @@ internal static partial class NestedSetModelValidator
         IConventionProperty position
     )
     {
-        foreach (var (property, role) in new[]
-            {
-                (parent, NestedSetPropertyRoles.Parent),
-                (left, NestedSetPropertyRoles.Left),
-                (right, NestedSetPropertyRoles.Right),
-                (depth, NestedSetPropertyRoles.Depth),
-                (position, NestedSetPropertyRoles.Position),
-            })
+        ReadOnlySpan<(IConventionProperty Property, string Role)> roles =
+        [
+            (parent, NestedSetPropertyRoles.Parent),
+            (left, NestedSetPropertyRoles.Left),
+            (right, NestedSetPropertyRoles.Right),
+            (depth, NestedSetPropertyRoles.Depth),
+            (position, NestedSetPropertyRoles.Position),
+        ];
+
+        foreach (var (property, role) in roles)
         {
             Writable(property, entity, role);
         }

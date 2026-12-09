@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 
 /// <summary>Verifies whole-subtree rollback when a SQLite entity-splitting fragment delete fails.</summary>
-[Collection("Model compatibility")]
-public sealed class EntitySplitRollbackTests : ProviderTest
+public sealed class EntitySplitRollbackTests : ProviderTest,
+    IClassFixture<ProviderFixture<ModelCompatibilityDatabase, SqliteEngine>>
 {
     private readonly ModelCompatibilityDatabase _fixture;
 

@@ -2,8 +2,8 @@ namespace Doka.EntityFrameworkCore.NestedSet.Benchmarks;
 
 /// <summary>Observes public forest preparation and its complete pre-I/O rejection recovery as one operation.</summary>
 /// <remarks>
-/// BenchmarkDotNet measures the public operation including deliberate failure recovery. This is not the former
-/// thread-local pre-connection counter and its byte totals must not be compared as the same observation boundary.
+/// BenchmarkDotNet measures the public operation including deliberate failure recovery. Its byte totals cover
+/// that whole operation and are not comparable with counters that stop before a connection is opened.
 /// </remarks>
 
 // WHY: BenchmarkDotNet rejects sealed benchmark classes, so this IDisposable keeps the virtual dispose pattern.

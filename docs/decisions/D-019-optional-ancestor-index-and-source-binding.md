@@ -1,8 +1,8 @@
 ---
 id: D-019
 status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Optional generated nonleaf indexes and exact public Doka source binding for selected ancestor queries"
@@ -477,6 +477,7 @@ informational diagnosis when that path is actually requested.
 
 - 2026-11-21: Updated current confirmation and observation guidance to the owner's explicit numerical-measurement separation under D-015. Functional, lifetime, and structural work contracts remain blocking; previous dated measurement and approval records are unchanged.
 - 2026-12-08: Updated repository links after D-024 moved documents and tests; the decision is unchanged.
+- 2026-12-09: Updated the link to the collector-sensitive collection after its file was renamed; the decision is unchanged.
 
 ### Implementation References
 
@@ -513,7 +514,7 @@ informational diagnosis when that path is actually requested.
 - [Operation-local endpoint resolver](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQueryEndpoint.Resolver.cs)
 - [Stable metadata eligibility](../../src/Doka.EntityFrameworkCore.NestedSet/Features/Queries/NestedSetQueryEndpoint.Stability.cs)
 - [Visibility proof controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Queries/Composition/CompositionVisibilityTraversalTests.cs)
-- [Existing isolated measurement collection](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Infrastructure/TestCollections.cs)
+- [Existing isolated measurement collection](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Infrastructure/CollectorSensitiveLifetimeIsolation.cs)
 - [Ordinary migration tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexMigrationTests.cs)
 - [Compiled model tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexCompiledModelTests.cs)
 - [Generated-value lifecycle tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Migrations/AncestorIndexLifecycleTests.cs)

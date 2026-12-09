@@ -120,6 +120,9 @@ internal sealed partial class NestedSetSaveGroup<TEntity, TKey, TTreeId, TScope>
         var projection = new[] { Expression.Convert(ordinal, typeof(object)) }.Concat(
             _refreshProperties.Select(property => NestedSetRefreshProperties.Project(entity, property)));
 
+        // WHY: The row holds runtime-typed EF columns selected from metadata, so its arity and element types are
+        // known only at model time. It exists only at the materialization boundary, where each value is read back
+        // through the same property metadata or its fixed identity slot.
         _refreshProjection = Expression.Lambda<Func<NestedSetTrackedRowset<TEntity>.Row, object[]>>(
             Expression.NewArrayInit(typeof(object), projection),
             parameter);

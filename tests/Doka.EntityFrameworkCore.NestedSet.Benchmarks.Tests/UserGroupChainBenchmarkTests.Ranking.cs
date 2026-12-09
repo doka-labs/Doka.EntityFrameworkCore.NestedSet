@@ -27,8 +27,11 @@ public sealed partial class UserGroupChainBenchmarkTests
         // Act
         await ExecuteAsync(benchmark, reference, TestContext.Current.CancellationToken);
 
+        // WHY: VerifyAsync is the benchmark's independent path oracle for the executed chain.
+        var oracle = await Record.ExceptionAsync(() => benchmark.VerifyAsync(TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         Assert.True(benchmark.Result.Complete);
         Assert.Equal(expected, benchmark.Result.Branches.Count);
         Assert.All(

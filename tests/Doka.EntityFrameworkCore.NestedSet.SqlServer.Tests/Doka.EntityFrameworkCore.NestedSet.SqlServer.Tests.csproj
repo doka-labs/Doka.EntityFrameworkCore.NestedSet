@@ -13,6 +13,9 @@
     <Compile Update="Ordering/Tracking/RowVersion/DerivedRowVersionTests.*.cs">
       <DependentUpon>DerivedRowVersionTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="Migrations/SqlServerSafeMigrationTests.*.cs">
+      <DependentUpon>SqlServerSafeMigrationTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

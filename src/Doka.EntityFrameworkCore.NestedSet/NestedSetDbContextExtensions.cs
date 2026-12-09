@@ -35,7 +35,7 @@ public static class NestedSetDbContextExtensions
         /// </exception>
         public Task<int> SaveNestedSetChangesAsync(
             bool acceptAllChangesOnSuccess,
-            Func<CancellationToken, Task<int>> saveChanges,
+            [InstantHandle(RequireAwait = true)] Func<CancellationToken, Task<int>> saveChanges,
             CancellationToken cancellationToken
         ) => NestedSetSaveChanges.ExecuteAsync(context, acceptAllChangesOnSuccess, saveChanges, cancellationToken);
 
@@ -51,7 +51,7 @@ public static class NestedSetDbContextExtensions
         /// <exception cref="NestedSetException">Tracked hierarchy work requires asynchronous coordination.</exception>
         public int SaveNestedSetChanges(
             bool acceptAllChangesOnSuccess,
-            Func<int> saveChanges
+            [InstantHandle] Func<int> saveChanges
         )
         {
             var savedCount = NestedSetSaveChanges.ExecuteSynchronous(context, saveChanges);

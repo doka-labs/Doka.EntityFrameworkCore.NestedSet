@@ -27,36 +27,39 @@ internal sealed partial class SqlServerNestedSetProvider
         CancellationToken cancellationToken
     )
     {
-        await using var command = treeLock
+        var command = treeLock
             .Context
             .Database
             .GetDbConnection()
             .CreateCommand();
 
-        var created = command.CreateParameter();
-        created.ParameterName = "created";
-        created.DbType = DbType.Int32;
-        created.Direction = ParameterDirection.Output;
-        var parameters = treeLock
-            .CreateParameters()
-            .Append(created)
-            .ToArray();
+        await using (command.ConfigureAwait(false))
+        {
+            var created = command.CreateParameter();
+            created.ParameterName = "created";
+            created.DbType = DbType.Int32;
+            created.Direction = ParameterDirection.Output;
+            var parameters = treeLock
+                .CreateParameters()
+                .Append(created)
+                .ToArray();
 
-        var output = $"{{{parameters.Length - 1}}}";
-        var statement = $"SET NOCOUNT ON; BEGIN TRY {treeLock.DirectInsertSql()}; SET {output} = 1; END TRY "
-            + "BEGIN CATCH IF ERROR_NUMBER() NOT IN (2601, 2627) THROW; "
-            + $"SET {output} = 0; END CATCH";
+            var output = string.Create(CultureInfo.InvariantCulture, $"{{{parameters.Length - 1}}}");
+            var statement = $"SET NOCOUNT ON; BEGIN TRY {treeLock.DirectInsertSql()}; SET {output} = 1; END TRY "
+                + "BEGIN CATCH IF ERROR_NUMBER() NOT IN (2601, 2627) THROW; "
+                + $"SET {output} = 0; END CATCH";
 
-        // WHY: A serializable absence probe locks the sole gap of an empty registry and blocks unrelated trees.
-        // Equal identities race on the unique key while distinct identities insert independently. The output
-        // parameter avoids leaving a result reader open during rollback; only duplicate-key errors are caught.
-        await treeLock
-            .Context
-            .Database
-            .ExecuteSqlRawAsync(statement, parameters, cancellationToken)
-            .ConfigureAwait(false);
+            // WHY: A serializable absence probe locks the sole gap of an empty registry and blocks unrelated trees.
+            // Equal identities race on the unique key while distinct identities insert independently. The output
+            // parameter avoids leaving a result reader open during rollback; only duplicate-key errors are caught.
+            await treeLock
+                .Context
+                .Database
+                .ExecuteSqlRawAsync(statement, parameters, cancellationToken)
+                .ConfigureAwait(false);
 
-        return created.Value is 1;
+            return created.Value is 1;
+        }
     }
 
     /// <inheritdoc />

@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies that broad domain equality cannot merge distinct stored scope values.</summary>
-[Collection("Model compatibility")]
 public abstract class BroadScopeTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

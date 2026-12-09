@@ -59,22 +59,7 @@ internal sealed partial class NestedSetQuery<TEntity>
         var row = Expression.Parameter(typeof(TRow), "row");
         var selectedAnchor = NestedSetQueryExpressions.Inline(anchor, row);
         var selectedNode = NestedSetQueryExpressions.Inline(node, row);
-        var upper = Expression.Parameter(typeof(TEntity), "anchor");
-        var lower = Expression.Parameter(typeof(TEntity), "node");
-        Expression? endpointsVisible = null;
-
-        if (!anchorIdentity.IsVisible)
-        {
-            endpointsVisible = Any(_nodes, upper, MatchEndpoint(upper, selectedAnchor));
-        }
-
-        if (!nodeIdentity.IsVisible)
-        {
-            var nodeVisible = Any(_nodes, lower, MatchEndpoint(lower, selectedNode));
-            endpointsVisible = endpointsVisible is null
-                ? nodeVisible
-                : Expression.AndAlso(endpointsVisible, nodeVisible);
-        }
+        var endpointsVisible = EndpointsVisible(anchorIdentity, nodeIdentity, selectedAnchor, selectedNode);
 
         // WHY: Keep endpoint membership in a scalar CASE rather than nesting the path under EXISTS.
         // MySQL otherwise merges each leg's endpoint semijoins into an exponentially costly join search.
@@ -107,6 +92,39 @@ internal sealed partial class NestedSetQuery<TEntity>
         // path proof scalar prevents PostgreSQL from multiplying the same variable-range estimates again
         // and choosing a quadratic payload join. Containment still rejects unrelated supplied endpoints.
         return Composed(source.Where(Expression.Lambda<Func<TRow, bool>>(CorrelatedCondition(condition), row)));
+    }
+
+    /// <summary>Builds the membership proof for endpoints that are not already proven visible.</summary>
+    /// <param name="anchorIdentity">The resolved anchor alias.</param>
+    /// <param name="nodeIdentity">The resolved node alias.</param>
+    /// <param name="selectedAnchor">The anchor selected from the source row.</param>
+    /// <param name="selectedNode">The node selected from the source row.</param>
+    /// <returns>The membership condition, or null when both endpoints are already visible.</returns>
+    private Expression? EndpointsVisible(
+        NestedSetQueryEndpoint.Resolution anchorIdentity,
+        NestedSetQueryEndpoint.Resolution nodeIdentity,
+        Expression selectedAnchor,
+        Expression selectedNode
+    )
+    {
+        var upper = Expression.Parameter(typeof(TEntity), "anchor");
+        var lower = Expression.Parameter(typeof(TEntity), "node");
+        Expression? endpointsVisible = null;
+
+        if (!anchorIdentity.IsVisible)
+        {
+            endpointsVisible = Any(_nodes, upper, MatchEndpoint(upper, selectedAnchor));
+        }
+
+        if (!nodeIdentity.IsVisible)
+        {
+            var nodeVisible = Any(_nodes, lower, MatchEndpoint(lower, selectedNode));
+            endpointsVisible = endpointsVisible is null
+                ? nodeVisible
+                : Expression.AndAlso(endpointsVisible, nodeVisible);
+        }
+
+        return endpointsVisible;
     }
 
     /// <summary>Proves visible direct-edge completeness without materializing hierarchy nodes.</summary>

@@ -6,7 +6,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed class CompositionSqlServerPlanWorkTests
 {
     /// <summary>
-    /// Residual filtering cannot conceal the population repeatedly scanned by the old long-path plan.
+    /// Residual filtering cannot conceal the population repeatedly scanned by a long-path plan.
     /// </summary>
     [Fact]
     public void ReadXml_RepeatedReads_ExceedTheUnchangedPathBudget()
@@ -77,41 +77,54 @@ public sealed class CompositionSqlServerPlanWorkTests
         Assert.Contains("ActualRowsRead", failure.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>The actual budget guard rejects hidden reads as well as excessive emitted tuples.</summary>
-    /// <param name="output">The cumulative emitted work.</param>
-    /// <param name="read">The cumulative work before residual filtering.</param>
-    /// <param name="accepted">Whether both observations satisfy the independently derived allowance.</param>
-    [Theory]
-    [InlineData(95_050, 100_001, true)]
-    [InlineData(95_050, 10_000_100, false)]
-    [InlineData(10_000_100, 100_001, false)]
-    public void AssertWithinBudget_ActualBudgetGuard_ChecksBothCounters(
-        long output,
-        long read,
-        bool accepted
-    )
+    /// <summary>The actual budget guard accepts observations within both independently derived allowances.</summary>
+    [Fact]
+    public void AssertWithinBudget_BothCountersWithinAllowance_IsAccepted()
     {
         // Arrange
-        const string counters = """<RunTimeCountersPerThread ActualRows="{0}" """
-            + """ActualRowsRead="{1}" ActualExecutions="100" />""";
-
-        var plan = Plan(string.Format(CultureInfo.InvariantCulture, counters, output, read));
-
+        var plan = BudgetPlan(95_050, 100_001);
         var budget = CompositionPlanWorkBudget.ForPaths(100_001, 100, 95_050);
 
         // Act
         var error = Record.Exception(() => CompositionSqlServerPlanWork.AssertWithinBudget(plan, budget, "long-path"));
 
         // Assert
-        if (accepted)
-        {
-            Assert.Null(error);
-        }
-        else
-        {
-            var failure = Assert.IsType<TrueException>(error);
-            Assert.Contains("long-path", failure.Message, StringComparison.Ordinal);
-        }
+        Assert.Null(error);
+    }
+
+    /// <summary>The actual budget guard rejects hidden reads as well as excessive emitted tuples.</summary>
+    /// <param name="output">The cumulative emitted work.</param>
+    /// <param name="read">The cumulative work before residual filtering.</param>
+    [Theory]
+    [InlineData(95_050, 10_000_100)]
+    [InlineData(10_000_100, 100_001)]
+    public void AssertWithinBudget_CounterBeyondAllowance_IsRejected(
+        long output,
+        long read
+    )
+    {
+        // Arrange
+        var plan = BudgetPlan(output, read);
+        var budget = CompositionPlanWorkBudget.ForPaths(100_001, 100, 95_050);
+
+        // Act
+        var error = Record.Exception(() => CompositionSqlServerPlanWork.AssertWithinBudget(plan, budget, "long-path"));
+
+        // Assert
+        var failure = Assert.IsType<TrueException>(error);
+        Assert.Contains("long-path", failure.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Creates a plan with one runtime counter row carrying the given emitted and read work.</summary>
+    private static string BudgetPlan(
+        long output,
+        long read
+    )
+    {
+        const string counters = """<RunTimeCountersPerThread ActualRows="{0}" """
+            + """ActualRowsRead="{1}" ActualExecutions="100" />""";
+
+        return Plan(string.Format(CultureInfo.InvariantCulture, counters, output, read));
     }
 
     /// <summary>Missing, estimated-only, invalid or nonexecuted observations cannot pass the work guard.</summary>

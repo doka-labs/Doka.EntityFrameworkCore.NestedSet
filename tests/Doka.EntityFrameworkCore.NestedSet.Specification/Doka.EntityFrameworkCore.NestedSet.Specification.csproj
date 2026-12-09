@@ -248,6 +248,33 @@
     <Compile Update="Integration/Performance/WriteAmplificationTests.*.cs">
       <DependentUpon>WriteAmplificationTests.cs</DependentUpon>
     </Compile>
+    <Compile Update="Infrastructure/Database/TestDatabase.*.cs">
+      <DependentUpon>TestDatabase.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/Migrations/AncestorIndexLifecycleTests.*.cs">
+      <DependentUpon>AncestorIndexLifecycleTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/Migrations/AncestorIndexMigrationTests.*.cs">
+      <DependentUpon>AncestorIndexMigrationTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/Migrations/MigrationTests.*.cs">
+      <DependentUpon>MigrationTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/Migrations/Infrastructure/MigrationDatabase.*.cs">
+      <DependentUpon>MigrationDatabase.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/SafeMigrations/AncestorIndexSafeMigrationTestBase.*.cs">
+      <DependentUpon>AncestorIndexSafeMigrationTestBase.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/SafeMigrations/AncestorIndexSafeMigrationTests.*.cs">
+      <DependentUpon>AncestorIndexSafeMigrationTests.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/SafeMigrations/SafeMigrationTestBase.*.cs">
+      <DependentUpon>SafeMigrationTestBase.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Integration/SafeMigrations/SafeMigrationTests.*.cs">
+      <DependentUpon>SafeMigrationTests.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

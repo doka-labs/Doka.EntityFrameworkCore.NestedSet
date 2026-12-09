@@ -202,9 +202,9 @@ public abstract partial class SignalReportTests
             await context.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL", CancellationToken.None);
             var connection = (SqliteConnection)context.Database.GetDbConnection();
 
-            // ReSharper disable once MethodHasAsyncOverload
             // WHY: Microsoft.Data.Sqlite exposes deferred transaction selection only on this synchronous overload.
             // The caller-owned WAL read view lets the staged writer commit without requesting a write lock here.
+            // ReSharper disable once MethodHasAsyncOverload
             deferred = connection.BeginTransaction(IsolationLevel.Serializable, deferred: true);
         }
 
@@ -226,12 +226,14 @@ public abstract partial class SignalReportTests
             // ReSharper disable once AccessToDisposedClosure
             await using var transaction = await writer.Database.BeginTransactionAsync(writeIsolation, token);
 
+            // WHY: The probe runs this callback inside the awaited ReadAsync, before the writer is disposed.
             // ReSharper disable once AccessToDisposedClosure
             await writer
                 .NestedSet<SignalNode>()
                 .ForScope(data.TenantId)
                 .MoveToAsync(SignalReportDataset.Id(4), SignalReportDataset.Id(10), token);
 
+            // WHY: The probe runs this callback inside the awaited ReadAsync, before the writer is disposed.
             // ReSharper disable once AccessToDisposedClosure
             await writer
                 .LinkAvailability
@@ -240,6 +242,7 @@ public abstract partial class SignalReportTests
                     && period.ChildId == SignalReportDataset.Id(4))
                 .ExecuteDeleteAsync(token);
 
+            // WHY: The probe runs this callback inside the awaited ReadAsync, before the writer is disposed.
             // ReSharper disable once AccessToDisposedClosure
             writer.LinkAvailability.Add(
                 new LinkWindow
@@ -250,6 +253,7 @@ public abstract partial class SignalReportTests
                     FromDate = SignalReportDataset.FirstDay,
                 });
 
+            // WHY: The probe runs this callback inside the awaited ReadAsync, before the writer is disposed.
             // ReSharper disable once AccessToDisposedClosure
             await writer
                 .TagValues
@@ -258,12 +262,14 @@ public abstract partial class SignalReportTests
                     && value.FieldCode == "RackCode")
                 .ExecuteUpdateAsync(setters => setters.SetProperty(value => value.Value, "R9"), token);
 
+            // WHY: The probe runs this callback inside the awaited ReadAsync, before the writer is disposed.
             // ReSharper disable once AccessToDisposedClosure
             await writer
                 .PulseRecords
                 .Where(value => value.TenantId == data.TenantId && value.NodeId == SignalReportDataset.Id(4))
                 .ExecuteUpdateAsync(setters => setters.SetProperty(value => value.PulseCount, 100), token);
 
+            // WHY: The probe runs this callback inside the awaited ReadAsync, before the writer is disposed.
             // ReSharper disable once AccessToDisposedClosure
             await writer.SaveChangesAsync(token);
             await transaction.CommitAsync(token);

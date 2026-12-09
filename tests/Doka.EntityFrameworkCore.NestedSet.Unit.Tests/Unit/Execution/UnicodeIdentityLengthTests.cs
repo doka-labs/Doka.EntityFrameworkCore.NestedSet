@@ -3,31 +3,62 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <summary>Verifies mapped identity lengths without creating a connection or changing identity contents.</summary>
 public sealed partial class UnicodeIdentityLengthTests
 {
-    /// <summary>Accepts the native character boundary and rejects the first scalar beyond it for either role.</summary>
+    /// <summary>Accepts exactly the native character boundary for either role before any database access.</summary>
     /// <param name="engine">The provider whose character mapping owns the length semantics.</param>
     /// <param name="scopeRole">Whether Scope rather than TreeId carries the tested value.</param>
     /// <param name="value">Exactly eight Unicode scalar values, including independent combining marks.</param>
-    /// <param name="overflow">Whether one more scalar is appended.</param>
     [Theory]
     [MemberData(nameof(CharacterBoundaries))]
-    public void Construct_KnownCharacterMapping_UsesScalarBoundaryBeforeDatabaseAccess(
+    public void Construct_KnownCharacterMappingAtBoundary_IsAcceptedBeforeDatabaseAccess(
         string engine,
         bool scopeRole,
-        string value,
-        bool overflow
+        string value
     )
     {
         // Arrange
         using var context = new UnicodeContext(engine);
         var entityType = context.Model.FindEntityType(UnicodeContext.Raw)!;
-        var input = overflow
-            ? value + "x"
-            : value;
-
-        NestedSetTreeLockRequest<string, string>? request = null;
 
         // Act
-        var error = Record.Exception(() => request = new NestedSetTreeLockRequest<string, string>(
+        var request = new NestedSetTreeLockRequest<string, string>(
+            entityType,
+            scopeRole
+                ? value
+                : "scope",
+            scopeRole
+                ? "tree"
+                : value,
+            NestedSetTreeLockMode.Existing);
+
+        // Assert
+        Assert.Same(
+            value,
+            scopeRole
+                ? request.Scope
+                : request.TreeId);
+
+        AssertNoDatabaseAccess(context);
+    }
+
+    /// <summary>Rejects the first scalar beyond the native character boundary for either role.</summary>
+    /// <param name="engine">The provider whose character mapping owns the length semantics.</param>
+    /// <param name="scopeRole">Whether Scope rather than TreeId carries the tested value.</param>
+    /// <param name="value">Exactly eight Unicode scalar values, including independent combining marks.</param>
+    [Theory]
+    [MemberData(nameof(CharacterBoundaries))]
+    public void Construct_KnownCharacterMappingBeyondBoundary_IsRejectedBeforeDatabaseAccess(
+        string engine,
+        bool scopeRole,
+        string value
+    )
+    {
+        // Arrange
+        using var context = new UnicodeContext(engine);
+        var entityType = context.Model.FindEntityType(UnicodeContext.Raw)!;
+        var input = value + "x";
+
+        // Act
+        var error = Record.Exception(() => new NestedSetTreeLockRequest<string, string>(
             entityType,
             scopeRole
                 ? input
@@ -38,35 +69,21 @@ public sealed partial class UnicodeIdentityLengthTests
             NestedSetTreeLockMode.Existing));
 
         // Assert
-        if (overflow)
-        {
-            var argument = Assert.IsType<ArgumentException>(error);
-            Assert.Equal(
-                scopeRole
-                    ? "Scope"
-                    : "TreeId",
-                argument.ParamName);
+        var argument = Assert.IsType<ArgumentException>(error);
+        Assert.Equal(
+            scopeRole
+                ? "Scope"
+                : "TreeId",
+            argument.ParamName);
 
-            Assert.StartsWith($"{argument.ParamName} exceeds the mapped maximum length of 8.", argument.Message);
-        }
-        else
-        {
-            Assert.Null(error);
-            Assert.NotNull(request);
-            Assert.Same(
-                input,
-                scopeRole
-                    ? request.Scope
-                    : request.TreeId);
-        }
-
+        Assert.StartsWith($"{argument.ParamName} exceeds the mapped maximum length of 8.", argument.Message);
         AssertNoDatabaseAccess(context);
     }
 
-    /// <summary>Supplies both identity roles and character boundaries on each known provider.</summary>
-    public static TheoryData<string, bool, string, bool> CharacterBoundaries()
+    /// <summary>Supplies both identity roles and every eight-scalar boundary value on each known provider.</summary>
+    public static TheoryData<string, bool, string> CharacterBoundaries()
     {
-        var data = new TheoryData<string, bool, string, bool>();
+        var data = new TheoryData<string, bool, string>();
         string[] values =
         [
             "abcdefgh",
@@ -82,8 +99,7 @@ public sealed partial class UnicodeIdentityLengthTests
             {
                 foreach (var value in values)
                 {
-                    data.Add(engine, scope, value, false);
-                    data.Add(engine, scope, value, true);
+                    data.Add(engine, scope, value);
                 }
             }
         }
@@ -170,32 +186,62 @@ public sealed partial class UnicodeIdentityLengthTests
         return data;
     }
 
-    /// <summary>Preserves the existing UTF-16 boundary on other providers.</summary>
+    /// <summary>Accepts four supplementary scalars within the existing UTF-16 boundary of other providers.</summary>
     /// <param name="engine">The conservative provider.</param>
     /// <param name="scopeRole">Whether Scope carries the boundary value.</param>
-    /// <param name="overflow">Whether five supplementary scalars exceed eight UTF-16 code units.</param>
     [Theory]
-    [InlineData("SqlServer", false, false)]
-    [InlineData("SqlServer", false, true)]
-    [InlineData("SqlServer", true, false)]
-    [InlineData("SqlServer", true, true)]
-    [InlineData("Sqlite", false, false)]
-    [InlineData("Sqlite", false, true)]
-    [InlineData("Sqlite", true, false)]
-    [InlineData("Sqlite", true, true)]
-    public void Construct_OtherProviders_RetainUtf16Boundary(
+    [InlineData("SqlServer", false)]
+    [InlineData("SqlServer", true)]
+    [InlineData("Sqlite", false)]
+    [InlineData("Sqlite", true)]
+    public void Construct_OtherProvidersUtf16WithinBoundary_IsAccepted(
         string engine,
-        bool scopeRole,
-        bool overflow
+        bool scopeRole
     )
     {
         // Arrange
         using var context = new UnicodeContext(engine);
         var entityType = context.Model.FindEntityType(UnicodeContext.Raw)!;
-        var input = "\U0001f600\U0001f601\U0001f602\U0001f603"
-            + (overflow
-                ? "\U0001f604"
-                : string.Empty);
+        var input = "\U0001f600\U0001f601\U0001f602\U0001f603";
+
+        // Act
+        var request = new NestedSetTreeLockRequest<string, string>(
+            entityType,
+            scopeRole
+                ? input
+                : "scope",
+            scopeRole
+                ? "tree"
+                : input,
+            NestedSetTreeLockMode.Existing);
+
+        // Assert
+        Assert.Same(
+            input,
+            scopeRole
+                ? request.Scope
+                : request.TreeId);
+
+        AssertNoDatabaseAccess(context);
+    }
+
+    /// <summary>Rejects five supplementary scalars beyond the existing UTF-16 boundary of other providers.</summary>
+    /// <param name="engine">The conservative provider.</param>
+    /// <param name="scopeRole">Whether Scope carries the boundary value.</param>
+    [Theory]
+    [InlineData("SqlServer", false)]
+    [InlineData("SqlServer", true)]
+    [InlineData("Sqlite", false)]
+    [InlineData("Sqlite", true)]
+    public void Construct_OtherProvidersUtf16BeyondBoundary_IsRejected(
+        string engine,
+        bool scopeRole
+    )
+    {
+        // Arrange
+        using var context = new UnicodeContext(engine);
+        var entityType = context.Model.FindEntityType(UnicodeContext.Raw)!;
+        var input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604";
 
         // Act
         var error = Record.Exception(() => new NestedSetTreeLockRequest<string, string>(
@@ -209,73 +255,72 @@ public sealed partial class UnicodeIdentityLengthTests
             NestedSetTreeLockMode.Existing));
 
         // Assert
-        if (overflow)
-        {
-            Assert.Equal(
-                scopeRole
-                    ? "Scope"
-                    : "TreeId",
-                Assert.IsType<ArgumentException>(error)
-                    .ParamName);
-        }
-        else
-        {
-            Assert.Null(error);
-        }
+        Assert.Equal(
+            scopeRole
+                ? "Scope"
+                : "TreeId",
+            Assert.IsType<ArgumentException>(error)
+                .ParamName);
 
         AssertNoDatabaseAccess(context);
     }
 
-    /// <summary>Allows a supplementary TreeId without inventing or validating a persisted Scope.</summary>
+    /// <summary>Allows a supplementary TreeId at the boundary without inventing or validating a Scope.</summary>
     /// <param name="engine">The known character-count provider.</param>
-    /// <param name="overflow">Whether one scalar exceeds the mapped TreeId boundary.</param>
     [Theory]
-    [InlineData("MySql", false)]
-    [InlineData("MySql", true)]
-    [InlineData("MariaDb", false)]
-    [InlineData("MariaDb", true)]
-    [InlineData("PostgreSql", false)]
-    [InlineData("PostgreSql", true)]
-    public void Construct_ScopelessCharacterMapping_RetainsExactTreeIdentity(
-        string engine,
-        bool overflow
+    [InlineData("MySql")]
+    [InlineData("MariaDb")]
+    [InlineData("PostgreSql")]
+    public void Construct_ScopelessCharacterMappingAtBoundary_RetainsExactTreeIdentity(
+        string engine
     )
     {
         // Arrange
         using var context = new UnicodeContext(engine);
         var entityType = context.Model.FindEntityType(UnicodeContext.Scopeless)!;
-        var input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604\U0001f605\U0001f606\U0001f607"
-            + (overflow
-                ? "x"
-                : string.Empty);
-
-        NestedSetTreeLockRequest<string, NestedSetNoScope>? request = null;
+        const string input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604\U0001f605\U0001f606\U0001f607";
 
         // Act
-        var error = Record.Exception(() => request = new NestedSetTreeLockRequest<string, NestedSetNoScope>(
+        var request = new NestedSetTreeLockRequest<string, NestedSetNoScope>(
+            entityType,
+            default,
+            input,
+            NestedSetTreeLockMode.New);
+
+        // Assert
+        Assert.Same(input, request.TreeId);
+        Assert.Null(((INestedSetTreeLockRequest)request).ScopeValue);
+        Assert.Null(request.Mapping.SourceScope);
+        AssertNoDatabaseAccess(context);
+    }
+
+    /// <summary>Rejects a scopeless TreeId one scalar beyond its mapped boundary.</summary>
+    /// <param name="engine">The known character-count provider.</param>
+    [Theory]
+    [InlineData("MySql")]
+    [InlineData("MariaDb")]
+    [InlineData("PostgreSql")]
+    public void Construct_ScopelessCharacterMappingBeyondBoundary_IsRejected(
+        string engine
+    )
+    {
+        // Arrange
+        using var context = new UnicodeContext(engine);
+        var entityType = context.Model.FindEntityType(UnicodeContext.Scopeless)!;
+        const string input = "\U0001f600\U0001f601\U0001f602\U0001f603\U0001f604\U0001f605\U0001f606\U0001f607x";
+
+        // Act
+        var error = Record.Exception(() => new NestedSetTreeLockRequest<string, NestedSetNoScope>(
             entityType,
             default,
             input,
             NestedSetTreeLockMode.New));
 
         // Assert
-        if (overflow)
-        {
-            Assert.Equal(
-                "TreeId",
-                Assert.IsType<ArgumentException>(error)
-                    .ParamName);
-
-            Assert.Null(request);
-        }
-        else
-        {
-            Assert.Null(error);
-            Assert.NotNull(request);
-            Assert.Same(input, request.TreeId);
-            Assert.Null(((INestedSetTreeLockRequest)request).ScopeValue);
-            Assert.Null(request.Mapping.SourceScope);
-        }
+        Assert.Equal(
+            "TreeId",
+            Assert.IsType<ArgumentException>(error)
+                .ParamName);
 
         AssertNoDatabaseAccess(context);
     }

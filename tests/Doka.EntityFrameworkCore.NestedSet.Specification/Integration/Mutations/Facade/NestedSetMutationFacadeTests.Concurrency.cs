@@ -69,7 +69,7 @@ public abstract partial class NestedSetMutationFacadeTests
                 .SingleAsync(TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A tombstoned former root also reports the intervening tree move.</summary>
+    /// <summary>A tombstoned root also reports the intervening tree move.</summary>
     [EngineFact(
         ExcludedEngines = ["Sqlite"],
         Reason =

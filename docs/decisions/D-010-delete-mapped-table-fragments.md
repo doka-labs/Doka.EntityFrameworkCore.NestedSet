@@ -2,7 +2,7 @@
 id: D-010
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Deletion of qualified TPT, table-split, and entity-split hierarchies"

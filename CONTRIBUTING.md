@@ -27,6 +27,8 @@ tenant, user or node identifiers in issues, pull requests or test fixtures.
 dotnet build Doka.EntityFrameworkCore.NestedSet.slnx
 ```
 
+Expected: `Build succeeded.` with `0 Warning(s)` and `0 Error(s)`.
+
 Compiler, analyzer and formatting diagnostics must remain warning-free.
 
 Shared compiler, audit, output and version settings live in
@@ -39,13 +41,15 @@ CI builds restore the lock files in locked mode.
 
 ## Tests
 
-The tests that need no database server run with:
+The repository tests outside the database adapters run with:
 
 ```bash
 ./eng/testing/test.sh
 ```
 
-Without an argument the script runs the core, EF Core unit, benchmark,
+Expected: a summary per test project with `failed: 0`, and exit code 0.
+
+Without an argument the script runs the core, unit, benchmark,
 sample, SQLite and package consumer tests in Release; the arguments `core`,
 `unit`, `benchmarks`, `samples`, `sqlite` and `package-consumer` select single
 projects. The sample tests also run each sample on the MariaDB container it
@@ -60,6 +64,9 @@ run against one pinned server of `docker/compose.yml`:
 ```bash
 ./eng/testing/test-provider.sh mariadb123 artifacts/providers/mariadb123
 ```
+
+Expected: a summary of the provider test project with `failed: 0`, and exit
+code 0.
 
 The targets are `mysql84`, `mariadb118`, `mariadb123`, `postgres17` and
 `sqlserver2022`. The optional third argument `functional` leaves out the
@@ -79,14 +86,9 @@ they need Docker memory and time. In Rider, set **Skip tests from categories**
 to `Capacity` in the personal settings layer for everyday runs, and run the
 **Capacity** category node on its own when they are needed.
 
-### Test form
-
-Every test has one `// Arrange`, one `// Act` and one `// Assert` section, in
-that order, and shows one observable contract. Name tests
-`Method_Scenario_ExpectedBehavior`. A rollback, retry or concurrency scenario
-may contain several operations in Act when their order is the contract; do
-not split it into tests that depend on each other. Coordinate concurrent
-writers with barriers, never with sleeps.
+A rollback, retry or concurrency scenario may contain several operations in
+Act when their order is the contract; do not split it into tests that depend
+on each other. Coordinate concurrent writers with barriers, never with sleeps.
 
 Shared database cases are abstract classes in
 `tests/Doka.EntityFrameworkCore.NestedSet.Specification`; each provider test
@@ -96,8 +98,6 @@ provider only stays in that provider's project.
 Elapsed times are information only. No test may assert a duration or an
 allocation count; measure those with the benchmarks, see
 [Benchmarks](benchmarks/README.md).
-
-### Database images
 
 `docker/compose.yml` is the one place that pins a database image, by tag and
 index digest. When changing a pin, verify `repository@sha256:digest` with
@@ -123,6 +123,7 @@ or one of the listed root documents.
 | Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.NestedSet/artifacts --policy /path/to/Doka.EntityFrameworkCore.NestedSet/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.NestedSet/.github/release-policy.json` |
 | Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
 | Architecture document | after a restore of the solution: `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${HOME}/.nuget/packages:${HOME}/.nuget/packages:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |
+| Dependency review | after pushing the branch: `gh api "repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/dependency-graph/compare/main...$(git rev-parse HEAD)" --jq '[.[] \| select(.vulnerabilities \| length > 0) \| .name]'`; expected `[]`, and every added package has a license the review allows |
 | Release policy | from a checkout of `doka-labs/workflows` next to this one: `python3 -E -s -m tools.release_lines check --root ../Doka.EntityFrameworkCore.NestedSet --line refs/heads/main` |
 | Workflow lint | `actionlint`, `zizmor --offline --persona=regular .github/workflows` and `shellcheck --severity=warning --external-sources $(git ls-files '*.sh')` |
 | Pack and package check | `dotnet pack src/<package>/<package>.csproj --configuration Release` for each of the six projects under `src/`; the package check itself runs only in CI |

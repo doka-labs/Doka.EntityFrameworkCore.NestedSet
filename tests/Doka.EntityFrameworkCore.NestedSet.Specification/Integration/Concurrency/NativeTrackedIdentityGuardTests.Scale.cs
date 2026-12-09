@@ -84,7 +84,7 @@ public abstract partial class NativeTrackedIdentityGuardTests
             Assert.All(context.ChangeTracker.Entries(), entry => Assert.Equal(EntityState.Unchanged, entry.State));
         }
 
-        /// <summary>Converted NodeKeys fit one bounded scalar probe beyond the former 64-key limit.</summary>
+        /// <summary>Converted NodeKeys fit one bounded scalar probe beyond 64 keys.</summary>
         [Fact]
         public async Task DeleteTreeAsync_ConvertedKeys_UseOneNativeProbeForSixtyFiveCandidates()
         {

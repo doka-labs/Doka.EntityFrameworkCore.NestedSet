@@ -2,7 +2,7 @@
 id: D-005
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Sibling order modes, database comparisons, and SaveChanges coordination"

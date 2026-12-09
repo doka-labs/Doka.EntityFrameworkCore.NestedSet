@@ -24,69 +24,73 @@ public sealed class CompositionConsumerAdapterTests
         Assert.IsType<ArgumentException>(error);
     }
 
-    /// <summary>Integer boundaries round-trip; GUIDs with a foreign suffix are rejected.</summary>
+    /// <summary>Integer boundaries round-trip through their fixture GUID identity.</summary>
     /// <param name="value">The fixture integer, including both signed boundaries.</param>
-    /// <param name="foreignSuffix">Whether to change the GUID suffix while retaining its integer prefix.</param>
     [Theory]
-    [InlineData(int.MinValue, false)]
-    [InlineData(-1, false)]
-    [InlineData(0, false)]
-    [InlineData(1, false)]
-    [InlineData(int.MaxValue, false)]
-    [InlineData(int.MinValue, true)]
-    [InlineData(-1, true)]
-    [InlineData(0, true)]
-    [InlineData(1, true)]
-    [InlineData(int.MaxValue, true)]
-    public void Integer_IntegerIdentityCodec_DoesNotCollapseForeignGuids(
-        int value,
-        bool foreignSuffix
+    [InlineData(int.MinValue)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void Integer_FixtureIdentity_RoundTripsTheInteger(
+        int value
     )
     {
         // Arrange
         var identity = CompositionConsumerModel.Identity(value);
-        var bytes = identity.ToByteArray();
-
-        if (foreignSuffix)
-        {
-            bytes[^1] ^= 0x7f;
-        }
-
-        var expected = value == 0
-            ? Guid.Empty
-            : new Guid(
-                value,
-                0x51ab,
-                0x4000,
-                0x80,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                1);
-
-        var candidate = new Guid(bytes);
-        int? decoded = null;
 
         // Act
-        var error = Record.Exception(() => decoded = CompositionConsumerModel.Integer(candidate));
+        var decoded = CompositionConsumerModel.Integer(identity);
 
         // Assert
-        Assert.Equal(expected, identity);
-
-        if (foreignSuffix)
-        {
-            Assert.IsType<ArgumentException>(error);
-            Assert.Null(decoded);
-        }
-        else
-        {
-            Assert.Null(error);
-            Assert.Equal(value, decoded);
-        }
+        Assert.Equal(ExpectedIdentity(value), identity);
+        Assert.Equal(value, decoded);
     }
+
+    /// <summary>A GUID with a foreign suffix is rejected even when it retains an integer prefix.</summary>
+    /// <param name="value">The fixture integer, including both signed boundaries.</param>
+    [Theory]
+    [InlineData(int.MinValue)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void Integer_ForeignGuidSuffix_IsRejected(
+        int value
+    )
+    {
+        // Arrange
+        var bytes = CompositionConsumerModel
+            .Identity(value)
+            .ToByteArray();
+
+        bytes[^1] ^= 0x7f;
+        var candidate = new Guid(bytes);
+
+        // Act
+        var error = Record.Exception(() => CompositionConsumerModel.Integer(candidate));
+
+        // Assert
+        Assert.IsType<ArgumentException>(error);
+    }
+
+    /// <summary>Creates the independently expected fixture GUID of one integer.</summary>
+    private static Guid ExpectedIdentity(
+        int value
+    ) => value == 0
+        ? Guid.Empty
+        : new Guid(
+            value,
+            0x51ab,
+            0x4000,
+            0x80,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1);
 
     /// <summary>Every application GUID property uses a consistent identity codec or a bijective tree swap.</summary>
     /// <param name="signal">Whether to inspect the actual signal adapter rather than the group adapter.</param>

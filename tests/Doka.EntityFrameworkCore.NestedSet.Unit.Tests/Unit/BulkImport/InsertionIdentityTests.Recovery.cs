@@ -242,6 +242,7 @@ public sealed partial class InsertionIdentityTests
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.Single(bucket, candidate => ReferenceEquals(candidate, retained));
 
+        // WHY: The stored bucket set is enumerated again without change, so both checks see the same entries.
         // ReSharper disable once PossibleMultipleEnumeration
         Assert.DoesNotContain(bucket, candidate => ReferenceEquals(candidate, introduced));
     }

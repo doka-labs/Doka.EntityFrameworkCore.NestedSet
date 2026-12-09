@@ -22,9 +22,12 @@ public sealed class ConsumerMeasurementContractTests
         // Act
         var result = workload.Select();
 
+        // WHY: VerifyWorkload is the workload's independent oracle for the complete selection evidence.
+        var oracle = Record.Exception(workload.VerifyWorkload);
+
         // Assert
         Assert.NotNull(result);
-        workload.VerifyWorkload();
+        Assert.Null(oracle);
     }
 
     /// <summary>Counter exhaustion and continuation ownership remain functional workload oracles.</summary>
@@ -43,6 +46,9 @@ public sealed class ConsumerMeasurementContractTests
         // Act
         var admitted = workload.Advance();
 
+        // WHY: Verify is the workload's independent oracle for admission and continuation ownership.
+        var oracle = Record.Exception(workload.Verify);
+
         // Assert
         Assert.Equal(
             shape == "Admissions"
@@ -50,7 +56,7 @@ public sealed class ConsumerMeasurementContractTests
                 : 1024,
             admitted);
 
-        workload.Verify();
+        Assert.Null(oracle);
     }
 
     /// <summary>Unknown workload names cannot silently choose another measured operation.</summary>
@@ -67,25 +73,42 @@ public sealed class ConsumerMeasurementContractTests
         Assert.IsType<ArgumentOutOfRangeException>(error);
     }
 
-    /// <summary>The original duplicate-heavy snapshot and complete empty grain retain functional validation.</summary>
+    /// <summary>The original duplicate-heavy snapshot retains its functional owner validation.</summary>
     [Fact]
-    public void Snapshot_ConsumerInputs_PreserveOwnersAndRequestedGrain()
+    public void Snapshot_DuplicateHeavyConsumerInput_PreservesOwners()
     {
         // Arrange
         var snapshot = new SignalReportSnapshotBenchmarks();
         snapshot.Initialize();
+
+        // Act
+        var request = snapshot.Snapshot();
+
+        // WHY: VerifyWorkload is the workload's independent oracle for the snapshot owners.
+        var oracle = Record.Exception(snapshot.VerifyWorkload);
+
+        // Assert
+        Assert.NotNull(request);
+        Assert.Null(oracle);
+    }
+
+    /// <summary>The complete empty grain retains its functional requested-grain validation.</summary>
+    [Fact]
+    public void CreateGrid_CompleteEmptyGrain_PreservesRequestedGrain()
+    {
+        // Arrange
         var grid = new SignalGridConstructionBenchmarks();
         grid.Initialize();
 
         // Act
-        var request = snapshot.Snapshot();
         var cells = grid.CreateGrid();
 
+        // WHY: Verify is the workload's independent oracle for the requested grain.
+        var oracle = Record.Exception(grid.Verify);
+
         // Assert
-        Assert.NotNull(request);
         Assert.NotNull(cells);
-        snapshot.VerifyWorkload();
-        grid.Verify();
+        Assert.Null(oracle);
     }
 
     /// <summary>Both completed-reader and original-fault streaming paths preserve exact ownership.</summary>
@@ -112,8 +135,11 @@ public sealed class ConsumerMeasurementContractTests
             await workload.Dense();
         }
 
+        // WHY: Verify is the workload's independent oracle for the materialized result or failure.
+        var oracle = Record.Exception(workload.Verify);
+
         // Assert
-        workload.Verify();
+        Assert.Null(oracle);
     }
 
     /// <summary>Cleanup releases prepared readers even when no operation consumed them.</summary>
@@ -134,8 +160,11 @@ public sealed class ConsumerMeasurementContractTests
         // ReSharper disable once DisposeOnUsingVariable
         await workload.DisposeAsync();
 
+        // WHY: Only a rejected preparation shows that both disposals released the prepared readers.
+        var error = Record.Exception(workload.Prepare);
+
         // Assert
-        Assert.Throws<InvalidOperationException>(workload.Prepare);
+        Assert.IsType<InvalidOperationException>(error);
     }
 
     /// <summary>Native benchmark discovery accepts the migrated mutable and immutable workload lifecycles.</summary>

@@ -15,7 +15,7 @@ public class AncestorFactConstructionBenchmarks : IAsyncDisposable
     // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkEngine Engine { get; set; }
 
-    /// <summary>Gets or sets every former captured-fact measurement profile.</summary>
+    /// <summary>Gets or sets one captured-fact measurement profile.</summary>
     [ParamsSource(nameof(Cases))]
     public NativeFactCase Case { get; set; } = new("Fact", 100_000, false, false, true);
 

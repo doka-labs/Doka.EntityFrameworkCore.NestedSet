@@ -107,6 +107,9 @@ internal static partial class NestedSetSaveChanges
         CancellationToken cancellationToken
     )
     {
+        // WHY: The remaining length is the awaited save callback and its lock, scope, reorder and refresh steps,
+        // which run as one state machine inside the transaction. Its synchronous steps are separate methods;
+        // async helpers for the awaited group loops would allocate one more state machine per helper and save.
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(saveChanges);
         cancellationToken.ThrowIfCancellationRequested();
@@ -153,21 +156,7 @@ internal static partial class NestedSetSaveChanges
             return count;
         }
 
-        // WHY: Detection is an application choice even for hierarchy work. A global or local detection pass
-        // would also discover unrelated payload; explicit flags and notifications already identify saved triggers.
-        if (context.ChangeTracker.AutoDetectChangesEnabled)
-        {
-            context.ChangeTracker.DetectChanges();
-        }
-
-        if (HasHierarchyChanges(context, null, allowMarkedTriggers: true))
-        {
-            throw new NestedSetException(
-                NestedSetErrorCode.InvalidContext,
-                "Use facade operations for hierarchy-owned structure. When automatic detection is disabled, "
-                + "explicitly mark Parent/order edits or use tracking notifications before saving.");
-        }
-
+        RequireNoDirectHierarchyChanges(context);
         var candidates = FindCandidates(context);
 
         if (candidates.Count == 0)
@@ -242,25 +231,11 @@ internal static partial class NestedSetSaveChanges
                                     .ConfigureAwait(false);
                             }
 
-                            // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
-                            // ReSharper disable once ForCanBeConvertedToForeach
-                            // ReSharper disable once LoopCanBeConvertedToQuery
-                            for (int groupIndex3 = 0, groupCount3 = groups.Count;
-                                groupIndex3 < groupCount3;
-                                groupIndex3++)
-                            {
-                                var group = groups[groupIndex3];
-
-                                group.SuppressParentChanges();
-                            }
+                            SuppressParentChanges(groups);
 
                             try
                             {
-                                foreach (var (entry, candidate) in guardPlan)
-                                {
-                                    candidate.CaptureSuppressedParent(entry);
-                                }
-
+                                CaptureSuppressedParents(guardPlan);
                                 savedCount = await SaveGuardedAsync(
                                         context,
                                         saveChanges,
@@ -271,18 +246,7 @@ internal static partial class NestedSetSaveChanges
                             }
                             finally
                             {
-                                // WHY: This operation owns the stable indexed input; retain its established visit
-                                // order.
-                                // ReSharper disable once ForCanBeConvertedToForeach
-                                // ReSharper disable once LoopCanBeConvertedToQuery
-                                for (int groupIndex4 = 0, groupCount4 = groups.Count;
-                                    groupIndex4 < groupCount4;
-                                    groupIndex4++)
-                                {
-                                    var group = groups[groupIndex4];
-
-                                    group.RestoreParentChanges();
-                                }
+                                RestoreParentChanges(groups);
                             }
 
                             // WHY: Index this stable list directly without creating an enumerator or a copied buffer.
@@ -340,17 +304,7 @@ internal static partial class NestedSetSaveChanges
         }
         catch (Exception saveError)
         {
-            try
-            {
-                snapshot.Restore();
-            }
-            catch (Exception restoreError)
-            {
-                throw new AggregateException(
-                    "Nested-set tracker restoration failed. Discard the context.",
-                    saveError,
-                    restoreError);
-            }
+            RestoreSnapshot(snapshot, saveError);
 
             throw;
         }

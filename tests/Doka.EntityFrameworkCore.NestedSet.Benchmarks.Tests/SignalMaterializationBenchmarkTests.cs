@@ -70,7 +70,40 @@ public sealed class SignalMaterializationBenchmarkTests
         Assert.Equal(density != SignalMaterializationDensity.Empty, actual[0].HasData);
         Assert.Equal(0, actual[0].Value);
         Assert.Equal(density == SignalMaterializationDensity.Dense, actual[^1].HasData);
-        Assert.Null(await Record.ExceptionAsync(benchmark.VerifyAsync));
+    }
+
+    /// <summary>Cleanup accepts the unchanged result of repeated operations for every prepared condition.</summary>
+    /// <param name="cells">The complete selected grain.</param>
+    /// <param name="density">The number of measured scalar groups.</param>
+    /// <param name="suspend">Whether each reader yields on its first read.</param>
+    /// <param name="interleaved">Whether totals arrive grouped by source rather than reversed selection order.</param>
+    [Theory]
+    [MemberData(nameof(Conditions))]
+    public async Task VerifyAsync_RepeatedMaterialization_AcceptsEveryCondition(
+        int cells,
+        SignalMaterializationDensity density,
+        bool suspend,
+        bool interleaved
+    )
+    {
+        // Arrange
+        var benchmark = new SignalMaterializationBenchmarks
+        {
+            Cells = cells,
+            Density = density,
+            SuspendFirstRead = suspend,
+            InterleavedSources = interleaved,
+        };
+
+        await benchmark.SetupAsync();
+        await benchmark.MaterializeAsync();
+        await benchmark.MaterializeAsync();
+
+        // Act
+        var error = await Record.ExceptionAsync(benchmark.VerifyAsync);
+
+        // Assert
+        Assert.Null(error);
     }
 
     /// <summary>Unknown grains and densities fail before any usable reader fixture remains.</summary>
@@ -95,11 +128,41 @@ public sealed class SignalMaterializationBenchmarkTests
 
         // Act
         var error = await Record.ExceptionAsync(benchmark.SetupAsync);
+        var resultError = Record.Exception(() => benchmark.Result);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(error);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Result);
-        Assert.IsType<InvalidOperationException>(await Record.ExceptionAsync(benchmark.MaterializeAsync));
+        Assert.IsType<InvalidOperationException>(resultError);
+    }
+
+    /// <summary>A measured execution after an unknown grain or density is rejected.</summary>
+    /// <param name="cells">The unsupported grain or a valid grain paired with an invalid density.</param>
+    /// <param name="density">The requested valid or deliberately unknown density.</param>
+    [Theory]
+    [InlineData(-1, SignalMaterializationDensity.Empty)]
+    [InlineData(0, SignalMaterializationDensity.Dense)]
+    [InlineData(25, SignalMaterializationDensity.Sparse)]
+    [InlineData(24, (SignalMaterializationDensity)99)]
+    public async Task MaterializeAsync_AfterInvalidPreparation_IsRejected(
+        int cells,
+        SignalMaterializationDensity density
+    )
+    {
+        // Arrange
+        var benchmark = new SignalMaterializationBenchmarks
+        {
+            Cells = cells,
+            Density = density,
+        };
+
+        // WHY: The rejected preparation is the precondition; its own rejection is covered separately.
+        _ = await Record.ExceptionAsync(benchmark.SetupAsync);
+
+        // Act
+        var error = await Record.ExceptionAsync(benchmark.MaterializeAsync);
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(error);
     }
 
     /// <summary>Neither measured execution nor cleanup can silently succeed before global preparation.</summary>
@@ -120,9 +183,11 @@ public sealed class SignalMaterializationBenchmarkTests
                 ? benchmark.VerifyAsync
                 : benchmark.MaterializeAsync);
 
+        var resultError = Record.Exception(() => benchmark.Result);
+
         // Assert
         Assert.IsType<InvalidOperationException>(error);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Result);
+        Assert.IsType<InvalidOperationException>(resultError);
     }
 
     /// <summary>The untimed setup control does not count as a measured operation for global cleanup.</summary>
@@ -135,10 +200,11 @@ public sealed class SignalMaterializationBenchmarkTests
 
         // Act
         var error = await Record.ExceptionAsync(benchmark.VerifyAsync);
+        var resultError = Record.Exception(() => benchmark.Result);
 
         // Assert
         Assert.IsType<InvalidOperationException>(error);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Result);
+        Assert.IsType<InvalidOperationException>(resultError);
     }
 
     /// <summary>
@@ -155,11 +221,31 @@ public sealed class SignalMaterializationBenchmarkTests
 
         // Act
         var error = await Record.ExceptionAsync(benchmark.SetupAsync);
+        var resultError = Record.Exception(() => benchmark.Result);
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(error);
-        Assert.Throws<InvalidOperationException>(() => benchmark.Result);
-        Assert.IsType<InvalidOperationException>(await Record.ExceptionAsync(benchmark.MaterializeAsync));
+        Assert.IsType<InvalidOperationException>(resultError);
+    }
+
+    /// <summary>A measured execution after failed reconfiguration cannot reuse the older prepared fixture.</summary>
+    [Fact]
+    public async Task MaterializeAsync_AfterFailedReconfiguration_IsRejected()
+    {
+        // Arrange
+        var benchmark = new SignalMaterializationBenchmarks { Cells = 24 };
+        await benchmark.SetupAsync();
+        await benchmark.MaterializeAsync();
+        benchmark.Cells = 25;
+
+        // WHY: The rejected reconfiguration is the precondition; its own rejection is covered separately.
+        _ = await Record.ExceptionAsync(benchmark.SetupAsync);
+
+        // Act
+        var error = await Record.ExceptionAsync(benchmark.MaterializeAsync);
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(error);
     }
 
     /// <summary>

@@ -43,8 +43,8 @@ public abstract partial class SaveChangesTests
         context.ChangeTracker.DetectedAllChanges += (_, _) => detections++;
 
         // Act
-        // ReSharper disable once MethodHasAsyncOverload
         // WHY: The synchronous cases exercise the explicitly synchronous wrapper's native detection policy.
+        // ReSharper disable once MethodHasAsyncOverload
         var saved = synchronous
             ? context.SaveChanges(acceptChanges)
             : await context.SaveChangesAsync(acceptChanges, CancellationToken.None);

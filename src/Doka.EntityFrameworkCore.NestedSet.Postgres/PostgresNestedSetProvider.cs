@@ -1,5 +1,3 @@
-using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Postgres;
 
 /// <summary>Owns the immutable native Postgres integration selected by the provider callback.</summary>

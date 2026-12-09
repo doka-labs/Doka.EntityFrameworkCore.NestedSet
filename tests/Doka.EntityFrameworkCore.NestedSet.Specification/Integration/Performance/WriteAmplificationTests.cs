@@ -256,7 +256,7 @@ public abstract partial class WriteAmplificationTests : ProviderTest
         }
 
         // WHY: The public anchor identifies its TreeId before locking. Exactly one narrow identity read is
-        // necessary; every remaining structural command retains the previously measured operation ceiling.
+        // necessary; every remaining structural command stays within the engine's command budget.
         var structuralCommands = probe.Commands.Count - discoveries.Length;
 
         Assert.True(structuralCommands <= CommandBudget(engine, ordinary), probe.Describe());

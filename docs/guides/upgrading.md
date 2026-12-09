@@ -9,10 +9,10 @@ and provider-callback registration are unchanged, and no NestedSet schema
 migration is required.
 
 The dependency floors rise: the common EF package and the SQLite and SQL
-Server adapters require EF Core and their provider from `10.0.15`, the
+Server adapters require EF Core and their provider from `10.0.16`, the
 PostgreSQL adapter requires Npgsql from `10.0.4`, the MySql adapter requires
 Doka `[10.7.1,10.8.0)`, and the SQL Server adapter requires
-`System.Security.Cryptography.Pkcs` from `10.0.15`. Update direct references
+`System.Security.Cryptography.Pkcs` from `10.0.16`. Update direct references
 of the application into these ranges. The
 [support matrix](../support-and-qualification.md#product-baseline) owns the
 exact package graph.
@@ -142,8 +142,8 @@ not an unconditional runtime barrier.
 | --- | --- | --- |
 | MySQL or MariaDB | `Doka.EntityFrameworkCore.NestedSet.MySql` | Doka `[10.7.1,10.8.0)` |
 | PostgreSQL | `Doka.EntityFrameworkCore.NestedSet.Postgres` | Npgsql `[10.0.4,11.0.0)` |
-| SQLite | `Doka.EntityFrameworkCore.NestedSet.Sqlite` | Microsoft SQLite `[10.0.15,11.0.0)` |
-| SQL Server | `Doka.EntityFrameworkCore.NestedSet.SqlServer` | Microsoft SQL Server `[10.0.15,11.0.0)` |
+| SQLite | `Doka.EntityFrameworkCore.NestedSet.Sqlite` | Microsoft SQLite `[10.0.16,11.0.0)` |
+| SQL Server | `Doka.EntityFrameworkCore.NestedSet.SqlServer` | Microsoft SQL Server `[10.0.16,11.0.0)` |
 
 For example:
 
@@ -153,9 +153,9 @@ dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version 10.4.1
 
 A provider already referenced directly by the application must satisfy the
 adapter's range. The common kernel declares EF/Relational
-`[10.0.15,11.0.0)`. Doka 10.7 also requires EF Relational below `10.1.0`, so
-the effective MySQL/MariaDB intersection is `[10.0.15,10.1.0)`. The SQLite and
-SQL Server adapters require their native provider from `10.0.15`; they do not
+`[10.0.16,11.0.0)`. Doka 10.7 also requires EF Relational below `10.1.0`, so
+the effective MySQL/MariaDB intersection is `[10.0.16,10.1.0)`. The SQLite and
+SQL Server adapters require their native provider from `10.0.16`; they do not
 extend the common kernel's supported EF major. Restore and review the resulting
 application graph rather than treating these separate ranges as interchangeable.
 

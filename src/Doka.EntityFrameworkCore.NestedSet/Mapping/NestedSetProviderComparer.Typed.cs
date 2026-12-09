@@ -44,12 +44,16 @@ internal sealed class NestedSetProviderComparer<TValue> : IEqualityComparer<TVal
     public bool Equals(
         TValue? first,
         TValue? second
-    ) => // WHY: ReferenceEquals requires object arguments. Checking it first boxes native value types in
-        // Tier0, multiplying allocations for every tracked candidate and requested tree comparison.
+    ) =>
+
+        // WHY: The typed comparer comes before any reference check: ReferenceEquals requires object arguments,
+        // so checking it first would box native value types in Tier0 for every tracked candidate and requested
+        // tree comparison.
         _typedComparer?.Equals(first, second)
 
-        // WHY: Matches already handles reference and null values. Calling it once avoids redundant input
-        // boxing for converted value types before the required to be erased provider-converter boundary.
+        // WHY: Matches already handles reference and null values. A single call boxes a converted value type
+        // once, at the provider-converter boundary that takes object values anyway, instead of boxing it again
+        // for a separate reference check here.
         ?? Matches(first, second);
 
     /// <inheritdoc />

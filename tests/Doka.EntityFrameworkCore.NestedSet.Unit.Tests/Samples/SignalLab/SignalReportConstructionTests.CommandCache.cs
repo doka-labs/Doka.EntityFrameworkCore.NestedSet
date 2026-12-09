@@ -162,12 +162,14 @@ public sealed partial class SignalReportConstructionTests
             ? source => source
                 .Nodes
 
+                // WHY: The test reassigns the captured selection; each cached command reads the live value.
                 // ReSharper disable once AccessToModifiedClosure
                 .Where(node => Enumerable.Contains(selected, node.Id))
                 .Select(node => node.Id)
             : source => source
                 .Nodes
 
+                // WHY: The test reassigns the captured scalar so each cached command must read the live closure value.
                 // ReSharper disable once AccessToModifiedClosure
                 .Where(node => node.Id == scalar)
                 .Select(node => node.Id);

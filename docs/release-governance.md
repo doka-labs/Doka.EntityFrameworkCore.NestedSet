@@ -9,14 +9,8 @@ admin.
 
 ## Version policy
 
-Versions, pre-releases, breaking changes and deprecation follow
-[Versioning](../VERSIONING.md). The six packages `Doka.NestedSet`,
-`Doka.EntityFrameworkCore.NestedSet`,
-`Doka.EntityFrameworkCore.NestedSet.MySql`,
-`Doka.EntityFrameworkCore.NestedSet.Postgres`,
-`Doka.EntityFrameworkCore.NestedSet.Sqlite` and
-`Doka.EntityFrameworkCore.NestedSet.SqlServer` are released together under one
-version.
+Versions, pre-releases, breaking changes, deprecation and the one version
+shared by the six packages follow [Versioning](../VERSIONING.md).
 
 ## Entry conditions
 

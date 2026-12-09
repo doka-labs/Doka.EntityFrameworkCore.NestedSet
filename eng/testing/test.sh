@@ -55,7 +55,6 @@ test_with_coverage() {
     dotnet test --project "${project}" --configuration Release --no-build --no-restore \
         --no-progress --no-ansi \
         --coverlet \
-        --coverlet-output-format cobertura \
         --coverlet-file-prefix "${prefix##*/}" \
         --results-directory "${results_directory}" \
         --report-xunit-trx \

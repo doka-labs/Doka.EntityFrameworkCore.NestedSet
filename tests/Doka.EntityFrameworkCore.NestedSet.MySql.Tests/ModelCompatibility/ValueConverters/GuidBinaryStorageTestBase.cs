@@ -6,7 +6,7 @@ public abstract class GuidBinaryStorageTestBase : ProviderTest
     private readonly ModelCompatibilityDatabase _fixture;
     private readonly ITestOutputHelper _output;
 
-    /// <summary>Retains the collection's database and immutable provider identity.</summary>
+    /// <summary>Retains the class fixture's database and immutable provider identity.</summary>
     /// <param name="fixture">The existing provider-bound model-compatibility fixture.</param>
     /// <param name="output">The output retaining native transport evidence.</param>
     protected GuidBinaryStorageTestBase(

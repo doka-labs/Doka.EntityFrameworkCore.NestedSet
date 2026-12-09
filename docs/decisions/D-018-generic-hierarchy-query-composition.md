@@ -2,7 +2,7 @@
 id: D-018
 status: implemented
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Generic upward and downward query composition, visibility, and consumer-owned reporting policies"

@@ -46,8 +46,8 @@ public abstract partial class SaveChangesTests
         // Act
         // WHY: Record.Exception runs the delegate before it returns, while the context is still alive.
         // ReSharper disable once AccessToDisposedClosure
-        // ReSharper disable once MethodHasAsyncOverload
         // WHY: This regression exercises the explicitly synchronous EF callback and persistence pipeline.
+        // ReSharper disable once MethodHasAsyncOverload
         var failure = Record.Exception(() => context.SaveChanges());
 
         // Assert
@@ -98,8 +98,8 @@ public abstract partial class SaveChangesTests
         context.ChangeTracker.DetectedAllChanges += (_, _) => detections++;
 
         // Act
-        // ReSharper disable once MethodHasAsyncOverload
         // WHY: The sync override must retain EF's explicit synchronous acceptance contract for ordinary writes.
+        // ReSharper disable once MethodHasAsyncOverload
         var saved = context.SaveChanges(acceptChanges);
 
         // Assert
@@ -154,8 +154,8 @@ public abstract partial class SaveChangesTests
         // Act
         // WHY: Record.Exception runs the delegate before it returns, while the context is still alive.
         // ReSharper disable once AccessToDisposedClosure
-        // ReSharper disable once MethodHasAsyncOverload
         // WHY: The negative control deliberately uses the inherited sync API instead of a guarded override.
+        // ReSharper disable once MethodHasAsyncOverload
         var failure = Record.Exception(() => context.SaveChanges());
 
         // Assert

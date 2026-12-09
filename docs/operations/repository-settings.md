@@ -50,6 +50,11 @@ repeated:
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/actions/permissions/selected-actions --jq .patterns_allowed
 ```
 
+Expected: `"NuGet/login@*"` and `"ossf/scorecard-action@*"`, followed by the
+four `kdominic89/sourcefield/.github/workflows/generate.yml@<sha>` entries.
+The organization keeps those entries for the generated profile of its
+maintainer; they stay in every list written for this repository.
+
 An organization policy can restrict the same settings further. Reading it
 needs the scope `admin:org`; without it the two commands return `403`, which
 means "not verified", not "not restricted":
@@ -59,6 +64,9 @@ gh api orgs/doka-labs/actions/permissions
 gh api orgs/doka-labs/actions/permissions/selected-actions
 ```
 
+Expected: with `admin:org`, the policy of the organization, which must allow
+at least the actions of the repository list; without it, `HTTP 403`.
+
 GitHub withholds secrets from runs of fork pull requests and issues a
 read-only token; the workflows also check out with
 `persist-credentials: false`.
@@ -67,7 +75,7 @@ read-only token; the workflows also check out with
 
 | Setting | Value | Reason |
 | --- | --- | --- |
-| Ruleset `main` on the default branch | no deletion, no force push, linear history; pull request with one approval, approval of the last push, dismissal of stale approvals, resolved threads, squash only; CodeQL without errors and without high or critical alerts | every change of `main` is reviewed and checked |
+| Ruleset `main` on the default branch and `maintenance/10.x` | no deletion, no force push, linear history; pull request with one approval, approval of the last push, dismissal of stale approvals, resolved threads, squash only, one more approval for a pull request that Copilot opened without a human collaborator; CodeQL without errors and without high or critical alerts | every change of `main` is reviewed and checked |
 | Required checks of the ruleset `main` | `required / Required` and `dependency-review / Review`, against the current head of the line | the gate judges every job of the CI; dependency review runs on every pull request |
 | Ruleset `release-tags` on `refs/tags/v*` | no creation, update, deletion or force push | release tags come only from a maintainer |
 | Bypass of both rulesets | organization admins, always | the maintainer creates release tags; the push records the bypass |
@@ -78,19 +86,17 @@ The ruleset `main` has six rule types: `deletion`, `non_fast_forward`,
 array, so a change reads the ruleset, changes one rule and writes all six
 back; `strict_required_status_checks_policy` stays on, so a branch that is
 behind its line must catch up before its checks count. A check can be selected
-only after it has reported once; the checks `Repository qualification` and
-`Dependency Review` of the former workflows are replaced by the two checks
-above in the pull request that introduces the shared workflows.
+only after it has reported once.
 
 `.github/CODEOWNERS` is valid, and `require_code_owner_review` of the ruleset
 is off: the file requests a review, it does not block a merge.
 
-| Identifier | Value |
-| --- | --- |
-| Ruleset `main` | `24320550` |
-| Ruleset `release-tags` | `24320599` |
-| Maintainer user id | `54367198` (`kdominic89`) |
-| GitHub Actions integration id of the required checks | `15368` |
+| Setting | Value | Reason |
+| --- | --- | --- |
+| Id of the ruleset `main` | `24320550` | the commands under Read-only confirmation address the ruleset by its id |
+| Id of the ruleset `release-tags` | `24320599` | the same for the tag ruleset |
+| Maintainer user id | `54367198` (`kdominic89`) | the id in the `noreply` address of the release tags and the reviewer of the environment `nuget` |
+| GitHub Actions integration id of the required checks | `15368` | a required check is bound to the app that reports it, so a check of another app with the same name does not count |
 
 ## NuGet environment
 
@@ -98,7 +104,7 @@ is off: the file requests a review, it does not block a merge.
 | --- | --- | --- |
 | Environment | `nuget` | `release.environment` of `.github/release-policy.json` and of the Trusted Publishing policy |
 | Required reviewers | `kdominic89`, self-review allowed | a publication waits for an explicit approval; the only maintainer approves their own runs |
-| Deployment branches | selected branches, exactly `main` | only an active release line can publish; another branch is added when its line becomes active |
+| Deployment branches | selected branches, exactly the branches of the active lines: `main` | a publication checks that the environment grants exactly these branches; `maintenance/10.x` is added when its line becomes active, see [Release lines](release-lines.md#prepare-and-activate-a-line) |
 | Environment secret | `NUGET_USER`, the nuget.org profile name | the user name of the Trusted Publishing policy; no API key is stored |
 
 Writing the environment through the API replaces its whole configuration:
@@ -168,6 +174,16 @@ Expected: `"visibility":"public"`, `"default_branch":"main"`,
 and branch update, `false` for wiki and projects.
 
 ```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet --jq '{has_issues, has_discussions, squash_merge_commit_title, squash_merge_commit_message}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/teams --jq '[.[] | {slug, permission}]'
+```
+
+Expected:
+`{"has_discussions":false,"has_issues":true,"squash_merge_commit_message":"PR_BODY","squash_merge_commit_title":"PR_TITLE"}`
+and `[{"permission":"push","slug":"core-maintainers"}]`; `push` is the API
+name of the role write.
+
+```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet --jq '.security_and_analysis | {secret_scanning: .secret_scanning.status, push_protection: .secret_scanning_push_protection.status, dependabot_security_updates: .dependabot_security_updates.status}'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/private-vulnerability-reporting --jq .enabled
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/code-scanning/default-setup --jq '{state, languages}'
@@ -177,16 +193,40 @@ Expected: `enabled` three times, `true`, and `"state":"configured"` with
 `actions` and `csharp`.
 
 ```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/code-scanning/default-setup --jq '{query_suite, schedule, threat_model}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet --jq '.security_and_analysis | {non_provider: .secret_scanning_non_provider_patterns.status, validity: .secret_scanning_validity_checks.status}'
+```
+
+Expected: `{"query_suite":"default","schedule":"weekly","threat_model":"remote"}`
+and `{"non_provider":"disabled","validity":"disabled"}`.
+
+```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/actions/permissions/workflow --jq .default_workflow_permissions
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/actions/permissions/fork-pr-contributor-approval --jq .approval_policy
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320550 --jq '[.rules[].type]'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320550 --jq '{include: .conditions.ref_name.include, bypass: [.bypass_actors[] | {actor_type, bypass_mode}]}'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320550 --jq '.rules[] | select(.type == "required_status_checks") | [.parameters.required_status_checks[].context]'
 ```
 
 Expected: `read`, `all_external_contributors`, the six rule types
 `deletion`, `non_fast_forward`, `required_linear_history`, `pull_request`,
-`required_status_checks` and `code_scanning`, and the checks
-`required / Required` and `dependency-review / Review`.
+`required_status_checks` and `code_scanning`,
+`{"bypass":[{"actor_type":"OrganizationAdmin","bypass_mode":"always"}],"include":["~DEFAULT_BRANCH","refs/heads/maintenance/10.x"]}`,
+and the checks `required / Required` and `dependency-review / Review`.
+
+```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320550 --jq '.rules[] | select(.type == "pull_request") | .parameters | {required_approving_review_count, require_last_push_approval, dismiss_stale_reviews_on_push, required_review_thread_resolution, require_extra_approval_for_unattributed_changes, require_code_owner_review, allowed_merge_methods}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320550 --jq '.rules[] | select(.type == "required_status_checks") | .parameters | {strict: .strict_required_status_checks_policy, checks: [.required_status_checks[] | {context, integration_id}]}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320550 --jq '.rules[] | select(.type == "code_scanning") | .parameters.code_scanning_tools'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/rulesets/24320599 --jq '{include: .conditions.ref_name.include, rules: [.rules[].type], bypass: [.bypass_actors[] | {actor_type, bypass_mode}]}'
+```
+
+Expected:
+`{"allowed_merge_methods":["squash"],"dismiss_stale_reviews_on_push":true,"require_code_owner_review":false,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":true,"required_approving_review_count":1,"required_review_thread_resolution":true}`,
+`{"checks":[{"context":"required / Required","integration_id":15368},{"context":"dependency-review / Review","integration_id":15368}],"strict":true}`,
+`[{"alerts_threshold":"errors","security_alerts_threshold":"high_or_higher","tool":"CodeQL"}]`
+and
+`{"bypass":[{"actor_type":"OrganizationAdmin","bypass_mode":"always"}],"include":["refs/tags/v*"],"rules":["deletion","non_fast_forward","creation","update"]}`.
 
 ```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/actions/permissions --jq '{allowed_actions, sha_pinning_required}'
@@ -200,10 +240,12 @@ the rulesets `main` (branch) and `release-tags` (tag), both `active`.
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/environments/nuget --jq '{name, reviewers: [.protection_rules[] | select(.type == "required_reviewers") | .reviewers[].reviewer.login], branch_policy: .deployment_branch_policy}'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/environments/nuget/deployment-branch-policies --jq '[.branch_policies[] | {name, type}]'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/environments/nuget/secrets --jq '[.secrets[].name]'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/environments/nuget --jq '[.protection_rules[] | select(.type == "required_reviewers") | .prevent_self_review]'
 ```
 
 Expected: the reviewer `kdominic89`, `"custom_branch_policies":true`, the
-branch policy `main` of type `branch`, and `["NUGET_USER"]`.
+branch policy `main` of type `branch`, `["NUGET_USER"]`, and `[false]`, so
+the maintainer may approve their own run.
 
 ```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.NestedSet/immutable-releases --jq .
@@ -221,18 +263,18 @@ temporarily active; it has no public API.
 ## First-publication checklist
 
 - [x] The rulesets `main` and `release-tags` are active as listed.
-- [ ] The ruleset `main` requires `required / Required` and
+- [x] The ruleset `main` requires `required / Required` and
       `dependency-review / Review`; both can be selected after they reported
       once.
 - [x] Immutable releases are enforced.
 - [x] The environment `nuget` has the reviewer, exactly the branch `main` and
       the secret `NUGET_USER`.
-- [ ] GitHub Pages uses GitHub Actions as its source, and the environment
+- [x] GitHub Pages uses GitHub Actions as its source, and the environment
       `github-pages` allows exactly the branch `main`.
-- [ ] The code scanning default setup lists exactly `actions` and `csharp`.
+- [x] The code scanning default setup lists exactly `actions` and `csharp`.
 - [x] The Trusted Publishing policy on nuget.org names `doka-labs`,
       `Doka.EntityFrameworkCore.NestedSet`, `release-candidate.yml` and
       `nuget`, allows publishing new versions, and is active when the release
       run starts.
 - [x] The signing key of the maintainer is listed in `.github/allowed_signers`.
-- [ ] Every command of the read-only confirmation shows its expected output.
+- [x] Every command of the read-only confirmation shows its expected output.

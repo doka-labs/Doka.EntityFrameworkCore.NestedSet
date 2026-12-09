@@ -10,6 +10,7 @@ public sealed class UserGroupMembershipConfiguration : IEntityTypeConfiguration<
     {
         builder.ToTable("UserGroupMemberships");
 
+        // WHY: The primary key deliberately lists the same members as the reverse index below, in user-to-group order.
         // ReSharper disable once SimilarAnonymousTypeNearby
         builder.HasKey(membership => new
         {

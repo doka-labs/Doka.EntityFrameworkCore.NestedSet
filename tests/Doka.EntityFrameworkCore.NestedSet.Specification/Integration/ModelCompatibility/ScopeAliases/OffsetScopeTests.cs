@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies that save planning never merges distinct provider scope representations.</summary>
-[Collection("Model compatibility")]
 public abstract class OffsetScopeTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

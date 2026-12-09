@@ -64,8 +64,12 @@ public sealed class CompositionBenchmarkTests
             await benchmark.Api();
         }
 
+        // WHY: VerifyAsync is the benchmark's independent adjacency oracle for the executed composition.
+        var oracle = await Record.ExceptionAsync(()
+            => benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken));
+
         // Assert
-        await benchmark.VerifyAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Null(oracle);
         Assert.NotEmpty(benchmark.Result);
         Assert.All(benchmark.Result, total => Assert.InRange(total.Anchor, 1, 16));
         Assert.Empty(benchmark.Fixture.Context.ChangeTracker.Entries<BenchmarkNode>());

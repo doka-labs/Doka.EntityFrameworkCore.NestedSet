@@ -82,6 +82,18 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
         // Only fully validated input graphs may have their originally empty links reset after tracking fixup.
         _validatedThrough = Math.Max(_validatedThrough, inputIndex + 1);
 
+        CaptureOwnedValues(batchEntries, firstEntry);
+        InstallIdentities(batchEntries, firstEntry, identities, callbackWrites);
+    }
+
+    /// <summary>Snapshots the owned payload that the current graph wave introduced.</summary>
+    /// <param name="batchEntries">The entries of the active batch.</param>
+    /// <param name="firstEntry">The first entry introduced by the current graph wave.</param>
+    private void CaptureOwnedValues(
+        List<EntityEntry> batchEntries,
+        int firstEntry
+    )
+    {
         // WHY: Capture only entries introduced by the current graph wave before changing their state.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery
@@ -97,7 +109,20 @@ internal sealed partial class NestedSetBulkPlan<TEntity, TKey, TTreeId, TScope>
                 (_ownedValues ??= []).Add(original);
             }
         }
+    }
 
+    /// <summary>Marks the entries of the current graph wave as added and installs their identities.</summary>
+    /// <param name="batchEntries">The entries of the active batch.</param>
+    /// <param name="firstEntry">The first entry introduced by the current graph wave.</param>
+    /// <param name="identities">Receives the native lifecycle handle of every added entry.</param>
+    /// <param name="callbackWrites">The complete operation's callback and relationship rollback log.</param>
+    private static void InstallIdentities(
+        List<EntityEntry> batchEntries,
+        int firstEntry,
+        Dictionary<IUpdateEntry, NestedSetInsertionTracking.Identity> identities,
+        NestedSetCallbackWrites callbackWrites
+    )
+    {
         // WHY: Install identities only for the newly collected suffix after capture is complete.
         // ReSharper disable once ForCanBeConvertedToForeach
         // ReSharper disable once LoopCanBeConvertedToQuery

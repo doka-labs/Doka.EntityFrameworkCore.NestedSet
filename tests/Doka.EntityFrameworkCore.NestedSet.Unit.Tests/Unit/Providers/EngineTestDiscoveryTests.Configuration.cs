@@ -6,10 +6,10 @@ public sealed partial class EngineTestDiscoveryTests
 {
     /// <summary>Native discovery retains ordinary rows when another data source excludes its engine.</summary>
     [Theory]
-    [InlineData("Sqlite", nameof(DiscoveryProbe.MixedInline), 1)]
-    [InlineData("MySql", nameof(DiscoveryProbe.MixedInline), 2)]
-    [InlineData("Sqlite", nameof(DiscoveryProbe.MixedMember), 1)]
-    [InlineData("MySql", nameof(DiscoveryProbe.MixedMember), 2)]
+    [InlineData("Sqlite", nameof(DiscoveryProbe.Discover_MixedInlineData_RetainsOrdinaryRow), 1)]
+    [InlineData("MySql", nameof(DiscoveryProbe.Discover_MixedInlineData_RetainsOrdinaryRow), 2)]
+    [InlineData("Sqlite", nameof(DiscoveryProbe.Discover_MixedMemberData_RetainsOrdinaryRow), 1)]
+    [InlineData("MySql", nameof(DiscoveryProbe.Discover_MixedMemberData_RetainsOrdinaryRow), 2)]
     public async Task Discover_ConfiguredDiscovery_RetainsMixedSources(
         string engine,
         string methodName,
@@ -39,8 +39,8 @@ public sealed partial class EngineTestDiscoveryTests
 
     /// <summary>Configured pre-enumeration never hides empty or accidentally over-filtered theories.</summary>
     [Theory]
-    [InlineData(nameof(DiscoveryProbe.Empty))]
-    [InlineData(nameof(DiscoveryProbe.OverFiltered))]
+    [InlineData(nameof(DiscoveryProbe.Discover_EmptyMemberData_RemainsAFailure))]
+    [InlineData(nameof(DiscoveryProbe.Discover_OverFilteredMemberData_RemainsAFailure))]
     public async Task Discover_ConfiguredDiscovery_RejectsMissingData(
         string methodName
     )
@@ -79,13 +79,15 @@ public sealed partial class EngineTestDiscoveryTests
         return configuration;
     }
 
+    // WHY: These attributed methods are discovery subjects read by the discovery tests, not tests themselves;
+    // the abstract class keeps xUnit from executing them.
     public abstract partial class DiscoveryProbe
     {
         /// <summary>Combines a genuinely unavailable variant with an ordinary row that must still execute.</summary>
         [Theory]
         [EngineInlineData(17, ExcludedEngines = ["Sqlite"], Reason = "The synthetic variant requires a server engine.")]
         [InlineData(43)]
-        public void MixedInline(
+        public void Discover_MixedInlineData_RetainsOrdinaryRow(
             int value
         ) => RequireMetadataOnly(value);
 
@@ -93,7 +95,7 @@ public sealed partial class EngineTestDiscoveryTests
         [Theory]
         [EngineInlineData(43)]
         [EngineMemberData(nameof(OverFilteredRows))]
-        public void MixedMember(
+        public void Discover_MixedMemberData_RetainsOrdinaryRow(
             int value
         ) => RequireMetadataOnly(value);
     }

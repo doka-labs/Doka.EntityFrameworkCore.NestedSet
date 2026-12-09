@@ -87,6 +87,7 @@ internal sealed partial class NestedSetRelationshipSnapshot
                     return true;
                 }
 
+                // WHY: Probe the captured member array directly; a query would add a delegate and an enumerator.
                 // ReSharper disable once LoopCanBeConvertedToQuery
                 foreach (var member in _snapshotMembers)
                 {

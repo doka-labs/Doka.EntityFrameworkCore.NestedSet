@@ -82,6 +82,13 @@ Severity uses the qualitative scale of the
 | Vulnerabilities in `Microsoft.EntityFrameworkCore.*` | Microsoft, through the [MSRC Researcher Portal](https://msrc.microsoft.com/report) |
 | Vulnerabilities in `Doka.EntityFrameworkCore.MySql` | the [Doka.EntityFrameworkCore.MySql project](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/security/advisories) |
 | Vulnerabilities in `Npgsql.EntityFrameworkCore.PostgreSQL` | the [Npgsql project](https://github.com/npgsql/efcore.pg/security/advisories) |
+| Vulnerabilities in `Microsoft.Data.SqlClient` and `System.Security.Cryptography.Pkcs`, which the SQL Server adapter brings | Microsoft, through the [MSRC Researcher Portal](https://msrc.microsoft.com/report) |
+| Vulnerabilities in `SQLitePCLRaw`, which `Microsoft.EntityFrameworkCore.Sqlite` brings | the [SQLitePCL.raw project](https://github.com/ericsink/SQLitePCL.raw/security) |
+| Vulnerabilities in `MySqlConnector`, which `Doka.EntityFrameworkCore.MySql` brings | the [MySqlConnector project](https://github.com/mysql-net/MySqlConnector/security) |
+| Vulnerabilities in the optional `Doka.EntityFrameworkCore.SafeMigrations` packages | the [Doka.EntityFrameworkCore.SafeMigrations project](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/security/advisories) |
+| Vulnerabilities in the shared workflows and tools of `doka-labs/workflows` | the [doka-labs/workflows project](https://github.com/doka-labs/workflows/security/advisories) |
+| Vulnerabilities in GitHub Actions, its hosted runners or GitHub releases | GitHub, through its [bug bounty program](https://bounty.github.com/) |
+| Vulnerabilities in nuget.org or its Trusted Publishing | Microsoft, through the [MSRC Researcher Portal](https://msrc.microsoft.com/report) |
 | Vulnerabilities in a database server | the vendor of the server |
 
 A defect of a dependency can still expose a defect of the integration in

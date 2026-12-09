@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies hierarchy identity that is independent of a composite EF primary key.</summary>
-[Collection("Model compatibility")]
 public abstract class CompositeKeyTests : ProviderTest
 {
     private readonly ModelCompatibilityDatabase _fixture;

@@ -1,5 +1,3 @@
-using Doka.EntityFrameworkCore.MySql;
-
 namespace Doka.EntityFrameworkCore.NestedSet.MySql;
 
 /// <summary>Owns the immutable native MySql integration selected by the provider callback.</summary>

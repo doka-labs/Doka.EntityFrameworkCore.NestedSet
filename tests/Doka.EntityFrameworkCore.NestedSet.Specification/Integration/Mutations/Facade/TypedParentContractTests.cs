@@ -22,109 +22,292 @@ public abstract partial class TypedParentContractTests : ProviderTest
         _convertedFixture = convertedFixture.Value;
     }
 
-    /// <summary>Provides assigned and converted default-key representations for the owning provider fixture.</summary>
-    public static IEnumerable<TheoryDataRow<string>> Cases()
+    /// <summary>Insertion and parent queries keep a present parent keyed zero.</summary>
+    /// <returns>A task that completes after verifying root absence and child parent presence separately.</returns>
+    [Fact]
+    public async Task InsertChildAsync_IntegerDefaultKeyParent_PreservesParentPresence()
     {
-        yield return new TheoryDataRow<string>("Int");
-        yield return new TheoryDataRow<string>("Guid");
-        yield return new TheoryDataRow<string>("OperatorFree");
+        // Arrange
+        await using var context = await CreateContextAsync<ConstrainedNode>(
+            Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<ConstrainedNode, int>(
+            context,
+            IntegerNode,
+            s_source,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var child = IntegerNode(1);
+
+        // Act
+        await hierarchy.InsertChildAsync(child, 0, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertInsertedBelowDefaultKeyAsync(
+            hierarchy,
+            child,
+            1,
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Insertion and parent queries preserve a present parent whose assigned key is the default.</summary>
-    /// <param name="keyType">The assigned scalar key representation.</param>
-    /// <returns>A task that completes after verifying root absence and child parent presence separately.</returns>
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public Task InsertAsync_InsertUnderDefaultKey_PreservesParentPresence(
-        string keyType
-    ) => keyType switch
-    {
-        "Int" => InsertAsync(
-            Engine,
-            1,
-            IntegerNode,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Guid" => InsertAsync(
-            Engine,
-            s_child,
-            GuidNodeFor,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "OperatorFree" => InsertAsync(
-            Engine,
-            new OperatorFreeKey(1),
-            ConvertedNode,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        _ => throw new ArgumentOutOfRangeException(nameof(keyType)),
-    };
-
-    /// <summary>A move to a default-key root retains a present typed parent and the destination tree.</summary>
-    /// <param name="keyType">The assigned scalar key representation.</param>
+    /// <summary>A move below a root keyed zero keeps a present parent and tree.</summary>
     /// <returns>A task that completes after verifying both source and destination remain valid.</returns>
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public Task ReparentAsync_ReparentToDefaultKey_PreservesParentPresence(
-        string keyType
-    ) => keyType switch
+    [Fact]
+    public async Task MoveToAsync_IntegerDefaultKeyParent_PreservesParentPresence()
     {
-        "Int" => ReparentAsync(
+        // Arrange
+        await using var context = await CreateContextAsync<ConstrainedNode>(
             Engine,
-            1,
-            2,
-            IntegerNode,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Guid" => ReparentAsync(
-            Engine,
-            s_child,
-            s_other,
-            GuidNodeFor,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "OperatorFree" => ReparentAsync(
-            Engine,
-            new OperatorFreeKey(1),
-            new OperatorFreeKey(2),
-            ConvertedNode,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        _ => throw new ArgumentOutOfRangeException(nameof(keyType)),
-    };
+            cancellationToken: TestContext.Current.CancellationToken);
 
-    /// <summary>Detaching beneath a default-key root changes parent presence to genuine absence.</summary>
-    /// <param name="keyType">The assigned scalar key representation.</param>
-    /// <returns>A task that completes after verifying the original and detached roots have no parent.</returns>
-    [Theory]
-    [MemberData(nameof(Cases))]
-    public Task DetachAsync_DetachFromDefaultKey_CreatesAbsentParent(
-        string keyType
-    ) => keyType switch
-    {
-        "Int" => DetachAsync(
-            Engine,
+        var hierarchy = await ArrangeDefaultKeyRootAsync<ConstrainedNode, int>(
+            context,
+            IntegerNode,
+            s_target,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertRootAsync(IntegerNode(2), s_source, TestContext.Current.CancellationToken);
+        await hierarchy.InsertChildAsync(IntegerNode(1), 2, TestContext.Current.CancellationToken);
+
+        // Act
+        await hierarchy.MoveToAsync(1, 0, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertReparentedToDefaultKeyAsync(
+            hierarchy,
             1,
             2,
-            IntegerNode,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "Guid" => DetachAsync(
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Detaching below a root keyed zero creates a genuinely absent parent.</summary>
+    /// <returns>A task that completes after verifying the original and detached roots have no parent.</returns>
+    [Fact]
+    public async Task DetachAsTreeAsync_IntegerDefaultKeyParent_CreatesAbsentParent()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<ConstrainedNode>(
             Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<ConstrainedNode, int>(
+            context,
+            IntegerNode,
+            s_source,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertChildAsync(IntegerNode(1), 0, TestContext.Current.CancellationToken);
+        await hierarchy.InsertChildAsync(IntegerNode(2), 1, TestContext.Current.CancellationToken);
+
+        // Act
+        await hierarchy.DetachAsTreeAsync(1, s_target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertDetachedFromDefaultKeyAsync(
+            hierarchy,
+            1,
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Insertion and parent queries keep a present parent keyed Guid.Empty.</summary>
+    /// <returns>A task that completes after verifying root absence and child parent presence separately.</returns>
+    [Fact]
+    public async Task InsertChildAsync_GuidDefaultKeyParent_PreservesParentPresence()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<GuidNode>(
+            Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<GuidNode, Guid>(
+            context,
+            GuidNodeFor,
+            s_source,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var child = GuidNodeFor(s_child);
+
+        // Act
+        await hierarchy.InsertChildAsync(child, Guid.Empty, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertInsertedBelowDefaultKeyAsync(
+            hierarchy,
+            child,
+            s_child,
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A move below a root keyed Guid.Empty keeps a present parent and tree.</summary>
+    /// <returns>A task that completes after verifying both source and destination remain valid.</returns>
+    [Fact]
+    public async Task MoveToAsync_GuidDefaultKeyParent_PreservesParentPresence()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<GuidNode>(
+            Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<GuidNode, Guid>(
+            context,
+            GuidNodeFor,
+            s_target,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertRootAsync(GuidNodeFor(s_other), s_source, TestContext.Current.CancellationToken);
+        await hierarchy.InsertChildAsync(GuidNodeFor(s_child), s_other, TestContext.Current.CancellationToken);
+
+        // Act
+        await hierarchy.MoveToAsync(s_child, Guid.Empty, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertReparentedToDefaultKeyAsync(
+            hierarchy,
             s_child,
             s_other,
-            GuidNodeFor,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        "OperatorFree" => DetachAsync(
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Detaching below a root keyed Guid.Empty creates a genuinely absent parent.</summary>
+    /// <returns>A task that completes after verifying the original and detached roots have no parent.</returns>
+    [Fact]
+    public async Task DetachAsTreeAsync_GuidDefaultKeyParent_CreatesAbsentParent()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<GuidNode>(
             Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<GuidNode, Guid>(
+            context,
+            GuidNodeFor,
+            s_source,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertChildAsync(GuidNodeFor(s_child), Guid.Empty, TestContext.Current.CancellationToken);
+        await hierarchy.InsertChildAsync(GuidNodeFor(s_other), s_child, TestContext.Current.CancellationToken);
+
+        // Act
+        await hierarchy.DetachAsTreeAsync(s_child, s_target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertDetachedFromDefaultKeyAsync(
+            hierarchy,
+            s_child,
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Insertion and parent queries keep a present parent keyed a converted default.</summary>
+    /// <returns>A task that completes after verifying root absence and child parent presence separately.</returns>
+    [Fact]
+    public async Task InsertChildAsync_ConvertedOperatorFreeDefaultKeyParent_PreservesParentPresence()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<OperatorFreeNode>(
+            Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<OperatorFreeNode, OperatorFreeKey>(
+            context,
+            ConvertedNode,
+            s_source,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var child = ConvertedNode(new OperatorFreeKey(1));
+
+        // Act
+        await hierarchy.InsertChildAsync(child, default(OperatorFreeKey), TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertInsertedBelowDefaultKeyAsync(
+            hierarchy,
+            child,
+            new OperatorFreeKey(1),
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A move below a root keyed a converted default keeps a present parent and tree.</summary>
+    /// <returns>A task that completes after verifying both source and destination remain valid.</returns>
+    [Fact]
+    public async Task MoveToAsync_ConvertedOperatorFreeDefaultKeyParent_PreservesParentPresence()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<OperatorFreeNode>(
+            Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<OperatorFreeNode, OperatorFreeKey>(
+            context,
+            ConvertedNode,
+            s_target,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertRootAsync(
+            ConvertedNode(new OperatorFreeKey(2)),
+            s_source,
+            TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertChildAsync(
+            ConvertedNode(new OperatorFreeKey(1)),
+            new OperatorFreeKey(2),
+            TestContext.Current.CancellationToken);
+
+        // Act
+        await hierarchy.MoveToAsync(new OperatorFreeKey(1), default, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertReparentedToDefaultKeyAsync(
+            hierarchy,
             new OperatorFreeKey(1),
             new OperatorFreeKey(2),
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Detaching below a root keyed a converted default creates a genuinely absent parent.</summary>
+    /// <returns>A task that completes after verifying the original and detached roots have no parent.</returns>
+    [Fact]
+    public async Task DetachAsTreeAsync_ConvertedOperatorFreeDefaultKeyParent_CreatesAbsentParent()
+    {
+        // Arrange
+        await using var context = await CreateContextAsync<OperatorFreeNode>(
+            Engine,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var hierarchy = await ArrangeDefaultKeyRootAsync<OperatorFreeNode, OperatorFreeKey>(
+            context,
             ConvertedNode,
-            node => node.ParentId,
-            cancellationToken: TestContext.Current.CancellationToken),
-        _ => throw new ArgumentOutOfRangeException(nameof(keyType)),
-    };
+            s_source,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertChildAsync(
+            ConvertedNode(new OperatorFreeKey(1)),
+            default(OperatorFreeKey),
+            TestContext.Current.CancellationToken);
+
+        await hierarchy.InsertChildAsync(
+            ConvertedNode(new OperatorFreeKey(2)),
+            new OperatorFreeKey(1),
+            TestContext.Current.CancellationToken);
+
+        // Act
+        await hierarchy.DetachAsTreeAsync(new OperatorFreeKey(1), s_target, TestContext.Current.CancellationToken);
+
+        // Assert
+        await AssertDetachedFromDefaultKeyAsync(
+            hierarchy,
+            new OperatorFreeKey(1),
+            static node => node.ParentId,
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
 
     /// <summary>Creates an assigned integer key, including zero, on the existing restrictive-FK model.</summary>
     private static ConstrainedNode IntegerNode(

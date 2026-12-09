@@ -1,7 +1,6 @@
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 /// <summary>Verifies pure inspection with large, adversarially wide and deep structural snapshots.</summary>
-[Trait("Category", "Inspection")]
 public sealed class InspectionTests
 {
     /// <summary>The shared input size for scalability regression cases, independent of database speed.</summary>

@@ -195,13 +195,13 @@ public sealed partial class OrderingConfigurationTests
         using var context = new ConfigurationContext(builder => SelectUnsupportedSqlite(builder, property));
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var exception = Record.Exception(() => NestedSetMapping<ConfigurationNode, int, int>.For(
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             context,
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             context.Model.FindEntityType(typeof(ConfigurationNode))!));
 
@@ -264,13 +264,13 @@ public sealed partial class OrderingConfigurationTests
                 .Metadata.ValueGenerated = generation);
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var exception = Record.Exception(() => NestedSetMapping<ConfigurationNode, int, int>.For(
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             context,
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             context.Model.FindEntityType(typeof(ConfigurationNode))!));
 
@@ -296,13 +296,13 @@ public sealed partial class OrderingConfigurationTests
                 .HasComputedColumnSql("-\"Left\"", stored));
 
         // Act
-        // WHY: Record.Exception runs the callback to completion before it returns, and the captured
-        // disposable is disposed only after this call has returned.
         var exception = Record.Exception(() => NestedSetMapping<ConfigurationNode, int, int>.For(
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             context,
 
+            // WHY: Record.Exception runs this callback before it returns; the context is disposed only afterwards.
             // ReSharper disable once AccessToDisposedClosure
             context.Model.FindEntityType(typeof(ConfigurationNode))!));
 

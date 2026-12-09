@@ -89,9 +89,11 @@ public abstract partial class SingleInsertGuardTests
                     args.Entry.Entity,
                     owned
 
+                        // WHY: The handler reads the input of the current attempt, not the one at subscription.
                         // ReSharper disable once AccessToModifiedClosure
                         ? input.Details
 
+                        // WHY: The handler reads the input of the current attempt, not the one at subscription.
                         // ReSharper disable once AccessToModifiedClosure
                         : input))
             {

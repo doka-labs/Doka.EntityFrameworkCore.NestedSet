@@ -1,15 +1,15 @@
 ---
 id: D-013
 status: implemented
-date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+date: 2026-12-09
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "EF Core test ownership, fixture-owned engines, referenced specifications, and instrumentation boundaries"
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [D-023, D-024]
+amended-by: [D-023, D-024, D-025, D-026]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -527,8 +527,10 @@ filtered run does not establish coverage for a provider introduced later.
   preserving output-directory overrides, file names, double-newline separators,
   and asynchronous cancellation behavior.
 
-- Run `eng/validate-adrs.sh` and the local Markdown link check; neither may
-  report stale project or source paths.
+- Run `docker run --rm --network none --volume "${PWD}:/work:ro"
+  ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854
+  validate --profile doka docs/decisions` from the repository root; expect
+  `0 finding(s)`, so no local link names a stale project or source path.
 - Run the [paired Unit commands](../performance.md#allocation-measurement-and-unicode-counting).
   Both partitions must pass; the released-adapter and deliberately live
   registration controls must retain their opposing weak-reference assertions.
@@ -660,6 +662,9 @@ optional SafeMigrations adapter retain their own existing test projects.
 
 - 2026-11-21: Following the owner's explicit measurement-separation instruction, renamed the mandatory uninstrumented Unit selection to CollectorSensitive and its report to lifetime.trx. Numerical allocation/heap observations move to optional BenchmarkDotNet workloads under D-015. Complete, disjoint, passing lifetime and coverage reports remain required; no collector root finding or historical execution result is changed.
 - 2026-12-08: D-024 amended this decision: the checks, the release path and the decision index moved to the shared workflows, the tests and `docker/compose.yml`; links to removed tooling were replaced by their paths.
+- 2026-12-09: Updated the decision record check in Confirmation after D-024 removed `eng/validate-adrs.sh`; the decision is unchanged.
+- 2026-12-09: D-025 amended this decision: the tests run on xunit.v3 under the Microsoft Testing Platform and measure coverage with coverlet.MTP instead of VSTest with Test SDK/Code Coverage 18.12.0. The `CollectorSensitive` selection still runs without coverage, and the complementary selection runs with coverage; the report names follow the test scripts.
+- 2026-12-09: D-026 amended this decision: the migration fixture is an assembly fixture and every model compatibility class owns its database as a class fixture, so the `Model compatibility` and `Ancestor index migrations` collections no longer serialize their classes; the assembly fixture registration guard replaces the collection registration guard, and the references follow the renamed and moved test files.
 
 ### Implementation References
 
@@ -688,11 +693,11 @@ optional SafeMigrations adapter retain their own existing test projects.
 - [Suite applicability regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderSuiteApplicabilityTests.cs)
 - [Immutable provider fixture](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderFixture.cs)
 - [Engine metadata selection](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/EngineTestSelection.cs)
-- [Engine exclusions and discovery](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/EngineTestAttributes.cs)
+- [Engine exclusions and discovery](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/EngineInlineDataAttribute.cs)
 - [Public constructor contract guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderFixtureContract.cs)
 - [Constructor contract regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderFixtureContractTests.cs)
-- [Complete collection registration guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderCollectionFixtureContract.cs)
-- [Collection registration regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderCollectionFixtureContractTests.cs)
+- [Complete assembly fixture registration guard](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Providers/ProviderAssemblyFixtureContract.cs)
+- [Assembly fixture registration regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderAssemblyFixtureContractTests.cs)
 - [Specification library](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Doka.EntityFrameworkCore.NestedSet.Specification.csproj)
 - [Common abstract suites](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration)
 - [EF unit project](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests.csproj)
@@ -713,8 +718,8 @@ optional SafeMigrations adapter retain their own existing test projects.
 - [SQL Server Scope validation](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Concurrency/TreeRegistry/ScopeValidationTests.cs)
 - [SQL Server row-version tests](../../tests/Doka.EntityFrameworkCore.NestedSet.SqlServer.Tests/Ordering/Tracking/RowVersion/RowVersionTests.cs)
 - [Shared query-plan evidence](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Indexes/QueryPlanTestSupport.cs)
-- [Provider assembly registration](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Infrastructure/TestAssembly.cs)
-- [Provider collection definitions](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Infrastructure/TestCollections.cs)
+- [Provider assembly registration](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Properties/AssemblyInfo.cs)
+- [Concurrent writer collection](../../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Infrastructure/ConcurrentWriterTestDefinition.cs)
 - [Assembly server lifetime](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Infrastructure/Database/TestDatabaseServers.cs)
 - [Engine ownership tests](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Providers/ProviderEngineOwnershipTests.cs)
 - [Shared native guard probe](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Concurrency/NativeGuardProbe.cs)

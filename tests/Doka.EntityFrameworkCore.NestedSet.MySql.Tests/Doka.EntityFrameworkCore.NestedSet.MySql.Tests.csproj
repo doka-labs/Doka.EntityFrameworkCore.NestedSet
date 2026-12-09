@@ -37,6 +37,9 @@
     <Compile Update="Concurrency/TreeRegistry/UnicodeIdentityTestBase.*.cs">
       <DependentUpon>UnicodeIdentityTestBase.cs</DependentUpon>
     </Compile>
+    <Compile Update="Migrations/AncestorIndexReadbackTestBase.*.cs">
+      <DependentUpon>AncestorIndexReadbackTestBase.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

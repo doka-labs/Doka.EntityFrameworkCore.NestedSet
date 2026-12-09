@@ -2,7 +2,7 @@
 id: D-002
 status: superseded
 date: 2026-12-08
-decision-makers: [Dominic Kalkbrenner]
+decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Shipping package dependency direction and public responsibility"

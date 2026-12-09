@@ -19,8 +19,6 @@ public sealed partial class SampleReadSnapshotTests
         IsolationLevel expected
     )
     {
-        // Arrange: The theory supplies the provider and its required isolation.
-
         // Act
         var actual = SampleReadSnapshot.RequiredIsolation(provider);
 
@@ -46,8 +44,6 @@ public sealed partial class SampleReadSnapshotTests
         IsolationLevel actual
     )
     {
-        // Arrange: The theory supplies a qualified provider/isolation pair.
-
         // Act
         var error = Record.Exception(() => SampleReadSnapshot.RequireIsolation(provider, actual));
 
@@ -83,8 +79,6 @@ public sealed partial class SampleReadSnapshotTests
         IsolationLevel actual
     )
     {
-        // Arrange: The theory supplies an explicitly inadequate provider/isolation pair.
-
         // Act
         var error = Record.Exception(() => SampleReadSnapshot.RequireIsolation(provider, actual));
 
@@ -107,8 +101,6 @@ public sealed partial class SampleReadSnapshotTests
         bool caller
     )
     {
-        // Arrange: The theory supplies an unknown provider and the policy entry point.
-
         // Act
         var error = Record.Exception(() =>
         {

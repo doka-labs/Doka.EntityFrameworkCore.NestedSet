@@ -78,7 +78,7 @@ public sealed class CapacityContextTimeoutTests
     /// Capacity commands and native transaction defaults do not impose an implicit performance threshold.
     /// </summary>
     /// <param name="engine">The supported native provider profile.</param>
-    /// <param name="configured">The former EF timeout, including an inherited default or explicit zero.</param>
+    /// <param name="configured">The EF timeout before the fixture changes it, including a default or zero.</param>
     [Theory]
     [InlineData("MySql", null)]
     [InlineData("MySql", 7)]

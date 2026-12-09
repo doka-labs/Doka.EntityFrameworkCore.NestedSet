@@ -14,7 +14,7 @@ public class DensePathConstructionBenchmarks : IAsyncDisposable
     // ReSharper disable once PropertyCanBeMadeInitOnly.Global
     public BenchmarkEngine Engine { get; set; }
 
-    /// <summary>Gets or sets the complete former capacity expression profile.</summary>
+    /// <summary>Gets or sets one complete capacity expression profile.</summary>
     [ParamsSource(nameof(Cases))]
     public DenseConstructionCase Case { get; set; } = new("DenseOffPath", 100_000, 99_001, false, false);
 
