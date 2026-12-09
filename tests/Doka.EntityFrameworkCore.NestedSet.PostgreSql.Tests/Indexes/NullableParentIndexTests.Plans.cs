@@ -82,11 +82,18 @@ public sealed partial class NullableParentIndexTests
     {
         using var document = JsonDocument.Parse(plan);
 
-        return document
+        // WHY: PostgreSQL 18 writes actual row counts with a fractional part, for example 1.00; the top-level node
+        // runs once, so its count stays a whole number on every line.
+        // https://www.postgresql.org/docs/18/release-18.html
+        var rows = document
             .RootElement[0]
             .GetProperty("Plan")
             .GetProperty("Actual Rows")
-            .GetInt32();
+            .GetDecimal();
+
+        return decimal.IsInteger(rows)
+            ? decimal.ToInt32(rows)
+            : throw new InvalidOperationException($"The top-level plan node reported {rows} actual rows.");
     }
 
     /// <summary>Reads exact root identities independently of the active native access path.</summary>

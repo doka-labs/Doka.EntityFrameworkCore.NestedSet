@@ -1,3 +1,5 @@
+using Doka.EntityFrameworkCore.MySql;
+
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.MySql;
 
 /// <summary>Qualifies dense failure paths with independent adjacency and native work instead of wall time.</summary>
@@ -248,8 +250,10 @@ public abstract partial class DensePathWorkTestBase : ProviderTest
 
             // WHY: Equal coordinates identify different physical nodes in each tree. Join source occurrences
             // by their explicit TreeId before applying the public forest operators, never as a cross product.
-            source = anchors.Join(
-                measured,
+            // MariaDB 10.11 merged the measured relation and read each tree's index prefix once per source
+            // (2,000,000 rows); binding it once as a statement-local source keeps one scan on every line.
+            source = measured.WithMaterializedSource(bound => anchors.Join(
+                bound,
                 anchor => anchor.TreeId,
                 row => row.Node.TreeId,
                 (anchor, row) => new Contribution
@@ -257,7 +261,7 @@ public abstract partial class DensePathWorkTestBase : ProviderTest
                     Anchor = anchor,
                     Node = row.Node,
                     FactKey = row.Fact.Id,
-                });
+                }));
         }
         else
         {

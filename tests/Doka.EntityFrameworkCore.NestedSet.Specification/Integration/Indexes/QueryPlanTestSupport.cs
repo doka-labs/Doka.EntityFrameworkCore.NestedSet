@@ -223,7 +223,14 @@ internal static class QueryPlanTestSupport
 
             // WHY: Const lookups disappear from MySQL's runtime TREE once fetched during optimization.
             // Retain JSON access-path metadata alongside the actual runtime plan to verify those primary-key reads.
-            "MySql" => "EXPLAIN FORMAT=JSON " + sql + "; EXPLAIN ANALYZE FORMAT=TREE " + sql + "; SHOW WARNINGS",
+            // MySQL 9.x writes the access-path JSON format by default; the plan readers read format version 1,
+            // which MySQL 8.4 writes by default and every supported MySQL line still offers.
+            // https://dev.mysql.com/doc/refman/9.7/en/server-system-variables.html#sysvar_explain_json_format_version
+            "MySql" => "SET SESSION explain_json_format_version = 1; EXPLAIN FORMAT=JSON "
+                + sql
+                + "; EXPLAIN ANALYZE FORMAT=TREE "
+                + sql
+                + "; SHOW WARNINGS",
             "MariaDb" => "ANALYZE FORMAT=JSON " + sql,
             "SqlServer" => "SET STATISTICS XML ON; " + sql + "; SET STATISTICS XML OFF;",
             _ => "EXPLAIN QUERY PLAN " + sql,

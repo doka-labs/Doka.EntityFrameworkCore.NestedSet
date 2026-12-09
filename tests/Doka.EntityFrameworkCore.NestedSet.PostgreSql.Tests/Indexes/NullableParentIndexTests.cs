@@ -192,6 +192,14 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         await using var context = database.CreateContext();
         var columns = ResolveColumns(context, Entity(context, scoped), scoped);
         await SeedAsync(context, columns, scoped, cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.OpenConnectionAsync(TestContext.Current.CancellationToken);
+
+        // WHY: PostgreSQL 18 reports a violated RESTRICT foreign key as restrict_violation (23001); earlier lines
+        // report foreign_key_violation (23503) for the same rejected delete.
+        // https://www.postgresql.org/docs/18/release-18.html
+        var expectedState = ((NpgsqlConnection)context.Database.GetDbConnection()).PostgreSqlVersion.Major >= 18
+            ? PostgresErrorCodes.RestrictViolation
+            : PostgresErrorCodes.ForeignKeyViolation;
 
         // Act
         var exception = await Record.ExceptionAsync(() => scoped
@@ -216,7 +224,7 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
 
         // Assert
         Assert.Equal(
-            PostgresErrorCodes.ForeignKeyViolation,
+            expectedState,
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 

@@ -29,6 +29,7 @@
 | SQL Server savepoints need MARS off | EF Core creates no savepoint when Multiple Active Result Sets is enabled, so a caller transaction with MARS is rejected | [Transaction ownership](transactions-and-locking.md#transaction-ownership) |
 | SQL Server `XACT_ABORT ON` | A caller transaction with `SET XACT_ABORT ON` is rejected before a hierarchy write | [Transaction ownership](transactions-and-locking.md#transaction-ownership) |
 | SQL Server on x64 only | Microsoft supports SQL Server containers on x64; the tests count only there | [Support and qualification](support-and-qualification.md#platform-matrix) |
+| MariaDB 10.11 join order | The optimizer before MariaDB 11.0 can join a merged application source once per source row; results stay correct, but the work bound of the UserGroups supervisor profile is not asserted on that line | [Provider plan boundaries](performance.md#provider-plan-boundaries) |
 | Retrying execution strategies | A retrying strategy must own the complete caller transaction inside its delegate; a transaction outside it is rejected | [Retrying execution strategies](transactions-and-locking.md#retrying-execution-strategies) |
 | Split and TPT deletes | Hierarchies mapped to several tables delete in bounded key batches instead of one statement | [Performance and capacity](performance.md#cost-model) |
 

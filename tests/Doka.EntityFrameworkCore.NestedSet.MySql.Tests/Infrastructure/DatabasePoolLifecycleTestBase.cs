@@ -163,7 +163,13 @@ public abstract class DatabasePoolLifecycleTestBase : ProviderTest
             .GetDbConnection()
             .CreateCommand();
 
-        command.CommandText = "SELECT ID, COMMAND FROM information_schema.PROCESSLIST "
+        // WHY: On MySQL 9.7 a read of information_schema.PROCESSLIST fails with "Cannot convert string ... from
+        // utf8mb4 to utf8mb3" while a concurrent test sends binary parameters, although only ID and COMMAND are
+        // selected. performance_schema.processlist is a separate implementation of the same process list.
+        // https://dev.mysql.com/doc/refman/9.7/en/performance-schema-processlist-table.html
+        command.CommandText = (Engine == "MySql"
+                ? "SELECT ID, COMMAND FROM performance_schema.processlist "
+                : "SELECT ID, COMMAND FROM information_schema.PROCESSLIST ")
             + "WHERE ID IN (@completed, @active, @idle)";
 
         foreach (var (name, value) in new[]

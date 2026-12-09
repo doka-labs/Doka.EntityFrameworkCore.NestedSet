@@ -1012,6 +1012,16 @@ trade-off, not permission to deduplicate a caller's occurrence bag. Qualify
 MySQL and MariaDB independently even when they share a provider; a broad-case
 improvement can accompany a severe selective-case regression.
 
+MariaDB 10.11 merges a joined application source into the composed query
+and can then read a tree's index prefix once for every source row. In the
+dense prior-candidate profile this read 2,000,000 rows against a budget of
+998,600; the same source bound once with the provider's
+`WithMaterializedSource` read at most 300,000 rows on every MySQL and MariaDB
+line. On MariaDB 10.11, bind a joined source that feeds a composition operator
+before composing, as the
+[dense path work tests](../tests/Doka.EntityFrameworkCore.NestedSet.MySql.Tests/Querying/Composition/Performance/DensePathWorkTestBase.cs)
+do, and qualify the bound query on every line it runs on.
+
 Configured-engine detection permits a MySQL-specific related-first correlation
 without guessing from model annotations or private options. Its current public
 provider prerequisite is listed in

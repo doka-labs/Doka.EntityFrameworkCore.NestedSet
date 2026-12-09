@@ -1,12 +1,16 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Npgsql;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.PostgreSql;
 
 public sealed partial class NullableParentIndexTests
 {
-    /// <summary>Required columns alone do not imply partial predicates; typed tree equality does.</summary>
+    /// <summary>
+    /// Before PostgreSQL 19, required columns alone do not imply partial predicates; typed tree equality does on
+    /// every line.
+    /// </summary>
     /// <param name="convertedTree">Whether the Guid TreeId is converted to a text store value.</param>
     [Theory]
     [InlineData(false)]
@@ -67,6 +71,14 @@ public sealed partial class NullableParentIndexTests
             """;
 
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+
+        // WHY: Measured on PostgreSQL 19.0: the planner proves the "TreeId" IS NOT NULL predicate from the column's
+        // NOT NULL constraint and reads the RI-shaped query through the partial index; earlier lines cannot prove
+        // it without a clause of the query and scan the table.
+        string[] principalIndexes = ((NpgsqlConnection)context.Database.GetDbConnection()).PostgreSqlVersion.Major >= 19
+            ? [index]
+            : [];
+
         var tree = Guid.Parse("cfcd2084-95d5-65ef-66e7-dff9f98764da");
         var principalQuery = $"SELECT 1 FROM ONLY \"{table}\" x "
             + "WHERE x.\"Scope\" = @scope AND x.\"Id\" = @key FOR KEY SHARE OF x";
@@ -96,7 +108,7 @@ public sealed partial class NullableParentIndexTests
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Empty(IndexNames(principalPlan));
+        Assert.Equal(principalIndexes, IndexNames(principalPlan));
         Assert.Equal(1, ActualRows(principalPlan));
         Assert.Contains(index, IndexNames(observer.Plan!));
         Assert.Equal(20, ActualRows(observer.Plan!));

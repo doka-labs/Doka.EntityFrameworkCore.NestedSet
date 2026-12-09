@@ -43,6 +43,14 @@ internal static class ConcurrentCapacityLockWait
                 + "WHERE pid = {0} AND wait_event_type = 'Lock'",
             "SqlServer" => "SELECT CAST(COUNT(*) AS bigint) AS Value FROM sys.dm_exec_requests "
                 + "WHERE session_id = {0} AND blocking_session_id <> 0",
+
+            // WHY: On MySQL 9.7 information_schema.INNODB_TRX fails with "Cannot convert string ... from utf8mb4 to
+            // utf8mb3" while a concurrent statement carries binary parameters. MySQL reports the same waits in
+            // performance_schema.data_lock_waits; MariaDB has no such table and keeps INNODB_TRX.
+            // https://dev.mysql.com/doc/refman/9.7/en/performance-schema-data-lock-waits-table.html
+            "MySql" => "SELECT COUNT(*) AS Value FROM performance_schema.data_lock_waits w "
+                + "JOIN performance_schema.threads t ON t.THREAD_ID = w.REQUESTING_THREAD_ID "
+                + "WHERE t.PROCESSLIST_ID = {0}",
             _ => "SELECT COUNT(*) AS Value FROM information_schema.INNODB_TRX "
                 + "WHERE trx_mysql_thread_id = {0} AND trx_state = 'LOCK WAIT'",
         };
