@@ -318,7 +318,7 @@ all supported providers. This internal EF contract must be checked when upgradin
 - [Managed callback sharing closure](../../src/Doka.EntityFrameworkCore.NestedSet/Features/ManagedSave/NestedSetSaveChanges.Sharing.cs)
 - [Procedure/readback proof regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/ManagedSave/PersistedRelationshipProofTests.cs)
 - [Save coordinator](../../src/Doka.EntityFrameworkCore.NestedSet/Features/ManagedSave/NestedSetSaveChanges.cs)
-- [Persistence boundary](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetRelationalDatabase.cs)
+- [Persistence boundary](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetDatabase.cs)
 - [Managed save callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/SaveChanges/ManagedSaveCallbackTests.cs)
 - [Managed hierarchy payload regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/ManagedHierarchyPayloadTests.cs)
 - [Mapped ordering](../../src/Doka.EntityFrameworkCore.NestedSet/Mapping/NestedSetOrdering.cs)
