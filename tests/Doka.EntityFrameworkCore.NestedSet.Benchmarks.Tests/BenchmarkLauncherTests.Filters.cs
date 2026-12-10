@@ -49,9 +49,10 @@ public sealed partial class BenchmarkLauncherTests
 
         options.ApplyEnvironment();
 
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(
+        await using var discovery = await BenchmarkConverter.TypeToBenchmarksAsync(
             typeof(InsertBenchmarks),
-            BenchmarkConfiguration.Create(options));
+            BenchmarkConfiguration.Create(options),
+            CancellationToken.None);
 
         var selected = discovery.BenchmarksCases.Single(benchmark
             => benchmark.Descriptor.WorkloadMethod.Name == nameof(InsertBenchmarks.Root)
@@ -132,9 +133,10 @@ public sealed partial class BenchmarkLauncherTests
 
         options.ApplyEnvironment();
 
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(
+        await using var discovery = await BenchmarkConverter.TypeToBenchmarksAsync(
             typeof(InsertBenchmarks),
-            BenchmarkConfiguration.Create(options));
+            BenchmarkConfiguration.Create(options),
+            CancellationToken.None);
 
         var selected = discovery.BenchmarksCases.Single(benchmark
             => benchmark.Descriptor.WorkloadMethod.Name == nameof(InsertBenchmarks.Root)
@@ -233,7 +235,11 @@ public sealed partial class BenchmarkLauncherTests
                     .WithId("diagnostic-server"))
             .AddFilter(new GlobFilter(["*InsertBenchmarks.Root"]));
 
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(typeof(InsertBenchmarks), configuration);
+        await using var discovery = await BenchmarkConverter.TypeToBenchmarksAsync(
+            typeof(InsertBenchmarks),
+            configuration,
+            CancellationToken.None);
+
         var nativeCaseCount = discovery.BenchmarksCases.Length;
         using var selection = BenchmarkSelection.Discover(configuration, true);
 

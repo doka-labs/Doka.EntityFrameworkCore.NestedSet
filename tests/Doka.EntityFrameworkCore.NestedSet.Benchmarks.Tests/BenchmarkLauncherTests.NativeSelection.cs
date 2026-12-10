@@ -73,7 +73,7 @@ public sealed partial class BenchmarkLauncherTests
     }
 
     /// <summary>
-    /// Both category selector forms, including native response expansion, count as explicit selection.
+    /// Every category selector form, including native response expansion, counts as explicit selection.
     /// </summary>
     /// <param name="selector">The native category selector.</param>
     /// <param name="responseFile">Whether native parsing reads the selector from a response file.</param>
@@ -82,6 +82,8 @@ public sealed partial class BenchmarkLauncherTests
     [InlineData("--anyCategories", true)]
     [InlineData("--allCategories", false)]
     [InlineData("--allCategories", true)]
+    [InlineData("--anyJobCategories", false)]
+    [InlineData("--anyJobCategories", true)]
     public async Task HasExplicitSelection_NativeCategorySelectors_CountAsExplicitSelection(
         string selector,
         bool responseFile
@@ -101,7 +103,8 @@ public sealed partial class BenchmarkLauncherTests
         var parsed = ConfigParser.Parse(arguments, ConsoleLogger.Default, BenchmarkConfiguration.Create(options));
 
         // Act
-        var explicitSelection = BenchmarkSelection.HasExplicitSelection(parsed.options);
+        var explicitSelection =
+            BenchmarkSelection.HasExplicitSelection(Assert.IsType<CommandLineOptions>(parsed.options));
 
         // Assert
         Assert.True(parsed.isSuccess);

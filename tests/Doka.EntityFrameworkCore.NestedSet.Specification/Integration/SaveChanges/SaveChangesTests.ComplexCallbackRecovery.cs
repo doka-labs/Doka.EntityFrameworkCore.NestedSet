@@ -4,15 +4,15 @@ public abstract partial class SaveChangesTests
 {
     /// <summary>Failed coordination restores complex containers changed after the pre-save snapshot.</summary>
     [Theory]
-    [InlineData("owned", "remove", false)]
+    [InlineData("owned", "remove", false, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "remove", true)]
-    [InlineData("owned", "null", true)]
+    [InlineData("owned", "null", true, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "null", false)]
-    [InlineData("owned", "collection-null", false)]
+    [InlineData("owned", "collection-null", false, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "collection-null", true)]
-    [InlineData("owned", "replace", true)]
+    [InlineData("owned", "replace", true, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "edit", false)]
-    [InlineData("owned", "add", true)]
+    [InlineData("owned", "add", true, Skip = OwnedComplexPropertiesSkip)]
     public async Task SaveChangesAsync_ComplexCallbackRollback_RestoresCapturedPeer(
         string shape,
         string mutation,

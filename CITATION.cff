@@ -4,7 +4,7 @@ title: Doka.EntityFrameworkCore.NestedSet
 authors:
   - given-names: Dominic
     family-names: Kalkbrenner
-version: 10.4.1
-date-released: 2026-12-08
+version: 11.0.0
+date-released: 2026-12-10
 license: MIT
 repository-code: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet

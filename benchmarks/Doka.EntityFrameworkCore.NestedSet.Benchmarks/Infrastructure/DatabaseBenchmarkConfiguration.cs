@@ -9,7 +9,7 @@ public sealed class DatabaseBenchmarkConfiguration : ManualConfig
         AddJob(
             Job
                 .Default
-                .WithRuntime(CoreRuntime.Core10_0)
+                .WithRuntime(CoreRuntime.Core11_0)
                 .WithCustomBuildConfiguration("Release")
                 .WithStrategy(RunStrategy.Throughput)
                 .RunOncePerIteration()

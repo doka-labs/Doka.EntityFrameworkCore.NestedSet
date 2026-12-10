@@ -145,6 +145,7 @@ public sealed class ModelCompatibilityDatabase : IAsyncDisposable
                     provider =>
                     {
                         provider
+                            .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                             .CommandTimeout(0)
                             .UseNestedSets();
 
@@ -161,6 +162,7 @@ public sealed class ModelCompatibilityDatabase : IAsyncDisposable
                     provider =>
                     {
                         provider
+                            .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                             .CommandTimeout(0)
                             .UseNestedSets();
 

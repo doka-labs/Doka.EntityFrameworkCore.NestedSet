@@ -33,7 +33,140 @@
       "minimumBranchPercent": 92
     }
   ],
-  "criticalClasses": [],
+  "criticalClasses": [
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave.NestedSetSaveChanges",
+      "minimumLinePercent": 88,
+      "minimumBranchPercent": 87
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.ManagedSave.NestedSetSaveChanges/<ExecuteAsync>d__7",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 86
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetInsertionContract",
+      "minimumLinePercent": 97,
+      "minimumBranchPercent": 69
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetTrackerSnapshot",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 88
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetTrackerSnapshot/EntrySnapshot",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 95
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetTrackerSnapshot/PropertySnapshot",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 88
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetComplexSnapshot",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 92
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetComplexSnapshot/CollectionSnapshot",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetRelationshipSnapshot",
+      "minimumLinePercent": 87,
+      "minimumBranchPercent": 82
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetCollectionBaseline",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 84
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.Insert.NestedSetInsert`4",
+      "minimumLinePercent": 85,
+      "minimumBranchPercent": 72
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.Insert.NestedSetInsert`4/<InsertAsync>d__4",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.Delete.NestedSetDelete`4",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": null
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.Move.NestedSetSubtreeMover`4/<MoveAsync>d__2",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.BulkImport.NestedSetBulkPlan`4",
+      "minimumLinePercent": 88,
+      "minimumBranchPercent": 74
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.BulkImport.NestedSetForestInsert`4",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 86
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetTrackedIdentityGuard`4",
+      "minimumLinePercent": 97,
+      "minimumBranchPercent": 94
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetTreeLock",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 98
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Execution.NestedSetMutationExecutor`4",
+      "minimumLinePercent": 91,
+      "minimumBranchPercent": 73
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.Maintenance.NestedSetInspector`1/InspectionRun",
+      "minimumLinePercent": 93,
+      "minimumBranchPercent": 95
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Features.Ordering.NestedSetSiblingReorderer`4",
+      "minimumLinePercent": 98,
+      "minimumBranchPercent": 95
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.NestedSet",
+      "name": "Doka.EntityFrameworkCore.NestedSet.Mapping.NestedSetModelValidator",
+      "minimumLinePercent": 93,
+      "minimumBranchPercent": 81
+    }
+  ],
   "patch": null,
   "regression": null
 }

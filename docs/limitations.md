@@ -31,6 +31,7 @@
 | SQL Server on x64 only | Microsoft supports SQL Server containers on x64; the tests count only there | [Support and qualification](support-and-qualification.md#platform-matrix) |
 | MariaDB 10.11 join order | The optimizer before MariaDB 11.0 can join a merged application source once per source row; results stay correct, but the work bound of the UserGroups supervisor profile is not asserted on that line | [Provider plan boundaries](performance.md#provider-plan-boundaries) |
 | Retrying execution strategies | A retrying strategy must own the complete caller transaction inside its delegate; a transaction outside it is rejected | [Retrying execution strategies](transactions-and-locking.md#retrying-execution-strategies) |
+| Complex properties of owned types | EF Core 11 cannot query complex properties of owned types, which EF Core 10 could; NestedSet 11.x rejects a hierarchy whose owned types declare one. Support returns with EF Core 12 | [dotnet/efcore#33170](https://github.com/dotnet/efcore/issues/33170), [upgrade to 11.0.0](guides/upgrading.md#upgrade-from-1041-to-1100) |
 | Split and TPT deletes | Hierarchies mapped to several tables delete in bounded key batches instead of one statement | [Performance and capacity](performance.md#cost-model) |
 
 ### The application

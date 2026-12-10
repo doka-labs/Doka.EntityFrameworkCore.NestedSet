@@ -34,7 +34,7 @@ public static class Program
             if (args.Length == 0)
             {
                 await WriteUsageAsync(CancellationToken.None);
-                switcher.Run(["--list", "flat"], config);
+                await switcher.RunAsync(["--list", "flat"], config, CancellationToken.None);
 
                 return 0;
             }
@@ -46,9 +46,15 @@ public static class Program
                 await WriteUsageAsync(CancellationToken.None);
             }
 
-            var parsed = ConfigParser.Parse(options.Arguments, ConsoleLogger.Default, config);
+            var (parsed, parsedConfig, parsedOptions) = ConfigParser.Parse(
+                options.Arguments,
+                ConsoleLogger.Default,
+                config);
 
-            if (!parsed.isSuccess)
+            // WHY: Since 0.16 the parser declares its results nullable; a successful parse returns both.
+            if (!parsed
+                || parsedConfig is null
+                || parsedOptions is null)
             {
                 return help
                     ? 0
@@ -58,27 +64,27 @@ public static class Program
             options = options with
             {
                 ArtifactsPath = Path.GetFullPath(
-                    parsed.options.ArtifactsDirectory?.FullName
-                    ?? parsed.config.ArtifactsPath ?? options.ArtifactsPath),
+                    parsedOptions.ArtifactsDirectory?.FullName
+                    ?? parsedConfig.ArtifactsPath ?? options.ArtifactsPath),
             };
 
             config = BenchmarkConfiguration.Create(options);
             options.ApplyEnvironment();
-            var effectiveConfig = ManualConfig.Union(config, parsed.config);
+            var effectiveConfig = ManualConfig.Union(config, parsedConfig);
 
-            if (parsed.options.PrintInformation
-                || parsed.options.ListBenchmarkCaseMode != ListBenchmarkCaseMode.Disabled)
+            if (parsedOptions.PrintInformation
+                || parsedOptions.ListBenchmarkCaseMode != ListBenchmarkCaseMode.Disabled)
             {
-                switcher.Run(options.Arguments, config);
+                await switcher.RunAsync(options.Arguments, config, CancellationToken.None);
 
                 return 0;
             }
 
-            if (!BenchmarkSelection.HasExplicitSelection(parsed.options))
+            if (!BenchmarkSelection.HasExplicitSelection(parsedOptions))
             {
                 // WHY: BDN's interactive prompt is internal and selects cases after resource preflight would run.
                 await WriteUsageAsync(CancellationToken.None);
-                switcher.Run(["--list", "flat"], effectiveConfig);
+                await switcher.RunAsync(["--list", "flat"], effectiveConfig, CancellationToken.None);
                 await Console.Error.WriteLineAsync(
                     ("Select benchmarks with --filter, --allCategories, --anyCategories or --attribute; "
                         + "use --filter '*' to select every benchmark.").AsMemory(),
@@ -148,9 +154,7 @@ public static class Program
                     }
 
                     // WHY: The native switcher owns ApplesToApples handling, child execution and framework reporting.
-                    summaries = switcher
-                        .Run(options.Arguments, config)
-                        .ToArray();
+                    summaries = (await switcher.RunAsync(options.Arguments, config, CancellationToken.None)).ToArray();
 
                     var valid = summaries.Length > 0
                         && summaries.All(summary

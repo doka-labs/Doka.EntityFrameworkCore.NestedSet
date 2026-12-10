@@ -130,7 +130,7 @@ public sealed partial class BenchmarkProvenanceTests
                     .GetString()));
 
         Assert.Equal(
-            "0.15.8",
+            "0.16.0-preview.2",
             metadata
                 .GetProperty("packages")
                 .GetProperty("BenchmarkDotNet")

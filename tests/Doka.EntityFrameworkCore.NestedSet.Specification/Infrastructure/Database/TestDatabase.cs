@@ -284,6 +284,7 @@ public sealed partial class TestDatabase : IAsyncDisposable
                 options.UseNpgsql(
                     connection,
                     provider => provider
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                         .CommandTimeout(0)
                         .UseNestedSets());
             }
@@ -296,6 +297,7 @@ public sealed partial class TestDatabase : IAsyncDisposable
                 options.UseSqlServer(
                     connection,
                     provider => provider
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                         .CommandTimeout(0)
                         .UseNestedSets());
             }

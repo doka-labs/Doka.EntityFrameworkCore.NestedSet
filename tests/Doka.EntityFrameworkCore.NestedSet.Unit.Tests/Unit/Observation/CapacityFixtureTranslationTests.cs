@@ -8,12 +8,19 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 public sealed class CapacityFixtureTranslationTests
 {
     /// <summary>The actual batched topology update translates before reaching the intentional I/O boundary.</summary>
-    [Fact]
-    public async Task BalanceAsync_BalancedTopology_TranslatesAtDefaultSqlServerCompatibility()
+    /// <param name="compatibilityLevel">
+    /// 150 for SQL Server 2019, the oldest tested line, and 160, the default of EF Core 11.
+    /// </param>
+    [Theory]
+    [InlineData(150)]
+    [InlineData(160)]
+    public async Task BalanceAsync_BalancedTopology_TranslatesAtSupportedSqlServerCompatibility(
+        int compatibilityLevel
+    )
     {
         // Arrange
         var boundary = new CompositionIoBoundary();
-        await using var services = CreateSqlServerServices(boundary);
+        await using var services = CreateSqlServerServices(boundary, compatibilityLevel);
         await using var context = new TreeContext(services.Options);
 
         // Act
@@ -34,13 +41,18 @@ public sealed class CapacityFixtureTranslationTests
         Assert.Equal(1, boundary.ConnectionStarts);
     }
 
-    /// <summary>An unsupported minimum setter is rejected before I/O instead of evaluating client-side.</summary>
+    /// <summary>
+    /// A minimum setter is rejected before I/O at SQL Server 2019 compatibility instead of evaluating client-side.
+    /// </summary>
     [Fact]
-    public async Task ExecuteUpdateAsync_UnsupportedMinimumSetter_FailsBeforeDatabaseIo()
+    public async Task ExecuteUpdateAsync_MinimumSetterAtSqlServer2019Compatibility_FailsBeforeDatabaseIo()
     {
         // Arrange
         var boundary = new CompositionIoBoundary();
-        await using var services = CreateSqlServerServices(boundary);
+
+        // WHY: LEAST exists from compatibility level 160, which EF Core 11 assumes by default; SQL Server 2019
+        // supports at most 150, so the capacity fixture must not rely on a translated Math.Min.
+        await using var services = CreateSqlServerServices(boundary, 150);
         await using var context = new TreeContext(services.Options);
         const int nodes = 100_001;
 
@@ -137,9 +149,10 @@ public sealed class CapacityFixtureTranslationTests
         Assert.Empty(context.ChangeTracker.Entries());
     }
 
-    /// <summary>Uses the actual provider default without retaining a process-global provider graph.</summary>
+    /// <summary>Uses the given SQL Server compatibility level without retaining a process-global provider graph.</summary>
     private static OwnedModelTestServices<TreeContext> CreateSqlServerServices(
-        CompositionIoBoundary boundary
+        CompositionIoBoundary boundary,
+        int compatibilityLevel
     )
     {
         // WHY: An owned provider avoids EF's global count heuristic even after many other test models.
@@ -147,7 +160,9 @@ public sealed class CapacityFixtureTranslationTests
             new DbContextOptionsBuilder<TreeContext>()
                 .UseSqlServer(
                     "Server=localhost;Database=capacity_translation;Integrated Security=true",
-                    provider => provider.UseNestedSets())
+                    provider => provider
+                        .UseCompatibilityLevel(compatibilityLevel)
+                        .UseNestedSets())
                 .AddInterceptors(boundary)
                 .Options);
     }

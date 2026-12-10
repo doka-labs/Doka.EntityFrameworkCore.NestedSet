@@ -313,7 +313,7 @@ public sealed class UserSupervisorSampleTests
     /// The database FK rejects an out-of-tenant supervisor even when the hierarchy facade is bypassed.
     /// </summary>
     [Fact]
-    public async Task ExecuteSqlInterpolatedAsync_ForeignTenantSupervisor_FailsAtDatabaseBoundary()
+    public async Task ExecuteSqlAsync_ForeignTenantSupervisor_FailsAtDatabaseBoundary()
     {
         // Arrange
         await using var context = CreateContext();
@@ -357,7 +357,7 @@ public sealed class UserSupervisorSampleTests
 
         // Act
         // WHY: This direct SQL update deliberately bypasses the facade to prove the relational tenant FK independently.
-        var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlInterpolatedAsync(
+        var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlAsync(
             $"UPDATE \"Users\" SET \"SupervisorId\" = {foreignRoot.Id} WHERE \"Id\" = {firstRoot.Id}",
             CancellationToken.None));
 

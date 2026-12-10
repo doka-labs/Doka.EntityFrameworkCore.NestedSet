@@ -74,7 +74,8 @@ internal sealed partial class NestedSetMapping<TEntity, TKey, TScope>
         // WHY: Set updates temporarily overlap positions or stage negative bounds before restoring a valid forest.
         if (EntityType
                 .GetIndexes()
-                .Any(index => index.IsUnique && index.Properties.Any(IsMutableStructure))
+                .Any(index => index.IsUnique
+                    && index.Properties.Any(member => member is IProperty property && IsMutableStructure(property)))
             || EntityType
                 .GetKeys()
                 .Any(candidate => candidate.Properties.Any(IsMutableStructure)))

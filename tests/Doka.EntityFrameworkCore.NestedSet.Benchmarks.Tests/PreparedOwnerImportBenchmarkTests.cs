@@ -206,13 +206,13 @@ public sealed class PreparedOwnerImportBenchmarkTests
 
                     Assert.NotEqual(
                         PreparedOwnerMode.LoadedEmpty,
-                        (PreparedOwnerMode)value.Parameters[nameof(PreparedOwnerImportBenchmarks.OwnerMode)]);
+                        value.Parameter<PreparedOwnerMode>(nameof(PreparedOwnerImportBenchmarks.OwnerMode)));
 
                     if (forest)
                     {
                         Assert.Equal(
                             PreparedOwnerMode.Prepared,
-                            (PreparedOwnerMode)value.Parameters[nameof(PreparedOwnerImportBenchmarks.OwnerMode)]);
+                            value.Parameter<PreparedOwnerMode>(nameof(PreparedOwnerImportBenchmarks.OwnerMode)));
                     }
                 });
 
@@ -220,7 +220,7 @@ public sealed class PreparedOwnerImportBenchmarkTests
                 options.NodeCounts,
                 selection
                     .DatabaseCases
-                    .Select(value => (int)value.Parameters[nameof(PreparedOwnerImportBenchmarks.Nodes)])
+                    .Select(value => value.Parameter<int>(nameof(PreparedOwnerImportBenchmarks.Nodes)))
                     .Distinct()
                     .Order()
                     .ToArray());

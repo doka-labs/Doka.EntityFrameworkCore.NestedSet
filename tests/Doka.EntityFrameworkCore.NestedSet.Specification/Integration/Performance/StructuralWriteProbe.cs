@@ -74,10 +74,7 @@ internal sealed class StructuralWriteProbe : DbCommandInterceptor
         CancellationToken cancellationToken = default
     )
     {
-        if (command
-                .CommandText
-                .TrimStart()
-                .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+        if (SqlStatements.StartsWith(command.CommandText, "UPDATE")
             && command.CommandText.Contains(_table, StringComparison.OrdinalIgnoreCase))
         {
             NodeUpdates.Add((command.CommandText, result));

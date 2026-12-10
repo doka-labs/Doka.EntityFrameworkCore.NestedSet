@@ -196,9 +196,6 @@ public sealed class EnterpriseProbe : DbCommandInterceptor
     /// <summary>Excludes infrastructure locking writes from repair command counts.</summary>
     private bool IsNodeUpdate(
         DbCommand command
-    ) => command
-            .CommandText
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+    ) => SqlStatements.StartsWith(command.CommandText, "UPDATE")
         && command.CommandText.Contains(_tableName, StringComparison.OrdinalIgnoreCase);
 }

@@ -33,7 +33,7 @@ internal static partial class NestedSetInspector<TKey>
                 : null;
 
             _keys = canonicalParents is null
-                ? new HashSet<TKey>(snapshot.Select(node => node.Key), keyComparer)
+                ? [with(snapshot.Length, keyComparer), .. snapshot.Select(node => node.Key)]
                 : null;
         }
 

@@ -70,21 +70,9 @@ internal sealed class NestedSetOptionsExtension : IDbContextOptionsExtension
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IInterceptor, NestedSetQueryExpressionInterceptor>());
 
         // WHY: EF passes each save's exact write set to IDatabase after every SavingChanges callback and before the
-        // first command. Validating managed insertions there needs no per-command interception. Replace works in
-        // either extension order: it overrides an earlier provider registration and a later TryAdd keeps it.
-        var registered = services.FirstOrDefault(descriptor => descriptor.ServiceType == typeof(IDatabase)
-            && !descriptor.IsKeyedService);
-
-        if (registered is not null
-            && registered.ImplementationType != typeof(RelationalDatabase)
-            && registered.ImplementationType != typeof(NestedSetRelationalDatabase))
-        {
-            // WHY: Replacing a provider-specific database service would silently discard its save behavior.
-            throw new NotSupportedException(
-                "UseNestedSets() requires the provider's standard relational IDatabase service.");
-        }
-
-        services.Replace(ServiceDescriptor.Scoped<IDatabase, NestedSetRelationalDatabase>());
+        // first command. Validating managed insertions there needs no per-command interception. The guard wraps the
+        // provider's own service, because a provider such as Npgsql 11 adds save behavior in that service.
+        NestedSetDatabaseRegistration.Apply(services);
     }
 
     /// <inheritdoc />

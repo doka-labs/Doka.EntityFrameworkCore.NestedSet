@@ -74,12 +74,12 @@ public sealed partial class BulkIdentityRetentionTests
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="binary">Whether the scenario uses binary identity values.</param>
-    private static async Task<(object Input, IdentityPayload Payload,
-        Exception? Error, bool Restored)> ImportMutableAsync(
-        DbContext context,
-        bool binary,
-        CancellationToken cancellationToken
-    )
+    private static async Task<(object Input, IdentityPayload Payload, Exception? Error, bool Restored)>
+        ImportMutableAsync(
+            DbContext context,
+            bool binary,
+            CancellationToken cancellationToken
+        )
     {
         var payload = new IdentityPayload();
 

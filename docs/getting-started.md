@@ -11,21 +11,23 @@ Run the steps in this order.
 
 Install the NestedSet adapter for the application's database. It supplies the
 common EF kernel, the ORM-independent package, and its native EF provider.
-This command installs version `10.4.1` with the Doka MySQL/MariaDB adapter;
+This command installs version `11.0.0` with the Doka MySQL/MariaDB adapter;
 [Support and qualification](support-and-qualification.md) lists the supported
 versions:
 
 ```bash
-dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version 10.4.1
+dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version 11.0.0
 ```
 
 Expected: the project file references
-`Doka.EntityFrameworkCore.NestedSet.MySql` version `10.4.1`, and the restore
+`Doka.EntityFrameworkCore.NestedSet.MySql` version `11.0.0`, and the restore
 succeeds.
 
 The core package is included transitively. Keep all selected adapters and the
 common EF package at the same version to satisfy the exact adapter/kernel dependency.
-For an existing `10.0.0` application, follow the
+For an existing 10.x application, follow the
+[upgrade to 11.0.0](guides/upgrading.md#upgrade-from-1041-to-1100); for a
+`10.0.0` application, first the
 [provider-package upgrade guide](guides/upgrading.md). It also covers
 the [explicit-cancellation update from 10.2.0](guides/upgrading.md#upgrade-from-1020-to-1030)
 and the [compatible update from 10.1.0](guides/upgrading.md#upgrade-from-1010-to-1020).
@@ -233,7 +235,7 @@ missing parent or repair application domain relationships.
 
 ## Create a migration
 
-Use ordinary provider migrations. The application needs the EF Core 10
+Use ordinary provider migrations. The application needs the EF Core 11
 `dotnet-ef` tool and a matching
 `Microsoft.EntityFrameworkCore.Design` reference for these design-time
 commands. See the [EF Core CLI tools guide](https://learn.microsoft.com/en-us/ef/core/cli/dotnet).

@@ -35,6 +35,7 @@ public sealed class NativeArrayKeyTests : ProviderTest,
             .UseNpgsql(
                 source.Database.GetConnectionString(),
                 provider => provider
+                    .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                     .CommandTimeout(0)
                     .UseNestedSets())
             .AddInterceptors(probe)

@@ -115,10 +115,7 @@ public abstract partial class AutomaticMoveBudgetTests
     /// <summary>Distinguishes structural table writes from successful infrastructure lock acquisition.</summary>
     private static bool IsHierarchyWrite(
         string sql
-    ) => sql
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
-        && sql.Contains("OrderingNodes", StringComparison.Ordinal);
+    ) => SqlStatements.StartsWith(sql, "UPDATE") && sql.Contains("OrderingNodes", StringComparison.Ordinal);
 
     /// <summary>Compares every node's persisted scope, ancestry, boundaries, depth, and position.</summary>
     /// <param name="context">The context that runs the database work.</param>

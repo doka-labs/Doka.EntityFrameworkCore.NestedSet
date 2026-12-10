@@ -74,10 +74,7 @@ public abstract partial class OrderingRefreshScaleTests : ProviderTest
         var saved = await context.SaveChangesAsync(false, CancellationToken.None);
 
         // Assert
-        var lastWrite = probe.Commands.FindLastIndex(command => command
-            .Sql
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase));
+        var lastWrite = probe.Commands.FindLastIndex(command => SqlStatements.StartsWith(command.Sql, "UPDATE"));
 
         var refresh = probe
             .Commands

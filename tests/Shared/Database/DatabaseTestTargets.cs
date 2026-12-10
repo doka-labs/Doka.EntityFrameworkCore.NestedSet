@@ -101,6 +101,14 @@ internal static class DatabaseTestTargets
     /// <summary>Gets the MySQL capability profile derived from the image's version tag.</summary>
     internal static MySqlServerVersion MySql { get; } = MySqlServerVersion.MySql(ImageVersion(MySqlImage));
 
+    /// <summary>Gets the PostgreSQL version the provider must assume, derived from the image's version tag.</summary>
+    /// <remarks>Npgsql 11 assumes PostgreSQL 16 unless the application names the version of an older server.</remarks>
+    internal static Version PostgreSql { get; } = new(TagMajor(PostgreSqlImage), 0);
+
+    /// <summary>Gets the compatibility level of the SQL Server image: 150 for 2019, 160 for 2022, 170 for 2025.</summary>
+    /// <remarks>EF Core 11 assumes level 160 unless the application names the level of an older server.</remarks>
+    internal static int SqlServerCompatibilityLevel { get; } = CompatibilityLevel(SqlServerImage);
+
     /// <summary>Gets the pinned image of one service of <c>docker/compose.yml</c>.</summary>
     /// <param name="target">The service name, which is the test target.</param>
     /// <returns>The tagged, digest-pinned image reference.</returns>
@@ -274,6 +282,53 @@ internal static class DatabaseTestTargets
             + 1;
 
         return Version.Parse(image.AsSpan(tagStart, end - tagStart));
+    }
+
+    /// <summary>Maps a SQL Server image to the highest compatibility level of its release.</summary>
+    /// <param name="image">A SQL Server image whose tag starts with the release year.</param>
+    /// <returns>150 for 2019, 160 for 2022 and 170 for 2025.</returns>
+    /// <exception cref="InvalidOperationException">The tag names another release.</exception>
+    internal static int CompatibilityLevel(
+        string image
+    ) => TagMajor(image) switch
+    {
+        2019 => 150,
+        2022 => 160,
+        2025 => 170,
+        var release =>
+            throw new InvalidOperationException($"No compatibility level is known for SQL Server {release}."),
+    };
+
+    /// <summary>Reads the leading number of an image's tag, such as 15 of <c>15.20-alpine3.25</c>.</summary>
+    /// <param name="image">An image with a tag that starts with a number, optionally followed by a digest.</param>
+    /// <returns>The leading number of the tag.</returns>
+    /// <exception cref="InvalidOperationException">The tag does not start with a number.</exception>
+    internal static int TagMajor(
+        string image
+    )
+    {
+        var digestStart = image.IndexOf('@', StringComparison.Ordinal);
+        var tag = image.AsSpan(
+            0,
+            digestStart < 0
+                ? image.Length
+                : digestStart);
+
+        tag = tag[(tag.LastIndexOf(':') + 1)..];
+        var major = 0;
+        var digits = 0;
+
+        // WHY: The digits are read directly, so this linked file needs no culture import in any project.
+        while (digits < tag.Length
+            && char.IsAsciiDigit(tag[digits]))
+        {
+            major = checked(major * 10 + (tag[digits] - '0'));
+            digits++;
+        }
+
+        return digits > 0
+            ? major
+            : throw new InvalidOperationException($"The image tag of '{image}' does not start with a number.");
     }
 
     /// <summary>Reads the embedded file once, preserving one owner for automated image updates.</summary>

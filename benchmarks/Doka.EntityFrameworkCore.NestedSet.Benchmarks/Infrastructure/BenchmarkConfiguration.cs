@@ -30,7 +30,15 @@ public static class BenchmarkConfiguration
         public bool TreatsWarningsAsErrors => true;
 
         /// <inheritdoc />
-        public IEnumerable<ValidationError> Validate(
+        public IAsyncEnumerable<ValidationError> ValidateAsync(
+            ValidationParameters validationParameters
+        ) => Validate(validationParameters)
+            .ToAsyncEnumerable();
+
+        /// <summary>Checks every selected case; the checks read only the parsed configuration and need no I/O.</summary>
+        /// <param name="validationParameters">The cases and configuration of the run.</param>
+        /// <returns>The errors in the order of the cases.</returns>
+        private static IEnumerable<ValidationError> Validate(
             ValidationParameters validationParameters
         )
         {
@@ -42,8 +50,8 @@ public static class BenchmarkConfiguration
                 var benchmark = validationParameters.Benchmarks[index];
                 var job = benchmark.Job;
 
-                if (job.Infrastructure.HasValue(InfrastructureMode.ToolchainCharacteristic)
-                    && job.Infrastructure.Toolchain.IsInProcess)
+                if (job.Infrastructure.TryGetToolchain(out var toolchain)
+                    && toolchain.IsInProcess)
                 {
                     yield return new ValidationError(
                         true,

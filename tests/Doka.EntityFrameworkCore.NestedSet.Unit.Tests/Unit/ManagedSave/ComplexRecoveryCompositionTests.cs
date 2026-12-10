@@ -57,13 +57,7 @@ public sealed partial class ComplexRecoveryCompositionTests
             {
                 foreach (var boundary in new[] { "raw", "detected", "accepted" })
                 {
-                    // WHY: EF acceptance itself rejects this one composed ordinal shape; its own test covers it.
-                    if (change != "insertNestedThenReplace"
-                        || !detectPending
-                        || boundary != "accepted")
-                    {
-                        yield return [change, detectPending, boundary];
-                    }
+                    yield return [change, detectPending, boundary];
                 }
             }
         }
@@ -153,9 +147,9 @@ public sealed partial class ComplexRecoveryCompositionTests
                 .State);
     }
 
-    /// <summary>Restores a detected pending insertion whose replacement EF acceptance itself rejects.</summary>
+    /// <summary>Restores a detected pending insertion whose replacement fails during EF acceptance.</summary>
     [Fact]
-    public async Task Restore_PendingInsertionAfterRejectedAcceptance_RestoresExactNativeAndClrPreimage()
+    public async Task Restore_PendingInsertionAfterFailedAcceptance_RestoresExactNativeAndClrPreimage()
     {
         // Arrange
         await using var context = new TopologyContext();
@@ -168,20 +162,24 @@ public sealed partial class ComplexRecoveryCompositionTests
         // WHY: Public capture reads can expand lazy null slots; subsequent callback growth must be fully undone.
         var captured = Observe(entry);
         MutatePending(entry.Entity, "insertNestedThenReplace");
+        var failure = new InvalidOperationException("Injected acceptance failure.");
+        EventHandler<EntityStateChangedEventArgs> reject = (_, _) => throw failure;
+        context.ChangeTracker.StateChanged += reject;
 
-        // WHY: EF acceptance itself throws for this composed ordinal shape. Recovery must also handle that
-        // callback failure; requiring the known exception below keeps unrelated setup failures visible.
-        // Record.Exception runs the callback to completion before it returns, and the captured disposable
-        // is disposed only after this call has returned.
+        // WHY: An application handler that throws while EF accepts the callback writes stops acceptance part way.
+        // Recovery must also handle that callback failure; requiring the injected exception below keeps unrelated
+        // setup failures visible. Record.Exception runs the callback to completion before it returns, and the
+        // captured disposable is disposed only after this call has returned.
         // ReSharper disable once AccessToDisposedClosure
         var callbackFailure = Record.Exception(() => FinishCallback(context, "accepted"));
+        context.ChangeTracker.StateChanged -= reject;
 
         // Act
         snapshot.Restore();
         snapshot.Restore();
 
         // Assert
-        Assert.IsType<ArgumentOutOfRangeException>(callbackFailure);
+        Assert.Same(failure, callbackFailure);
         AssertCaptureState(before, captured);
         AssertPreimage(entry, before with { Native = captured.Native });
         Assert.False(context.ChangeTracker.AutoDetectChangesEnabled);

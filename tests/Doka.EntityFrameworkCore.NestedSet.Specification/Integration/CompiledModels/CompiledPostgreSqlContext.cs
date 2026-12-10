@@ -10,6 +10,7 @@ public sealed class CompiledPostgreSqlContext : CompiledTreeContext
             .UseNpgsql(
                 "Host=localhost;Database=compiled;Username=unused",
                 provider => provider
+                    .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                     .CommandTimeout(0)
                     .UseNestedSets())
             .Options,

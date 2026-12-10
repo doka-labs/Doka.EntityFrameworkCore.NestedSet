@@ -66,11 +66,14 @@ public sealed partial class AncestorIndexTests
             .GetIndexes()
             .Single(index => index.Properties.Contains(flag));
 
-        var maximumBytes = index.Properties.Sum(property => property.ClrType == typeof(string)
-            ? 4 * property.GetMaxLength()!.Value
-            : property.ClrType == typeof(long)
-                ? 8
-                : 1);
+        var maximumBytes = index
+            .Properties
+            .Select(Assert.IsAssignableFrom<IProperty>)
+            .Sum(property => property.ClrType == typeof(string)
+                ? 4 * property.GetMaxLength()!.Value
+                : property.ClrType == typeof(long)
+                    ? 8
+                    : 1);
 
         var script = context.Database.GenerateCreateScript();
 

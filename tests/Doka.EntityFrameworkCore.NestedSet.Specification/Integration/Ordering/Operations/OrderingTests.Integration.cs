@@ -83,10 +83,13 @@ public abstract partial class OrderingTests
                 options.UseMySql(connection, DatabaseTestTargets.MariaDb);
                 break;
             case "PostgreSql":
-                options.UseNpgsql(connection);
+                options.UseNpgsql(connection, provider => provider.SetPostgresVersion(DatabaseTestTargets.PostgreSql));
                 break;
             case "SqlServer":
-                options.UseSqlServer(connection);
+                options.UseSqlServer(
+                    connection,
+                    provider => provider.UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel));
+
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(Engine));

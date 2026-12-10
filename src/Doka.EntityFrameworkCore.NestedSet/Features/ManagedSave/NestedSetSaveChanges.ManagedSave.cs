@@ -143,7 +143,7 @@ internal static partial class NestedSetSaveChanges
 
         // WHY: Without the persistence hook, callback writes would be accepted without validation or a rollback
         // snapshot. Reject before the first managed save instead of detecting the gap after SQL.
-        if (context.GetService<IDatabase>() is not NestedSetRelationalDatabase)
+        if (context.GetService<IDatabase>() is not NestedSetDatabase)
         {
             throw new NestedSetException(
                 NestedSetErrorCode.InvalidContext,

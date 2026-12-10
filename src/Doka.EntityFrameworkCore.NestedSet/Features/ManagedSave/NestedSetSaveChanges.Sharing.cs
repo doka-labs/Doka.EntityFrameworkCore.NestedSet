@@ -34,7 +34,7 @@ internal static partial class NestedSetSaveChanges
                     .GetService<IUpdateAdapterFactory>()
                     .Create();
 
-                captured ??= new HashSet<IUpdateEntry>(callbackWrites, ReferenceEqualityComparer.Instance);
+                captured ??= [with(callbackWrites.Count, ReferenceEqualityComparer.Instance), .. callbackWrites];
                 visited ??= new Dictionary<ITable, HashSet<IUpdateEntry>>(ReferenceEqualityComparer.Instance);
                 pending ??= new Stack<IUpdateEntry>();
 

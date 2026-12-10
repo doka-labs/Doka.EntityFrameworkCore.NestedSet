@@ -173,9 +173,7 @@ public abstract partial class OrderingQueryShapeTests
         string sql
     )
     {
-        if (!sql
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase))
+        if (!SqlStatements.StartsWith(sql, "UPDATE"))
         {
             return false;
         }

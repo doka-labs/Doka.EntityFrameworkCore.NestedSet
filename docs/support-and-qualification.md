@@ -4,29 +4,29 @@
 
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
-| `Doka.NestedSet` | `net10.0` | none |
-| `Doka.EntityFrameworkCore.NestedSet` | `net10.0` | `Doka.NestedSet` of the same version, `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.Relational` `[10.0.16, 11.0.0)` |
-| `Doka.EntityFrameworkCore.NestedSet.MySql` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Doka.EntityFrameworkCore.MySql` `[10.7.1, 10.8.0)` |
-| `Doka.EntityFrameworkCore.NestedSet.Postgres` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4, 11.0.0)` |
-| `Doka.EntityFrameworkCore.NestedSet.Sqlite` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.16, 11.0.0)` |
-| `Doka.EntityFrameworkCore.NestedSet.SqlServer` | `net10.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.16, 11.0.0)`, `System.Security.Cryptography.Pkcs` `10.0.16` |
+| `Doka.NestedSet` | `net11.0` | none |
+| `Doka.EntityFrameworkCore.NestedSet` | `net11.0` | `Doka.NestedSet` of the same version, `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.Relational` `[11.0.1, 12.0.0)` |
+| `Doka.EntityFrameworkCore.NestedSet.MySql` | `net11.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Doka.EntityFrameworkCore.MySql` `[11.0.1, 11.1.0)` |
+| `Doka.EntityFrameworkCore.NestedSet.Postgres` | `net11.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[11.0.0, 12.0.0)` |
+| `Doka.EntityFrameworkCore.NestedSet.Sqlite` | `net11.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.Sqlite` `[11.0.1, 12.0.0)` |
+| `Doka.EntityFrameworkCore.NestedSet.SqlServer` | `net11.0` | exactly `Doka.EntityFrameworkCore.NestedSet` of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[11.0.1, 12.0.0)`, `System.Security.Cryptography.Pkcs` `11.0.1` |
 
 The versions are set in `Directory.Packages.props`; the project references
 and their exact version in `src/Directory.Build.targets`. A version without a
-range is a minimum. `Doka.EntityFrameworkCore.MySql` 10.7 also bounds EF Core
-Relational below 10.1.0, so the effective EF Core range of the MySQL adapter
-is `[10.0.16, 10.1.0)`. The SQLite adapter takes the default native bundle
+range is a minimum. `Doka.EntityFrameworkCore.MySql` 11.0 also bounds EF Core
+Relational below 11.1.0, so the effective EF Core range of the MySQL adapter
+is `[11.0.1, 11.1.0)`. The table describes line 11 on `main`; line 10 keeps
+its own on `maintenance/10.x`. The SQLite adapter takes the default native bundle
 of `Microsoft.EntityFrameworkCore.Sqlite`.
 
 ## Framework release lines
 
 | Line | Branch | Framework | Versions | Status |
 | --- | --- | --- | --- | --- |
-| 10 | `main` | .NET 10, EF Core 10 | `10.x` | active |
+| 11 | `main` | .NET 11, EF Core 11 | `11.x` | active |
+| 10 | `maintenance/10.x` | .NET 10, EF Core 10 | `10.x` | active |
 
-`.github/release-policy.json` on `main` is the source of the lines. It also
-declares the branch `maintenance/10.x`, which is inactive while `main`
-carries line 10.
+`.github/release-policy.json` on `main` is the source of the lines.
 
 ## Platform matrix
 
@@ -35,11 +35,17 @@ carries line 10.
 | MySQL | 8.4 LTS and 9.7, with `Doka.EntityFrameworkCore.MySql` | 8.4.13, 9.7.4 |
 | MariaDB | 10.11 LTS, 11.4 LTS, 11.8 LTS and 12.3 LTS, with `Doka.EntityFrameworkCore.MySql` | 10.11.20, 11.4.14, 11.8.10, 12.3.4 |
 | PostgreSQL | 15, 16, 17, 18 and 19 | 15.20, 16.16, 17.12, 18.7, 19.0 |
-| SQLite | the native bundle of `Microsoft.EntityFrameworkCore.Sqlite` | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 10.0.16, in memory and with file databases |
+| SQLite | the native bundle of `Microsoft.EntityFrameworkCore.Sqlite` | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 11.0.1, in memory and with file databases |
 | SQL Server | 2019, 2022 and 2025 | the images `2019-CU32-GDR14-ubuntu-20.04`, `2022-CU28-GDR1-ubuntu-22.04` and `2025-CU11-GDR1-ubuntu-24.04` at the digests of `docker/compose.yml` |
-| EF Core | 10.0.x from 10.0.16 | 10.0.16 |
-| Optional SafeMigrations integration | `Doka.EntityFrameworkCore.SafeMigrations` 10.x adapters for the four databases | 10.7.4 |
+| EF Core | 11.0.x from 11.0.1 | 11.0.1 |
+| Optional SafeMigrations integration | `Doka.EntityFrameworkCore.SafeMigrations` 11.x adapters for the four databases | 11.0.0 |
 | Operating system of the tests | not restricted by the packages | Ubuntu 26.04 on x64 runners |
+
+EF Core 11 assumes SQL Server compatibility level 160 (SQL Server 2022) and
+Npgsql 11 assumes PostgreSQL 16. The tests select level 150 against SQL Server
+2019 and version 15 against PostgreSQL 15, as an application on those lines
+must; see the
+[upgrade notes](guides/upgrading.md#upgrade-from-1041-to-1100).
 
 Support belongs to the release line of a database; the tests run against the
 exact image that `docker/compose.yml` pins, each line as its own job.
@@ -63,11 +69,17 @@ Sources, retrieved 2026-12-08:
 - [SQL Server Linux container images](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/quickstart-install-docker?view=sql-server-ver17)
 - [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
+Sources of the provider defaults, retrieved 2026-12-10:
+
+- [EF Core 11.0.1 SQL Server default compatibility level](https://github.com/dotnet/efcore/blob/v11.0.1/src/EFCore.SqlServer/Infrastructure/Internal/SqlServerOptionsExtension.cs)
+- [Npgsql EF Core 11.0.0 default PostgreSQL version](https://github.com/npgsql/efcore.pg/blob/v11.0.0/src/EFCore.PG/Infrastructure/Internal/NpgsqlOptionsExtension.cs)
+
 ## Maintenance
 
 | Line | Receives | Until |
 | --- | --- | --- |
-| 10 | features, correctness fixes, security fixes and compatible dependency updates | 2028-11-14, the end of support of .NET 10 |
+| 11 | features, correctness fixes, security fixes and compatible dependency updates | 2028-11-14, the end of support of .NET 11 |
+| 10 | correctness fixes, security fixes and compatible dependency updates | 2028-11-14, the end of support of .NET 10 |
 
 The date follows the
 [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core).

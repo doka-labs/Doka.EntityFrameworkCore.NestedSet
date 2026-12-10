@@ -17,10 +17,10 @@ version.
 [D-021](../decisions/D-021-release-lines-and-monotonic-publication.md)
 records the rules: the branch name of a line is exact, so the `x` in
 `maintenance/10.x` is literal, and at most one active line owns a package
-major. The policy already declares `maintenance/10.x` as `inactive`; the copy
-of the policy on that branch keeps it so, because only the policy on `main`
-decides about publication. Line 10 moves to `maintenance/10.x` when `main`
-moves to package major 11:
+major. Only the policy on `main` decides about publication; the copy of the
+policy on the branch of a maintenance line has no effect there. Line 10 moved
+to `maintenance/10.x` when `main` moved to package major 11; the next move
+follows the same steps:
 
 1. Create the branch of the line from the commit of the last release it
    maintains, here `v10.4.1`; skip this step when the branch exists. The
@@ -32,10 +32,10 @@ moves to package major 11:
 
    Expected: `* [new branch]` followed by `maintenance/10.x`.
 
-2. In the pull request into `main` that moves `main` to package major 11, set
-   `packageMajor` of the `main` line to `11` and the line
-   `maintenance/10.x` in `lines` of `.github/release-policy.json` to state
-   `prepared`:
+2. In the pull request into `main` that moves `main` to the next package
+   major, set `packageMajor` of the `main` line to that major and the
+   maintenance line in `lines` of `.github/release-policy.json` to state
+   `active`:
 
    ```json
    {
@@ -44,7 +44,7 @@ moves to package major 11:
      "packageMajor": 10,
      "channel": "stable-and-prerelease",
      "upstreamStage": "ga",
-     "state": "prepared"
+     "state": "active"
    }
    ```
 
@@ -54,19 +54,7 @@ moves to package major 11:
    `Expected .github/dependabot.yml`. Copy that file into
    `.github/dependabot.yml` and push it to the pull request.
 
-3. Qualify the line without publishing:
-
-   ```sh
-   gh workflow run release-candidate.yml --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --ref maintenance/10.x -f version=10.4.2 -f qualification-only=true
-   ```
-
-   Expected: no output; the run on `maintenance/10.x` ends with every job
-   successful and publishes nothing.
-
-4. In a second pull request into `main`, set the state of the line to
-   `active`.
-
-5. Directly after that merge, admit the branch in the deployment branches of
+3. Directly after that merge, admit the branch in the deployment branches of
    the environment `nuget`, because a publication checks that the environment
    grants exactly the branches of the active lines:
 
@@ -76,9 +64,18 @@ moves to package major 11:
 
    Expected: `{"name":"maintenance/10.x","type":"branch"}`.
 
-A prepared line can be qualified, only an active line can publish. To end a
-line, set its state to `inactive` in the same way and remove its branch from
-the environment `nuget`.
+4. Qualify the line without publishing:
+
+   ```sh
+   gh workflow run release-candidate.yml --repo doka-labs/Doka.EntityFrameworkCore.NestedSet --ref maintenance/10.x -f version=10.4.2 -f qualification-only=true
+   ```
+
+   Expected: no output; the run on `maintenance/10.x` ends with every job
+   successful and publishes nothing.
+
+A line in state `prepared` can be qualified but not publish; use it when a
+line must be qualified before it may publish. To end a line, set its state to
+`inactive` in the same way and remove its branch from the environment `nuget`.
 
 ## Stable status and Latest
 

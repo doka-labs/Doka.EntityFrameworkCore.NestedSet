@@ -13,13 +13,16 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Npgsql.EntityFrameworkCore.PostgreSQL | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.1 | `[11.0.0,12.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.4,11.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
+
+Npgsql 11 assumes PostgreSQL 16 by default. An 11.x application on PostgreSQL 15 selects its version with `UseNpgsql(..., o => o.SetPostgresVersion(15, 0))`.
 
 ## Installation
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseNpgsql(...)`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseNpgsql(...)`.
 - A PostgreSQL server in one of the versions of the Compatibility table.
 - [Doka.EntityFrameworkCore.NestedSet](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet) and [Doka.NestedSet](https://www.nuget.org/packages/Doka.NestedSet) are installed transitively; the adapter requires exactly the common package of its own version, so keep all NestedSet packages of an application on the same version.
 

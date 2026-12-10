@@ -16,6 +16,7 @@ This package adds persistent, ordered nested-set hierarchies to ordinary Entity 
 
 | Package | .NET | EF Core |
 | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.1 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 |
 
 The databases come with the adapters: MySQL 8.4 and 9.7, MariaDB 10.11, 11.4, 11.8 and 12.3, PostgreSQL 15 to 19, SQLite and SQL Server 2019, 2022 and 2025.
@@ -26,7 +27,7 @@ The databases come with the adapters: MySQL 8.4 and 9.7, MariaDB 10.11, 11.4, 11
 
 Prerequisites:
 
-- A project that targets `net10.0` with an EF Core `DbContext`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) with an EF Core `DbContext`.
 - One adapter package for the database: `Doka.EntityFrameworkCore.NestedSet.MySql`, `.Postgres`, `.Sqlite` or `.SqlServer`. Each adapter requires exactly the version of this package it was built with, so keep all NestedSet packages of an application on the same version.
 
 ```bash

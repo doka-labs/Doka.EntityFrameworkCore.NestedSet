@@ -31,6 +31,7 @@ public sealed partial class MigrationDatabase
             options.UseNpgsql(
                 _connection,
                 x => x
+                    .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                     .CommandTimeout(0)
                     .UseNestedSets()
                     .MigrationsAssembly(migrationsAssembly));
@@ -40,6 +41,7 @@ public sealed partial class MigrationDatabase
             options.UseSqlServer(
                 _connection,
                 x => x
+                    .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                     .CommandTimeout(0)
                     .UseNestedSets()
                     .MigrationsAssembly(migrationsAssembly));

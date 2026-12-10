@@ -14,15 +14,16 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Doka.EntityFrameworkCore.MySql | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.1 | `[11.0.1,11.1.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.7.1,10.8.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 
-Pomelo is not supported; MySQL and MariaDB work through `Doka.EntityFrameworkCore.MySql` only. Doka 10.7 limits EF Core Relational to `< 10.1.0`.
+Pomelo is not supported; MySQL and MariaDB work through `Doka.EntityFrameworkCore.MySql` only. Doka 11.0 limits EF Core Relational to `< 11.1.0`, Doka 10.7 to `< 10.1.0`.
 
 ## Installation
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseMySql(...)` from `Doka.EntityFrameworkCore.MySql`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseMySql(...)` from `Doka.EntityFrameworkCore.MySql`.
 - A MySQL or MariaDB server in one of the versions of the Compatibility table, with `utf8mb4` for Unicode identities.
 - [Doka.EntityFrameworkCore.NestedSet](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet) and [Doka.NestedSet](https://www.nuget.org/packages/Doka.NestedSet) are installed transitively; the adapter requires exactly the common package of its own version, so keep all NestedSet packages of an application on the same version.
 

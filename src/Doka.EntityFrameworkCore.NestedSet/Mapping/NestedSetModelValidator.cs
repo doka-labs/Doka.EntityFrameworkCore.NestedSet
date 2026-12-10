@@ -90,6 +90,7 @@ internal static partial class NestedSetModelValidator
         ValidateArithmeticRoles(entity, left, right, depth, position);
         RequireCompatibleIdentity(nodeKey, parent, entity);
         ValidateRoleWrites(entity, parent, left, right, depth, position);
+        RejectOwnedComplexProperties(entity);
 
         var descriptor = new NestedSetModelDescriptor(
             nodeKey,

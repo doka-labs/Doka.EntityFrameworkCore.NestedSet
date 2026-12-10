@@ -40,7 +40,11 @@ public sealed class ConsumerDiagnosticsTests
                 : typeof(SignalReportingBenchmarks);
 
             var configuration = BenchmarkConfiguration.Create(options);
-            using var native = BenchmarkConverter.TypeToBenchmarks(type, configuration);
+            await using var native = await BenchmarkConverter.TypeToBenchmarksAsync(
+                type,
+                configuration,
+                CancellationToken.None);
+
             var selected = native.BenchmarksCases.First(item => item.Descriptor.WorkloadMethod.Name == "Api");
             var exact = ManualConfig
                 .Create(configuration)

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
@@ -224,12 +225,17 @@ public sealed partial class OptionsExtensionTests
         var service = context.GetService<IDatabase>();
 
         // Assert
-        Assert.IsType<NestedSetRelationalDatabase>(service);
+        Assert.IsType<NestedSetDatabase>(service);
     }
 
-    /// <summary>The standard relational database registration is replaced by exactly one persistence hook.</summary>
-    [Fact]
-    public void ApplyServices_Registration_ReplacesStandardRelationalDatabaseService()
+    /// <summary>The standard relational database registration is wrapped by exactly one persistence guard.</summary>
+    /// <param name="applications">How often the extension applies its services to the same collection.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void ApplyServices_Registration_WrapsStandardRelationalDatabaseServiceOnce(
+        int applications
+    )
     {
         // Arrange
         var services = new ServiceCollection();
@@ -239,31 +245,62 @@ public sealed partial class OptionsExtensionTests
             (IDbContextOptionsExtension)new NestedSetOptionsExtension(NestedSetTestAdapters.ForEngine("Sqlite"));
 
         // Act
-        extension.ApplyServices(services);
+        for (var application = 0; application < applications; application++)
+        {
+            extension.ApplyServices(services);
+        }
 
         // Assert
         var database = Assert.Single(services, descriptor => descriptor.ServiceType == typeof(IDatabase));
 
-        Assert.Equal(typeof(NestedSetRelationalDatabase), database.ImplementationType);
+        Assert.IsType<NestedSetDatabaseRegistration>(database.ImplementationFactory?.Target);
         Assert.Equal(ServiceLifetime.Scoped, database.Lifetime);
     }
 
-    /// <summary>A provider-specific database service is rejected instead of being silently replaced.</summary>
-    [Fact]
-    public void ApplyServices_Registration_RejectsProviderSpecificDatabaseService()
+    /// <summary>A provider-specific database service stays in place and performs every guarded operation.</summary>
+    /// <param name="registration">Whether the provider registers its service by type, factory or instance.</param>
+    [Theory]
+    [InlineData("type")]
+    [InlineData("factory")]
+    [InlineData("instance")]
+    public void ApplyServices_ProviderSpecificDatabaseService_IsWrappedAndPerformsOperations(
+        string registration
+    )
     {
         // Arrange
-        var services = new ServiceCollection();
-        services.AddScoped<IDatabase>(_
-            => throw new InvalidOperationException("The provider-specific test service is never resolved."));
+        var options = new DbContextOptionsBuilder<EnabledContext>()
+            .ConfigureTestWarnings()
+            .UseSqlite("Data Source=:memory:")
+            .Options;
 
+        using var context = new EnabledContext(options);
+        var log = new DatabaseLog();
+        var services = new ServiceCollection();
+        services.AddSingleton(log);
+        _ = registration switch
+        {
+            "type" => services.AddScoped<IDatabase, RecordingDatabase>(),
+            "factory" => services.AddScoped<IDatabase>(_ => new RecordingDatabase(log)),
+            _ => services.AddSingleton<IDatabase>(new RecordingDatabase(log)),
+        };
+
+        // WHY: The scope resolves the context service inside this test, before the context is disposed.
+        // ReSharper disable once AccessToDisposedClosure
+        services.AddScoped<ICurrentDbContext>(_ => new CurrentContext(context));
         IDbContextOptionsExtension extension = new NestedSetOptionsExtension(NestedSetTestAdapters.ForEngine("Sqlite"));
+        extension.ApplyServices(services);
+        using var built = services.BuildServiceProvider();
+        using var scope = built.CreateScope();
+        var database = scope.ServiceProvider.GetRequiredService<IDatabase>();
 
         // Act
-        var error = Record.Exception(() => extension.ApplyServices(services));
+        var saved = database.SaveChanges([]);
+        _ = database.CompileQuery<int>(Expression.Constant(0), async: false);
 
         // Assert
-        Assert.IsType<NotSupportedException>(error);
+        Assert.IsType<NestedSetDatabase>(database);
+        Assert.Equal(RecordingDatabase.SavedEntries, saved);
+        Assert.Equal((1, 1), (log.Saves, log.Compilations));
     }
 
     /// <summary>Configures the complete structural mapping shared by positive and negative model tests.</summary>

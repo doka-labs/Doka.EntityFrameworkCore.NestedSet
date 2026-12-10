@@ -310,12 +310,21 @@ internal static class NestedSetIndexes
     )
     {
         var entity = index.DeclaringEntityType;
-        var table = NestedSetStoreObject.TryResolve(entity, index.Properties)
+
+        // WHY: Since EF Core 11 an index member is an IConventionPropertyBase, because an index may contain complex
+        // members. The nested-set conventions create their indexes from scalar structure properties only.
+        var properties = index
+            .Properties
+            .Select(member => member as IConventionProperty
+                ?? throw new InvalidOperationException("Nested-set indexes contain scalar properties only."))
+            .ToArray();
+
+        var table = NestedSetStoreObject.TryResolve(entity, properties)
             ?? StoreObjectIdentifier.Create(entity, StoreObjectType.Table);
 
         // WHY: HasNestedSet can run before later entity-splitting configuration. The finalizing convention invokes
         // this method again and replaces the provisional primary-table identity with the completed fragment map.
-        var columns = index.Properties.Select(property => table is { } store
+        var columns = properties.Select(property => table is { } store
             ? property.GetColumnName(store)
             : property.Name);
 

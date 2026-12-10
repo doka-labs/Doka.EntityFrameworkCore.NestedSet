@@ -67,7 +67,9 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         var store = StoreObjectIdentifier.Table(entity.GetTableName()!, entity.GetSchema());
         var expectedColumns = roots
             .Properties
-            .Select(property => property.GetColumnName(store)!)
+            .Select(member => Assert
+                .IsAssignableFrom<IProperty>(member)
+                .GetColumnName(store)!)
             .ToArray();
 
         // Act

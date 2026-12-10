@@ -129,10 +129,7 @@ internal sealed class CapacityProbe : DbCommandInterceptor
     /// <summary>Identifies mapped CASE repairs without counting registry updates or setup writes.</summary>
     private static bool IsRepair(
         DbCommand command
-    ) => command
-            .CommandText
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+    ) => SqlStatements.StartsWith(command.CommandText, "UPDATE")
         && command.CommandText.Contains("TreeNode", StringComparison.OrdinalIgnoreCase)
         && command.CommandText.Contains("CASE", StringComparison.OrdinalIgnoreCase);
 }

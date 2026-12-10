@@ -109,7 +109,7 @@ public abstract partial class EnterpriseTests
 
         // WHY: Each full batch uses five scalar values per row plus the complete Scope and TreeId identity.
         Assert.Equal(322, probe.MaximumUpdateParameters);
-        var update = probe.Commands.First(command => command.StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+        var update = probe.Commands.First(command => SqlStatements.StartsWith(command, "UPDATE")
             && command.Contains("TreeNode", StringComparison.Ordinal));
 
         Assert.Equal(

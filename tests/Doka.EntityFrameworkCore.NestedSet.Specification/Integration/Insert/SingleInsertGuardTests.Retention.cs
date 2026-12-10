@@ -28,10 +28,10 @@ public abstract partial class SingleInsertGuardTests
         context.ChangeTracker.Tracking += (_, args) =>
         {
             if (ReferenceEquals(
-                    args.Entry.Entity,
-                    owned
-                        ? details
-                        : input))
+                args.Entry.Entity,
+                owned
+                    ? details
+                    : input))
             {
                 throw failure;
             }

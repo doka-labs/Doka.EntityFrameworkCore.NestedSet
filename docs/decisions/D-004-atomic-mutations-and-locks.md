@@ -515,7 +515,7 @@ keeps capture-time incompatibility and rollback-only failure distinct.
 - [Insertion comparison and capture controls](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/InsertionIdentityTests.Comparisons.cs)
 - [Insertion recovery semantics](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/BulkImport/InsertionIdentityTests.Recovery.cs)
 - [Insertion startup and native map contracts](../../tests/Doka.EntityFrameworkCore.NestedSet.Unit.Tests/Unit/Configuration/InsertionReflectionContractTests.cs)
-- [Provider-result boundary](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetRelationalDatabase.cs)
+- [Provider-result boundary](../../src/Doka.EntityFrameworkCore.NestedSet/Execution/NestedSetDatabase.cs)
 - [Single insertion callback regressions](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert)
 - [Single detachment rollback and retry](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/SingleInsertGuardTests.Detachment.cs)
 - [Single initialization cleanup](../../tests/Doka.EntityFrameworkCore.NestedSet.Specification/Integration/Insert/SingleInsertGuardTests.Initialization.cs)

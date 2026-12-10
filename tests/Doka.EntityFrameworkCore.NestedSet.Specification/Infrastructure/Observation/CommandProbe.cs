@@ -69,10 +69,7 @@ public sealed class CommandProbe : DbCommandInterceptor
         CancellationToken cancellationToken = default
     )
     {
-        if (command
-                .CommandText
-                .TrimStart()
-                .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+        if (SqlStatements.StartsWith(command.CommandText, "UPDATE")
             && SqlAssignments.Assigns(command.CommandText, "Depth"))
         {
             // WHY: Throwing after execution proves rollback of an actual depth write, not merely an attempted one.
@@ -86,10 +83,7 @@ public sealed class CommandProbe : DbCommandInterceptor
         }
 
         if (result > 0
-            && command
-                .CommandText
-                .TrimStart()
-                .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+            && SqlStatements.StartsWith(command.CommandText, "UPDATE")
             && command.CommandText.Contains("TreeNode", StringComparison.OrdinalIgnoreCase))
         {
             if (SqlAssignments.Assigns(command.CommandText, "Start")
@@ -136,10 +130,7 @@ public sealed class CommandProbe : DbCommandInterceptor
     {
         CommandCount++;
 
-        if (command
-            .CommandText
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase))
+        if (SqlStatements.StartsWith(command.CommandText, "UPDATE"))
         {
             UpdateCount++;
         }

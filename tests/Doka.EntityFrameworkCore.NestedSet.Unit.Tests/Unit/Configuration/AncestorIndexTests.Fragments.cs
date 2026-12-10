@@ -48,7 +48,13 @@ public sealed partial class AncestorIndexTests
             flag.GetComputedColumnSql(store));
 
         var index = Assert.Single(entity.GetIndexes(), index => index.Properties.Contains(flag));
-        Assert.All(index.Properties, property => Assert.NotNull(property.GetColumnName(store)));
+        Assert.All(
+            index.Properties,
+            member => Assert.NotNull(
+                Assert
+                    .IsAssignableFrom<IProperty>(member)
+                    .GetColumnName(store)));
+
         var table = entity
             .Model
             .GetRelationalModel()

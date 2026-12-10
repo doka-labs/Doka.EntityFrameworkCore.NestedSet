@@ -15,7 +15,8 @@ internal static class ContextRegistrations
         var manager = StateManager(context);
         var type = entity.GetType();
 
-        return context.Model
+        return context
+            .Model
             .GetEntityTypes()
             .Any(entityType => entityType.ClrType == type
                 && contract.FindTrackedEntry(manager, entity, entityType) is not null);

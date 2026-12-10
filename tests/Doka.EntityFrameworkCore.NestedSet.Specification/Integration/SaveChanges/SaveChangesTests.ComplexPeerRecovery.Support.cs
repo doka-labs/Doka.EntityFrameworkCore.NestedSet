@@ -2,6 +2,11 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
 public abstract partial class SaveChangesTests
 {
+    /// <summary>Why the owned shape of the complex-peer tests does not run.</summary>
+    private const string OwnedComplexPropertiesSkip =
+        "EF Core 11 cannot query complex properties of owned types, which EF Core 10 could "
+        + "(https://github.com/dotnet/efcore/issues/33170); NestedSet rejects such a hierarchy model.";
+
     /// <summary>Seeds complex values through EF rather than provider-specific JSON SQL.</summary>
     private async Task<TestDatabase> CreateComplexPeerRecoveryDatabaseAsync(
         string shape,
