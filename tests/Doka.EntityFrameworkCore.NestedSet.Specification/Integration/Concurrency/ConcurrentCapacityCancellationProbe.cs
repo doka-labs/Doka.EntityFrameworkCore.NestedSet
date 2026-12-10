@@ -91,9 +91,9 @@ internal sealed class ConcurrentCapacityCancellationProbe : DbCommandInterceptor
         var statement = command.CommandText.TrimStart();
 
         if (statement.Contains(nameof(ConcurrentNode), StringComparison.OrdinalIgnoreCase)
-            && (statement.StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
-                || statement.StartsWith("INSERT", StringComparison.OrdinalIgnoreCase)
-                || statement.StartsWith("DELETE", StringComparison.OrdinalIgnoreCase)))
+            && (SqlStatements.StartsWith(statement, "UPDATE")
+                || SqlStatements.StartsWith(statement, "INSERT")
+                || SqlStatements.StartsWith(statement, "DELETE")))
         {
             StructuralWrites++;
         }

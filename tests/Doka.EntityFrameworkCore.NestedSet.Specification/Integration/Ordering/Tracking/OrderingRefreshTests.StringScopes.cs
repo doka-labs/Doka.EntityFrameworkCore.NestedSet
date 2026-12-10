@@ -80,9 +80,7 @@ public abstract partial class OrderingRefreshTests
                 .Property(node => node.Name)
                 .IsModified);
 
-        var lastWrite = probe.Commands.FindLastIndex(command => command
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase));
+        var lastWrite = probe.Commands.FindLastIndex(command => SqlStatements.StartsWith(command, "UPDATE"));
 
         Assert.True(lastWrite >= 0);
         var refresh = probe

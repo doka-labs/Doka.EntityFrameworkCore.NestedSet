@@ -250,10 +250,7 @@ public abstract class SubtreeDeleteWriteTests : ProviderTest
             CancellationToken cancellationToken = default
         )
         {
-            if (command
-                    .CommandText
-                    .TrimStart()
-                    .StartsWith("DELETE", StringComparison.OrdinalIgnoreCase)
+            if (SqlStatements.StartsWith(command.CommandText, "DELETE")
                 && command.CommandText.Contains("ConstrainedNode", StringComparison.OrdinalIgnoreCase))
             {
                 DeletedRows = result;

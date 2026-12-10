@@ -81,9 +81,7 @@ public abstract partial class OrderingRefreshTests
         Assert.Equal((4, 5, 1), (tracked[0].Left, tracked[0].Right, tracked[0].Position));
         Assert.Equal((2, 3, 0), (tracked[1].Left, tracked[1].Right, tracked[1].Position));
         Assert.Equal((400, 401, 199), (tracked[^1].Left, tracked[^1].Right, tracked[^1].Position));
-        var lastWrite = probe.Commands.FindLastIndex(command => command
-            .TrimStart()
-            .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase));
+        var lastWrite = probe.Commands.FindLastIndex(command => SqlStatements.StartsWith(command, "UPDATE"));
 
         Assert.True(lastWrite >= 0);
         var refresh = probe

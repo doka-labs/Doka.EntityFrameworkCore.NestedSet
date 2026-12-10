@@ -216,7 +216,7 @@ public abstract class BulkWriteBudgetTests : ProviderTest
         Assert.All(children, child => Assert.Equal(root.Id, child.Entity.ParentId));
         Assert.DoesNotContain(
             probe.Commands,
-            command => command.StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+            command => SqlStatements.StartsWith(command, "UPDATE")
                 && command.Contains("CASE", StringComparison.OrdinalIgnoreCase)
                 && command.Contains(nameof(BulkManualNode.Depth), StringComparison.OrdinalIgnoreCase));
 

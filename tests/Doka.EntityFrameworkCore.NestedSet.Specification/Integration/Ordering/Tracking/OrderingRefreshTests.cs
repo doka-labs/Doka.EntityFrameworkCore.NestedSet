@@ -155,9 +155,7 @@ public abstract partial class OrderingRefreshTests : ProviderTest
             .SingleAsync(node => node.Id == 10002, CancellationToken.None);
 
         // Assert
-        var lastWrite = probe.Commands.FindLastIndex(command => command
-                .TrimStart()
-                .StartsWith("UPDATE", StringComparison.OrdinalIgnoreCase)
+        var lastWrite = probe.Commands.FindLastIndex(command => SqlStatements.StartsWith(command, "UPDATE")
             && command.Contains("OrderingNodes", StringComparison.OrdinalIgnoreCase));
 
         var refreshCommands = probe
