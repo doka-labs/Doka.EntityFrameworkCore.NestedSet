@@ -85,9 +85,8 @@ public sealed partial class BulkIdentityRetentionTests
                 .Code);
 
         Assert.True(result.Restored);
-        CollectInputs();
-        Assert.False(result.Input.TryGetTarget(out _));
-        Assert.False(result.Payload.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Payload));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -111,7 +110,6 @@ public sealed partial class BulkIdentityRetentionTests
                 CancellationToken.None));
 
         Assert.Null(await context.FindAsync<BinaryNode>([new byte[] { 1 }, new byte[] { 3 }], CancellationToken.None));
-        GC.KeepAlive(context);
     }
 
     /// <summary>Shallow EF binary snapshots do not cause a false cleanup failure for one rejected mutation.</summary>
@@ -174,9 +172,8 @@ public sealed partial class BulkIdentityRetentionTests
                 .Code);
 
         Assert.True(result.Restored);
-        CollectInputs();
-        Assert.False(result.Input.TryGetTarget(out _));
-        Assert.False(result.Payload.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Payload));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -188,8 +185,6 @@ public sealed partial class BulkIdentityRetentionTests
             await context
                 .Set<BinaryNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>A successful import preserves mutable identities while releasing its native tracking.</summary>

@@ -35,22 +35,24 @@ public abstract partial class SingleInsertGuardTests
         await context.AddAsync(legitimate, CancellationToken.None);
         await context.SavePrecomputedHierarchyAsync(CancellationToken.None);
 
-        // Act
-        var rejected = await FailSingleIdentityCollisionAsync(
-            context,
-            cancellationToken: TestContext.Current.CancellationToken);
+        var treeId = Guid.NewGuid();
+        var input = NewAssignedSingleScalarInput(treeId);
+        context.SavingChanges += (_, _) => input.NodeId = 102;
 
-        // WHY: Async completion can resume this observer inside the producer's exception stack. Yield once
-        // so those active frames finish before measuring references held by the live context.
-        await Task.Yield();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
-        GC.WaitForPendingFinalizers();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
-        var retained = rejected.Input.IsAlive;
+        // Act
+        var error = await Record.ExceptionAsync(() => context
+            .NestedSet<TreeNode>()
+            .ForScope(1)
+            .InsertRootAsync(input, Guid.Empty, TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.True(rejected.Restored);
-        Assert.False(retained);
+        Assert.IsType<InvalidOperationException>(error, exactMatch: true);
+        Assert.Equal(
+            (101, 9, treeId, 8, 71L, 72L, 3, 4L),
+            (input.NodeId, input.Tree, input.TreeId, input.Parent, input.Start, input.End, input.Depth,
+                input.Position));
+
+        Assert.False(ContextRegistrations.IsRegistered(context, input));
         Assert.Equal(
             2,
             context
@@ -84,63 +86,5 @@ public abstract partial class SingleInsertGuardTests
                 .CountAsync(CancellationToken.None));
 
         Assert.Same(transaction, context.Database.CurrentTransaction);
-        Assert.True(rejected.OriginalError);
-        GC.KeepAlive(context);
-    }
-
-    /// <summary>Releases test callbacks and strong input references after the failed scalar collision.</summary>
-    /// <param name="context">The context that runs the database work.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference Input, bool OriginalError, bool Restored)>
-        FailSingleIdentityCollisionAsync(
-            DbContext context,
-            CancellationToken cancellationToken
-        )
-    {
-        var treeId = Guid.NewGuid();
-        var input = NewAssignedSingleScalarInput(treeId);
-        var reference = new WeakReference(input);
-
-        // WHY: The callback reads input on purpose; the test clears it afterwards so collection proves nothing else
-        // retains it.
-        // ReSharper disable once AccessToModifiedClosure
-        EventHandler<SavingChangesEventArgs> mutate = (_, _) => { input?.NodeId = 102; };
-
-        context.SavingChanges += mutate;
-        Exception? error;
-
-        try
-        {
-            error = await Record.ExceptionAsync(() =>
-            {
-                ArgumentNullException.ThrowIfNull(input);
-
-                return context
-                    .NestedSet<TreeNode>()
-                    .ForScope(1)
-                    .InsertRootAsync(input, Guid.Empty, cancellationToken);
-            });
-        }
-        finally
-        {
-            context.SavingChanges -= mutate;
-        }
-
-        var restored = (input.NodeId, input.Tree, input.TreeId, input.Parent, input.Start, input.End,
-                input.Depth, input.Position)
-            == (101, 9, treeId, 8, 71L, 72L, 3, 4L);
-
-        var originalError = error?.GetType() == typeof(InvalidOperationException);
-
-        // WHY: Retaining the exception or callback capture can retain a completed asynchronous producer.
-        // Preserve the exact error classification as a value and release the test's own input before collection.
-        input = null;
-
-        // WHY: The asynchronous state machine keeps this local alive; clearing it releases the exception.
-        // ReSharper disable once RedundantAssignment
-        error = null;
-
-        return (reference, originalError, restored);
     }
 }

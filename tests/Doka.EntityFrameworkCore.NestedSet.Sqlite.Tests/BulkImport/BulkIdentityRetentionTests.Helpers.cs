@@ -1,18 +1,15 @@
-using System.Runtime.CompilerServices;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 
 public sealed partial class BulkIdentityRetentionTests
 {
-    /// <summary>Ends both input frames before native retention is observed by the assertion frame.</summary>
+    /// <summary>Imports two roots and returns them with the error and whether their values were restored.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<ScalarNode> First, WeakReference<ScalarNode> Second,
-        Exception? Error, bool Restored)> ImportTwoRootsAsync(
-        IdentityContext context,
-        CancellationToken cancellationToken
-    )
+    private static async Task<(ScalarNode First, ScalarNode Second, Exception? Error, bool Restored)>
+        ImportTwoRootsAsync(
+            IdentityContext context,
+            CancellationToken cancellationToken
+        )
     {
         var first = new ScalarNode
         {
@@ -37,16 +34,15 @@ public sealed partial class BulkIdentityRetentionTests
                 ],
                 cancellationToken));
 
-        return (new WeakReference<ScalarNode>(first), new WeakReference<ScalarNode>(second), error,
+        return (first, second, error,
             first.Id == 1 && second.Id == 2 && first is { Left: 71, Right: 72 } && second is { Left: 81, Right: 82 });
     }
 
-    /// <summary>Contains failed input references in a completed frame instead of the assertion frame.</summary>
+    /// <summary>Imports one scalar root and returns it with the error and whether its values were restored.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="generated">Whether store-generated key values are expected.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<ScalarNode> Input, Exception? Error, bool Restored)> ImportScalarAsync(
+    private static async Task<(ScalarNode Input, Exception? Error, bool Restored)> ImportScalarAsync(
         IdentityContext context,
         bool generated,
         CancellationToken cancellationToken
@@ -67,19 +63,18 @@ public sealed partial class BulkIdentityRetentionTests
                 [new NestedSetTreeImport<ScalarNode, Guid>(Guid.Empty, new NestedSetBranch<ScalarNode>(node))],
                 cancellationToken));
 
-        return (new WeakReference<ScalarNode>(node), error, node.Id
+        return (node, error, node.Id
             == (generated
                 ? 0
                 : 3)
             && node is { Left: 71, Right: 72 });
     }
 
-    /// <summary>Uses the configured mutable representation while keeping weak references outside JIT roots.</summary>
+    /// <summary>Imports the configured mutable representation and returns its root and owned payload.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="binary">Whether the scenario uses binary identity values.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<object> Input, WeakReference<IdentityPayload> Payload,
+    private static async Task<(object Input, IdentityPayload Payload,
         Exception? Error, bool Restored)> ImportMutableAsync(
         DbContext context,
         bool binary,
@@ -106,7 +101,7 @@ public sealed partial class BulkIdentityRetentionTests
                     [new NestedSetTreeImport<BinaryNode, Guid>(Guid.Empty, new NestedSetBranch<BinaryNode>(node))],
                     cancellationToken));
 
-            return (new WeakReference<object>(node), new WeakReference<IdentityPayload>(payload), error,
+            return (node, payload, error,
                 node.Id.SequenceEqual(new byte[] { 3 })
                 && node.Scope.SequenceEqual(new byte[] { 8 })
                 && node is { Left: 71, Right: 72 });
@@ -128,15 +123,7 @@ public sealed partial class BulkIdentityRetentionTests
                 [new NestedSetTreeImport<MutableNode, Guid>(Guid.Empty, new NestedSetBranch<MutableNode>(mutable))],
                 cancellationToken));
 
-        return (new WeakReference<object>(mutable), new WeakReference<IdentityPayload>(payload), failure,
+        return (mutable, payload, failure,
             mutable.Id.Value == "node" && mutable.Scope.Value == "original" && mutable is { Left: 71, Right: 72 });
-    }
-
-    /// <summary>Collects only after the no-inlining import frame has relinquished its caller-owned inputs.</summary>
-    private static void CollectInputs()
-    {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
     }
 }

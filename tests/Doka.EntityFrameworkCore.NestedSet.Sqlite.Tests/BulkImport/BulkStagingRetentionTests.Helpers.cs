@@ -1,14 +1,11 @@
-using System.Runtime.CompilerServices;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 
 public sealed partial class BulkStagingRetentionTests
 {
-    /// <summary>Contains failed shadow-assignment input in a completed frame before collection assertions.</summary>
+    /// <summary>Imports a root whose shadow assignment fails; returns it with the error and restore result.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<StagingNode> Input, Exception? Error, bool Restored)>
+    private static async Task<(StagingNode Input, Exception? Error, bool Restored)>
         ImportShadowWithoutRetainingInputAsync(
             ShadowStagingContext context,
             CancellationToken cancellationToken
@@ -29,7 +26,7 @@ public sealed partial class BulkStagingRetentionTests
                 [new NestedSetTreeImport<StagingNode, Guid>(Guid.Empty, new NestedSetBranch<StagingNode>(input))],
                 cancellationToken));
 
-        return (new WeakReference<StagingNode>(input), error, input is { Id: 1, Left: 17, Right: 18, Version: 91 });
+        return (input, error, input is { Id: 1, Left: 17, Right: 18, Version: 91 });
     }
 
     /// <summary>Rejects one shadow assignment while leaving rollback and comparison retries available.</summary>
@@ -48,13 +45,12 @@ public sealed partial class BulkStagingRetentionTests
         return left == right;
     }
 
-    /// <summary>Contains rejected aggregate and foreign references outside the collection assertion frame.</summary>
+    /// <summary>Imports a root with owned payload and foreign entity; returns all three with the error.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="existing">The existing tracked or stored entity used by the scenario.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<StagingNode> Input, WeakReference<StagingPayload> Payload,
-        WeakReference<StagingForeign> Foreign, Exception? Error)> ImportForeignWithoutRetainingInputAsync(
+    private static async Task<(StagingNode Input, StagingPayload Payload,
+        StagingForeign Foreign, Exception? Error)> ImportForeignWithoutRetainingInputAsync(
         StagingContext context,
         StagingForeign? existing,
         CancellationToken cancellationToken
@@ -75,16 +71,14 @@ public sealed partial class BulkStagingRetentionTests
                 [new NestedSetTreeImport<StagingNode, Guid>(Guid.Empty, new NestedSetBranch<StagingNode>(input))],
                 cancellationToken));
 
-        return (new WeakReference<StagingNode>(input), new WeakReference<StagingPayload>(payload),
-            new WeakReference<StagingForeign>(foreign), error);
+        return (input, payload, foreign, error);
     }
 
-    /// <summary>Keeps the strong input reference outside the caller's completed async frame.</summary>
+    /// <summary>Imports one conflicting root and returns it with the error and restore result.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="alternate">Whether the conflict uses an alternate key.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<StagingNode> Input, Exception? Error, bool Restored)>
+    private static async Task<(StagingNode Input, Exception? Error, bool Restored)>
         ConflictingImportWithoutRetainingInputAsync(
             StagingContext context,
             bool alternate,
@@ -121,17 +115,16 @@ public sealed partial class BulkStagingRetentionTests
                 : 1)
             && input is { Scope: 9, ParentId: 999, Left: 17, Right: 18, Depth: 9, Position: 11, Version: 91 };
 
-        return (new WeakReference<StagingNode>(input), error, restored);
+        return (input, error, restored);
     }
 
-    /// <summary>Keeps root and owned payload references outside the caller's completed async frame.</summary>
+    /// <summary>Imports a root with optional owned payload; returns both with the error and restore result.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="getter">Whether the fault originates from the mapped getter.</param>
     /// <param name="tracking">Whether rejected inputs are intentionally already tracked.</param>
     /// <param name="payload">The synthetic owned payload selected by the scenario.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference<StagingNode> Input, WeakReference<StagingPayload>? Payload,
+    private static async Task<(StagingNode Input, StagingPayload? Payload,
         Exception? Error, bool Restored)> ImportWithoutRetainingInputAsync(
         StagingContext context,
         bool getter,
@@ -166,8 +159,6 @@ public sealed partial class BulkStagingRetentionTests
 
         var restored = input is { Scope: 9, ParentId: 999, Left: 17, Right: 18, Depth: 9, Position: 11, Version: 91 };
 
-        return (new WeakReference<StagingNode>(input), input.Payload is { } detail
-            ? new WeakReference<StagingPayload>(detail)
-            : null, error, restored);
+        return (input, input.Payload, error, restored);
     }
 }

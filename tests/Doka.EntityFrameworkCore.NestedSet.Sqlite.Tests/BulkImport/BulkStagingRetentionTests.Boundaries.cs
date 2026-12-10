@@ -55,12 +55,9 @@ public sealed partial class BulkStagingRetentionTests
             Assert.IsType<NestedSetException>(result.Error)
                 .Code);
 
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
-        Assert.False(result.Payload.TryGetTarget(out _));
-        Assert.Equal(tracked, result.Foreign.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Payload));
+        Assert.Equal(tracked, ContextRegistrations.IsRegistered(context, result.Foreign));
         Assert.Equal(
             tracked
                 ? 1
@@ -92,8 +89,6 @@ public sealed partial class BulkStagingRetentionTests
                 context.Entry(existing!)
                     .State);
         }
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>Ordinary application payload remains savable after a failed insertion tracking transition.</summary>

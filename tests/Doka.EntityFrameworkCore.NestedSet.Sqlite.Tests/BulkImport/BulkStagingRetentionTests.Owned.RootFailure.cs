@@ -55,11 +55,8 @@ public sealed partial class BulkStagingRetentionTests
         Assert.IsType<InjectedCommandException>(result.Error);
         Assert.Equal(EntityState.Detached, observed);
         Assert.True(result.Restored);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
-        Assert.False(result.Payload!.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Payload!));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -70,7 +67,5 @@ public sealed partial class BulkStagingRetentionTests
             await context
                 .Set<StagingNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 }

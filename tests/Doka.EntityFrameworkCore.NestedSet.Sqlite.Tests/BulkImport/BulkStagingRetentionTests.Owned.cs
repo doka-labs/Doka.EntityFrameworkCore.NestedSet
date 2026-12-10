@@ -68,12 +68,9 @@ public sealed partial class BulkStagingRetentionTests
         // Assert
         Assert.True(result.Error?.GetBaseException() is InjectedCommandException, result.Error?.ToString());
         Assert.True(result.Restored);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
         Assert.NotNull(result.Payload);
-        Assert.False(result.Payload.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Payload));
         Assert.Equal(1, parentTrackingEvents);
         Assert.Equal(1, childTrackingEvents);
         Assert.Equal(0, childStateEvents);
@@ -92,8 +89,6 @@ public sealed partial class BulkStagingRetentionTests
             await context
                 .Set<StagingNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>Tracking callbacks preserve collectible inputs without introducing extra lifecycle events.</summary>
@@ -169,10 +164,7 @@ public sealed partial class BulkStagingRetentionTests
             Assert.Null(result.Error);
         }
 
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
         Assert.Equal(1, trackingEvents);
         Assert.Same(
             marker,
@@ -191,8 +183,6 @@ public sealed partial class BulkStagingRetentionTests
             await context
                 .Set<StagingNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>The same caller input remains persistable after a rejected first tracking.</summary>

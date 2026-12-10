@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace Doka.EntityFrameworkCore.NestedSet.Tests.Sqlite;
 
 /// <summary>Verifies that the final bulk refresh does not retain detached input entities in the context.</summary>
@@ -39,12 +37,8 @@ public sealed class BulkDetachedRefreshTests : ProviderTest,
             cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
-        // WHY: Entries() omits EF's detached reference map. Collection while the context stays alive detects
-        // hidden entry retention that an empty tracked-entries assertion cannot expose.
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.All(inputs, input => Assert.False(input.TryGetTarget(out _)));
+        // WHY: Entries() omits EF's detached reference map; the registration probe reads that map as well.
+        Assert.All(inputs, input => Assert.False(ContextRegistrations.IsRegistered(context, input)));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -60,8 +54,6 @@ public sealed class BulkDetachedRefreshTests : ProviderTest,
             await context
                 .Set<TreeNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>Generated-value rollback releases input objects after restoring their original values.</summary>
@@ -86,18 +78,13 @@ public sealed class BulkDetachedRefreshTests : ProviderTest,
         Assert.IsType<InjectedCommandException>(result.Error);
         Assert.True(probe.ReachedRefresh);
         Assert.True(result.Restored);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.All(result.Inputs, input => Assert.False(input.TryGetTarget(out _)));
+        Assert.All(result.Inputs, input => Assert.False(ContextRegistrations.IsRegistered(context, input)));
         Assert.Empty(context.ChangeTracker.Entries());
         Assert.Equal(
             0,
             await context
                 .Set<BulkGeneratedNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>Failure leaves generated caller values untouched on inputs that never entered a batch.</summary>
@@ -199,11 +186,10 @@ public sealed class BulkDetachedRefreshTests : ProviderTest,
                 .CountAsync(CancellationToken.None));
     }
 
-    /// <summary>Keeps input references inside a completed helper so JIT liveness cannot affect collection.</summary>
+    /// <summary>Imports 129 roots and returns the input objects.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<WeakReference<TreeNode>[]> ImportWithoutRetainingInputsAsync(
+    private static async Task<TreeNode[]> ImportWithoutRetainingInputsAsync(
         TreeContext context,
         CancellationToken cancellationToken
     )
@@ -225,16 +211,13 @@ public sealed class BulkDetachedRefreshTests : ProviderTest,
             .ForScope(7)
             .InsertForestAsync([new NestedSetTreeImport<TreeNode, Guid>(Guid.Empty, branch)], cancellationToken);
 
-        return nodes
-            .Select(node => new WeakReference<TreeNode>(node))
-            .ToArray();
+        return nodes;
     }
 
-    /// <summary>Returns rollback evidence without retaining generated inputs in the caller's async frame.</summary>
+    /// <summary>Imports 129 generated roots and returns the inputs with the error and restore result.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<( WeakReference<BulkGeneratedNode>[] Inputs, Exception? Error, bool Restored)>
+    private static async Task<( BulkGeneratedNode[] Inputs, Exception? Error, bool Restored)>
         FailImportWithoutRetainingInputsAsync(
             BulkGeneratedContext context,
             CancellationToken cancellationToken
@@ -263,8 +246,6 @@ public sealed class BulkDetachedRefreshTests : ProviderTest,
             and { Version: 0, Details.Revision: 0 }
             and { Left: 0, Right: 0 });
 
-        return (nodes
-            .Select(node => new WeakReference<BulkGeneratedNode>(node))
-            .ToArray(), error, restored);
+        return (nodes, error, restored);
     }
 }

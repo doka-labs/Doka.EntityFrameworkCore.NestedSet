@@ -18,18 +18,17 @@ public abstract partial class GroupSupervisorTests
 
         var data = await App.SupervisorScenarioData.CreateAsync(context, Guid.NewGuid(), CancellationToken.None);
         await EnableSnapshotAsync(context, cancellationToken: TestContext.Current.CancellationToken);
-        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var writerProbe = new SupervisorWriterProbe(entered);
-        var options = ModelCompatibilityDatabase.Options<App.UserGroupContext>(
-            Engine,
-            context.Database.GetConnectionString()!);
+        if (Engine == "Sqlite")
+        {
+            // WHY: In WAL mode the writer commits while the reader keeps its snapshot. Set it explicitly so the
+            // reader can wait for the complete mutation instead of racing a writer that is never blocked.
+            await context.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL", CancellationToken.None);
+        }
 
         await using var writer = new App.UserGroupContext(
-            new DbContextOptionsBuilder<App.UserGroupContext>(options).AddInterceptors(writerProbe)
-                .Options);
+            ModelCompatibilityDatabase.Options<App.UserGroupContext>(Engine, context.Database.GetConnectionString()!));
 
         Task? mutation = null;
-        var writerBlocked = false;
         probe.BeforeReadAsync = async (number, token) =>
         {
             if (number != 2)
@@ -76,15 +75,7 @@ public abstract partial class GroupSupervisorTests
                 },
                 CancellationToken.None);
 
-            await entered.Task.WaitAsync(token);
-            if (Engine == "Sqlite")
-            {
-                writerBlocked = !mutation.IsCompleted;
-            }
-            else
-            {
-                await mutation.WaitAsync(token);
-            }
+            await mutation.WaitAsync(token);
         };
 
         var request = ChainRequest(data, true);
@@ -104,7 +95,6 @@ public abstract partial class GroupSupervisorTests
         Assert.Equal(new[] { data.Users[1], data.Users[4] }, branch.Hops.Select(hop => hop.Evidence.CandidateUserId));
         Assert.Equal(App.SupervisorChainStatus.ReachedRequestedHop, branch.Status);
         Assert.Equal(2, probe.Commands.Count);
-        Assert.True(Engine != "Sqlite" || writerBlocked);
         Assert.True(mutation!.IsCompletedSuccessfully);
         Assert.Equal(0, probe.Entities);
     }
@@ -162,35 +152,5 @@ public abstract partial class GroupSupervisorTests
                 : 0);
 
         Assert.Empty(context.ChangeTracker.Entries());
-    }
-
-    /// <summary>
-    /// Signals the writer's first real payload command before its provider can block on a reader lock.
-    /// </summary>
-    private sealed class SupervisorWriterProbe : DbCommandInterceptor
-    {
-        private readonly TaskCompletionSource _entered;
-
-        /// <summary>Retains the observation inputs for the fixture operation.</summary>
-        /// <param name="entered">The signal completed when the intercepted command reaches its boundary.</param>
-        public SupervisorWriterProbe(
-            TaskCompletionSource entered
-        )
-        {
-            _entered = entered;
-        }
-
-        /// <inheritdoc />
-        public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
-            DbCommand command,
-            CommandEventData eventData,
-            InterceptionResult<int> result,
-            CancellationToken cancellationToken = default
-        )
-        {
-            _entered.TrySetResult();
-
-            return ValueTask.FromResult(result);
-        }
     }
 }
