@@ -195,6 +195,70 @@ public sealed class DatabaseImageManifestTests
         Assert.Equal(new Version(8, 4, 11), version);
     }
 
+    /// <summary>A PostgreSQL tag with a patch and a distribution suffix yields the major version.</summary>
+    [Fact]
+    public void TagMajor_PostgreSqlDistributionTag_ReadsTheMajorVersion()
+    {
+        // Arrange
+        var reference = $"postgres:15.20-alpine3.25@sha256:{new string('a', 64)}";
+
+        // Act
+        var major = DatabaseTestTargets.TagMajor(reference);
+
+        // Assert
+        Assert.Equal(15, major);
+    }
+
+    /// <summary>A tag without a leading number is rejected instead of yielding a version of zero.</summary>
+    [Fact]
+    public void TagMajor_TagWithoutLeadingNumber_IsRejected()
+    {
+        // Arrange
+        var reference = $"postgres:latest@sha256:{new string('a', 64)}";
+
+        // Act
+        var error = Record.Exception(() => DatabaseTestTargets.TagMajor(reference));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(error);
+    }
+
+    /// <summary>Every pinned SQL Server release maps to the highest compatibility level it supports.</summary>
+    /// <param name="tag">The version tag of the SQL Server image.</param>
+    /// <param name="expected">The compatibility level of that release.</param>
+    [Theory]
+    [InlineData("2019-CU32-GDR14-ubuntu-20.04", 150)]
+    [InlineData("2022-CU28-GDR1-ubuntu-22.04", 160)]
+    [InlineData("2025-CU11-GDR1-ubuntu-24.04", 170)]
+    public void CompatibilityLevel_PinnedSqlServerRelease_MapsToItsLevel(
+        string tag,
+        int expected
+    )
+    {
+        // Arrange
+        var reference = $"mcr.microsoft.com/mssql/server:{tag}@sha256:{new string('a', 64)}";
+
+        // Act
+        var level = DatabaseTestTargets.CompatibilityLevel(reference);
+
+        // Assert
+        Assert.Equal(expected, level);
+    }
+
+    /// <summary>An unknown SQL Server release is rejected instead of silently assuming a level.</summary>
+    [Fact]
+    public void CompatibilityLevel_UnknownSqlServerRelease_IsRejected()
+    {
+        // Arrange
+        var reference = $"mcr.microsoft.com/mssql/server:2017-latest@sha256:{new string('a', 64)}";
+
+        // Act
+        var error = Record.Exception(() => DatabaseTestTargets.CompatibilityLevel(reference));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(error);
+    }
+
     /// <summary>Comments, line endings, other keys and other sections do not create targets or change an image.</summary>
     [Fact]
     public void Parse_CommentsOtherKeysAndOtherSections_PreserveOnlyDeclaredTargets()

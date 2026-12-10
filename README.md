@@ -86,9 +86,11 @@ what stays with the application.
 
 | NestedSet line | .NET / EF Core | Branch | Maintenance scope |
 | --- | --- | --- | --- |
-| 10.x | .NET 10 / EF Core 10 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/tree/main) | Development and release line: features, correctness fixes, security fixes and compatible dependency updates. |
+| 11.x | .NET 11 / EF Core 11 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/tree/main) | Development and release line: features, correctness fixes, security fixes and compatible dependency updates. |
+| 10.x | .NET 10 / EF Core 10 | [`maintenance/10.x`](https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/tree/maintenance/10.x) | Correctness fixes, security fixes and compatible dependency updates. |
 
-Servicing of the line ends with the support of .NET 10 on 2028-11-14; see
+Servicing of a line ends with the support of its .NET major, 2028-11-14 for
+both .NET 10 and .NET 11; see
 [Maintenance](docs/support-and-qualification.md#maintenance).
 
 ## Packages
@@ -102,22 +104,28 @@ Servicing of the line ends with the support of .NET 10 on 2028-11-14; see
 | [`Doka.EntityFrameworkCore.NestedSet.Sqlite`](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.Sqlite) | Microsoft SQLite integration |
 | [`Doka.EntityFrameworkCore.NestedSet.SqlServer`](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet.SqlServer) | Microsoft SQL Server integration |
 
-The six packages of a release carry the same version. The 10.x package line
-targets .NET 10 and EF Core 10. The common EF package has no concrete provider
+The six packages of a release carry the same version. The 11.x package line
+targets .NET 11 and EF Core 11; the 10.x line targets .NET 10 and EF Core 10.
+The common EF package has no concrete provider
 dependency. SafeMigrations remains independently optional.
 
 ## Prerequisites
 
-- An application targeting .NET 10
-- EF Core `>= 10.0.16` and `< 11.0.0`; with MySQL and MariaDB `< 10.1.0`
+- An application targeting .NET 11
+- EF Core `>= 11.0.1` and `< 12.0.0`; with MySQL and MariaDB `< 11.1.0`
 - A supported database from the matrix below
 
 | Database | NestedSet adapter | EF provider dependency | Tested lines |
 | --- | --- | --- | --- |
-| MySQL and MariaDB | `.MySql` | `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
-| PostgreSQL | `.Postgres` | `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
-| SQLite | `.Sqlite` | `Microsoft.EntityFrameworkCore.Sqlite` `[10.0.16,11.0.0)` | the default native bundle |
-| SQL Server | `.SqlServer` | `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.16,11.0.0)` | SQL Server 2019, 2022 and 2025 |
+| MySQL and MariaDB | `.MySql` | `Doka.EntityFrameworkCore.MySql` `[11.0.1,11.1.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
+| PostgreSQL | `.Postgres` | `Npgsql.EntityFrameworkCore.PostgreSQL` `[11.0.0,12.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
+| SQLite | `.Sqlite` | `Microsoft.EntityFrameworkCore.Sqlite` `[11.0.1,12.0.0)` | the default native bundle |
+| SQL Server | `.SqlServer` | `Microsoft.EntityFrameworkCore.SqlServer` `[11.0.1,12.0.0)` | SQL Server 2019, 2022 and 2025 |
+
+EF Core 11 assumes SQL Server 2022 (compatibility level 160) and Npgsql 11
+assumes PostgreSQL 16. An application on SQL Server 2019 selects level 150 with
+`UseSqlServer(..., o => o.UseCompatibilityLevel(150))`, one on PostgreSQL 15
+its version with `UseNpgsql(..., o => o.SetPostgresVersion(15, 0))`.
 
 Adapter names in this table are suffixes of `Doka.EntityFrameworkCore.NestedSet`.
 Pomelo is not a supported provider. Ordinary EF migrations are the required
@@ -127,7 +135,7 @@ describes the independently optional adapter setup.
 [Support and qualification](docs/support-and-qualification.md#platform-matrix)
 lists the exact tested versions.
 
-`Doka.EntityFrameworkCore.NestedSet` 10.x does not support `PublishTrimmed` or
+`Doka.EntityFrameworkCore.NestedSet` 11.x does not support `PublishTrimmed` or
 `PublishAot`. Its runtime model dispatch and dynamically composed EF queries
 have not been qualified for trimming or NativeAOT. EF compiled-model tests
 cover normal .NET execution, not NativeAOT publication.
@@ -136,19 +144,19 @@ cover normal .NET execution, not NativeAOT publication.
 
 Install the adapter for the application's database. It brings in the common
 EF package, `Doka.NestedSet`, and its actual EF provider transitively. The
-examples target version 10.4.1 and select that version exactly, so restore
+examples target version 11.0.0 and select that version exactly, so restore
 does not move to another version implicitly. The [changelog](CHANGELOG.md)
 lists the changes of every version, and the
 [upgrade guide](docs/guides/upgrading.md) what an application must review when
 it moves to a newer one. For Doka MySQL/MariaDB:
 
 ```bash
-package_version='10.4.1'
+package_version='11.0.0'
 dotnet package add Doka.EntityFrameworkCore.NestedSet.MySql --version "$package_version"
 ```
 
 Expected: the project file references
-`Doka.EntityFrameworkCore.NestedSet.MySql` version `10.4.1`, and the restore
+`Doka.EntityFrameworkCore.NestedSet.MySql` version `11.0.0`, and the restore
 succeeds.
 
 Keep all selected NestedSet adapters and the common EF package at the same

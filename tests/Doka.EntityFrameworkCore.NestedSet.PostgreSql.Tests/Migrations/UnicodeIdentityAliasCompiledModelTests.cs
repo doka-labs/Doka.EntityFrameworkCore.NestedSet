@@ -117,6 +117,7 @@ public sealed class UnicodeIdentityAliasCompiledModelTests : ProviderTest,
         var options = new DbContextOptionsBuilder<UnicodeIdentityAliasCompiledContext>().UseNpgsql(
             source.Database.GetConnectionString()!,
             provider => provider
+                .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                 .CommandTimeout(0)
                 .UseNestedSets());
 

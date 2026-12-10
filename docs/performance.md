@@ -590,7 +590,7 @@ outside these mandatory test runs. Numeric measurements remain informational.
 
 The [BenchmarkDotNet guide](../benchmarks/README.md)
 owns launcher options, fixture lifetimes, diagnostics and output formats.
-Measurements run explicitly in isolated .NET 10 Release processes; they impose
+Measurements run explicitly in isolated .NET 11 Release processes; they impose
 no CI/RC throughput threshold or automatic merge decision.
 
 ```sh

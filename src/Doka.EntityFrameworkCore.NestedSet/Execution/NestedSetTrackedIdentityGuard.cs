@@ -162,7 +162,7 @@ internal sealed partial class NestedSetTrackedIdentityGuard<TEntity, TKey, TTree
         {
             if (map.ScopeProperty is null)
             {
-                requestedTrees ??= new HashSet<TTreeId>(requests.Select(request => request.TreeId), treeComparer);
+                requestedTrees ??= [with(requests.Count, treeComparer), .. requests.Select(request => request.TreeId)];
 
                 return requestedTrees.Contains(treeId);
             }

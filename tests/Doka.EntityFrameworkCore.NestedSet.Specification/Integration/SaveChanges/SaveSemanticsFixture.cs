@@ -100,13 +100,23 @@ public sealed class SaveSemanticsFixture : IAsyncLifetime
                 options.UseSqlite(connection, provider => provider.MaxBatchSize(1));
                 break;
             case "Npgsql.EntityFrameworkCore.PostgreSQL":
-                options.UseNpgsql(connection, provider => provider.MaxBatchSize(1));
+                options.UseNpgsql(
+                    connection,
+                    provider => provider
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
+                        .MaxBatchSize(1));
+
                 break;
             case "Doka.EntityFrameworkCore.MySql":
                 new MySqlDbContextOptionsBuilder(options).MaxBatchSize(1);
                 break;
             case "Microsoft.EntityFrameworkCore.SqlServer":
-                options.UseSqlServer(connection, provider => provider.MaxBatchSize(1));
+                options.UseSqlServer(
+                    connection,
+                    provider => provider
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
+                        .MaxBatchSize(1));
+
                 break;
             default:
                 throw new InvalidOperationException("The save semantics fixture requires a supported provider.");

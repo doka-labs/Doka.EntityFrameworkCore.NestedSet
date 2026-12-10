@@ -1,5 +1,53 @@
 # Upgrade NestedSet packages
 
+## Upgrade from 10.4.1 to 11.0.0
+
+`11.0.0` targets .NET 11 and EF Core 11. An application moves to it by
+targeting `net11.0`, updating its EF Core provider to the 11 line and all
+selected NestedSet adapters and the common EF package together; each adapter
+requires kernel `[11.0.0]`. Applications on .NET 10 and EF Core 10 stay on the
+10.x line, which `maintenance/10.x` maintains. Public APIs, mappings, registry
+identities and provider-callback registration are unchanged, and no NestedSet
+schema migration is required.
+
+The dependency ranges move to the 11 line: the common EF package and the SQLite
+and SQL Server adapters require EF Core and their provider `[11.0.1,12.0.0)`,
+the PostgreSQL adapter requires Npgsql `[11.0.0,12.0.0)`, the MySql adapter
+requires Doka `[11.0.1,11.1.0)`, and the SQL Server adapter requires
+`System.Security.Cryptography.Pkcs` from `11.0.1`. The
+[support matrix](../support-and-qualification.md#product-baseline) owns the
+exact package graph.
+
+Review these provider changes:
+
+- EF Core 11 assumes SQL Server compatibility level 160 (SQL Server 2022). An
+  application on SQL Server 2019 selects level 150:
+
+  ```csharp
+  options.UseSqlServer(connectionString, sqlServer => sqlServer
+      .UseCompatibilityLevel(150)
+      .UseNestedSets());
+  ```
+
+- Npgsql 11 assumes PostgreSQL 16. An application on PostgreSQL 15 selects its
+  version:
+
+  ```csharp
+  options.UseNpgsql(connectionString, npgsql => npgsql
+      .SetPostgresVersion(15, 0)
+      .UseNestedSets());
+  ```
+
+- Npgsql 11 reports a serialization failure or a deadlock during `SaveChanges`
+  as `DbUpdateConcurrencyException` with the `PostgresException` as its inner
+  exception. NestedSet keeps that behavior: its persistence guard wraps the
+  provider's database service instead of replacing it.
+- EF Core 11 cannot query complex properties of owned types, which EF Core 10
+  could ([dotnet/efcore#33170](https://github.com/dotnet/efcore/issues/33170)).
+  NestedSet 11.x rejects a hierarchy whose owned types declare a complex
+  property when the model is built. Map such a value as properties of the owned
+  type or as a complex property of the hierarchy entity.
+
 ## Upgrade from 10.4.0 to 10.4.1
 
 `10.4.1` is a compatible maintenance update on .NET 10 and EF Core 10. Update

@@ -23,6 +23,7 @@ public sealed class TemporalTests : ProviderTest, IClassFixture<ProviderFixture<
             .UseSqlServer(
                 connection,
                 provider => provider
+                    .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                     .CommandTimeout(0)
                     .UseNestedSets())
             .Options;

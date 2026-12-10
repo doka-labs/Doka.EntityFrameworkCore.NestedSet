@@ -14,6 +14,7 @@ This package provides nested-set bounds, node contracts and in-memory ancestry p
 
 | Package | .NET |
 | --- | --- |
+| `11.x` | 11 (`net11.0`) |
 | `10.x` | 10 (`net10.0`) |
 
 The package depends on no other package.
@@ -22,7 +23,7 @@ The package depends on no other package.
 
 Prerequisites:
 
-- A project that targets `net10.0`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version).
 
 ```bash
 dotnet add package Doka.NestedSet

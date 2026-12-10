@@ -29,7 +29,7 @@ public sealed partial class OptionsExtensionTests
 
         // Assert
         Assert.Same(NestedSetTestAdapters.ForEngine("Sqlite"), actual);
-        Assert.IsType<NestedSetRelationalDatabase>(persistence);
+        Assert.IsType<NestedSetDatabase>(persistence);
         Assert.Equal(
             ConnectionState.Closed,
             context.Database.GetDbConnection()

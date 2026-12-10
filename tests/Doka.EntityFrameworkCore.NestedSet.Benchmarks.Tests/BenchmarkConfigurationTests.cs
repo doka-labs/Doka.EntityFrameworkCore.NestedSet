@@ -58,9 +58,7 @@ public sealed class BenchmarkConfigurationTests
         Assert.Equal(1L, job.Run.InvocationCount);
         Assert.Equal(1, job.Run.UnrollFactor);
         Assert.Equal("Release", job.Infrastructure.BuildConfiguration);
-        Assert.False(
-            job.Infrastructure.HasValue(InfrastructureMode.ToolchainCharacteristic)
-            && job.Infrastructure.Toolchain.IsInProcess);
+        Assert.False(job.Infrastructure.TryGetToolchain(out var toolchain) && toolchain.IsInProcess);
 
         Assert.Equal(3, job.Run.WarmupCount);
         Assert.Equal(12, job.Run.IterationCount);
@@ -175,7 +173,9 @@ public sealed class BenchmarkConfigurationTests
 
         // Act
         var (isSuccess, config, _) = ConfigParser.Parse(arguments, NullLogger.Instance, configuration);
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(type, ManualConfig.Union(configuration, config));
+        using var discovery = BenchmarkConverter.TypeToBenchmarks(
+            type,
+            ManualConfig.Union(configuration, Assert.IsAssignableFrom<IConfig>(config)));
 
         // Assert
         Assert.True(isSuccess);
@@ -219,7 +219,9 @@ public sealed class BenchmarkConfigurationTests
             : ["--minIterationCount", "20", "--maxIterationCount", "10"];
 
         var (isSuccess, config, _) = ConfigParser.Parse(arguments, NullLogger.Instance, configuration);
-        using var discovery = BenchmarkConverter.TypeToBenchmarks(type, ManualConfig.Union(configuration, config));
+        using var discovery = BenchmarkConverter.TypeToBenchmarks(
+            type,
+            ManualConfig.Union(configuration, Assert.IsAssignableFrom<IConfig>(config)));
 
         var validation = new ValidationParameters(discovery.BenchmarksCases, discovery.Config);
         var maximum = warmup
@@ -230,7 +232,9 @@ public sealed class BenchmarkConfigurationTests
         var errors = discovery
             .Config
             .GetValidators()
-            .SelectMany(validator => validator.Validate(validation))
+            .SelectMany(validator => validator
+                .ValidateAsync(validation)
+                .ToBlockingEnumerable())
             .ToArray();
 
         // Assert
@@ -277,7 +281,7 @@ public sealed class BenchmarkConfigurationTests
             "Debug" => job.WithCustomBuildConfiguration("Debug"),
             "Invocation" => job.WithInvocationCount(2),
             "Unroll" => job.WithUnrollFactor(2),
-            "InProcess" => job.WithToolchain(InProcessEmitToolchain.Instance),
+            "InProcess" => job.WithToolchain(InProcessEmitToolchain.Default),
             _ => throw new ArgumentOutOfRangeException(nameof(overrideName)),
         };
 
@@ -292,7 +296,9 @@ public sealed class BenchmarkConfigurationTests
         var errors = discovery
             .Config
             .GetValidators()
-            .SelectMany(validator => validator.Validate(validation))
+            .SelectMany(validator => validator
+                .ValidateAsync(validation)
+                .ToBlockingEnumerable())
             .ToArray();
 
         // Assert

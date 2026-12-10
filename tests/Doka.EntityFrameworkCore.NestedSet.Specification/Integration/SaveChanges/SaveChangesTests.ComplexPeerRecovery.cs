@@ -4,11 +4,11 @@ public abstract partial class SaveChangesTests
 {
     /// <summary>Recovery preserves unmarked complex containers and leaves on unchanged physical-row peers.</summary>
     [Theory]
-    [InlineData("owned", "edit", false)]
-    [InlineData("owned", "add", false)]
-    [InlineData("owned", "remove", true)]
-    [InlineData("owned", "replace", true)]
-    [InlineData("owned", "null", false)]
+    [InlineData("owned", "edit", false, Skip = OwnedComplexPropertiesSkip)]
+    [InlineData("owned", "add", false, Skip = OwnedComplexPropertiesSkip)]
+    [InlineData("owned", "remove", true, Skip = OwnedComplexPropertiesSkip)]
+    [InlineData("owned", "replace", true, Skip = OwnedComplexPropertiesSkip)]
+    [InlineData("owned", "null", false, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "edit", true)]
     [InlineData("split", "add", false)]
     [InlineData("split", "remove", false)]
@@ -16,7 +16,7 @@ public abstract partial class SaveChangesTests
     [InlineData("split", "null", true)]
     [InlineData("separate", "edit", false)]
     [InlineData("separate", "null", false)]
-    [InlineData("owned", "address-edit", false)]
+    [InlineData("owned", "address-edit", false, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "address-replace", false)]
     public async Task SaveChangesAsync_ComplexPeerRollback_PreservesPendingGraph(
         string shape,
@@ -70,9 +70,9 @@ public abstract partial class SaveChangesTests
 
     /// <summary>Identical retry preserves the caller graph and EF's native manual-detection write semantics.</summary>
     [Theory]
-    [InlineData("owned", "add", false)]
+    [InlineData("owned", "add", false, Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "replace", true)]
-    [InlineData("owned", "null", true)]
+    [InlineData("owned", "null", true, Skip = OwnedComplexPropertiesSkip)]
     public async Task SaveChangesAsync_ComplexPeerRollback_AllowsIdenticalRetry(
         string shape,
         string mutation,
@@ -146,11 +146,11 @@ public abstract partial class SaveChangesTests
 
     /// <summary>Successful shared-row saves retain raw identities and match EF's native JSON write behavior.</summary>
     [Theory]
-    [InlineData("owned", "edit")]
-    [InlineData("owned", "add")]
+    [InlineData("owned", "edit", Skip = OwnedComplexPropertiesSkip)]
+    [InlineData("owned", "add", Skip = OwnedComplexPropertiesSkip)]
     [InlineData("split", "replace")]
     [InlineData("split", "add")]
-    [InlineData("owned", "null")]
+    [InlineData("owned", "null", Skip = OwnedComplexPropertiesSkip)]
     [InlineData("separate", "remove")]
     public async Task SaveChangesAsync_ComplexPeerSuccess_PreservesUnmarkedPayload(
         string shape,

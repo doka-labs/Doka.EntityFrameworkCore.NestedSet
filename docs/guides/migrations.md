@@ -439,7 +439,7 @@ Pomelo is outside the supported provider contract.
 Install the adapter explicitly in the application or migration project:
 
 ```sh
-dotnet add package Doka.EntityFrameworkCore.SafeMigrations.SqlServer --version 10.7.4
+dotnet add package Doka.EntityFrameworkCore.SafeMigrations.SqlServer --version 11.0.0
 ```
 
 Keep a direct `Microsoft.EntityFrameworkCore.Design` reference in the project

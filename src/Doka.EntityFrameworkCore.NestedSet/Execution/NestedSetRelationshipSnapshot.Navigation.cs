@@ -156,8 +156,8 @@ internal sealed partial class NestedSetRelationshipSnapshot
             }
 
             selected ??= _affected is null
-                ? new HashSet<object>(ReferenceEqualityComparer.Instance)
-                : new HashSet<object>(_affected, ReferenceEqualityComparer.Instance);
+                ? [with(ReferenceEqualityComparer.Instance)]
+                : [with(_affected.Count, ReferenceEqualityComparer.Instance), .. _affected];
 
             selected.Add(member);
         }

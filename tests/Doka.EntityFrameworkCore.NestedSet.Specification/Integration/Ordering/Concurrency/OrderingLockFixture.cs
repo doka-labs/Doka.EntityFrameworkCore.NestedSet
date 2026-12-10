@@ -161,6 +161,7 @@ public sealed class OrderingLockFixture : IAsyncLifetime
                 options.UseNpgsql(
                     connection,
                     provider => provider
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                         .CommandTimeout(0)
                         .UseNestedSets());
 
@@ -169,6 +170,7 @@ public sealed class OrderingLockFixture : IAsyncLifetime
                 options.UseSqlServer(
                     connection,
                     provider => provider
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                         .CommandTimeout(0)
                         .UseNestedSets());
 

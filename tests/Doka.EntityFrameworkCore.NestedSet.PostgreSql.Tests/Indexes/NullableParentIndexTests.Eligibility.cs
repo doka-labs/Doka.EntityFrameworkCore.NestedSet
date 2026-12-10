@@ -27,6 +27,7 @@ public sealed partial class NullableParentIndexTests
             .UseNpgsql(
                 source.Database.GetConnectionString(),
                 provider => provider
+                    .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                     .CommandTimeout(0)
                     .UseNestedSets())
             .ReplaceService<IModelCacheKeyFactory, TestModelCacheKeyFactory>()

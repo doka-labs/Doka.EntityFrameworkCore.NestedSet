@@ -1,6 +1,6 @@
 # Benchmarks
 
-BenchmarkDotNet 0.15.8 measures NestedSet operations in isolated .NET 10 Release
+BenchmarkDotNet 0.16.0-preview.2 measures NestedSet operations in isolated .NET 11 Release
 processes. Developers select runs when investigating a change. Results impose
 no performance thresholds, CI requirement, release-candidate requirement, or
 merge decision. Invalid inputs, failed operations, and missing measurements
@@ -406,7 +406,7 @@ database tests when collecting comparable results.
 
 Families that reset their database state per iteration run one fully awaited
 operation with invocation count and unroll factor fixed to one. Their default
-.NET 10 throughput job uses three warmup iterations and twelve target
+.NET 11 throughput job uses three warmup iterations and twelve target
 iterations. Core calculations, expression construction, pure signal materialization
 and the read-only `SignalReportingBenchmarks` family use BenchmarkDotNet's normal throughput
 calibration. Framework job and iteration overrides are supported while
@@ -424,10 +424,10 @@ boundaries remain unchanged for the other query and consumer families.
 For reset-dependent families, global setup synchronously creates the provider
 configuration and fixture; database creation and seeding occur during iteration
 preparation. Global cleanup and database workloads remain asynchronous.
-BenchmarkDotNet 0.15.8 generates iteration hooks as `System.Action` without the
-`AwaitHelper` wrapping used for asynchronous global hooks and workloads. A
-Task-returning iteration hook cannot bind to that action, so the void iteration
-wrappers fully complete asynchronous helpers before returning.
+The void iteration wrappers fully complete asynchronous helpers before
+returning. BenchmarkDotNet 0.16.0-preview.2 awaits an awaitable iteration hook
+([`DeclarationsProvider`](https://github.com/dotnet/BenchmarkDotNet/blob/v0.16.0-preview.2/src/BenchmarkDotNet/Code/DeclarationsProvider.cs)),
+so the wrappers no longer depend on the framework version.
 
 For `SignalReportingBenchmarks`, asynchronous global setup creates and seeds the
 database once per benchmark case. There are no iteration setup or cleanup
@@ -491,10 +491,10 @@ outputs. If drift or spread prevents a clear comparison, retain and report
 that uncertainty; repeat both revisions with matching settings rather than
 discarding inconvenient samples. This is an observational investigation
 protocol, not an automated performance gate. The tagged
-[pilot](https://github.com/dotnet/BenchmarkDotNet/blob/v0.15.8/src/BenchmarkDotNet/Engines/EnginePilotStage.cs),
-[warmup](https://github.com/dotnet/BenchmarkDotNet/blob/v0.15.8/src/BenchmarkDotNet/Engines/EngineWarmupStage.cs)
-[actual-stage](https://github.com/dotnet/BenchmarkDotNet/blob/v0.15.8/src/BenchmarkDotNet/Engines/EngineActualStage.cs)
-and [engine-default](https://github.com/dotnet/BenchmarkDotNet/blob/v0.15.8/src/BenchmarkDotNet/Engines/EngineResolver.cs)
+[pilot](https://github.com/dotnet/BenchmarkDotNet/blob/v0.16.0-preview.2/src/BenchmarkDotNet/Engines/EnginePilotStage.cs),
+[warmup](https://github.com/dotnet/BenchmarkDotNet/blob/v0.16.0-preview.2/src/BenchmarkDotNet/Engines/EngineWarmupStage.cs)
+[actual-stage](https://github.com/dotnet/BenchmarkDotNet/blob/v0.16.0-preview.2/src/BenchmarkDotNet/Engines/EngineActualStage.cs)
+and [engine-default](https://github.com/dotnet/BenchmarkDotNet/blob/v0.16.0-preview.2/src/BenchmarkDotNet/Engines/EngineResolver.cs)
 implementations define those native boundaries.
 
 Database/container startup, schema, seeding, tracker preparation, fixture
@@ -503,8 +503,8 @@ application input and validation performed inside an operation, provider work,
 and asynchronous continuations belong to that operation. Timed consumer
 contexts do not register the optional command observer.
 
-The tagged 0.15.8 engine takes its managed allocation snapshots after iteration
-setup and before cleanup. On .NET 10 it uses process-wide allocated-byte counts,
+The tagged 0.16.0-preview.2 engine takes its managed allocation snapshots after iteration
+setup and before cleanup. On .NET 11 it uses process-wide allocated-byte counts,
 including asynchronous continuations on other threads. Background client
 allocations may also contribute. Prepared objects still affect heap and GC
 state. Allocated bytes and GC activity are not live heap, retained heap, peak

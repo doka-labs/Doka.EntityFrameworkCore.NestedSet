@@ -13,6 +13,7 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Microsoft.EntityFrameworkCore.Sqlite | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.1 | `[11.0.1,12.0.0)` | the default native bundle of `Microsoft.EntityFrameworkCore.Sqlite` |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.16,11.0.0)` | the default native bundle of `Microsoft.EntityFrameworkCore.Sqlite` |
 
 SQLite serializes all writers of a database; independent trees give no independent write lanes.
@@ -21,7 +22,7 @@ SQLite serializes all writers of a database; independent trees give no independe
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseSqlite(...)`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseSqlite(...)`.
 - [Doka.EntityFrameworkCore.NestedSet](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet) and [Doka.NestedSet](https://www.nuget.org/packages/Doka.NestedSet) are installed transitively; the adapter requires exactly the common package of its own version, so keep all NestedSet packages of an application on the same version.
 
 ```bash

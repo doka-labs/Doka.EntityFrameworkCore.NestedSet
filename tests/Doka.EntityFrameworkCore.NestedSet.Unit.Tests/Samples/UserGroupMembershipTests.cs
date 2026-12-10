@@ -75,7 +75,7 @@ public sealed class UserGroupMembershipTests
 
     /// <summary>The composite primary key rejects a repeated user-to-group association.</summary>
     [Fact]
-    public async Task ExecuteSqlInterpolatedAsync_DuplicateMembership_FailsAtDatabaseBoundary()
+    public async Task ExecuteSqlAsync_DuplicateMembership_FailsAtDatabaseBoundary()
     {
         // Arrange
         await using var context = CreateContext();
@@ -110,7 +110,7 @@ public sealed class UserGroupMembershipTests
         await context.SaveChangesAsync(CancellationToken.None);
 
         // Act
-        var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlInterpolatedAsync(
+        var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO "UserGroupMemberships" ("TenantId", "UserId", "UserGroupId")
                 VALUES ({tenantId}, {user.Id}, {group.Id})

@@ -11,6 +11,7 @@ public sealed class CompiledSqlServerContext : CompiledTreeContext
                 "Server=localhost;Database=compiled;User ID=unused;Password=unused;"
                 + "TrustServerCertificate=True;MultipleActiveResultSets=False",
                 provider => provider
+                    .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                     .CommandTimeout(0)
                     .UseNestedSets())
             .Options,

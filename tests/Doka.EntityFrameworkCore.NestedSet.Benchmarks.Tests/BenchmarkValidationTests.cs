@@ -27,7 +27,9 @@ public sealed class BenchmarkValidationTests
             .ToArray();
 
         var errors = validators
-            .SelectMany(validator => validator.Validate(validation))
+            .SelectMany(validator => validator
+                .ValidateAsync(validation)
+                .ToBlockingEnumerable())
             .Where(error => error.IsCritical)
             .ToArray();
 

@@ -53,6 +53,7 @@ public sealed partial class IndexConventionTests
             entity
                 .GetIndexes()
                 .SelectMany(index => index.Properties)
+                .Select(Assert.IsAssignableFrom<IProperty>)
                 .Where(property => property.ClrType == typeof(string) || property.ClrType == typeof(byte[])),
             property => Assert.Equal(255, property.GetMaxLength()));
 

@@ -73,7 +73,7 @@ public sealed class ConsumerBenchmarkTests
 
             // Assert
             var selected = Assert.Single(result.DatabaseCases);
-            Assert.Equal(origins, (int)selected.Parameters[nameof(UserGroupSelectionBenchmarks.Origins)]);
+            Assert.Equal(origins, selected.Parameter<int>(nameof(UserGroupSelectionBenchmarks.Origins)));
         }
         finally
         {
@@ -129,9 +129,9 @@ public sealed class ConsumerBenchmarkTests
         var configuration = BenchmarkConfiguration.Create(options);
         using var cases = BenchmarkConverter.TypeToBenchmarks(typeof(UserGroupSelectionBenchmarks), configuration);
         var selected = cases.BenchmarksCases.Single(item => item.Descriptor.WorkloadMethod.Name == "Api"
-            && (int)item.Parameters[nameof(UserGroupSelectionBenchmarks.Origins)] == origins
-            && (int)item.Parameters[nameof(UserGroupSelectionBenchmarks.Matches)] == 1
-            && (BenchmarkPersonSelection)item.Parameters[nameof(UserGroupSelectionBenchmarks.Selection)]
+            && item.Parameter<int>(nameof(UserGroupSelectionBenchmarks.Origins)) == origins
+            && item.Parameter<int>(nameof(UserGroupSelectionBenchmarks.Matches)) == 1
+            && item.Parameter<BenchmarkPersonSelection>(nameof(UserGroupSelectionBenchmarks.Selection))
             == BenchmarkPersonSelection.RequireUnique);
 
         return ManualConfig

@@ -170,7 +170,12 @@ public sealed partial class AncestorIndexTests
 
         Assert.Null(entity.Model.FindEntityType(typeof(OtherTpcAncestorNode))!.FindProperty("NestedSetIsNonLeaf"));
         var index = Assert.Single(entity.GetIndexes(), index => index.Properties.Contains(flag));
-        Assert.All(index.Properties, property => Assert.NotNull(property.GetColumnName(store)));
+        Assert.All(
+            index.Properties,
+            member => Assert.NotNull(
+                Assert
+                    .IsAssignableFrom<IProperty>(member)
+                    .GetColumnName(store)));
     }
 
     /// <summary>

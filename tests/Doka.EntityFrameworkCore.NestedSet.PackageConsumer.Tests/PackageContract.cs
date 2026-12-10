@@ -3,7 +3,7 @@ namespace Doka.EntityFrameworkCore.NestedSet.PackageConsumer.Tests;
 /// <summary>Compares a packed primary and symbol package with what the package may contain and declare.</summary>
 internal static class PackageContract
 {
-    private const string Framework = "net10.0";
+    private const string Framework = "net11.0";
     private const string Repository = "https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet";
 
     /// <summary>Lists every way the payload, the metadata or the symbols of a package deviate from the contract.</summary>

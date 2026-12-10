@@ -125,6 +125,7 @@ public sealed class ContractFixture : IAsyncLifetime
                 builder.UseNpgsql(
                     connection,
                     provider => provider
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                         .CommandTimeout(0)
                         .UseNestedSets());
 
@@ -133,6 +134,7 @@ public sealed class ContractFixture : IAsyncLifetime
                 builder.UseSqlServer(
                     connection,
                     provider => provider
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                         .CommandTimeout(0)
                         .UseNestedSets());
 

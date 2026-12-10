@@ -90,7 +90,7 @@ public sealed class MappingContractTests
             .ToQueryString();
 
         // Assert
-        Assert.Contains("COLLATE NOCASE", query, StringComparison.Ordinal);
+        Assert.Contains("COLLATE \"NOCASE\"", query, StringComparison.Ordinal);
     }
 
     /// <summary>Verifies that a global query filter remains a supported composable result boundary.</summary>

@@ -1,6 +1,6 @@
 # Samples
 
-These three independent .NET 10 console applications show complete domain flows
+These three independent .NET 11 console applications show complete domain flows
 through the public NestedSet API. Each owns its normal DbSets, entities,
 `IEntityTypeConfiguration<T>` mappings, context and migrations. Doka with
 MariaDB is the default; MySQL and persistent SQLite files are optional.
@@ -19,7 +19,7 @@ explains the package and registration boundary.
 
 ## Prerequisites
 
-- The .NET 10 SDK pinned in [`global.json`](../global.json).
+- The .NET 11 SDK pinned in [`global.json`](../global.json).
 - Docker for the MariaDB and MySQL routes. Without further configuration, a
   sample starts its own server container from the image that
   [`docker/compose.yml`](../docker/compose.yml) pins and removes it when the

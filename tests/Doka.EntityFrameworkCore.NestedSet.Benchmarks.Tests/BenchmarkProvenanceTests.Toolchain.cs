@@ -2,7 +2,7 @@ using System.Globalization;
 using BenchmarkDotNet.Environments;
 using BenchmarkDotNet.Reports;
 using BenchmarkDotNet.Toolchains;
-using BenchmarkDotNet.Toolchains.CsProj;
+using BenchmarkDotNet.Toolchains.NetCoreApp;
 using BenchmarkDotNet.Toolchains.Results;
 using FilePath = System.IO.Path;
 
@@ -94,22 +94,22 @@ public sealed partial class BenchmarkProvenanceTests
 
         if (explicitToolchain)
         {
-            job = job.WithToolchain(CsProjCoreToolchain.NetCoreApp10_0);
+            job = job.WithToolchain(CsProjCoreToolchain.NetCoreApp11_0);
         }
 
         var configuration = ManualConfig
             .Create(DefaultConfig.Instance)
             .AddJob(job);
 
-        using var native = BenchmarkConverter.TypeToBenchmarks(
+        await using var native = await BenchmarkConverter.TypeToBenchmarksAsync(
             typeof(CompositionConstructionBenchmarks),
-            configuration);
+            configuration,
+            CancellationToken.None);
 
         var benchmark = native.BenchmarksCases[0];
-        var generated = GenerateResult.Success(ArtifactsPaths.Empty, []);
 
         // WHY: A native failed report exercises metadata without inventing workload measurements or spawning BDN.
-        var report = new BenchmarkReport(false, benchmark, generated, BuildResult.Success(generated), [], []);
+        var report = new BenchmarkReport(false, benchmark, BuildResult.Success(ArtifactsPaths.Empty), [], []);
 
         var summary = new Summary(
             "optional-toolchain",
@@ -183,7 +183,7 @@ public sealed partial class BenchmarkProvenanceTests
 
         if (explicitToolchain)
         {
-            Assert.Equal(CsProjCoreToolchain.NetCoreApp10_0.Name, toolchain.GetString());
+            Assert.Equal(CsProjCoreToolchain.NetCoreApp11_0.ToString(), toolchain.GetString());
         }
         else
         {

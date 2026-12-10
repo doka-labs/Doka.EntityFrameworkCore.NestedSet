@@ -80,6 +80,7 @@ public abstract class TreeRegistryCompiledModelTests : ProviderTest
             options.UseNpgsql(
                 connection,
                 provider => provider
+                    .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                     .CommandTimeout(0)
                     .UseNestedSets());
         }

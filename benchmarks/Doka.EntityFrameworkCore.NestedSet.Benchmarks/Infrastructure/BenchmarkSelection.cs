@@ -44,11 +44,13 @@ internal sealed class BenchmarkSelection : IDisposable
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        // WHY: BDN 0.15.8 exposes selector collections, but its UserProvidedFilters and prompt are internal.
+        // WHY: BDN exposes selector collections, but its UserProvidedFilters and prompt are internal. Since 0.16
+        // a job category also selects cases, so the same five collections count here.
         return options.Filters.Any()
             || options.AttributeNames.Any()
             || options.AllCategories.Any()
-            || options.AnyCategories.Any();
+            || options.AnyCategories.Any()
+            || options.AnyJobCategories.Any();
     }
 
     /// <summary>Discovers and validates only the native cases selected for this invocation.</summary>
@@ -102,7 +104,7 @@ internal sealed class BenchmarkSelection : IDisposable
                     {
                         // WHY: Guard baselines contain fewer than ten nodes and protect independent root trees.
                         NativeGuardBenchmarks.ValidateCase(
-                            (NativeGuardCase)benchmarkCase.Parameters[nameof(NativeGuardBenchmarks.Case)]);
+                            benchmarkCase.Parameter<NativeGuardCase>(nameof(NativeGuardBenchmarks.Case)));
                     }
                     else if (benchmarkCase.Descriptor.Type == typeof(CleanMutationBoundaryBenchmarks))
                     {
@@ -131,7 +133,7 @@ internal sealed class BenchmarkSelection : IDisposable
                 }
 
                 if (benchmarkCase.Descriptor.Type == typeof(UserGroupSelectionBenchmarks)
-                    && (int)benchmarkCase.Parameters[nameof(UserGroupSelectionBenchmarks.Origins)] > scenario.Nodes)
+                    && benchmarkCase.Parameter<int>(nameof(UserGroupSelectionBenchmarks.Origins)) > scenario.Nodes)
                 {
                     // WHY: Every visible group, including a root with a NotFound supervisor outcome, is a valid
                     // membership origin. More origins than persisted groups must fail before Docker is acquired.
@@ -158,7 +160,7 @@ internal sealed class BenchmarkSelection : IDisposable
     {
         if (benchmarkCase.Descriptor.Type == typeof(NativeGuardBenchmarks))
         {
-            var value = (NativeGuardCase)benchmarkCase.Parameters[nameof(NativeGuardBenchmarks.Case)];
+            var value = benchmarkCase.Parameter<NativeGuardCase>(nameof(NativeGuardBenchmarks.Case));
 
             var wholeTree = value.Keys is NativeGuardKeyKind.NativeNumber or NativeGuardKeyKind.NativeIdentifier
                 || value.Delete;
@@ -182,7 +184,7 @@ internal sealed class BenchmarkSelection : IDisposable
 
         if (benchmarkCase.Descriptor.Type == typeof(NativeTrackerWriteBenchmarks))
         {
-            var value = (NativeTrackerWriteCase)benchmarkCase.Parameters[nameof(NativeTrackerWriteBenchmarks.Case)];
+            var value = benchmarkCase.Parameter<NativeTrackerWriteCase>(nameof(NativeTrackerWriteBenchmarks.Case));
 
             return new BenchmarkScenario(1, BenchmarkShape.Wide, 1, value.Tracked);
         }
@@ -193,19 +195,19 @@ internal sealed class BenchmarkSelection : IDisposable
                 0,
                 BenchmarkShape.Wide,
                 1,
-                (int)benchmarkCase.Parameters[nameof(CleanMutationBoundaryBenchmarks.Tracked)]);
+                benchmarkCase.Parameter<int>(nameof(CleanMutationBoundaryBenchmarks.Tracked)));
         }
 
         if (benchmarkCase.Descriptor.Type == typeof(NativeRefreshBenchmarks))
         {
-            var value = (NativeRefreshCase)benchmarkCase.Parameters[nameof(NativeRefreshBenchmarks.Case)];
+            var value = benchmarkCase.Parameter<NativeRefreshCase>(nameof(NativeRefreshBenchmarks.Case));
 
             return new BenchmarkScenario(value.Children + 1, BenchmarkShape.Wide, 1, 0);
         }
 
         if (benchmarkCase.Descriptor.Type == typeof(AncestorFactReadBenchmarks))
         {
-            var value = (NativeFactCase)benchmarkCase.Parameters[nameof(AncestorFactReadBenchmarks.Case)];
+            var value = benchmarkCase.Parameter<NativeFactCase>(nameof(AncestorFactReadBenchmarks.Case));
 
             return new BenchmarkScenario(
                 value.Nodes,
@@ -217,9 +219,9 @@ internal sealed class BenchmarkSelection : IDisposable
         }
 
         return new BenchmarkScenario(
-            (int)benchmarkCase.Parameters[nameof(DatabaseBenchmark.Nodes)],
-            (BenchmarkShape)benchmarkCase.Parameters[nameof(DatabaseBenchmark.Shape)],
-            (int)benchmarkCase.Parameters[nameof(DatabaseBenchmark.Trees)],
-            (int)benchmarkCase.Parameters[nameof(DatabaseBenchmark.Tracked)]);
+            benchmarkCase.Parameter<int>(nameof(DatabaseBenchmark.Nodes)),
+            benchmarkCase.Parameter<BenchmarkShape>(nameof(DatabaseBenchmark.Shape)),
+            benchmarkCase.Parameter<int>(nameof(DatabaseBenchmark.Trees)),
+            benchmarkCase.Parameter<int>(nameof(DatabaseBenchmark.Tracked)));
     }
 }

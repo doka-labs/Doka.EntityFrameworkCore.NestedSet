@@ -92,7 +92,7 @@ internal sealed class NestedSetTrackedStructure<TEntity, TKey, TTreeId, TScope>
                             .ToArrayAsync(cancellationToken)
                             .ConfigureAwait(false);
 
-                        MarkMatchedKeys(found, keys, new HashSet<TKey>(matched, map.KeyComparer));
+                        MarkMatchedKeys(found, keys, [with(matched.Length, map.KeyComparer), .. matched]);
 
                         continue;
                     }

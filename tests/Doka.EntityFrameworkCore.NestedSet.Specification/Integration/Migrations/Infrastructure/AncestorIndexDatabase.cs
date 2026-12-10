@@ -94,6 +94,7 @@ public sealed class AncestorIndexDatabase : IAsyncDisposable
                 options.UseNpgsql(
                     _connection,
                     x => x
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                         .CommandTimeout(0)
                         .UseNestedSets()
                         .MigrationsAssembly(assembly));
@@ -103,6 +104,7 @@ public sealed class AncestorIndexDatabase : IAsyncDisposable
                 options.UseSqlServer(
                     _connection,
                     x => x
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                         .CommandTimeout(0)
                         .UseNestedSets()
                         .MigrationsAssembly(assembly));

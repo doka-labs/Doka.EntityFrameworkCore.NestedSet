@@ -4,6 +4,37 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [11.0.0] - 2026-12-10
+
+Version 11.0.0 targets .NET 11 and EF Core 11 across all six packages. The 10.x
+line for .NET 10 and EF Core 10 continues on `maintenance/10.x`. Review the
+[upgrade notes](docs/guides/upgrading.md#upgrade-from-1041-to-1100).
+
+### Changed
+
+- All six packages target `net11.0`.
+- `Doka.EntityFrameworkCore.NestedSet` requires `Microsoft.EntityFrameworkCore`
+  and `Microsoft.EntityFrameworkCore.Relational` `[11.0.1,12.0.0)`.
+- `Doka.EntityFrameworkCore.NestedSet.MySql` requires
+  `Doka.EntityFrameworkCore.MySql` `[11.0.1,11.1.0)`.
+- `Doka.EntityFrameworkCore.NestedSet.Postgres` requires
+  `Npgsql.EntityFrameworkCore.PostgreSQL` `[11.0.0,12.0.0)`.
+- `Doka.EntityFrameworkCore.NestedSet.Sqlite` and
+  `Doka.EntityFrameworkCore.NestedSet.SqlServer` require their EF Core provider
+  `[11.0.1,12.0.0)`; the SQL Server adapter requires
+  `System.Security.Cryptography.Pkcs` from 11.0.1.
+- The persistence guard wraps the database service of the provider instead of
+  replacing it, so Npgsql 11 still reports serialization failures and
+  deadlocks of a save as `DbUpdateConcurrencyException`.
+- A hierarchy whose owned types declare a complex property is rejected when
+  the model is built, because EF Core 11 cannot query such a property, which
+  EF Core 10 could ([dotnet/efcore#33170](https://github.com/dotnet/efcore/issues/33170)).
+- `Doka.EntityFrameworkCore.SafeMigrations` 11.0.0 and its four adapters are
+  the versions the optional SafeMigrations integration is tested against.
+- The tests select SQL Server compatibility level 150 against SQL Server 2019
+  and PostgreSQL version 15 against PostgreSQL 15, because EF Core 11 and
+  Npgsql 11 assume SQL Server 2022 and PostgreSQL 16.
+
 ## [10.4.1] - 2026-12-08
 
 ### Added
@@ -513,7 +544,8 @@ published yet.
 - Wide multi-tree lock ordering uses a single JSON rowset parameter, and full
   validation retains bounded samples with complete typed issue counts.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.1...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v11.0.0...HEAD
+[11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.1...v11.0.0
 [10.4.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.4.0...v10.4.1
 [10.4.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.3.0...v10.4.0
 [10.3.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.NestedSet/compare/v10.2.0...v10.3.0

@@ -33,12 +33,12 @@ public static partial class BenchmarkProvenance
             Job = new
             {
                 report.BenchmarkCase.Job.Id,
-                Runtime = report.BenchmarkCase.Job.Environment.Runtime?.Name ?? RuntimeInformation.FrameworkDescription,
+                Runtime = report.BenchmarkCase.Job.Infrastructure.Runtime?.Name
+                    ?? RuntimeInformation.FrameworkDescription,
 
                 // WHY: BDN resolves an unset toolchain internally. Null preserves that configured/default
                 // distinction without inventing an effective toolchain that its public API does not expose.
-                // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
-                Toolchain = report.BenchmarkCase.Job.Infrastructure.Toolchain?.Name,
+                Toolchain = report.BenchmarkCase.Job.Infrastructure.Toolchain?.ToString(),
                 BuildConfiguration =
                     report.BenchmarkCase.Job.Infrastructure.ResolveValue(
                         InfrastructureMode.BuildConfigurationCharacteristic,

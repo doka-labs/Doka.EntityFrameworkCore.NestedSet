@@ -141,10 +141,20 @@ public sealed partial class BenchmarkEnvironment : IAsyncDisposable
                 builder.UseMySql(connectionString, DatabaseTestTargets.MariaDb, provider => provider.UseNestedSets());
                 break;
             case BenchmarkEngine.PostgreSql:
-                builder.UseNpgsql(connectionString, provider => provider.UseNestedSets());
+                builder.UseNpgsql(
+                    connectionString,
+                    provider => provider
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
+                        .UseNestedSets());
+
                 break;
             case BenchmarkEngine.SqlServer:
-                builder.UseSqlServer(connectionString, provider => provider.UseNestedSets());
+                builder.UseSqlServer(
+                    connectionString,
+                    provider => provider
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
+                        .UseNestedSets());
+
                 break;
             case BenchmarkEngine.SqliteMemory:
             case BenchmarkEngine.SqliteFile:

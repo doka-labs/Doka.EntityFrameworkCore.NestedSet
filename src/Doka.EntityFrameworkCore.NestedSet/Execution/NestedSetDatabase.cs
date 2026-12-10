@@ -4,33 +4,34 @@ namespace Doka.EntityFrameworkCore.NestedSet.Execution;
 /// <remarks>
 ///     For each persistence attempt, EF passes its exact write set to <see cref="IDatabase" /> after SavingChanges
 ///     callbacks and optional final change detection, before the first command. Guards observe it without detecting
-///     additional changes or altering the prepared write set. Queries do not use this boundary.
+///     additional changes or altering the prepared write set. Queries do not use this boundary. The provider's own
+///     database service performs every operation, so its save behavior is kept.
 /// </remarks>
-internal sealed class NestedSetRelationalDatabase : RelationalDatabase
+internal sealed class NestedSetDatabase : IDatabase
 {
     private readonly ICurrentDbContext _currentContext;
+    private readonly IDatabase _provider;
 
-    /// <summary>Creates the relational service used by every context registered through UseNestedSets.</summary>
-    /// <param name="dependencies">The provider-independent database dependencies.</param>
-    /// <param name="relationalDependencies">The relational batching, execution, and connection dependencies.</param>
+    /// <summary>Creates the guard around the database service the provider registered.</summary>
+    /// <param name="provider">The provider's own database service.</param>
     /// <param name="currentContext">The context whose managed insertion state is checked before persistence.</param>
-    public NestedSetRelationalDatabase(
-        DatabaseDependencies dependencies,
-        RelationalDatabaseDependencies relationalDependencies,
+    internal NestedSetDatabase(
+        IDatabase provider,
         ICurrentDbContext currentContext
-    ) : base(dependencies, relationalDependencies)
+    )
     {
+        _provider = provider;
         _currentContext = currentContext;
     }
 
     /// <inheritdoc />
-    public override int SaveChanges(
+    public int SaveChanges(
         IList<IUpdateEntry> entries
     )
     {
         NestedSetSaveChanges.ValidateManagedPersistence(_currentContext.Context, entries);
         var completion = NestedSetSaveChanges.PersistenceCompletion(_currentContext.Context, entries);
-        var result = base.SaveChanges(entries);
+        var result = _provider.SaveChanges(entries);
         completion.Insertion?.Invoke();
         completion.Save?.Invoke();
 
@@ -38,7 +39,7 @@ internal sealed class NestedSetRelationalDatabase : RelationalDatabase
     }
 
     /// <inheritdoc />
-    public override Task<int> SaveChangesAsync(
+    public Task<int> SaveChangesAsync(
         IList<IUpdateEntry> entries,
         CancellationToken cancellationToken = default
     )
@@ -47,9 +48,22 @@ internal sealed class NestedSetRelationalDatabase : RelationalDatabase
         var completion = NestedSetSaveChanges.PersistenceCompletion(_currentContext.Context, entries);
 
         return completion is (null, null)
-            ? base.SaveChangesAsync(entries, cancellationToken)
+            ? _provider.SaveChangesAsync(entries, cancellationToken)
             : CompleteManagedAsync(entries, completion, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Func<QueryContext, TResult> CompileQuery<TResult>(
+        Expression query,
+        bool async
+    ) => _provider.CompileQuery<TResult>(query, async);
+
+    /// <inheritdoc />
+    [Experimental("EF9100")]
+    public Expression<Func<QueryContext, TResult>> CompileQueryExpression<TResult>(
+        Expression query,
+        bool async
+    ) => _provider.CompileQueryExpression<TResult>(query, async);
 
     /// <summary>Records persisted identities and relationships before EF acceptance and SavedChanges.</summary>
     /// <param name="entries">The exact validated provider write set.</param>
@@ -62,9 +76,9 @@ internal sealed class NestedSetRelationalDatabase : RelationalDatabase
         CancellationToken cancellationToken
     )
     {
-        // WHY: Store-generated identities exist when the relational service returns; EF acceptance and
+        // WHY: Store-generated identities exist when the provider's service returns; EF acceptance and
         // SavedChanges happen afterward. Record only identities and relationships proven at this boundary.
-        var result = await base
+        var result = await _provider
             .SaveChangesAsync(entries, cancellationToken)
             .ConfigureAwait(false);
 

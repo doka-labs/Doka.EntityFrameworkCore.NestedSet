@@ -16,7 +16,9 @@ internal static class BenchmarkValidationTestSupport
             .Config
             .GetValidators()
             .Where(validator => validator is not JitOptimizationsValidator)
-            .SelectMany(validator => validator.Validate(validation))
+            .SelectMany(validator => validator
+                .ValidateAsync(validation)
+                .ToBlockingEnumerable())
             .Where(error => error.IsCritical)
             .ToArray();
     }

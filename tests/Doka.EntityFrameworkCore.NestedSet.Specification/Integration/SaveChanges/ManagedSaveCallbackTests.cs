@@ -90,7 +90,7 @@ public abstract partial class ManagedSaveCallbackTests : ProviderTest
         var service = context.GetService<IDatabase>();
 
         // Assert
-        Assert.IsType<NestedSetRelationalDatabase>(service);
+        Assert.IsType<NestedSetDatabase>(service);
     }
 
     /// <summary>A rollback after EF accepted callback writes restores their pending tracker state.</summary>

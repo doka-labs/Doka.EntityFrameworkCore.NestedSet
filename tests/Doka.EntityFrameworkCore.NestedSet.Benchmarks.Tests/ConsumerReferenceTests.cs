@@ -119,9 +119,10 @@ public sealed class ConsumerReferenceTests
             .AddFilter(new GlobFilter(["*SignalReportConstructionBenchmarks.*"]));
 
         using var selected = BenchmarkSelection.Discover(configuration, diagnostics: false);
-        using var native = BenchmarkConverter.TypeToBenchmarks(
+        await using var native = await BenchmarkConverter.TypeToBenchmarksAsync(
             typeof(SignalReportConstructionBenchmarks),
-            configuration);
+            configuration,
+            CancellationToken.None);
 
         await using var benchmark = new SignalReportConstructionBenchmarks
         {

@@ -38,7 +38,7 @@ public sealed class UserGroupsInitialMigrationTests
             0,
             DateTimeKind.Utc);
 
-        await context.Database.ExecuteSqlInterpolatedAsync(
+        await context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO "UserGroups"
                 ("Id", "TenantId", "TreeId", "ParentId", "Name", "Left", "Right", "Depth", "Position", "UpdatedAtUtc")

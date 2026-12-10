@@ -14,15 +14,18 @@ This package runs the nested-set hierarchies of [Doka.EntityFrameworkCore.Nested
 
 | Package | .NET | EF Core | Microsoft.EntityFrameworkCore.SqlServer | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.1 | `[11.0.1,12.0.0)` | SQL Server 2019, 2022 and 2025 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.16 | `[10.0.16,11.0.0)` | SQL Server 2019, 2022 and 2025 |
 
-`System.Security.Cryptography.Pkcs` is required from 10.0.16. A caller transaction must use `SET XACT_ABORT OFF` and a connection without Multiple Active Result Sets, because hierarchy writes use savepoints.
+EF Core 11 assumes compatibility level 160 (SQL Server 2022). An 11.x application on SQL Server 2019 selects level 150 with `UseSqlServer(..., o => o.UseCompatibilityLevel(150))`.
+
+`System.Security.Cryptography.Pkcs` is required from 11.0.1 in 11.x and from 10.0.16 in 10.x. A caller transaction must use `SET XACT_ABORT OFF` and a connection without Multiple Active Result Sets, because hierarchy writes use savepoints.
 
 ## Installation
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseSqlServer(...)`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseSqlServer(...)`.
 - A SQL Server instance in the version of the Compatibility table, with `MultipleActiveResultSets` off in the connection string.
 - [Doka.EntityFrameworkCore.NestedSet](https://www.nuget.org/packages/Doka.EntityFrameworkCore.NestedSet) and [Doka.NestedSet](https://www.nuget.org/packages/Doka.NestedSet) are installed transitively; the adapter requires exactly the common package of its own version, so keep all NestedSet packages of an application on the same version.
 

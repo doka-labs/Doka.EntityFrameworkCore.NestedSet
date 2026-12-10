@@ -49,12 +49,12 @@ public sealed partial class BulkStagingRetentionTests
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="existing">The existing tracked or stored entity used by the scenario.</param>
-    private static async Task<(StagingNode Input, StagingPayload Payload,
-        StagingForeign Foreign, Exception? Error)> ImportForeignWithoutRetainingInputAsync(
-        StagingContext context,
-        StagingForeign? existing,
-        CancellationToken cancellationToken
-    )
+    private static async Task<(StagingNode Input, StagingPayload Payload, StagingForeign Foreign, Exception? Error)>
+        ImportForeignWithoutRetainingInputAsync(
+            StagingContext context,
+            StagingForeign? existing,
+            CancellationToken cancellationToken
+        )
     {
         var foreign = existing ?? new StagingForeign { Id = 7 };
         var payload = new StagingPayload { Foreign = foreign };
@@ -124,14 +124,14 @@ public sealed partial class BulkStagingRetentionTests
     /// <param name="getter">Whether the fault originates from the mapped getter.</param>
     /// <param name="tracking">Whether rejected inputs are intentionally already tracked.</param>
     /// <param name="payload">The synthetic owned payload selected by the scenario.</param>
-    private static async Task<(StagingNode Input, StagingPayload? Payload,
-        Exception? Error, bool Restored)> ImportWithoutRetainingInputAsync(
-        StagingContext context,
-        bool getter,
-        bool tracking,
-        bool payload,
-        CancellationToken cancellationToken
-    )
+    private static async Task<(StagingNode Input, StagingPayload? Payload, Exception? Error, bool Restored)>
+        ImportWithoutRetainingInputAsync(
+            StagingContext context,
+            bool getter,
+            bool tracking,
+            bool payload,
+            CancellationToken cancellationToken
+        )
     {
         var input = new StagingNode
         {

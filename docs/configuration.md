@@ -199,7 +199,7 @@ This table is the canonical current capability matrix.
 The MySql adapter directly calls the required public
 `DatabaseFacade.IsMariaDb()` API to identify the configured Doka engine without
 database I/O. It selects MySQL/MariaDB-specific physical strategies; it does
-not activate the ancestor index. Its declared Doka minimum, 10.7.1, supplies
+not activate the ancestor index. Its declared Doka minimum, 11.0.1, supplies
 engine identification, source binding, and ordered joins. Older
 missing-feature discovery and legacy API-availability paths are not part of
 this adapter contract.

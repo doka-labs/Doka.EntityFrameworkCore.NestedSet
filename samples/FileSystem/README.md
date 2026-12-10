@@ -5,7 +5,7 @@ the default route; MySQL and a persistent local SQLite file are
 optional routes. This sample has no scope, tenant entity, or separate tree
 entity. Each independent tree has its own stable `TreeId`.
 
-Run commands from the repository root with the .NET 10 SDK. See the
+Run commands from the repository root with the .NET 11 SDK. See the
 [shared sample setup](../README.md#prerequisites) for the database server,
 endpoint overrides, and database ownership.
 

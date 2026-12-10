@@ -151,6 +151,7 @@ public abstract partial class KeyFilterComparisonTests
                 options.UseNpgsql(
                     connection,
                     provider => provider
+                        .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                         .CommandTimeout(0)
                         .UseNestedSets());
 
@@ -159,6 +160,7 @@ public abstract partial class KeyFilterComparisonTests
                 options.UseSqlServer(
                     connection,
                     provider => provider
+                        .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                         .CommandTimeout(0)
                         .UseNestedSets());
 

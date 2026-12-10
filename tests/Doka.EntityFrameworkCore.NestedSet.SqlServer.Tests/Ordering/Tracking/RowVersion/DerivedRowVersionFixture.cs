@@ -36,6 +36,7 @@ public sealed class DerivedRowVersionFixture : IAsyncLifetime
             .UseSqlServer(
                 source.Database.GetConnectionString(),
                 provider => provider
+                    .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                     .CommandTimeout(0)
                     .UseNestedSets());
 

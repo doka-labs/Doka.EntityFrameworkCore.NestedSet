@@ -44,6 +44,7 @@ public sealed class RowVersionFixture : IAsyncLifetime
             .UseSqlServer(
                 source.Database.GetConnectionString(),
                 provider => provider
+                    .UseCompatibilityLevel(DatabaseTestTargets.SqlServerCompatibilityLevel)
                     .CommandTimeout(0)
                     .UseNestedSets())
             .Options;

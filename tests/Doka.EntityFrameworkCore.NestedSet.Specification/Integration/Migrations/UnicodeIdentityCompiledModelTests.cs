@@ -134,6 +134,7 @@ public abstract class UnicodeIdentityCompiledModelTests : ProviderTest
             options.UseNpgsql(
                 connection,
                 provider => provider
+                    .SetPostgresVersion(DatabaseTestTargets.PostgreSql)
                     .CommandTimeout(0)
                     .UseNestedSets());
         }

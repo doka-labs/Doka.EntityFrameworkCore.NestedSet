@@ -71,9 +71,9 @@ time and compares each package with the last stable version on nuget.org that
 ## Package versions
 
 The six packages are released together with the same version. Their major
-version is the major version of .NET and EF Core they target: `10.x` targets
-.NET 10 and EF Core 10. Each adapter package depends on exactly the
-`Doka.EntityFrameworkCore.NestedSet` package of the same release, for example
-`[10.4.1]`, because it uses internal members of that package; an application
+version is the major version of .NET and EF Core they target: `11.x` targets
+.NET 11 and EF Core 11, `10.x` targets .NET 10 and EF Core 10. Each adapter
+package depends on exactly the `Doka.EntityFrameworkCore.NestedSet` package of
+the same release, for example `[11.0.0]`, because it uses internal members of that package; an application
 updates all NestedSet packages together. `Doka.EntityFrameworkCore.NestedSet`
 depends on `Doka.NestedSet` from the same version on.
