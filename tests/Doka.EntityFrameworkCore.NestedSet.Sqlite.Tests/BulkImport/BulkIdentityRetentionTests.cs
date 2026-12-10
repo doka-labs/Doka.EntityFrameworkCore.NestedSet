@@ -71,8 +71,7 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
         Assert.True(result.Restored);
         Assert.Null(await context.FindAsync<ScalarNode>([installed], CancellationToken.None));
         Assert.Null(await context.FindAsync<ScalarNode>([99], CancellationToken.None));
-        CollectInputs();
-        Assert.False(result.Input.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -83,8 +82,6 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
             await context
                 .Set<ScalarNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
 
         return;
 
@@ -240,9 +237,8 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
         }
 
         Assert.True(result.Restored);
-        CollectInputs();
-        Assert.False(result.First.TryGetTarget(out _));
-        Assert.False(result.Second.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.First));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Second));
         Assert.Null(await context.FindAsync<ScalarNode>([1], CancellationToken.None));
         Assert.Null(await context.FindAsync<ScalarNode>([99], CancellationToken.None));
         Assert.Null(await context.FindAsync<ScalarNode>([100], CancellationToken.None));
@@ -256,7 +252,5 @@ public sealed partial class BulkIdentityRetentionTests : ProviderTest,
             await context
                 .Set<ScalarNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 }

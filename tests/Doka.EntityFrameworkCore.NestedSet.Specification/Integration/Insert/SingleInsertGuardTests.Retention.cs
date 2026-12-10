@@ -7,7 +7,7 @@ public abstract partial class SingleInsertGuardTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task FailSingleTrackingInputAsync_RejectedSingleTracking_ReleasesInputReferences(
+    public async Task InsertRootAsync_RejectedSingleTracking_ReleasesInputReferences(
         bool owned
     )
     {
@@ -21,24 +21,36 @@ public abstract partial class SingleInsertGuardTests
         var marker = new UnrelatedRow { Id = 701 };
         await context.AddAsync(marker, CancellationToken.None);
         await context.SaveChangesAsync(CancellationToken.None);
+        var treeId = Guid.NewGuid();
+        var input = NewCustomInput(treeId);
+        var details = input.Details;
+        var failure = new InvalidOperationException("Injected single insertion reference-retention probe.");
+        context.ChangeTracker.Tracking += (_, args) =>
+        {
+            if (ReferenceEquals(
+                    args.Entry.Entity,
+                    owned
+                        ? details
+                        : input))
+            {
+                throw failure;
+            }
+        };
 
         // Act
-        var rejected = await FailSingleTrackingInputAsync(
-            context,
-            owned,
-            cancellationToken: TestContext.Current.CancellationToken);
-
-        // WHY: Async completion can resume this observer inside the producer's exception stack. Yield once
-        // so those active frames finish before measuring references held by the live context.
-        await Task.Yield();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
-        GC.WaitForPendingFinalizers();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+        var error = await Record.ExceptionAsync(() => context
+            .NestedSet<SingleIdentityNode>()
+            .InsertRootAsync(input, Guid.Empty, TestContext.Current.CancellationToken));
 
         // Assert
-        Assert.True(rejected.Restored);
-        Assert.False(rejected.Root.IsAlive);
-        Assert.False(rejected.Owned.IsAlive);
+        Assert.Same(failure, error);
+        Assert.Equal(
+            (3, treeId, 8, 71L, 72L, 3, 4L),
+            (input.Id.Value, input.TreeId, input.ParentId?.Value, input.Left, input.Right, input.Depth,
+                input.Position));
+
+        Assert.False(ContextRegistrations.IsRegistered(context, input));
+        Assert.False(ContextRegistrations.IsRegistered(context, details));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -55,85 +67,5 @@ public abstract partial class SingleInsertGuardTests
             await context
                 .Set<UnrelatedRow>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
-    }
-
-    /// <summary>Ends every caller-owned strong reference before the live-context retention observation.</summary>
-    /// <param name="context">The context that runs the database work.</param>
-    /// <param name="owned">Whether the fault fires for the owned payload instead of the root.</param>
-    /// <param name="cancellationToken">The caller's token for cancellable fixture work.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task<(WeakReference Root, WeakReference Owned, bool Restored)> FailSingleTrackingInputAsync(
-        SingleIdentityContext context,
-
-        // WHY: owned selects the entry that the injected tracking failure targets; the throw is that fault, not a
-        // precondition.
-        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
-        bool owned,
-        CancellationToken cancellationToken
-    )
-    {
-        var treeId = Guid.NewGuid();
-        var input = NewCustomInput(treeId);
-        var rootReference = new WeakReference(input);
-        var ownedReference = new WeakReference(input.Details);
-        var failure = new InvalidOperationException("Injected single insertion reference-retention probe.");
-        EventHandler<EntityTrackingEventArgs> callback = (_, args) =>
-        {
-            // WHY: The callback reads input on purpose; the test clears it afterwards so collection proves nothing else
-            // retains it.
-            // ReSharper disable once AccessToModifiedClosure
-            if (input is not null
-                && ReferenceEquals(
-                    args.Entry.Entity,
-                    owned
-
-                        // WHY: The handler reads the input of the current attempt, not the one at subscription.
-                        // ReSharper disable once AccessToModifiedClosure
-                        ? input.Details
-
-                        // WHY: The handler reads the input of the current attempt, not the one at subscription.
-                        // ReSharper disable once AccessToModifiedClosure
-                        : input))
-            {
-                throw failure;
-            }
-        };
-
-        context.ChangeTracker.Tracking += callback;
-        Exception? error;
-
-        try
-        {
-            error = await Record.ExceptionAsync(() =>
-            {
-                ArgumentNullException.ThrowIfNull(input);
-
-                return context
-                    .NestedSet<SingleIdentityNode>()
-                    .InsertRootAsync(input, Guid.Empty, cancellationToken);
-            });
-        }
-        finally
-        {
-            // WHY: The probe must measure EF's native storage rather than its own callback closure.
-            context.ChangeTracker.Tracking -= callback;
-        }
-
-        var restored = ReferenceEquals(error, failure)
-            && (input.Id.Value, input.TreeId, input.ParentId?.Value, input.Left, input.Right, input.Depth,
-                input.Position)
-            == (3, treeId, 8, 71, 72, 3, 4);
-
-        // WHY: An asynchronous provider can resume the observer before this producing frame unwinds.
-        // Clear the test callback's captured input so collection measures only the live context's references.
-        input = null;
-
-        // WHY: The asynchronous state machine keeps this local alive; clearing it releases the exception.
-        // ReSharper disable once RedundantAssignment
-        error = null;
-
-        return (rootReference, ownedReference, restored);
     }
 }

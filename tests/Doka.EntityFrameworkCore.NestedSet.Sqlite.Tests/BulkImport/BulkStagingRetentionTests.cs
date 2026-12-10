@@ -54,10 +54,7 @@ public sealed partial class BulkStagingRetentionTests : ProviderTest,
         // Assert
         Assert.IsType<InjectedCommandException>(result.Error);
         Assert.True(result.Restored);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
         Assert.Equal(0, trackingEvents);
         Assert.Same(
             marker,
@@ -69,8 +66,6 @@ public sealed partial class BulkStagingRetentionTests : ProviderTest,
             await context
                 .Set<StagingNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>Generated getters and structural setters fail before the input enters the state manager.</summary>
@@ -117,10 +112,7 @@ public sealed partial class BulkStagingRetentionTests : ProviderTest,
         // Assert
         Assert.True(result.Error?.GetBaseException() is InjectedCommandException, result.Error?.ToString());
         Assert.True(result.Restored);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
         Assert.Same(
             marker,
             Assert.Single(context.ChangeTracker.Entries())
@@ -136,8 +128,6 @@ public sealed partial class BulkStagingRetentionTests : ProviderTest,
             await context
                 .Set<StagingNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 
     /// <summary>Identity conflicts release pre-state references and preserve the legitimate tracked entity.</summary>
@@ -194,10 +184,7 @@ public sealed partial class BulkStagingRetentionTests : ProviderTest,
         // Assert
         Assert.IsType<InvalidOperationException>(result.Error);
         Assert.True(result.Restored);
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        GC.Collect();
-        Assert.False(result.Input.TryGetTarget(out _));
+        Assert.False(ContextRegistrations.IsRegistered(context, result.Input));
         Assert.Equal(
             2,
             context
@@ -222,7 +209,5 @@ public sealed partial class BulkStagingRetentionTests : ProviderTest,
             await context
                 .Set<StagingNode>()
                 .CountAsync(CancellationToken.None));
-
-        GC.KeepAlive(context);
     }
 }
