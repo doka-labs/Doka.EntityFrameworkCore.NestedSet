@@ -159,6 +159,41 @@ public abstract partial class NestedSetMutationFacadeTests
         Assert.Equal(before, await StructureAsync(context, cancellationToken: TestContext.Current.CancellationToken));
     }
 
+    /// <summary>A registry row with an unknown lifecycle value rejects the tree before any node changes.</summary>
+    [Fact]
+    public async Task InsertChildAsync_UnknownRegistryLifecycle_RejectsTree()
+    {
+        // Arrange
+        var database = await _fixture.ResetAsync(Engine, cancellationToken: TestContext.Current.CancellationToken);
+        await using var context = database.CreateContext();
+        var hierarchy = context
+            .NestedSet<TreeNode>()
+            .ForScope(7);
+
+        await hierarchy.InsertRootAsync(new TreeNode { NodeId = 1 }, s_firstTree, CancellationToken.None);
+        var mapping = NestedSetTreeRegistryMapping.For(context.Model.FindEntityType(typeof(TreeNode))!);
+
+        await context
+            .Set<NestedSetTreeRegistry>(mapping.Registry.Name)
+            .Where(row => EF.Property<int>(row, NestedSetTreeRegistryMetadata.Scope) == 7
+                && EF.Property<Guid>(row, NestedSetTreeRegistryMetadata.TreeId) == s_firstTree)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    row => EF.Property<byte>(row, NestedSetTreeRegistryMetadata.Lifecycle),
+                    (byte)2),
+                CancellationToken.None);
+
+        var before = await StructureAsync(context, cancellationToken: TestContext.Current.CancellationToken);
+
+        // Act
+        var error = await Assert.ThrowsAsync<NestedSetException>(()
+            => hierarchy.InsertChildAsync(new TreeNode { NodeId = 2 }, 1, CancellationToken.None));
+
+        // Assert
+        Assert.Equal(NestedSetErrorCode.InvalidStructure, error.Code);
+        Assert.Equal(before, await StructureAsync(context, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Concurrent first writers reserve one TreeId exactly once.</summary>
     [Fact]
     public async Task CaptureAsync_ConcurrentDuplicateRoots_HaveOneWinner()

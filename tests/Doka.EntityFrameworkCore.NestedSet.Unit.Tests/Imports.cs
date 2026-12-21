@@ -14,6 +14,7 @@ global using Doka.EntityFrameworkCore.MySql;
 global using Doka.EntityFrameworkCore.NestedSet.Execution;
 global using Doka.EntityFrameworkCore.NestedSet.Features.BulkImport;
 global using Doka.EntityFrameworkCore.NestedSet.Features.Maintenance;
+global using Doka.EntityFrameworkCore.NestedSet.Features.Ordering;
 global using Doka.EntityFrameworkCore.NestedSet.Mapping;
 global using Doka.EntityFrameworkCore.NestedSet.Samples.UserGroups;
 global using Doka.EntityFrameworkCore.NestedSet.Shared.Structural;
