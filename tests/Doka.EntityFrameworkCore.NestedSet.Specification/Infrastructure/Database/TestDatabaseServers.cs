@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Docker.DotNet.Models;
 using MySqlConnector;
 using Npgsql;
 
@@ -8,6 +9,9 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <remarks>Each caller receives a distinct database, so xUnit collections can run concurrently.</remarks>
 public sealed class TestDatabaseServers : IAsyncDisposable
 {
+    private const long SqlServerMemoryBytes = 3L * 1024 * 1024 * 1024;
+    private const string PostgreSqlMaxConnections = "400";
+
     private readonly ConcurrentDictionary<string, Startup> _servers = new(StringComparer.Ordinal);
 
     private readonly Func<string, CancellationToken, Task<Server>> _start;
@@ -70,6 +74,58 @@ public sealed class TestDatabaseServers : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
+        var server = await AcquireAsync(engine, cancellationToken: cancellationToken);
+        var databaseName = "nestedset_"
+            + Guid
+                .NewGuid()
+                .ToString("N");
+
+        return engine switch
+        {
+            "MySql" or "MariaDb" => new MySqlConnectionStringBuilder(server.ConnectionString)
+            {
+                Database = databaseName,
+            }.ConnectionString,
+            "PostgreSql" => new NpgsqlConnectionStringBuilder(server.ConnectionString)
+            {
+                Database = databaseName,
+            }.ConnectionString,
+            "SqlServer" => new SqlConnectionStringBuilder(server.ConnectionString)
+            {
+                InitialCatalog = databaseName,
+                MultipleActiveResultSets = false,
+            }.ConnectionString,
+            _ => throw new ArgumentOutOfRangeException(nameof(engine)),
+        };
+    }
+
+    /// <summary>Returns the administrative connection of the shared server, for callers creating databases.</summary>
+    /// <param name="engine">MySql, MariaDb, PostgreSQL, or SqlServer.</param>
+    /// <param name="cancellationToken">The caller's token for server acquisition.</param>
+    /// <returns>The server's own connection string; SQL Server connections keep MARS disabled.</returns>
+    internal async Task<string> ServerConnectionStringAsync(
+        string engine,
+        CancellationToken cancellationToken
+    )
+    {
+        var server = await AcquireAsync(engine, cancellationToken: cancellationToken);
+
+        // WHY: Savepoints require MARS to remain disabled for migration and hierarchy contracts. The keys stay
+        // unnormalized, so a caller that sets "Database" does not add a second synonym of "Initial Catalog".
+        return engine == "SqlServer"
+            ? server.ConnectionString + ";MultipleActiveResultSets=False"
+            : server.ConnectionString;
+    }
+
+    /// <summary>Returns the engine's shared server, starting it once for all concurrent callers.</summary>
+    /// <param name="engine">MySql, MariaDb, PostgreSQL, or SqlServer.</param>
+    /// <param name="cancellationToken">The caller's token for server acquisition.</param>
+    /// <returns>The started server of this assembly.</returns>
+    private async Task<Server> AcquireAsync(
+        string engine,
+        CancellationToken cancellationToken
+    )
+    {
         if (!ProviderEngineOwnership.Includes(engine))
         {
             throw new InvalidOperationException($"The current test assembly does not own the {engine} server.");
@@ -114,31 +170,8 @@ public sealed class TestDatabaseServers : IAsyncDisposable
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            break;
+            return server;
         }
-
-        var databaseName = "nestedset_"
-            + Guid
-                .NewGuid()
-                .ToString("N");
-
-        return engine switch
-        {
-            "MySql" or "MariaDb" => new MySqlConnectionStringBuilder(server.ConnectionString)
-            {
-                Database = databaseName,
-            }.ConnectionString,
-            "PostgreSql" => new NpgsqlConnectionStringBuilder(server.ConnectionString)
-            {
-                Database = databaseName,
-            }.ConnectionString,
-            "SqlServer" => new SqlConnectionStringBuilder(server.ConnectionString)
-            {
-                InitialCatalog = databaseName,
-                MultipleActiveResultSets = false,
-            }.ConnectionString,
-            _ => throw new ArgumentOutOfRangeException(nameof(engine)),
-        };
     }
 
     /// <summary>Observes startup to completion before releasing its server without caller cancellation.</summary>
@@ -187,11 +220,25 @@ public sealed class TestDatabaseServers : IAsyncDisposable
         }
         else if (engine == "PostgreSql")
         {
-            container = new PostgreSqlBuilder(DatabaseTestTargets.PostgreSqlImage).Build();
+            // WHY: Migration scenarios share this server with every other test of the assembly; their run alone
+            // held 102 client connections, above the default of 100.
+            container = new PostgreSqlBuilder(DatabaseTestTargets.PostgreSqlImage)
+                .WithCommand("-c", "max_connections=" + PostgreSqlMaxConnections)
+                .Build();
         }
         else if (engine == "SqlServer")
         {
-            container = new MsSqlBuilder(DatabaseTestTargets.SqlServerImage).Build();
+            // WHY: Without a limit, SQL Server plans with 80 % of the host memory. A server that starts beside
+            // others then fails during startup with errno 11 (EAGAIN) in sqlpal and lsasrv. The ceiling keeps
+            // its reservation within the runner; see https://github.com/microsoft/mssql-docker/issues/974
+            container = new MsSqlBuilder(DatabaseTestTargets.SqlServerImage)
+                .WithCreateParameterModifier(parameters =>
+                {
+                    parameters.HostConfig ??= new HostConfig();
+                    parameters.HostConfig.Memory = SqlServerMemoryBytes;
+                    parameters.HostConfig.MemorySwap = SqlServerMemoryBytes;
+                })
+                .Build();
         }
         else
         {
