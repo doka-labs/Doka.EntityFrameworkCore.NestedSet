@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore.Migrations;
+using MySqlConnector;
+using Npgsql;
 
 namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 
@@ -33,18 +35,36 @@ public sealed partial class MigrationDatabase : IAsyncDisposable
     /// <summary>Gets the explicit server schema, or null for SQLite.</summary>
     public string? Schema { get; }
 
-    /// <summary>Releases temporary SQLite files; the fixture owns and removes server databases.</summary>
-    /// <returns>An already completed value task.</returns>
-    public ValueTask DisposeAsync()
+    /// <summary>Releases temporary SQLite files, or the pooled sessions of this server database.</summary>
+    /// <returns>A task that completes after the files or the pool are released.</returns>
+    public async ValueTask DisposeAsync()
     {
         if (_file is not null)
         {
             File.Delete(_file);
             File.Delete(_file + "-wal");
             File.Delete(_file + "-shm");
+
+            return;
         }
 
-        return ValueTask.CompletedTask;
+        // WHY: Every scenario's database has its own pool on the assembly's shared server. Idle sessions of
+        // finished scenarios would hold their connections until pruning and exhaust the server's limit.
+        if (Engine == "PostgreSql")
+        {
+            await using var connection = new NpgsqlConnection(_connection);
+            NpgsqlConnection.ClearPool(connection);
+        }
+        else if (Engine == "SqlServer")
+        {
+            await using var connection = new SqlConnection(_connection);
+            SqlConnection.ClearPool(connection);
+        }
+        else
+        {
+            await using var connection = new MySqlConnection(_connection);
+            await MySqlConnection.ClearPoolAsync(connection, CancellationToken.None);
+        }
     }
 
     /// <summary>Applies the generated chain with the provider's ordinary IMigrator and migration history.</summary>

@@ -14,9 +14,10 @@ internal static class DatabaseContainers
     private const string MariaDbDatabase = "nestedset";
 
     // WHY: Tests run with the same server character set and collation as docker/compose.yml, so Unicode up to
-    // emoji goes through EF Core the way it does against the local servers.
-    private static readonly string[] s_serverCharacterSet =
-        ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"];
+    // emoji goes through EF Core the way it does against the local servers. Migration scenarios share the
+    // assembly's server with every other test; a full MariaDB run used 192 connections, above the default of 151.
+    private static readonly string[] s_serverOptions =
+        ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-connections=500"];
 
     /// <summary>Builds a MySQL server whose root account can create the databases of each caller.</summary>
     /// <param name="image">The pinned image reference.</param>
@@ -25,7 +26,7 @@ internal static class DatabaseContainers
         string image
     ) => new MySqlBuilder(image)
         .WithUsername("root")
-        .WithCommand(s_serverCharacterSet)
+        .WithCommand(s_serverOptions)
         .Build();
 
     /// <summary>Builds a MariaDB server whose root account can create the databases of each caller.</summary>
@@ -37,7 +38,7 @@ internal static class DatabaseContainers
         .WithEnvironment("MARIADB_ROOT_PASSWORD", MariaDbRootPassword)
         .WithEnvironment("MARIADB_DATABASE", MariaDbDatabase)
         .WithPortBinding(3306, true)
-        .WithCommand(s_serverCharacterSet)
+        .WithCommand(s_serverOptions)
         .WithWaitStrategy(
             Wait
                 .ForUnixContainer()
