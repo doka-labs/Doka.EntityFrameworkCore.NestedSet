@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Docker.DotNet.Models;
 using MySqlConnector;
 using Npgsql;
 
@@ -9,7 +8,6 @@ namespace Doka.EntityFrameworkCore.NestedSet.Tests;
 /// <remarks>Each caller receives a distinct database, so xUnit collections can run concurrently.</remarks>
 public sealed class TestDatabaseServers : IAsyncDisposable
 {
-    private const long SqlServerMemoryBytes = 3L * 1024 * 1024 * 1024;
     private const string PostgreSqlMaxConnections = "400";
 
     private readonly ConcurrentDictionary<string, Startup> _servers = new(StringComparer.Ordinal);
@@ -228,17 +226,7 @@ public sealed class TestDatabaseServers : IAsyncDisposable
         }
         else if (engine == "SqlServer")
         {
-            // WHY: Without a limit, SQL Server plans with 80 % of the host memory. A server that starts beside
-            // others then fails during startup with errno 11 (EAGAIN) in sqlpal and lsasrv. The ceiling keeps
-            // its reservation within the runner; see https://github.com/microsoft/mssql-docker/issues/974
-            container = new MsSqlBuilder(DatabaseTestTargets.SqlServerImage)
-                .WithCreateParameterModifier(parameters =>
-                {
-                    parameters.HostConfig ??= new HostConfig();
-                    parameters.HostConfig.Memory = SqlServerMemoryBytes;
-                    parameters.HostConfig.MemorySwap = SqlServerMemoryBytes;
-                })
-                .Build();
+            container = new MsSqlBuilder(DatabaseTestTargets.SqlServerImage).Build();
         }
         else
         {
