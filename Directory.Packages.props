@@ -44,10 +44,10 @@
   </ItemGroup>
 
   <ItemGroup Label="Optional SafeMigrations qualification">
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.MySql" Version="11.0.0" />
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.PostgreSql" Version="11.0.0" />
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.SqlServer" Version="11.0.0" />
-    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.Sqlite" Version="11.0.0" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.MySql" Version="11.1.0" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.PostgreSql" Version="11.1.0" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.SqlServer" Version="11.1.0" />
+    <PackageVersion Include="Doka.EntityFrameworkCore.SafeMigrations.Sqlite" Version="11.1.0" />
   </ItemGroup>
 
   <ItemGroup Label="MySQL transport qualification">

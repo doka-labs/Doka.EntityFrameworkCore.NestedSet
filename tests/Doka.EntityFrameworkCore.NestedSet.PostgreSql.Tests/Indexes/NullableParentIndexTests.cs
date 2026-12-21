@@ -282,7 +282,7 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
         return new ParentColumns(sql.DelimitIdentifier(store.Name, store.Schema), columns);
     }
 
-    /// <summary>Seeds valid twenty-node trees without updating statistics or overriding planner settings.</summary>
+    /// <summary>Seeds valid twenty-node trees and their statistics without overriding planner settings.</summary>
     /// <param name="cancellationToken">Cancels this operation without interrupting resource cleanup.</param>
     /// <param name="context">The context used for provider operations.</param>
     /// <param name="columns">The physical columns included in the statement.</param>
@@ -312,6 +312,12 @@ public sealed partial class NullableParentIndexTests : ProviderTest,
             FROM generate_series(1, 20000) AS seed(n)
             """;
 
+        await command.ExecuteNonQueryAsync(cancellationToken);
+
+        // WHY: The fixture reset first sets every Parent to NULL. An automatic analyze in that moment leaves
+        // statistics in which the root index covers the whole table, and the generic root plan then takes the
+        // primary key. Plans of this class must follow the seeded rows, not the reset in between.
+        command.CommandText = "ANALYZE " + columns.Table;
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
